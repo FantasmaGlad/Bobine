@@ -2,6 +2,7 @@
 
 import logging
 
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.contract import DISPLAY_OUTPUTS_BY_CHANNEL, LOCKED_OUTPUTS
@@ -25,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 async def broadcast_display_mode(db: Session) -> str:
     """Diffuse le mode effectif à tous les écrans (frontend : `settings_change` et `display_mode_change`, déjà consommés par AppSettingsContext)."""
-    snapshot = get_settings(db)
+    snapshot = await run_in_threadpool(get_settings, db)
     mode = snapshot["wired_display_mode"]
     await ws_manager.broadcast({
         "event": "settings_change",
@@ -51,12 +52,17 @@ def get_display_output_value(db: Session, channel: str = WIRED_OUTPUT.id) -> str
     return "kiosk"
 
 
-async def apply_display_output(db: Session, channel: str, output: str, *, activate_radio: bool = True) -> None:
-    """Applique une bascule de mode DÉJÀ validée : persistance, arrêt de ce qui jouait sur la sortie, reprise ou pause de sa radio, diffusion aux clients."""
+def _persist_display_output(db: Session, channel: str, output: str) -> str:
     previous_output = get_display_output_value(db, channel)
     key = _DISPLAY_OUTPUT_KEYS[channel]
     put_setting(db, key, output)
     db.commit()
+    return previous_output
+
+
+async def apply_display_output(db: Session, channel: str, output: str, *, activate_radio: bool = True) -> None:
+    """Applique une bascule de mode DÉJÀ validée : persistance, arrêt de ce qui jouait sur la sortie, reprise ou pause de sa radio, diffusion aux clients."""
+    previous_output = await run_in_threadpool(_persist_display_output, db, channel, output)
     from app import config_mirror
 
     config_mirror.schedule_mirror()
@@ -70,7 +76,7 @@ async def apply_display_output(db: Session, channel: str, output: str, *, activa
                 or (current["current_background"] or {}).get("title")
                 or (current["current_audio_course"] or {}).get("title")
             )
-            log_activity(db, "playback_stopped", title)
+            await run_in_threadpool(log_activity, db, "playback_stopped", title)
         await manager.stop()
 
     spec = get_output(channel)

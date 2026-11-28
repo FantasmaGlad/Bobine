@@ -9,6 +9,7 @@ from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.date import DateTrigger
 
 from app.database import SessionLocal
+from app.database.offload import session_off_loop
 from app.hardware.telemetry import purge_expired_logs_and_metrics, record_hardware_snapshot
 from app.models import (
     Schedule,
@@ -139,13 +140,11 @@ _AUTO_UPDATE_JOB_ID = "auto_update_check"
 async def _run_auto_update_check() -> None:
     from app.updates.scheduled import run_scheduled_update_if_available
 
-    db = SessionLocal()
     try:
-        await run_scheduled_update_if_available(db)
+        async with session_off_loop() as db:
+            await run_scheduled_update_if_available(db)
     except Exception as e:
         logger.error(f"Erreur lors de la vérification automatique de mise à jour : {e}")
-    finally:
-        db.close()
 
 
 def sync_auto_update_job(enabled: bool, time_str: str) -> None:

@@ -168,10 +168,14 @@ async def update_settings(payload: SettingsUpdate, db: Session = Depends(get_db)
     updates = settings_updates(payload)
     if not updates:
         raise HTTPException(status_code=422, detail="Aucun paramètre fourni")
-    stage_settings(updates, db)
-    db.commit()
+    await run_in_threadpool(_store_settings, updates, db)
     logger.info("Paramètres mis à jour : %s", ", ".join(sorted(updates)))
     return await after_settings_change(updates, db)
+
+
+def _store_settings(updates: dict[str, Any], db: Session) -> None:
+    stage_settings(updates, db)
+    db.commit()
 
 
 def settings_updates(payload: SettingsUpdate) -> dict[str, Any]:
@@ -280,7 +284,7 @@ async def after_settings_change(updates: dict[str, Any], db: Session) -> dict[st
     for key, value in updates.items():
         if key in _WRITABLE_NUMERIC_FIELDS and hasattr(runtime_settings, key) and value is not None:
             setattr(runtime_settings, key, int(value))
-    result = get_settings(db)
+    result = await run_in_threadpool(get_settings, db)
 
     if "media_native" in updates:
         media_native.configure(result["media_native"])
@@ -324,6 +328,19 @@ def _write_logo(raw: bytes) -> None:
         raise ValueError(str(exc)) from exc
 
 
+def _activate_custom_logo(db: Session) -> None:
+    put_setting(db, "active_logo", "custom")
+    db.commit()
+
+
+def _remove_custom_logo(db: Session) -> None:
+    _logo_path().unlink(missing_ok=True)
+    row = db.query(Setting).filter(Setting.key == "active_logo").first()
+    if row:
+        row.value = "default"
+        db.commit()
+
+
 @router.post("/logo")
 async def upload_logo(file: UploadFile = File(...), db: Session = Depends(get_db)) -> dict[str, Any]:
     """Upload d'un logo personnalisé : normalisé en PNG sous un nom fixe (`_LOGO_FILENAME`) pour une URL stable (/api/branding/logo.png), remplace tout logo custom précédent."""
@@ -336,9 +353,7 @@ async def upload_logo(file: UploadFile = File(...), db: Session = Depends(get_db
         logger.warning(f"Upload de logo rejeté : {e}")
         raise HTTPException(status_code=422, detail="Image illisible")
 
-    put_setting(db, "active_logo", "custom")
-    db.commit()
-
+    await run_in_threadpool(_activate_custom_logo, db)
     logger.info("Logo personnalisé mis à jour et activé")
     await ws_manager.broadcast({"event": "settings_change", "has_custom_logo": True, "active_logo": "custom"})
     return {"has_custom_logo": True, "active_logo": "custom"}
@@ -347,11 +362,7 @@ async def upload_logo(file: UploadFile = File(...), db: Session = Depends(get_db
 @router.delete("/logo")
 async def delete_logo(db: Session = Depends(get_db)) -> dict[str, Any]:
     """Retire le logo personnalisé et repasse le réglage actif sur le logo par défaut."""
-    _logo_path().unlink(missing_ok=True)
-    row = db.query(Setting).filter(Setting.key == "active_logo").first()
-    if row:
-        row.value = "default"
-        db.commit()
+    await run_in_threadpool(_remove_custom_logo, db)
     logger.info("Logo personnalisé supprimé — retour au logo par défaut")
     await ws_manager.broadcast({"event": "settings_change", "has_custom_logo": False, "active_logo": "default"})
     return {"has_custom_logo": False, "active_logo": "default"}

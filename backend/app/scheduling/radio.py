@@ -2,9 +2,10 @@
 
 import logging
 
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
-from app.database import SessionLocal
+from app.database.offload import session_off_loop
 from app.models import (
     RadioPlaylist,
     RadioTrack,
@@ -74,27 +75,38 @@ def _radio_output_is_audible(db: Session, radio_channel: str) -> bool:
     return get_display_output_value(db, output.id) == "radio"
 
 
-async def _launch_radio_target(
-    db: Session, playlist_id: int, radio_channel: str = DEFAULT_RADIO_CHANNEL, *, start_paused: bool = False,
-) -> None:
+def _playlist_tracks(db: Session, playlist_id: int) -> tuple[int, str, list[dict]] | None:
     playlist = db.query(RadioPlaylist).filter(RadioPlaylist.id == playlist_id).first()
     if not playlist:
         logger.warning(f"Cible programmée introuvable : playlist radio {playlist_id}")
-        return
+        return None
     sorted_items = sorted(playlist.items, key=lambda item: item.position)
-    tracks = [radio_track_dict(item.track) for item in sorted_items if item.track]
+    return playlist.id, playlist.name, [radio_track_dict(item.track) for item in sorted_items if item.track]
+
+
+async def _launch_radio_target(
+    db: Session, playlist_id: int, radio_channel: str = DEFAULT_RADIO_CHANNEL, *, start_paused: bool = False,
+) -> None:
+    found = await run_in_threadpool(_playlist_tracks, db, playlist_id)
+    if found is None:
+        return
+    ident, name, tracks = found
     if not tracks:
         logger.warning(f"Playlist radio {playlist_id} vide, rien à lancer")
         return
     await get_radio_manager(radio_channel).load_playlist(
-        playlist.id, playlist.name, tracks, repeat="playlist", start_paused=start_paused,
+        ident, name, tracks, repeat="playlist", start_paused=start_paused,
     )
+
+
+def _all_tracks(db: Session) -> list[dict]:
+    return [radio_track_dict(t) for t in db.query(RadioTrack).all()]
 
 
 async def _launch_radio_shuffle_all(
     db: Session, radio_channel: str = DEFAULT_RADIO_CHANNEL, *, start_paused: bool = False,
 ) -> str | None:
-    tracks = [radio_track_dict(t) for t in db.query(RadioTrack).all()]
+    tracks = await run_in_threadpool(_all_tracks, db)
     if not tracks:
         return None
     await get_radio_manager(radio_channel).load_playlist(
@@ -107,7 +119,7 @@ async def start_radio_ambiance(
     db: Session, radio_channel: str = DEFAULT_RADIO_CHANNEL, *, start_paused: bool = False,
 ) -> str | None:
     """Charge l'ambiance par défaut d'une sortie (choix propre à la sortie, sinon playlist `is_default`, sinon toute la bibliothèque en aléatoire)."""
-    playlist = resolve_radio_default_playlist(db, radio_channel)
+    playlist = await run_in_threadpool(resolve_radio_default_playlist, db, radio_channel)
     if playlist is not None:
         await _launch_radio_target(db, playlist.id, radio_channel, start_paused=start_paused)
         return playlist.name
@@ -132,23 +144,20 @@ async def autostart_default_radio_playlist() -> None:
 
     if not runtime_settings.radio_autostart_on_boot:
         return
-    db = SessionLocal()
-    try:
+    async with session_off_loop() as db:
         for radio_channel, manager in get_all_radio_managers().items():
             if manager.state["state"] != "idle":
                 continue
-            if not _radio_output_is_audible(db, radio_channel):
+            if not await run_in_threadpool(_radio_output_is_audible, db, radio_channel):
                 continue
             name = await start_radio_ambiance(db, radio_channel)
             if name is not None:
                 logger.info(f"Auto-démarrage radio ({radio_channel}) : « {name} »")
             else:
                 logger.info(f"Auto-démarrage radio ({radio_channel}) : bibliothèque vide, rien à lancer")
-    finally:
-        db.close()
 
 
 async def _revert_radio_to_default(db: Session, radio_channel: str = DEFAULT_RADIO_CHANNEL) -> None:
-    paused = not _radio_output_is_audible(db, radio_channel)
+    paused = not await run_in_threadpool(_radio_output_is_audible, db, radio_channel)
     if await start_radio_ambiance(db, radio_channel, start_paused=paused) is None:
         await get_radio_manager(radio_channel).stop()

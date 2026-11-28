@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 from datetime import datetime
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 from app import config_builders
 from app.utils.uid import is_uid
@@ -13,13 +14,19 @@ from app.config_apply.resolve import _unique_by_name, _video
 from app.config_apply.values import _TIME_RE, _flag, _list
 
 
+def _resync_schedules(db: Session, channel: str | None, removed_ids: tuple[int, ...] = ()) -> None:
+    from app.scheduling.jobs import remove_schedule_job, sync_schedule_job
+
+    for schedule_id in removed_ids:
+        remove_schedule_job(schedule_id)
+    for schedule in db.query(Schedule).all():
+        if channel is None or schedule.channel == channel:
+            sync_schedule_job(schedule)
+
+
 def _resync_all_schedules(channel: str | None):
     async def resync(db: Session) -> None:
-        from app.scheduling.jobs import sync_schedule_job
-
-        for schedule in db.query(Schedule).all():
-            if channel is None or schedule.channel == channel:
-                sync_schedule_job(schedule)
+        await run_in_threadpool(_resync_schedules, db, channel)
 
     return resync
 
@@ -139,12 +146,7 @@ def _apply_schedule(ctx: _Context, file: str, document: dict, channel: str) -> N
         ctx.db.delete(old)
 
     async def resync(db: Session) -> None:
-        from app.scheduling.jobs import remove_schedule_job, sync_schedule_job
-
-        for schedule_id in removed_ids:
-            remove_schedule_job(schedule_id)
-        for schedule in db.query(Schedule).filter(Schedule.channel == channel).all():
-            sync_schedule_job(schedule)
+        await run_in_threadpool(_resync_schedules, db, channel, tuple(removed_ids))
 
     ctx.effects.append(resync)
 

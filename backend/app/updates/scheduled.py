@@ -46,7 +46,7 @@ async def run_scheduled_update_if_available(db: Session) -> None:
     if something_is_playing():
         logger.info("Mise à jour planifiée reportée : une lecture est en cours.")
         return
-    channel = get_update_channel(db)
+    channel = await run_in_threadpool(get_update_channel, db)
     release_data, _ = await fetch_release_for_channel(channel, force=True)
     if not release_data:
         return
@@ -63,5 +63,5 @@ async def run_scheduled_update_if_available(db: Session) -> None:
     if not handler.supports_git_versioning() and not (asset["download_url"] and asset["asset_digest"]):
         logger.warning("Mise à jour planifiée ignorée : paquet ou empreinte introuvable pour ce profil dans la release.")
         return
-    log_activity(db, "update_apply", f"Mise à jour planifiée déclenchée (cible : {target_tag or 'branche courante'})")
+    await run_in_threadpool(log_activity, db, "update_apply", f"Mise à jour planifiée déclenchée (cible : {target_tag or 'branche courante'})")
     await run_update_pipeline(target_tag, asset["download_url"], asset["asset_digest"], "scheduled")

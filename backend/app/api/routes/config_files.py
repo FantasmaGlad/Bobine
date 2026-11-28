@@ -30,7 +30,7 @@ async def export_config(db: Session = Depends(get_db)) -> dict[str, Any]:
 
 
 @router.get("/export/{name:path}")
-async def export_config_file(name: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+def export_config_file(name: str, db: Session = Depends(get_db)) -> dict[str, Any]:
     name = config_files.canonical_name(name)
     if name == "manifest.json":
         return config_builders.export_all(db)["manifest.json"]
@@ -40,7 +40,7 @@ async def export_config_file(name: str, db: Session = Depends(get_db)) -> dict[s
             status_code=404,
             detail={"code": "unknown_config_file", "message": f"{name} inconnu.", "allowed": ["manifest.json", *config_builders.BUILDERS]},
         )
-    return await run_in_threadpool(builder, db)
+    return builder(db)
 
 
 @router.post("/apply")

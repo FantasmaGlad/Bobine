@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Depends
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -44,7 +45,7 @@ async def bluetooth_permission(_: Access = Depends(require_access)) -> dict[str,
 @router.post("/bluetooth/power")
 async def bluetooth_power(payload: BluetoothPowerRequest, _: Access = Depends(require_access), db: Session = Depends(get_db)) -> dict[str, bool]:
     await guard(service.driver.bluetooth_set_power(payload.on))
-    log(db, "devices_bluetooth_power", "on" if payload.on else "off")
+    await run_in_threadpool(log, db, "devices_bluetooth_power", "on" if payload.on else "off")
     return {"ok": True}
 
 
@@ -57,7 +58,7 @@ async def bluetooth_scan(payload: BluetoothPowerRequest, _: Access = Depends(req
 @router.post("/bluetooth/pair")
 async def bluetooth_pair(payload: BluetoothAddressRequest, _: Access = Depends(require_access), db: Session = Depends(get_db)) -> dict[str, bool]:
     await guard(service.driver.bluetooth_pair(payload.address))
-    log(db, "devices_bluetooth_pair", payload.address)
+    await run_in_threadpool(log, db, "devices_bluetooth_pair", payload.address)
     return {"ok": True}
 
 
@@ -82,5 +83,5 @@ async def bluetooth_disconnect(payload: BluetoothAddressRequest, _: Access = Dep
 @router.post("/bluetooth/forget")
 async def bluetooth_forget(payload: BluetoothAddressRequest, _: Access = Depends(require_access), db: Session = Depends(get_db)) -> dict[str, bool]:
     await guard(service.driver.bluetooth_forget(payload.address))
-    log(db, "devices_bluetooth_forget", payload.address)
+    await run_in_threadpool(log, db, "devices_bluetooth_forget", payload.address)
     return {"ok": True}

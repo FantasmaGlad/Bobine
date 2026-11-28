@@ -3,6 +3,7 @@
 from typing import Any, List
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -62,11 +63,15 @@ async def put_signage(payload: SignageUpdate, db: Session = Depends(get_db)):
         items = parse_items(payload.items)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    await run_in_threadpool(_store_loop, db, channel, items)
+    await ws_manager.broadcast({"event": "signage_change", "channel": channel})
+    return await run_in_threadpool(_payload, db, channel, items)
+
+
+def _store_loop(db: Session, channel: str, items) -> None:
     ids = {item.visual_id for item in items}
     known = {row.id for row in db.query(Visual.id).filter(Visual.id.in_(ids))} if ids else set()
     missing = sorted(ids - known)
     if missing:
         raise HTTPException(status_code=404, detail=f"visuel introuvable : {', '.join(map(str, missing))}")
     store.save(db, channel, items)
-    await ws_manager.broadcast({"event": "signage_change", "channel": channel})
-    return _payload(db, channel, items)

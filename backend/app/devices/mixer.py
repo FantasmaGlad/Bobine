@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.contract import RADIO_CHANNELS
@@ -27,9 +28,9 @@ async def apply_mixer(db: Session, channel: str, mix: dict | None, sound: dict |
     manager = get_radio_manager(channel)
     if sound is not None:
         clean = sanitize_sound(sound, base=manager.state.get("sound"))
-        save_sound(db, manager.channel, clean)
+        await run_in_threadpool(save_sound, db, manager.channel, clean)
         await manager.set_sound(clean)
     if mix is not None:
         clean = sanitize_mix(mix, base=manager.state.get("mix"))
-        save_mix(db, manager.channel, clean)
+        await run_in_threadpool(save_mix, db, manager.channel, clean)
         await manager.set_mix(clean)

@@ -4,6 +4,7 @@ import logging
 from typing import Any
 
 from fastapi import APIRouter, Depends
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -42,9 +43,9 @@ def get_display_state(db: Session = Depends(get_db)) -> dict[str, Any]:
 
 @router.put("/state")
 async def put_display_state(report: DisplayStateReport, db: Session = Depends(get_db)) -> dict[str, Any]:
-    mode_before = get_effective_wired_display_mode(db)
+    mode_before = await run_in_threadpool(get_effective_wired_display_mode, db)
     changed = report_external_displays(report.external_count, report.source, report.resolution)
-    mode_after = get_effective_wired_display_mode(db)
+    mode_after = await run_in_threadpool(get_effective_wired_display_mode, db)
     if changed:
         logger.info(
             f"Écrans externes : {report.external_count} (source={report.source}) — "
@@ -52,4 +53,4 @@ async def put_display_state(report: DisplayStateReport, db: Session = Depends(ge
         )
     if mode_after != mode_before:
         await broadcast_display_mode(db)
-    return _payload(db)
+    return await run_in_threadpool(_payload, db)

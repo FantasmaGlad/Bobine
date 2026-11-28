@@ -3,6 +3,7 @@
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -35,12 +36,20 @@ def _output(output_id: str) -> Output:
     return output
 
 
-def _state(db: Session, output: Output) -> dict[str, Any]:
+def _snapshot(output: Output, mode: str) -> dict[str, Any]:
     return {
         "id": output.id, "label": output.label, "wired": output.wired, "coach": output.coach, "modes": list(output.modes),
-        "mode": get_display_output_value(db, output.id),
+        "mode": mode,
         "playback": get_playback_manager(output.id).snapshot(), "radio": get_radio_manager(output.radio_channel).snapshot(),
     }
+
+
+def _state(db: Session, output: Output) -> dict[str, Any]:
+    return _snapshot(output, get_display_output_value(db, output.id))
+
+
+async def _state_off_loop(db: Session, output: Output) -> dict[str, Any]:
+    return _snapshot(output, await run_in_threadpool(get_display_output_value, db, output.id))
 
 
 @router.get("", response_model=list[OutputState])
@@ -61,7 +70,7 @@ async def set_output_mode(output_id: str, payload: ModeUpdate, db: Session = Dep
     if payload.mode not in output.modes:
         raise HTTPException(status_code=422, detail=f"Mode invalide (attendu {' ou '.join(repr(m) for m in output.modes)})")
     await apply_display_output(db, output.id, payload.mode)
-    return _state(db, output)
+    return await _state_off_loop(db, output)
 
 
 async def _command(db: Session, output: Output, action: str, params: dict[str, Any] | None, channel: str) -> dict[str, Any]:
@@ -73,7 +82,7 @@ async def _command(db: Session, output: Output, action: str, params: dict[str, A
             status_code=rejected.status, headers=headers,
             detail={"code": rejected.reason, "message": rejected.message, "command": action, "channel": rejected.channel},
         ) from rejected
-    return _state(db, output)
+    return await _state_off_loop(db, output)
 
 
 @router.post("/{output_id}/playback/{action}", response_model=OutputState)

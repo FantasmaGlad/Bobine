@@ -1,6 +1,7 @@
 """Correspondances entre entrées (clavier, télécommande, manette) et actions de lecture."""
 
 from fastapi import Depends, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -29,7 +30,7 @@ def _payload(overrides: Overrides) -> dict:
 
 
 async def _publish(db: Session, overrides: Overrides) -> dict:
-    store.save(db, overrides)
+    await run_in_threadpool(store.save, db, overrides)
     await ws_manager.broadcast({"event": "inputs_change", "bindings": effective_bindings(overrides)})
     return _payload(overrides)
 
@@ -44,7 +45,7 @@ def get_inputs(db: Session = Depends(get_db)):
 async def patch_input(payload: InputPatch, db: Session = Depends(get_db)):
     """Associe une entrée à des actions par ordre de préférence ; liste vide : entrée désactivée ; `null` : valeur par défaut."""
     try:
-        overrides = with_override(store.load(db), payload.input, payload.actions)
+        overrides = with_override(await run_in_threadpool(store.load, db), payload.input, payload.actions)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return await _publish(db, overrides)

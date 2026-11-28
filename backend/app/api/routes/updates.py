@@ -92,7 +92,7 @@ async def _release_report(handler, profile: str, channel: str, local_info: dict,
 async def check_updates(refresh: bool = False, db: Session = Depends(get_db)) -> dict[str, Any]:
     """Vérifie la disponibilité d'une nouvelle release officielle sur GitHub, en respectant le canal choisi dans Réglages → Mises à jour (Stable, Bêta ou Canary)."""
     local_info = await run_in_threadpool(get_local_version_info)
-    channel = get_update_channel(db)
+    channel = await run_in_threadpool(get_update_channel, db)
     profile = get_deployment_profile()
     handler = get_profile_handler()
     base = {
@@ -191,7 +191,7 @@ def _ensure_auto_apply(handler) -> None:
 
 
 async def _pending_release(db: Session, profile: str) -> dict:
-    channel = get_update_channel(db)
+    channel = await run_in_threadpool(get_update_channel, db)
     release_data, error_code = await fetch_release_for_channel(channel, force=True)
     if not release_data:
         raise HTTPException(
@@ -233,7 +233,7 @@ async def apply_update(background_tasks: BackgroundTasks, db: Session = Depends(
     asset = resolve_asset(profile, release_data, handler.asset_variant())
     if not handler.supports_git_versioning():
         _ensure_package(asset, target_tag, profile)
-    log_activity(db, "update_apply", f"Mise à jour manuelle déclenchée (cible : {target_tag or 'branche courante'})")
+    await run_in_threadpool(log_activity, db, "update_apply", f"Mise à jour manuelle déclenchée (cible : {target_tag or 'branche courante'})")
     background_tasks.add_task(
         run_update_pipeline, target_tag, asset["download_url"], asset["asset_digest"], "manual"
     )

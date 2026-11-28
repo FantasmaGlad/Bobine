@@ -4,7 +4,6 @@ import logging
 from typing import List
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -95,10 +94,10 @@ def replace_chapters(video_id: int, payload: ChaptersPayload, db: Session = Depe
 
 
 @router.post("/{video_id}/chapters/import", response_model=List[ChapterResponse])
-async def import_chapters(video_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
+def import_chapters(video_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
     """Importe un fichier de chapitres (.json, .vtt ou texte « 05:00 Titre ») et remplace ceux du cours."""
     video = _get_video(db, video_id)
-    content = await file.read(chapter_utils.MAX_CHAPTER_BYTES + 1)
+    content = file.file.read(chapter_utils.MAX_CHAPTER_BYTES + 1)
     if len(content) > chapter_utils.MAX_CHAPTER_BYTES:
         raise HTTPException(status_code=413, detail="Fichier de chapitres trop volumineux (256 Ko maximum).")
     try:
@@ -115,10 +114,10 @@ async def import_chapters(video_id: int, file: UploadFile = File(...), db: Sessi
 
 
 @router.post("/{video_id}/chapters/from-file", response_model=List[ChapterResponse])
-async def import_embedded_chapters(video_id: int, db: Session = Depends(get_db)):
+def import_embedded_chapters(video_id: int, db: Session = Depends(get_db)):
     """Lit les chapitres incorporés à la vidéo (MKV, MP4) et remplace ceux du cours."""
     video = _get_video(db, video_id)
-    raw = await run_in_threadpool(chapter_utils.read_embedded, video.file_path)
+    raw = chapter_utils.read_embedded(video.file_path)
     if not raw:
         raise HTTPException(status_code=404, detail="Aucun chapitre incorporé dans ce fichier vidéo.")
     result = _replace(db, video, raw, source="embedded")
