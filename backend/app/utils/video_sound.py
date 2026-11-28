@@ -5,6 +5,7 @@ import json
 import logging
 from typing import Any
 
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.contract import CHANNELS, DEFAULT_CHANNEL
@@ -51,7 +52,7 @@ async def apply_video_sound(db: Session, manager, raw, client_ts: float | None =
     from app import config_mirror
 
     sound = sanitize_sound(raw, base=manager.state.get("sound"))
-    save_video_sound(db, manager.channel, sound)
+    await run_in_threadpool(save_video_sound, db, manager.channel, sound)
     await manager.set_sound(sound, client_ts)
     config_mirror.schedule_mirror()
     return sound

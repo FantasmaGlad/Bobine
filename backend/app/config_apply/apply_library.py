@@ -1,5 +1,6 @@
 """Métadonnées des médias existants (`library/`)."""
 from __future__ import annotations
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 from app.models import (
     AudioCourse, AudioTrack, Background, RadioTrack, Video,
@@ -9,9 +10,16 @@ from app.config_apply.resolve import _media
 from app.config_apply.values import _integer, _list, _text
 
 
-def _apply_library_videos(ctx: _Context, file: str, document: dict) -> None:
+def _rename_video(db: Session, video_id: int, new_title: str) -> None:
     from app.videos.files import rename_video_file
 
+    target = db.get(Video, video_id)
+    if target is not None:
+        rename_video_file(target, new_title)
+        db.commit()
+
+
+def _apply_library_videos(ctx: _Context, file: str, document: dict) -> None:
     for entry in _list(ctx, file, document, "videos"):
         video = _media(ctx, file, Video, entry, "vidéo", lambda v: v.file_path)
         if video is None:
@@ -23,10 +31,7 @@ def _apply_library_videos(ctx: _Context, file: str, document: dict) -> None:
                 video_id, new_title = video.id, title
 
                 async def rename(db: Session, video_id=video_id, new_title=new_title) -> None:
-                    target = db.get(Video, video_id)
-                    if target is not None:
-                        rename_video_file(target, new_title)
-                        db.commit()
+                    await run_in_threadpool(_rename_video, db, video_id, new_title)
 
                 ctx.effects.append(rename)
         for field in ("program", "release", "description"):

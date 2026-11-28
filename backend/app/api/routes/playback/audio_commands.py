@@ -59,14 +59,14 @@ async def load_audio_playlist(cmd: Command) -> None:
         chain_timer_seconds=cmd.params.get("chain_timer_seconds"),
         client_ts=cmd.client_ts,
     )
-    log_activity(cmd.db, "audio_playlist_started", playlist.name)
+    await cmd.log("audio_playlist_started", playlist.name)
 
 
 async def audio_set_background(cmd: Command) -> None:
     background_id = cmd.params.get("background_id")
     title, is_image = None, False
     if background_id:
-        background = cmd.db.query(Background).filter(Background.id == background_id).first()
+        background = await cmd.fetch(Background, background_id)
         if not background:
             raise cmd.not_found(f"Fond animé {background_id}")
         title, is_image = background.title, is_image_background(background.file_path)

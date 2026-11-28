@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.paging import Window, window
@@ -78,6 +79,10 @@ def get_schedule(schedule_id: int, db: Session = Depends(get_db)):
 
 @router.post("", response_model=ScheduleResponse)
 async def create_schedule(data: ScheduleInput, db: Session = Depends(get_db)):
+    return await run_in_threadpool(_create_schedule, data, db)
+
+
+def _create_schedule(data: ScheduleInput, db: Session) -> dict:
     check_target_exists(db, data.target_type, data.target_id)
     run_at, recurrence_rule = validate_and_normalize(data)
 
@@ -101,6 +106,10 @@ async def create_schedule(data: ScheduleInput, db: Session = Depends(get_db)):
 
 @router.put("/{schedule_id}", response_model=ScheduleResponse)
 async def update_schedule(schedule_id: int, data: ScheduleInput, db: Session = Depends(get_db)):
+    return await run_in_threadpool(_update_schedule, schedule_id, data, db)
+
+
+def _update_schedule(schedule_id: int, data: ScheduleInput, db: Session) -> dict:
     schedule = db.query(Schedule).filter(Schedule.id == schedule_id).first()
     if not schedule:
         raise HTTPException(status_code=404, detail="Programmation non trouvée")
@@ -124,6 +133,10 @@ async def update_schedule(schedule_id: int, data: ScheduleInput, db: Session = D
 
 @router.delete("/{schedule_id}", response_model=Message)
 async def delete_schedule(schedule_id: int, db: Session = Depends(get_db)):
+    return await run_in_threadpool(_delete_schedule, schedule_id, db)
+
+
+def _delete_schedule(schedule_id: int, db: Session) -> dict:
     schedule = db.query(Schedule).filter(Schedule.id == schedule_id).first()
     if not schedule:
         raise HTTPException(status_code=404, detail="Programmation non trouvée")

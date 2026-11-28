@@ -1,6 +1,7 @@
 """Commandes radio partagées entre la façade REST."""
 from __future__ import annotations
 
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -14,7 +15,7 @@ async def apply_sound(db: Session, manager, raw, client_ts: float | None = None)
     from app import config_mirror
 
     sound = sanitize_sound(raw, base=manager.state.get("sound"))
-    save_sound(db, manager.channel, sound)
+    await run_in_threadpool(save_sound, db, manager.channel, sound)
     await manager.set_sound(sound, client_ts)
     config_mirror.schedule_mirror()
     return sound
@@ -33,5 +34,5 @@ async def play_announcement_now(db: Session, managers, announcement: RadioAnnoun
     payload = {"id": announcement.id, "description": announcement.description}
     for manager in managers:
         await manager.play_announcement(payload, mode="duck", client_ts=client_ts)
-    log_activity(db, "radio_announcement_played", announcement.description)
+    await run_in_threadpool(log_activity, db, "radio_announcement_played", announcement.description)
     return payload

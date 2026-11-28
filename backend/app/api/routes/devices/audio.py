@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Depends
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -52,13 +53,13 @@ class AudioMetaRequest(BaseModel):
 
 @router.get("/audio")
 async def audio_list(_: Access = Depends(require_access), db: Session = Depends(get_db)) -> dict[str, Any]:
-    return with_listing_meta(await guard(service.driver.audio_list()), db)
+    return await run_in_threadpool(with_listing_meta, await guard(service.driver.audio_list()), db)
 
 
 @router.get("/audio/details")
 async def audio_details(id: str, _: Access = Depends(require_access), db: Session = Depends(get_db)) -> dict[str, Any]:
     details = await guard(service.driver.audio_details(id))
-    return with_meta(details, load_audio_meta(db)) if details.get("supported") else details
+    return with_meta(details, await run_in_threadpool(load_audio_meta, db)) if details.get("supported") else details
 
 
 @router.post("/audio/balance")
@@ -96,7 +97,7 @@ def audio_meta(payload: AudioMetaRequest, _: Access = Depends(require_access), d
 @router.post("/audio/default")
 async def audio_set_default(payload: AudioDefaultRequest, _: Access = Depends(require_access), db: Session = Depends(get_db)) -> dict[str, bool]:
     await guard(service.driver.audio_set_default(payload.id))
-    log(db, "devices_audio_default", payload.id[:80])
+    await run_in_threadpool(log, db, "devices_audio_default", payload.id[:80])
     return {"ok": True}
 
 

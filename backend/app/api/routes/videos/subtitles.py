@@ -28,7 +28,7 @@ def list_subtitles(video_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/{video_id}/subtitles", response_model=VideoSubtitleResponse)
-async def upload_subtitle(
+def upload_subtitle(
     video_id: int,
     file: UploadFile = File(...),
     language_code: str | None = Form(None),
@@ -37,7 +37,7 @@ async def upload_subtitle(
 ):
     """Importe un fichier .srt ou .vtt pour une vidéo, le convertit en WebVTT si nécessaire et l'enregistre."""
     video_or_404(db, video_id)
-    content = await file.read(MAX_SUBTITLE_BYTES + 1)
+    content = file.file.read(MAX_SUBTITLE_BYTES + 1)
     try:
         sub = save_uploaded_subtitle(db, video_id, file.filename or "subtitles.srt", content, language_code, language_label)
     except SubtitleRejected as exc:

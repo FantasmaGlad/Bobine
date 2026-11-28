@@ -3,6 +3,7 @@
 import logging
 
 from fastapi import WebSocket
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.devices.service import PLAYER_ROUTE_STATUSES
@@ -18,7 +19,6 @@ from app.radio.channels import rule_targets_output
 from app.radio.manager import get_radio_manager
 from app.scheduling.radio import radio_track_dict
 from app.radio import commands as radio_commands
-from app.utils.activity_log import log_activity
 from app.radio.mix import sanitize_levels
 from app.utils.ws_manager import manager as ws_manager
 
@@ -34,7 +34,7 @@ async def _handle_radio_track_ended(manager, db, client_ts, track_id: int | None
     if track_id is not None and current is not None and current.get("id") != track_id:
         return
     manager.state["tracks_since_announcement"] = manager.state.get("tracks_since_announcement", 0) + 1
-    due = _due_wait_end_announcement(db, manager)
+    due = await run_in_threadpool(_due_wait_end_announcement, db, manager)
     if due:
         await manager.play_announcement(
             {"id": due.id, "description": due.description}, mode="wait_end",
@@ -45,35 +45,46 @@ async def _handle_radio_track_ended(manager, db, client_ts, track_id: int | None
 
 
 async def _radio_track_end_fallback(radio_channel: str, track_id: int | None) -> None:
-    from app.database import SessionLocal
+    from app.database.offload import session_off_loop
 
-    with SessionLocal() as db:
+    async with session_off_loop() as db:
         await _handle_radio_track_ended(get_radio_manager(radio_channel), db, None, track_id)
+
+
+def _playlist_tracks(db: Session, playlist_id) -> tuple[int, str, list[dict]] | None:
+    playlist = db.query(RadioPlaylist).filter(RadioPlaylist.id == playlist_id).first()
+    if not playlist:
+        return None
+    items = sorted(playlist.items, key=lambda item: item.position)
+    return playlist.id, playlist.name, [radio_track_dict(item.track) for item in items if item.track and item.track.available]
+
+
+def _library_tracks(db: Session) -> list[dict]:
+    return [radio_track_dict(t) for t in db.query(RadioTrack).all() if t.available]
 
 
 async def _load_radio_playlist(cmd: Command) -> None:
     playlist_id = cmd.params.get("playlist_id")
-    playlist = cmd.db.query(RadioPlaylist).filter(RadioPlaylist.id == playlist_id).first()
-    if not playlist:
+    found = await run_in_threadpool(_playlist_tracks, cmd.db, playlist_id)
+    if not found:
         raise cmd.not_found(f"Playlist radio {playlist_id}")
-    items = sorted(playlist.items, key=lambda item: item.position)
-    tracks = [radio_track_dict(item.track) for item in items if item.track and item.track.available]
-    await cmd.manager.load_playlist(playlist.id, playlist.name, tracks, shuffle=cmd.params.get("shuffle"),
+    ident, name, tracks = found
+    await cmd.manager.load_playlist(ident, name, tracks, shuffle=cmd.params.get("shuffle"),
                                     client_ts=cmd.client_ts, repeat="playlist")
-    log_activity(cmd.db, "radio_playlist_started", playlist.name)
+    await cmd.log("radio_playlist_started", name)
 
 
 async def _shuffle_all(cmd: Command) -> None:
-    tracks = [radio_track_dict(t) for t in cmd.db.query(RadioTrack).all() if t.available]
+    tracks = await run_in_threadpool(_library_tracks, cmd.db)
     if not tracks:
         logger.info("Commande radio_shuffle_all : bibliothèque radio vide")
         raise CommandRejected("empty_library", cmd.channel, "La bibliothèque radio ne contient aucun morceau disponible.")
     await cmd.manager.load_playlist(None, "Toute la bibliothèque", tracks, shuffle=True, client_ts=cmd.client_ts, repeat="playlist")
-    log_activity(cmd.db, "radio_shuffle_all_started", f"{len(tracks)} morceau(x)")
+    await cmd.log("radio_shuffle_all_started", f"{len(tracks)} morceau(x)")
 
 
 async def _available_track(cmd: Command) -> dict:
-    track = cmd.db.query(RadioTrack).filter(RadioTrack.id == cmd.params.get("track_id")).first()
+    track = await cmd.fetch(RadioTrack, cmd.params.get("track_id"))
     if not track:
         raise cmd.not_found(f"Morceau {cmd.params.get('track_id')}")
     if not track.available:
@@ -107,7 +118,7 @@ async def _track_ended(cmd: Command) -> None:
 
 
 async def _play_announcement(cmd: Command) -> None:
-    announcement = radio_commands.resolve_announcement(cmd.db, cmd.params.get("announcement_id"))
+    announcement = await run_in_threadpool(radio_commands.resolve_announcement, cmd.db, cmd.params.get("announcement_id"))
     if not announcement:
         raise cmd.not_found("Rappel")
     await radio_commands.play_announcement_now(cmd.db, [cmd.manager], announcement, cmd.client_ts)

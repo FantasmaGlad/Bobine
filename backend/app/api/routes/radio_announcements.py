@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import List
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 try:
     from pydantic import BaseModel, field_validator
 except ImportError:
@@ -222,7 +223,7 @@ async def play_announcement_now(payload: PlayNowInput, db: Session = Depends(get
     from app.radio.manager import get_radio_manager
     from app.radio.commands import play_announcement_now as play_now, resolve_announcement
 
-    announcement = resolve_announcement(db, payload.announcement_id)
+    announcement = await run_in_threadpool(resolve_announcement, db, payload.announcement_id)
     if not announcement:
         raise HTTPException(status_code=404, detail="Aucun rappel disponible")
     return await play_now(db, [get_radio_manager(normalize_radio_channel(payload.target))], announcement)

@@ -6,10 +6,11 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.contract import CHANNELS
-from app.database import SessionLocal
+from app.database.offload import session_off_loop
 from app.models import OverrideAction, Schedule, ScheduleTargetType
 from app.playback.constants import PlaybackStateEnum
 from app.playback.manager import get_playback_manager
@@ -60,13 +61,13 @@ def choose_candidate(db: Session, channel: str, now: datetime) -> ResumeCandidat
 
 
 async def _resume_channel(channel: str) -> bool:
-    with SessionLocal() as db:
-        candidate = choose_candidate(db, channel, datetime.now(timezone.utc))
+    async with session_off_loop() as db:
+        candidate = await run_in_threadpool(choose_candidate, db, channel, datetime.now(timezone.utc))
         if candidate is None:
             return True
         if get_playback_manager(channel).snapshot()["state"] != PlaybackStateEnum.waiting.value:
             return True
-        if scheduled_target_unavailable(db, candidate.target_type, candidate.target_id):
+        if await run_in_threadpool(scheduled_target_unavailable, db, candidate.target_type, candidate.target_id):
             return False
         logger.info(
             f"Reprise ({channel}) : {candidate.target_type.value} {candidate.target_id} lancé à "

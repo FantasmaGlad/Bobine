@@ -5,12 +5,13 @@ import logging
 import time
 from datetime import datetime
 
-from sqlalchemy import func
+from fastapi.concurrency import run_in_threadpool
 from tzlocal import get_localzone
 
-from app.database import SessionLocal
-from app.models import RadioAnnouncement, RadioAnnouncementRule, RadioAnnouncementRuleType
+from app.database.offload import session_off_loop
+from app.models import RadioAnnouncementRule, RadioAnnouncementRuleType
 from app.radio.channels import rule_targets_output
+from app.radio.commands import resolve_announcement
 
 logger = logging.getLogger(__name__)
 
@@ -92,23 +93,15 @@ def _is_due(rule: RadioAnnouncementRule, channel: str, now_monotonic: float, now
 async def _check_rules_for(manager) -> None:
     if manager.state.get("current_announcement"):
         return
-    db = SessionLocal()
-    try:
-        rules = _timed_rules(db, manager.channel)
+    async with session_off_loop() as db:
+        rules = await run_in_threadpool(_timed_rules, db, manager.channel)
         now_monotonic = time.monotonic()
         now_local = datetime.now(LOCAL_TZ)
         if not any(_is_due(rule, manager.channel, now_monotonic, now_local) for rule in rules):
             return
-        announcement = (
-            db.query(RadioAnnouncement)
-            .filter(RadioAnnouncement.enabled == True)
-            .order_by(func.random())
-            .first()
-        )
+        announcement = await run_in_threadpool(resolve_announcement, db, None)
         if not announcement:
             return
         await manager.play_announcement(
             {"id": announcement.id, "description": announcement.description}, mode="duck",
         )
-    finally:
-        db.close()

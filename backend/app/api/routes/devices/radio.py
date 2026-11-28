@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Depends
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -46,7 +47,7 @@ async def get_routing(_: Access = Depends(require_access), db: Session = Depends
 async def set_routing(payload: RoutingRequest, _: Access = Depends(require_access), db: Session = Depends(get_db)) -> dict[str, Any]:
     """Choisit (ou efface) la sortie audio d'une sortie radio, ou change son repli quand la sortie est absente."""
     detail = await translate(apply_route(service, db, payload.channel, payload.sink_id, payload.fallback, payload.clear))
-    log(db, "devices_audio_route", detail[:120])
+    await run_in_threadpool(log, db, "devices_audio_route", detail[:120])
     await service.reconcile_routes()
     service.notify("routing")
     return await routing_view(service, db, await guard(service.driver.capabilities()))

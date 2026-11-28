@@ -7,6 +7,7 @@ import logging
 import socket
 from typing import Any, Awaitable
 
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.utils.deployment import get_deployment_profile
@@ -33,9 +34,10 @@ async def _safe(coro: Awaitable[Any]) -> Any:
 async def topology_view(service: Any, db: Session) -> dict[str, Any]:
     driver = service.driver
     audio, bluetooth = await asyncio.gather(_safe(driver.audio_list()), _safe(driver.bluetooth_status()))
+    audio = await run_in_threadpool(with_listing_meta, audio, db)
     return build_topology(
         machine={"name": socket.gethostname(), "platform": get_deployment_profile()},
-        audio=with_listing_meta(audio, db),
+        audio=audio,
         bluetooth=bluetooth,
         ethernets=ethernet_interfaces(),
         clients=ws_manager.client_snapshot(),

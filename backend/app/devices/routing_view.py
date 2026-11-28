@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.contract import RADIO_CHANNELS
@@ -32,7 +33,7 @@ def _players(channel: str) -> list[dict[str, Any]]:
 async def routing_view(service: Any, db: Session, caps: dict[str, Any]) -> dict[str, Any]:
     audio_cap = caps.get("audio_list", {"supported": False})
     sinks = await service.current_sinks()
-    routes = load_routes(db)
+    routes = await run_in_threadpool(load_routes, db)
     managers = get_all_radio_managers()
     outputs = []
     for channel in RADIO_CHANNELS:
@@ -64,7 +65,7 @@ async def _route_to_sink(service: Any, db: Session, sink_id: str, fallback: str 
     entry = next((s for s in sinks if s.get("id") == sink_id), None)
     if entry is None:
         raise DeviceError("not_found", "Cette sortie audio n'est plus disponible.", 404)
-    descriptor = describe_sink(with_meta(entry, load_audio_meta(db)))
+    descriptor = describe_sink(with_meta(entry, await run_in_threadpool(load_audio_meta, db)))
     descriptor["fallback"] = fallback or (current or {}).get("fallback") or FALLBACKS[0]
     return descriptor
 
@@ -75,7 +76,7 @@ async def apply_route(service: Any, db: Session, channel: str, sink_id: str | No
         raise DeviceError("bad_channel", "Sortie radio inconnue.", 400)
     if fallback is not None and fallback not in FALLBACKS:
         raise DeviceError("bad_fallback", "Repli inconnu.", 400)
-    routes = load_routes(db)
+    routes = await run_in_threadpool(load_routes, db)
     current = routes.get(channel)
     if clear:
         routes.pop(channel, None)
@@ -90,5 +91,5 @@ async def apply_route(service: Any, db: Session, channel: str, sink_id: str | No
         detail = f"{channel} repli {fallback}"
     else:
         raise DeviceError("bad_request", "Indiquez une sortie audio, un repli ou l'effacement de la route.", 400)
-    save_routes(db, routes)
+    await run_in_threadpool(save_routes, db, routes)
     return detail

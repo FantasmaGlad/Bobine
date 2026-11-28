@@ -153,12 +153,11 @@ class DevicesService:
 
     async def reconcile_routes(self) -> None:
         """Résout les routes mémorisées contre les sorties actuelles, publie l'état « route » aux lecteurs de chaque sortie radio, puis laisse le serveur déplacer un flux quand c'est possible et nécessaire."""
-        from app.database import SessionLocal
+        from app.database.offload import run_db
         from app.radio.manager import get_all_radio_managers
 
         try:
-            with SessionLocal() as db:
-                routes = load_routes(db)
+            routes = await run_db(load_routes)
             self._has_routes = bool(routes)
             sinks = await self.current_sinks() if routes else None
             for channel, manager in get_all_radio_managers().items():

@@ -198,7 +198,7 @@ def _stage_backup_archive(source, work_dir: Path) -> tuple[Path, bytes | None]:
 
 async def _restore_database_file(db_tmp: Path, db_path: Path, config_bytes: bytes | None, db: Session, background_tasks: BackgroundTasks) -> None:
     try:
-        log_activity(db, "settings", "Restauration d'une sauvegarde de données")
+        await run_in_threadpool(log_activity, db, "settings", "Restauration d'une sauvegarde de données")
     except Exception as e:
         logger.warning("Restauration non inscrite au journal d'activité : %s", e)
 

@@ -113,13 +113,18 @@ def delete_web_rendition(video_id: int, db: Session = Depends(get_db)):
 @router.put("/{video_id}/thumbnail", response_model=VideoResponse)
 async def upload_video_thumbnail(video_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
     """Miniature manuelle."""
+    video = await run_in_threadpool(_store_manual_thumbnail, db, video_id, file.file)
+    notify_library("thumbnail_changed")
+    return video
+
+
+def _store_manual_thumbnail(db: Session, video_id: int, source):
     video = video_or_404(db, video_id)
     try:
-        new_path = await run_in_threadpool(write_manual_thumbnail, file.file)
+        new_path = write_manual_thumbnail(source)
     except ValueError:
         raise HTTPException(status_code=422, detail="Fichier image invalide")
     replace_thumbnail(db, video, new_path)
-    notify_library("thumbnail_changed")
     return video
 
 
