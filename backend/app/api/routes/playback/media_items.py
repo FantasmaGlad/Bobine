@@ -3,8 +3,9 @@
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
-from app.models import AudioCourse, Background, Setting
+from app.models import AudioCourse, Background
 from app.utils.importer.formats import is_image_background
+from app.database.settings_store import get_setting
 
 
 def _background(db: Session, background_id: int | None) -> tuple[int | None, str | None, bool]:
@@ -17,9 +18,9 @@ def _background(db: Session, background_id: int | None) -> tuple[int | None, str
 
 
 def _default_background_id(db: Session) -> int | None:
-    default_setting = db.query(Setting).filter(Setting.key == "default_coach_background_id").first()
-    if default_setting and default_setting.value and default_setting.value.isdigit():
-        return int(default_setting.value)
+    value = get_setting(db, "default_coach_background_id")
+    if value and value.isdigit():
+        return int(value)
     return None
 
 

@@ -12,11 +12,11 @@ from app.utils.display_state import (
     get_hardware_state,
 )
 
-from .core import _get_db_value
+from app.database.settings_store import get_setting
 
 
 def get_display_mode_setting(db: Session) -> str:
-    value = _get_db_value(db, "display_mode_setting") or DEFAULT_DISPLAY_MODE_SETTING
+    value = get_setting(db, "display_mode_setting") or DEFAULT_DISPLAY_MODE_SETTING
     return value if value in VALID_DISPLAY_MODE_SETTINGS else DEFAULT_DISPLAY_MODE_SETTING
 
 

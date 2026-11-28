@@ -11,9 +11,8 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models import Setting
 from app.api.contract import RADIO_CHANNELS
-from app.database.settings_store import put_setting
+from app.database.settings_store import get_setting, put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -128,11 +127,11 @@ def player_route_state(route: dict[str, Any] | None, resolution: dict[str, Any])
 
 
 def load_routes(db: Session) -> dict[str, dict[str, Any]]:
-    row = db.query(Setting).filter(Setting.key == ROUTES_SETTING).first()
-    if row is None or not row.value:
+    value = get_setting(db, ROUTES_SETTING)
+    if not value:
         return {}
     try:
-        return sanitize_routes(json.loads(row.value))
+        return sanitize_routes(json.loads(value))
     except (TypeError, ValueError):
         logger.warning("Routes audio illisibles : aucune route appliquée")
         return {}

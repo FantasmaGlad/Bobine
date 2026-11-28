@@ -20,8 +20,7 @@ from app.config import (
     settings as runtime_settings,
 )
 from app.database import get_db
-from app.database.settings_store import put_setting
-from app.models import Setting
+from app.database.settings_store import get_setting, put_setting
 from app.utils import media_native, themes, ui_language
 from app.utils.deployment import (
     get_deployment_profile,
@@ -48,7 +47,6 @@ from .core import (
     _WRITABLE_NUMERIC_FIELDS,
     _WRITABLE_STRING_FIELDS,
     SettingsUpdate,
-    _get_db_value,
     _logo_path,
     router,
 )
@@ -59,17 +57,17 @@ logger = logging.getLogger(__name__)
 
 def _int_setting(db: Session, key: str, fallback: int) -> int:
     try:
-        return int(_get_db_value(db, key) or _DEFAULTS[key])
+        return int(get_setting(db, key) or _DEFAULTS[key])
     except ValueError:
         return fallback
 
 
 def _flag(db: Session, key: str) -> str:
-    return "true" if _get_db_value(db, key) == "true" else "false"
+    return "true" if get_setting(db, key) == "true" else "false"
 
 
 def _playback_settings(db: Session) -> dict[str, Any]:
-    default_bg_str = _get_db_value(db, "default_coach_background_id")
+    default_bg_str = get_setting(db, "default_coach_background_id")
     return {
         "wait_time_between_courses": runtime_settings.wait_time_between_courses,
         "volume_default": runtime_settings.volume_default,
@@ -89,10 +87,10 @@ def _profile_settings(db: Session) -> dict[str, Any]:
 
 
 def _appearance_settings(db: Session) -> dict[str, Any]:
-    theme, theme_mode = themes.resolve(_get_db_value(db, "theme"), _get_db_value(db, "theme_mode"))
-    language = _get_db_value(db, "language") or _DEFAULTS["language"]
+    theme, theme_mode = themes.resolve(get_setting(db, "theme"), get_setting(db, "theme_mode"))
+    language = get_setting(db, "language") or _DEFAULTS["language"]
     has_custom = _logo_path().exists()
-    active_logo = _get_db_value(db, "active_logo") or _DEFAULTS["active_logo"]
+    active_logo = get_setting(db, "active_logo") or _DEFAULTS["active_logo"]
     if active_logo == "custom" and not has_custom:
         active_logo = "default"
     return {
@@ -109,7 +107,7 @@ def _appearance_settings(db: Session) -> dict[str, Any]:
 
 
 def _channel_and_display_settings(db: Session) -> dict[str, Any]:
-    channel_choice = resolve_update_channel(_get_db_value(db, "update_channel"))
+    channel_choice = resolve_update_channel(get_setting(db, "update_channel"))
     return {
         "update_channel": channel_choice.effective,
         "update_channel_source": channel_choice.source,
@@ -117,10 +115,10 @@ def _channel_and_display_settings(db: Session) -> dict[str, Any]:
         "wired_display_mode": get_effective_wired_display_mode(db),
         "display_mode_setting": get_display_mode_setting(db),
         "display_external_count": get_hardware_state().external_count,
-        "auto_update_enabled": _get_db_value(db, "auto_update_enabled") or _DEFAULTS["auto_update_enabled"],
-        "auto_update_time": _get_db_value(db, "auto_update_time") or _DEFAULTS["auto_update_time"],
-        "auto_web_rendition": _get_db_value(db, "auto_web_rendition") or _DEFAULTS["auto_web_rendition"],
-        "media_native": "true" if media_native.parse_setting(_get_db_value(db, "media_native")) else "false",
+        "auto_update_enabled": get_setting(db, "auto_update_enabled") or _DEFAULTS["auto_update_enabled"],
+        "auto_update_time": get_setting(db, "auto_update_time") or _DEFAULTS["auto_update_time"],
+        "auto_web_rendition": get_setting(db, "auto_web_rendition") or _DEFAULTS["auto_web_rendition"],
+        "media_native": "true" if media_native.parse_setting(get_setting(db, "media_native")) else "false",
     }
 
 
@@ -241,13 +239,13 @@ def _check_number(key: str, value: float, db: Session, stored: str) -> str:
 
 
 def _resolve_theme(updates: dict[str, Any], db: Session) -> None:
-    mode = updates["theme_mode"] if "theme_mode" in updates else _get_db_value(db, "theme_mode")
+    mode = updates["theme_mode"] if "theme_mode" in updates else get_setting(db, "theme_mode")
     legacy = themes.legacy_target(updates.get("theme"), mode)
-    keeps_mode = updates.get("theme") in themes.THEMES and "theme_mode" not in updates and _get_db_value(db, "theme_mode") in themes.MODES
+    keeps_mode = updates.get("theme") in themes.THEMES and "theme_mode" not in updates and get_setting(db, "theme_mode") in themes.MODES
     if legacy and not keeps_mode:
         updates["theme"], updates["theme_mode"] = legacy
     if "theme_mode" in updates and "theme" not in updates:
-        updates["theme"], _ = themes.resolve(_get_db_value(db, "theme"), _get_db_value(db, "theme_mode"))
+        updates["theme"], _ = themes.resolve(get_setting(db, "theme"), get_setting(db, "theme_mode"))
 
 
 def _stored_value(key: str, value: Any, db: Session) -> str:
@@ -335,9 +333,8 @@ def _activate_custom_logo(db: Session) -> None:
 
 def _remove_custom_logo(db: Session) -> None:
     _logo_path().unlink(missing_ok=True)
-    row = db.query(Setting).filter(Setting.key == "active_logo").first()
-    if row:
-        row.value = "default"
+    if get_setting(db, "active_logo") is not None:
+        put_setting(db, "active_logo", "default")
         db.commit()
 
 

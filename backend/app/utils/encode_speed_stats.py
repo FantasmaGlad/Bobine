@@ -4,8 +4,7 @@ import json
 import logging
 
 from app.database import SessionLocal
-from app.models import Setting
-from app.database.settings_store import put_setting
+from app.database.settings_store import get_setting, put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -41,10 +40,10 @@ def get_estimated_speed(encoder_name: str, bucket: str) -> float:
     """Vitesse moyenne (x temps réel) observée pour ce couple (encodeur, résolution), ou un repère par défaut tant qu'aucun échantillon n'existe."""
     db = SessionLocal()
     try:
-        row = db.query(Setting).filter(Setting.key == _key(encoder_name, bucket)).first()
-        if row:
+        value = get_setting(db, _key(encoder_name, bucket))
+        if value is not None:
             try:
-                speed = float(json.loads(row.value).get("avg_speed"))
+                speed = float(json.loads(value).get("avg_speed"))
                 if speed > 0:
                     return speed
             except (ValueError, TypeError, AttributeError):
@@ -61,11 +60,11 @@ def record_speed_sample(encoder_name: str, bucket: str, speed_factor: float) -> 
     key = _key(encoder_name, bucket)
     db = SessionLocal()
     try:
-        row = db.query(Setting).filter(Setting.key == key).first()
+        value = get_setting(db, key)
         average = speed_factor
-        if row:
+        if value is not None:
             try:
-                prev = float(json.loads(row.value).get("avg_speed", speed_factor))
+                prev = float(json.loads(value).get("avg_speed", speed_factor))
             except (ValueError, TypeError, AttributeError):
                 prev = speed_factor
             average = prev + _EMA_ALPHA * (speed_factor - prev)

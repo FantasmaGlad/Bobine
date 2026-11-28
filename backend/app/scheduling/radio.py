@@ -9,12 +9,11 @@ from app.database.offload import session_off_loop
 from app.models import (
     RadioPlaylist,
     RadioTrack,
-    Setting,
 )
 from app.outputs import output_of_radio
 from app.radio.channels import DEFAULT_RADIO_CHANNEL, normalize_radio_channel
 from app.radio.manager import get_all_radio_managers, get_radio_manager
-from app.database.settings_store import put_setting
+from app.database.settings_store import get_setting, put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -40,11 +39,11 @@ def radio_default_playlist_key(radio_channel: str) -> str:
 
 def get_radio_default_playlist_override(db: Session, radio_channel: str) -> int | None:
     """Identifiant de l'ambiance propre à la sortie, ou None si aucune n'a été choisie."""
-    row = db.query(Setting).filter(Setting.key == radio_default_playlist_key(radio_channel)).first()
-    if row is None or not row.value:
+    value = get_setting(db, radio_default_playlist_key(radio_channel))
+    if not value:
         return None
     try:
-        return int(row.value)
+        return int(value)
     except (TypeError, ValueError):
         return None
 

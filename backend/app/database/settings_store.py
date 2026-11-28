@@ -1,10 +1,15 @@
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import set_committed_value
 from sqlalchemy.orm.util import identity_key
 
 from app.models import Setting
+
+
+def get_setting(db: Session, key: str) -> str | None:
+    """Valeur enregistrée d'une clé de `settings`, ou `None` si elle est absente."""
+    return db.execute(select(Setting.value).where(Setting.key == key)).scalar_one_or_none()
 
 
 def put_setting(db: Session, key: str, value: str | None) -> None:

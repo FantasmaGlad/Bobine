@@ -35,10 +35,10 @@ def configure(value: Any) -> None:
 
 def load_from_database(db) -> None:
     """Lit le réglage dans la table `settings` (session SQLAlchemy ouverte par l'appelant)."""
-    from app.models import Setting
+    from app.database.settings_store import get_setting
 
-    row = db.query(Setting).filter(Setting.key == SETTING_KEY).first()
-    configure(row.value if row else DEFAULT_VALUE)
+    value = get_setting(db, SETTING_KEY)
+    configure(value if value is not None else DEFAULT_VALUE)
 
 
 def env_override() -> bool | None:

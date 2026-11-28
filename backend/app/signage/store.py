@@ -7,9 +7,8 @@ import logging
 
 from sqlalchemy.orm import Session
 
-from app.models import Setting
 from app.signage.playlist import SignageItem, parse_items, serialize
-from app.database.settings_store import put_setting
+from app.database.settings_store import get_setting, put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -19,11 +18,11 @@ def _key(channel: str) -> str:
 
 
 def load(db: Session, channel: str) -> tuple[SignageItem, ...]:
-    row = db.query(Setting).filter(Setting.key == _key(channel)).first()
-    if row is None or not row.value:
+    value = get_setting(db, _key(channel))
+    if not value:
         return ()
     try:
-        return parse_items(json.loads(row.value))
+        return parse_items(json.loads(value))
     except ValueError as exc:
         logger.warning("Boucle de visuels du canal %s illisible, boucle vide appliquée : %s", channel, exc)
         return ()

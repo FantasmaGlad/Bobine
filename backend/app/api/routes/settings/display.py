@@ -6,7 +6,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.contract import DISPLAY_OUTPUTS_BY_CHANNEL, LOCKED_OUTPUTS
-from app.database.settings_store import put_setting
+from app.database.settings_store import get_setting, put_setting
 from app.outputs import WIRED_OUTPUT, get_output
 from app.playback.manager import get_playback_manager
 from app.radio.manager import get_radio_manager
@@ -17,7 +17,7 @@ from app.utils.deployment import (
 )
 from app.utils.ws_manager import manager as ws_manager
 
-from .core import _DISPLAY_OUTPUT_KEYS, _get_db_value
+from .core import _DISPLAY_OUTPUT_KEYS
 from .values import get_settings
 from .wired_mode import get_effective_wired_display_mode
 
@@ -43,7 +43,7 @@ async def broadcast_display_mode(db: Session) -> str:
 
 def get_display_output_value(db: Session, channel: str = WIRED_OUTPUT.id) -> str:
     """Valeur de sortie active pour un canal, réutilisable hors endpoint (verrouillage cinéma dans api/routes/playback/)."""
-    value = _get_db_value(db, _DISPLAY_OUTPUT_KEYS[channel])
+    value = get_setting(db, _DISPLAY_OUTPUT_KEYS[channel])
     if value in DISPLAY_OUTPUTS_BY_CHANNEL[channel]:
         return value
     if get_output(channel).wired:

@@ -80,13 +80,13 @@ def _typed(key: str, value: Any) -> Any:
 
 
 def _stored_int(db: Session, key: str, fallback: int) -> int:
-    from app.models import Setting
+    from app.database.settings_store import get_setting
 
-    row = db.query(Setting).filter(Setting.key == key).first()
-    if row is None or not row.value:
+    value = get_setting(db, key)
+    if not value:
         return fallback
     try:
-        return int(row.value)
+        return int(value)
     except (TypeError, ValueError):
         return fallback
 
@@ -261,10 +261,9 @@ BUILDERS: dict[str, Callable[[Session], dict[str, Any]]] = {
 
 
 def instance_uid(db: Session) -> str | None:
-    from app.models import Setting
+    from app.database.settings_store import get_setting
 
-    row = db.query(Setting).filter(Setting.key == "instance_uid").first()
-    return row.value if row else None
+    return get_setting(db, "instance_uid")
 
 
 def build_manifest(db: Session, documents: dict[str, dict[str, Any]]) -> dict[str, Any]:
