@@ -20,7 +20,7 @@ from app.config import (
     settings as runtime_settings,
 )
 from app.database import get_db
-from app.database.settings_store import get_setting, put_setting
+from app.database.settings_store import get_setting, put_setting, settings_batch
 from app.utils import media_native, themes, ui_language
 from app.utils.deployment import (
     get_deployment_profile,
@@ -143,6 +143,11 @@ _PATH_SETTINGS = (
 
 @router.get("")
 def get_settings(db: Session = Depends(get_db)) -> dict[str, Any]:
+    with settings_batch(db):
+        return _settings_payload(db)
+
+
+def _settings_payload(db: Session) -> dict[str, Any]:
     return {
         **_playback_settings(db),
         **_profile_settings(db),
@@ -166,14 +171,15 @@ async def update_settings(payload: SettingsUpdate, db: Session = Depends(get_db)
     updates = settings_updates(payload)
     if not updates:
         raise HTTPException(status_code=422, detail="Aucun paramètre fourni")
-    await run_in_threadpool(_store_settings, updates, db)
+    result = await run_in_threadpool(_store_settings, updates, db)
     logger.info("Paramètres mis à jour : %s", ", ".join(sorted(updates)))
-    return await after_settings_change(updates, db)
+    return await publish_settings_change(updates, result)
 
 
-def _store_settings(updates: dict[str, Any], db: Session) -> None:
+def _store_settings(updates: dict[str, Any], db: Session) -> dict[str, Any]:
     stage_settings(updates, db)
     db.commit()
+    return _effective_settings(updates, db)
 
 
 def settings_updates(payload: SettingsUpdate) -> dict[str, Any]:
@@ -262,9 +268,10 @@ def _stored_value(key: str, value: Any, db: Session) -> str:
 
 def stage_settings(updates: dict[str, Any], db: Session) -> None:
     """Valide puis écrit les réglages dans la session SANS valider la transaction (l'appelant le fait), pour que la route et l'application des fichiers de configuration partagent les mêmes règles."""
-    _resolve_theme(updates, db)
-    for key, value in updates.items():
-        put_setting(db, key, _stored_value(key, value, db))
+    with settings_batch(db):
+        _resolve_theme(updates, db)
+        for key, value in updates.items():
+            put_setting(db, key, _stored_value(key, value, db))
 
 
 _BROADCAST_KEYS = frozenset({
@@ -277,13 +284,20 @@ _BROADCAST_FIELDS = (
 )
 
 
-async def after_settings_change(updates: dict[str, Any], db: Session) -> dict[str, Any]:
-    """Effets à chaud de réglages déjà enregistrés ; renvoie les réglages effectifs."""
+def _effective_settings(updates: dict[str, Any], db: Session) -> dict[str, Any]:
     for key, value in updates.items():
         if key in _WRITABLE_NUMERIC_FIELDS and hasattr(runtime_settings, key) and value is not None:
             setattr(runtime_settings, key, int(value))
-    result = await run_in_threadpool(get_settings, db)
+    return get_settings(db)
 
+
+async def after_settings_change(updates: dict[str, Any], db: Session) -> dict[str, Any]:
+    """Effets à chaud de réglages déjà enregistrés ; renvoie les réglages effectifs."""
+    return await publish_settings_change(updates, await run_in_threadpool(_effective_settings, updates, db))
+
+
+async def publish_settings_change(updates: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
+    """Applique et diffuse les effets à chaud de réglages relus (`result`), puis les renvoie."""
     if "media_native" in updates:
         media_native.configure(result["media_native"])
 

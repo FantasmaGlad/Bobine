@@ -1,3 +1,7 @@
+import os
+
+os.environ["BOBINE_DATABASE_URL"] = "sqlite:///data/test_database.db"
+
 import sqlite3
 
 import pytest
@@ -58,3 +62,60 @@ def test_l_objet_deja_charge_suit_l_ecriture_et_l_effacement(database):
         assert db.get(Setting, "theme") is None
         put_setting(db, "absent", None)
         db.commit()
+
+
+def _settings_reads(engine) -> list[str]:
+    reads = []
+
+    def record(conn, cursor, statement, parameters, context, executemany):
+        if "FROM settings" in statement:
+            reads.append(statement)
+
+    event.listen(engine, "before_cursor_execute", record)
+    return reads
+
+
+def _write_elsewhere(path: str, key: str, value: str) -> None:
+    other = sqlite3.connect(path)
+    other.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (key, value))
+    other.commit()
+    other.close()
+
+
+def test_un_lot_lit_la_table_une_fois(database):
+    from app.database.settings_store import get_setting, settings_batch
+
+    engine, path = database
+    reads = _settings_reads(engine)
+    with sessionmaker(bind=engine)() as db:
+        with settings_batch(db):
+            assert (get_setting(db, "theme"), get_setting(db, "language"), get_setting(db, "absent")) == (None, None, None)
+            with settings_batch(db):
+                get_setting(db, "theme")
+        assert len(reads) == 1
+
+
+def test_hors_lot_une_session_ouverte_voit_l_ecriture_d_une_autre(database):
+    from app.database.settings_store import get_setting, settings_batch
+
+    engine, path = database
+    with sessionmaker(bind=engine)() as db:
+        with settings_batch(db):
+            assert get_setting(db, "theme") is None
+        _write_elsewhere(path, "theme", "ocean")
+        assert get_setting(db, "theme") == "ocean"
+
+
+def test_une_validation_dans_le_lot_oublie_l_instantane(database):
+    from app.database.settings_store import get_setting, put_setting, settings_batch
+
+    engine, path = database
+    with sessionmaker(bind=engine)() as db:
+        with settings_batch(db):
+            put_setting(db, "theme", "forest")
+            assert get_setting(db, "theme") == "forest"
+            db.commit()
+            _write_elsewhere(path, "theme", "ocean")
+            assert get_setting(db, "theme") == "ocean"
+            put_setting(db, "theme", None)
+            assert get_setting(db, "theme") is None
