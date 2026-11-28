@@ -8,11 +8,9 @@ from sqlalchemy.orm import Session
 from app.utils import ui_language
 from app import config_files
 from app import config_builders
-from app.models import (
-    Setting,
-)
 from app.config_apply.context import _Context
 from app.config_apply.resolve import _background
+from app.database.settings_store import put_setting
 
 
 _RETIRED_MACHINE_KEYS = ("update_tor", "update_tor_proxy")
@@ -61,7 +59,7 @@ def _apply_settings(ctx: _Context, file: str, document: dict) -> None:
             from app.config import settings as runtime_settings
 
             if value != config_builders._stored_int(ctx.db, setting_key, getattr(runtime_settings, setting_key)):
-                _write_setting(ctx.db, setting_key, str(value))
+                put_setting(ctx.db, setting_key, str(value))
                 ctx.restart_required.append(f"radio.{key}")
 
 
@@ -82,17 +80,6 @@ def _stage(ctx, file, values, model, to_updates, stage, after) -> None:
         await after(updates, db)
 
     ctx.effects.append(effect)
-
-
-def _write_setting(db: Session, key: str, value: str | None) -> None:
-    row = db.query(Setting).filter(Setting.key == key).first()
-    if value is None:
-        if row is not None:
-            db.delete(row)
-    elif row is None:
-        db.add(Setting(key=key, value=value))
-    else:
-        row.value = value
 
 
 def _apply_machine(ctx: _Context, file: str, document: dict) -> None:
@@ -118,7 +105,7 @@ def _apply_machine(ctx: _Context, file: str, document: dict) -> None:
     _stage(ctx, file, values, SettingsUpdate, settings_updates, stage_settings, after_settings_change)
     if "audio_routes" in body:
         routes = sanitize_routes(body["audio_routes"])
-        _write_setting(ctx.db, ROUTES_SETTING, json.dumps(routes, ensure_ascii=False) if routes else None)
+        put_setting(ctx.db, ROUTES_SETTING, json.dumps(routes, ensure_ascii=False) if routes else None)
 
         async def reconcile(db: Session) -> None:
             from app.devices.service import service as devices_service
@@ -134,10 +121,10 @@ def _apply_machine(ctx: _Context, file: str, document: dict) -> None:
         ):
             ctx.fail(file, "« audio_outputs » invalide (200 sorties au plus, alias de 60 caractères au plus)")
         else:
-            _write_setting(ctx.db, "devices_audio_meta", json.dumps(meta, ensure_ascii=False))
+            put_setting(ctx.db, "devices_audio_meta", json.dumps(meta, ensure_ascii=False))
     if "storage" in body:
         try:
-            _write_setting(ctx.db, "storage_defaults", json.dumps(longevity.normalize_settings(body["storage"])))
+            put_setting(ctx.db, "storage_defaults", json.dumps(longevity.normalize_settings(body["storage"])))
         except (TypeError, ValueError) as exc:
             ctx.fail(file, f"« storage » invalide : {exc}")
 
@@ -175,7 +162,7 @@ def _apply_display_outputs(ctx: _Context, file: str, document: dict) -> None:
             ctx.fail(file, f"réglages de son invalides pour le canal {channel!r} (objet attendu)")
             continue
         sound = sanitize_sound(raw)
-        _write_setting(ctx.db, video_sound_setting_key(channel), json.dumps(sound))
+        put_setting(ctx.db, video_sound_setting_key(channel), json.dumps(sound))
 
         async def set_video_sound(db: Session, channel=channel, sound=sound) -> None:
             await get_playback_manager(channel).set_sound(sound)

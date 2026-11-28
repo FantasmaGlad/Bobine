@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Setting
 from app.signage.playlist import SignageItem, parse_items, serialize
+from app.database.settings_store import put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -30,9 +31,5 @@ def load(db: Session, channel: str) -> tuple[SignageItem, ...]:
 
 def save(db: Session, channel: str, items: tuple[SignageItem, ...]) -> None:
     value = json.dumps(serialize(items))
-    row = db.query(Setting).filter(Setting.key == _key(channel)).first()
-    if row is None:
-        db.add(Setting(key=_key(channel), value=value))
-    else:
-        row.value = value
+    put_setting(db, _key(channel), value)
     db.commit()

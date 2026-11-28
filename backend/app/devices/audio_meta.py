@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.models import Setting
 
 from .base import DeviceError
+from app.database.settings_store import put_setting
 
 AUDIO_META_KEY = "devices_audio_meta"
 _AUDIO_META_MAX = 200
@@ -22,14 +23,7 @@ def _read(db: Session) -> str | None:
 
 
 def _write(db: Session, value: str | None) -> None:
-    row = db.query(Setting).filter(Setting.key == AUDIO_META_KEY).first()
-    if value is None:
-        if row is not None:
-            db.delete(row)
-    elif row is None:
-        db.add(Setting(key=AUDIO_META_KEY, value=value))
-    else:
-        row.value = value
+    put_setting(db, AUDIO_META_KEY, value)
     db.commit()
 
 

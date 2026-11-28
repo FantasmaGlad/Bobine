@@ -5,7 +5,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.api.contract import DISPLAY_OUTPUTS_BY_CHANNEL, LOCKED_OUTPUTS
-from app.models import Setting
+from app.database.settings_store import put_setting
 from app.outputs import WIRED_OUTPUT, get_output
 from app.playback.manager import get_playback_manager
 from app.radio.manager import get_radio_manager
@@ -55,11 +55,7 @@ async def apply_display_output(db: Session, channel: str, output: str, *, activa
     """Applique une bascule de mode DÉJÀ validée : persistance, arrêt de ce qui jouait sur la sortie, reprise ou pause de sa radio, diffusion aux clients."""
     previous_output = get_display_output_value(db, channel)
     key = _DISPLAY_OUTPUT_KEYS[channel]
-    row = db.query(Setting).filter(Setting.key == key).first()
-    if row:
-        row.value = output
-    else:
-        db.add(Setting(key=key, value=output))
+    put_setting(db, key, output)
     db.commit()
     from app import config_mirror
 

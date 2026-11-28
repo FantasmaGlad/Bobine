@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.contract import CHANNELS, DEFAULT_CHANNEL
 from app.models import Setting
 from app.radio.sound import default_sound, sanitize_sound
+from app.database.settings_store import put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -33,11 +34,7 @@ def load_video_sound(db: Session, channel: str) -> dict[str, Any]:
 def save_video_sound(db: Session, channel: str, sound: dict[str, Any]) -> None:
     key = video_sound_setting_key(channel)
     payload = json.dumps(sanitize_sound(sound))
-    row = db.query(Setting).filter(Setting.key == key).first()
-    if row is not None:
-        row.value = payload
-    else:
-        db.add(Setting(key=key, value=payload))
+    put_setting(db, key, payload)
     db.commit()
 
 
