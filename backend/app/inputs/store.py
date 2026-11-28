@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.inputs.overrides import Overrides, parse_overrides
 from app.models import Setting
+from app.database.settings_store import put_setting
 
 KEY = "remote_bindings"
 logger = logging.getLogger(__name__)
@@ -27,9 +28,5 @@ def load(db: Session) -> Overrides:
 
 def save(db: Session, overrides: Overrides) -> None:
     value = json.dumps({source: list(actions) for source, actions in overrides.items()}, ensure_ascii=False)
-    row = db.query(Setting).filter(Setting.key == KEY).first()
-    if row is None:
-        db.add(Setting(key=KEY, value=value))
-    else:
-        row.value = value
+    put_setting(db, KEY, value)
     db.commit()

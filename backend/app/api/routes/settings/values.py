@@ -20,6 +20,7 @@ from app.config import (
     settings as runtime_settings,
 )
 from app.database import get_db
+from app.database.settings_store import put_setting
 from app.models import Setting
 from app.utils import media_native, themes, ui_language
 from app.utils.deployment import (
@@ -261,12 +262,7 @@ def stage_settings(updates: dict[str, Any], db: Session) -> None:
     """Valide puis écrit les réglages dans la session SANS valider la transaction (l'appelant le fait), pour que la route et l'application des fichiers de configuration partagent les mêmes règles."""
     _resolve_theme(updates, db)
     for key, value in updates.items():
-        stored = _stored_value(key, value, db)
-        row = db.query(Setting).filter(Setting.key == key).first()
-        if row:
-            row.value = stored
-        else:
-            db.add(Setting(key=key, value=stored))
+        put_setting(db, key, _stored_value(key, value, db))
 
 
 _BROADCAST_KEYS = frozenset({
@@ -340,11 +336,7 @@ async def upload_logo(file: UploadFile = File(...), db: Session = Depends(get_db
         logger.warning(f"Upload de logo rejeté : {e}")
         raise HTTPException(status_code=422, detail="Image illisible")
 
-    row = db.query(Setting).filter(Setting.key == "active_logo").first()
-    if row:
-        row.value = "custom"
-    else:
-        db.add(Setting(key="active_logo", value="custom"))
+    put_setting(db, "active_logo", "custom")
     db.commit()
 
     logger.info("Logo personnalisé mis à jour et activé")

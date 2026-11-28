@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Setting
 from app.api.contract import RADIO_CHANNELS
+from app.database.settings_store import put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -138,18 +139,8 @@ def load_routes(db: Session) -> dict[str, dict[str, Any]]:
 
 
 def save_routes(db: Session, routes: dict[str, dict[str, Any]]) -> None:
-    row = db.query(Setting).filter(Setting.key == ROUTES_SETTING).first()
     clean = sanitize_routes(routes)
-    if not clean:
-        if row is not None:
-            db.delete(row)
-            db.commit()
-        return
-    payload = json.dumps(clean, ensure_ascii=False)
-    if row is None:
-        db.add(Setting(key=ROUTES_SETTING, value=payload))
-    else:
-        row.value = payload
+    put_setting(db, ROUTES_SETTING, json.dumps(clean, ensure_ascii=False) if clean else None)
     db.commit()
 
 

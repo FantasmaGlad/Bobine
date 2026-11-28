@@ -5,6 +5,7 @@ import logging
 
 from app.database import SessionLocal
 from app.models import Setting
+from app.database.settings_store import put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -61,15 +62,14 @@ def record_speed_sample(encoder_name: str, bucket: str, speed_factor: float) -> 
     db = SessionLocal()
     try:
         row = db.query(Setting).filter(Setting.key == key).first()
+        average = speed_factor
         if row:
             try:
                 prev = float(json.loads(row.value).get("avg_speed", speed_factor))
             except (ValueError, TypeError, AttributeError):
                 prev = speed_factor
-            new_avg = prev + _EMA_ALPHA * (speed_factor - prev)
-            row.value = json.dumps({"avg_speed": round(new_avg, 3)})
-        else:
-            db.add(Setting(key=key, value=json.dumps({"avg_speed": round(speed_factor, 3)})))
+            average = prev + _EMA_ALPHA * (speed_factor - prev)
+        put_setting(db, key, json.dumps({"avg_speed": round(average, 3)}))
         db.commit()
     except Exception as e:
         logger.warning(f"Impossible d'enregistrer l'échantillon de vitesse d'encodage ({key}): {e}")

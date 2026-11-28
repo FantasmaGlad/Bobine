@@ -7,7 +7,7 @@ from app.models import (
     RadioAnnouncement, RadioAnnouncementRule, RadioAnnouncementRuleType, RadioPlaylist, RadioPlaylistItem, RadioTag,
 )
 from app.config_apply.apply_playlists import _prune, _replace_playlist
-from app.config_apply.apply_settings import _write_setting
+from app.database.settings_store import put_setting
 from app.config_apply.context import _Context, _by_uid, _claim_uid, _pick
 from app.config_apply.resolve import _radio_track, _unique_by_name
 from app.config_apply.values import _TIME_RE, _flag, _list, _names
@@ -33,7 +33,7 @@ def _apply_radio_outputs(ctx: _Context, file: str, document: dict) -> None:
                 ctx.fail(file, f"réglages de son invalides pour la sortie {channel!r} (objet attendu)")
             else:
                 sound = sanitize_sound(entry["sound"])
-                _write_setting(ctx.db, sound_setting_key(channel), json.dumps(sound))
+                put_setting(ctx.db, sound_setting_key(channel), json.dumps(sound))
 
                 async def set_sound(db: Session, channel=channel, sound=sound) -> None:
                     await get_radio_manager(channel).set_sound(sound)
@@ -44,7 +44,7 @@ def _apply_radio_outputs(ctx: _Context, file: str, document: dict) -> None:
                 ctx.fail(file, f"réglages de mixage invalides pour la sortie {channel!r} (objet attendu)")
             else:
                 mix = sanitize_mix(entry["mix"])
-                _write_setting(ctx.db, mix_setting_key(channel), json.dumps(mix))
+                put_setting(ctx.db, mix_setting_key(channel), json.dumps(mix))
 
                 async def set_mix(db: Session, channel=channel, mix=mix) -> None:
                     await get_radio_manager(channel).set_mix(mix)
@@ -55,7 +55,7 @@ def _apply_radio_outputs(ctx: _Context, file: str, document: dict) -> None:
             playlist = _unique_by_name(ctx, file, RadioPlaylist, name) if name else None
             if name and playlist is None:
                 ctx.fail(file, f"playlist radio introuvable : {name}")
-            _write_setting(ctx.db, radio_default_playlist_key(channel), str(playlist.id) if playlist else None)
+            put_setting(ctx.db, radio_default_playlist_key(channel), str(playlist.id) if playlist else None)
 
 
 def _apply_radio_playlists(ctx: _Context, file: str, document: dict) -> None:

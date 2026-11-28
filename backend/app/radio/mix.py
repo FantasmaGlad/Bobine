@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Setting
 from app.radio.sound import default_sound, sanitize_sound
+from app.database.settings_store import put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -91,11 +92,7 @@ def load_mix(db: Session, radio_channel: str) -> dict[str, Any]:
 def save_mix(db: Session, radio_channel: str, mix: dict[str, Any]) -> None:
     key = mix_setting_key(radio_channel)
     payload = json.dumps(sanitize_mix(mix))
-    row = db.query(Setting).filter(Setting.key == key).first()
-    if row is not None:
-        row.value = payload
-    else:
-        db.add(Setting(key=key, value=payload))
+    put_setting(db, key, payload)
     db.commit()
 
 

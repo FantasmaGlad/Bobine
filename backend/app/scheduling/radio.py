@@ -13,6 +13,7 @@ from app.models import (
 from app.outputs import output_of_radio
 from app.radio.channels import DEFAULT_RADIO_CHANNEL, normalize_radio_channel
 from app.radio.manager import get_all_radio_managers, get_radio_manager
+from app.database.settings_store import put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -49,15 +50,7 @@ def get_radio_default_playlist_override(db: Session, radio_channel: str) -> int 
 
 def set_radio_default_playlist_override(db: Session, radio_channel: str, playlist_id: int | None) -> None:
     """Enregistre (ou efface, avec None) l'ambiance propre à une sortie."""
-    key = radio_default_playlist_key(radio_channel)
-    row = db.query(Setting).filter(Setting.key == key).first()
-    if playlist_id is None:
-        if row is not None:
-            db.delete(row)
-    elif row is not None:
-        row.value = str(playlist_id)
-    else:
-        db.add(Setting(key=key, value=str(playlist_id)))
+    put_setting(db, radio_default_playlist_key(radio_channel), None if playlist_id is None else str(playlist_id))
     db.commit()
 
 

@@ -25,6 +25,7 @@ from app.scheduling.targets import drop_schedules_targeting, remove_jobs
 from app.storage import longevity
 from app.storage.availability import placeholder_path
 from app.storage.types import Volume
+from app.database.settings_store import put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -43,15 +44,9 @@ def global_defaults(db: Session) -> dict[str, Any]:
 
 
 def save_global_defaults(db: Session, values: dict[str, Any]) -> dict[str, Any]:
-    from app.models import Setting
 
     merged = longevity.normalize_settings(values, base=global_defaults(db))
-    row = db.query(Setting).filter(Setting.key == "storage_defaults").first()
-    payload = json.dumps(merged)
-    if row is None:
-        db.add(Setting(key="storage_defaults", value=payload))
-    else:
-        row.value = payload
+    put_setting(db, "storage_defaults", json.dumps(merged))
     db.commit()
     return merged
 
