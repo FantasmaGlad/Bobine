@@ -14,8 +14,8 @@ from app.api.contract import CHANNELS
 from app.config import (
     settings as runtime_settings,
 )
-from app.models import Setting
 from app.utils import media_native, themes, ui_language
+from app.database.settings_store import get_setting
 
 
 def _get_sqlite_db_path() -> Path | None:
@@ -83,14 +83,9 @@ class SettingsUpdate(BaseModel):
     simplified_ui: str | None = None
 
 
-def _get_db_value(db: Session, key: str) -> str | None:
-    row = db.query(Setting).filter(Setting.key == key).first()
-    return row.value if row else None
-
-
 def stored_language(db: Session) -> str:
     """Langue enregistrée (valeur par défaut `fr`) ; l'export servi est celui de cette langue au démarrage."""
-    value = _get_db_value(db, "language")
+    value = get_setting(db, "language")
     return value if value in ui_language.LANGUAGES else ui_language.DEFAULT_LANGUAGE
 
 

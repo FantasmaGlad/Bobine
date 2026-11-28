@@ -10,9 +10,10 @@ from sqlalchemy.orm import Session
 from app.api.responses import binary
 from app.api.stream_response import range_stream_response
 from app.database import SessionLocal, get_db
-from app.models import Setting, Video
+from app.models import Video
 from app.utils.web_profile import choose_rendition, client_can_decode, parse_accept
 from app.utils.web_rendition import request_web_rendition
+from app.database.settings_store import get_setting
 
 logger = logging.getLogger(__name__)
 
@@ -61,5 +62,4 @@ def reset_stale_web_rendition_status() -> None:
 
 
 def _auto_web_rendition_enabled(db: Session) -> bool:
-    row = db.query(Setting).filter(Setting.key == "auto_web_rendition").first()
-    return bool(row and row.value == "true")
+    return get_setting(db, "auto_web_rendition") == "true"

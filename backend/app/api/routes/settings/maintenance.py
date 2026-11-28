@@ -23,7 +23,6 @@ from app.database import get_db
 from app import host
 from app.hardware.disk import get_storage_model
 from app.hardware.telemetry import get_system_telemetry_payload, purge_expired_logs_and_metrics
-from app.models import Setting
 from app.utils.activity_log import log_activity
 from app.utils.android_runtime import is_android
 from app.utils.deployment import get_profile_handler
@@ -31,6 +30,7 @@ from app.utils.ws_manager import manager as ws_manager
 
 from .core import router
 from app.api.responses import OpenedPath
+from app.database.settings_store import get_setting
 
 logger = logging.getLogger(__name__)
 
@@ -99,8 +99,8 @@ def get_system_usage() -> dict[str, Any]:
 def purge_logs_manual(retention_days: int | None = None, db: Session = Depends(get_db)) -> dict[str, Any]:
     """Purge manuelle des journaux d'activité et historiques de métriques."""
     if retention_days is None:
-        row = db.query(Setting).filter(Setting.key == "logs_retention_days").first()
-        retention_days = int(row.value) if row and row.value and row.value.isdigit() else 7
+        value = get_setting(db, "logs_retention_days")
+        retention_days = int(value) if value and value.isdigit() else 7
     if retention_days < 1:
         retention_days = 1
     purged = purge_expired_logs_and_metrics(db, retention_days)

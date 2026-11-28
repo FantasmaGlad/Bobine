@@ -25,7 +25,7 @@ from app.scheduling.targets import drop_schedules_targeting, remove_jobs
 from app.storage import longevity
 from app.storage.availability import placeholder_path
 from app.storage.types import Volume
-from app.database.settings_store import put_setting
+from app.database.settings_store import get_setting, put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -33,11 +33,9 @@ _MEDIA_MODELS = ((Video, "video"), (AudioTrack, "audio"), (RadioTrack, "radio"))
 
 
 def global_defaults(db: Session) -> dict[str, Any]:
-    from app.models import Setting
-
-    row = db.query(Setting).filter(Setting.key == "storage_defaults").first()
+    value = get_setting(db, "storage_defaults")
     try:
-        raw = json.loads(row.value) if row else {}
+        raw = json.loads(value) if value is not None else {}
     except ValueError:
         raw = {}
     return longevity.normalize_settings(raw if isinstance(raw, dict) else {})

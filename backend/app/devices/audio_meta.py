@@ -7,10 +7,9 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models import Setting
 
 from .base import DeviceError
-from app.database.settings_store import put_setting
+from app.database.settings_store import get_setting, put_setting
 
 AUDIO_META_KEY = "devices_audio_meta"
 _AUDIO_META_MAX = 200
@@ -18,8 +17,7 @@ _ALIAS_MAX = 60
 
 
 def _read(db: Session) -> str | None:
-    row = db.query(Setting).filter(Setting.key == AUDIO_META_KEY).first()
-    return row.value if row else None
+    return get_setting(db, AUDIO_META_KEY)
 
 
 def _write(db: Session, value: str | None) -> None:

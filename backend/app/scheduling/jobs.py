@@ -15,11 +15,11 @@ from app.models import (
     Schedule,
     ScheduleTargetType,
     ScheduleType,
-    Setting,
 )
 
 from .launch import MISFIRE_GRACE_SECONDS, fire_schedule, fire_schedule_end
 from .occurrences import LOCAL_TZ, _build_cron_trigger, ensure_utc
+from app.database.settings_store import get_setting
 
 logger = logging.getLogger(__name__)
 
@@ -180,8 +180,8 @@ def remove_auto_update_job() -> None:
 def _periodic_purge_logs() -> None:
     db = SessionLocal()
     try:
-        row = db.query(Setting).filter(Setting.key == "logs_retention_days").first()
-        retention = int(row.value) if row and row.value and row.value.isdigit() else 7
+        value = get_setting(db, "logs_retention_days")
+        retention = int(value) if value and value.isdigit() else 7
         purged = purge_expired_logs_and_metrics(db, retention)
         logger.info(f"Purge automatique effectuée : {purged}")
     except Exception as e:
@@ -217,11 +217,10 @@ def start_scheduler() -> None:
         logger.info(f"Scheduler démarré, {len(active_schedules)} programmation(s) active(s) rechargée(s)")
         record_hardware_snapshot(db)
 
-        auto_update_row = db.query(Setting).filter(Setting.key == "auto_update_enabled").first()
-        auto_update_time_row = db.query(Setting).filter(Setting.key == "auto_update_time").first()
+        auto_update_time = get_setting(db, "auto_update_time")
         sync_auto_update_job(
-            enabled=bool(auto_update_row and auto_update_row.value == "true"),
-            time_str=(auto_update_time_row.value if auto_update_time_row else "03:00"),
+            enabled=get_setting(db, "auto_update_enabled") == "true",
+            time_str=auto_update_time if auto_update_time is not None else "03:00",
         )
     finally:
         db.close()

@@ -6,9 +6,8 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models import Setting
 from app.radio.sound import default_sound, sanitize_sound
-from app.database.settings_store import put_setting
+from app.database.settings_store import get_setting, put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -79,11 +78,11 @@ def mix_setting_key(radio_channel: str) -> str:
 
 def load_mix(db: Session, radio_channel: str) -> dict[str, Any]:
     """Réglages persistés d'une sortie, ou réglages neutres (jamais d'exception : un JSON corrompu ne bloque pas le démarrage)."""
-    row = db.query(Setting).filter(Setting.key == mix_setting_key(radio_channel)).first()
-    if row is None or not row.value:
+    value = get_setting(db, mix_setting_key(radio_channel))
+    if not value:
         return default_mix()
     try:
-        return sanitize_mix(json.loads(row.value))
+        return sanitize_mix(json.loads(value))
     except (TypeError, ValueError):
         logger.warning("Réglage de mixage illisible pour %s, réglages neutres utilisés", radio_channel)
         return default_mix()

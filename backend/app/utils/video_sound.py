@@ -9,9 +9,8 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.contract import CHANNELS, DEFAULT_CHANNEL
-from app.models import Setting
 from app.radio.sound import default_sound, sanitize_sound
-from app.database.settings_store import put_setting
+from app.database.settings_store import get_setting, put_setting
 
 logger = logging.getLogger(__name__)
 
@@ -22,11 +21,11 @@ def video_sound_setting_key(channel: str) -> str:
 
 def load_video_sound(db: Session, channel: str) -> dict[str, Any]:
     """Réglages persistés d'un canal, ou réglages neutres si absents ou illisibles (jamais d'exception)."""
-    row = db.query(Setting).filter(Setting.key == video_sound_setting_key(channel)).first()
-    if row is None or not row.value:
+    value = get_setting(db, video_sound_setting_key(channel))
+    if not value:
         return default_sound()
     try:
-        return sanitize_sound(json.loads(row.value))
+        return sanitize_sound(json.loads(value))
     except (TypeError, ValueError):
         logger.warning("Réglage de son illisible pour le canal %s, réglages neutres utilisés", channel)
         return default_sound()

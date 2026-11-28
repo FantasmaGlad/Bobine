@@ -4,7 +4,6 @@ import subprocess
 from pathlib import Path
 from typing import Any
 from sqlalchemy.orm import Session
-from app.models import Setting
 from app.utils.deployment import (
     get_profile_handler,
     resolve_update_channel,
@@ -16,11 +15,11 @@ from app.utils.version import (
     get_app_version,
 )
 from app.updates.versions import STABLE_TAG_RE, parse_version
+from app.database.settings_store import get_setting
 
 
 def get_update_channel(db: Session) -> str:
-    row = db.query(Setting).filter(Setting.key == "update_channel").first()
-    return resolve_update_channel(row.value if row else None).effective
+    return resolve_update_channel(get_setting(db, "update_channel")).effective
 
 
 def git_lines(args: list[str], repo_dir: Path) -> list[str]:
