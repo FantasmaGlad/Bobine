@@ -18,6 +18,7 @@
 <p align="center">
   <a href="https://github.com/FantasmaGlad/Bobine/actions/workflows/ci.yml"><img src="https://github.com/FantasmaGlad/Bobine/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/FantasmaGlad/Bobine/releases/latest"><img src="https://img.shields.io/github/v/release/FantasmaGlad/Bobine?label=Stable&color=brightgreen" alt="Latest Stable release"></a>
+  <a href="https://github.com/FantasmaGlad/Bobine/releases"><img src="https://img.shields.io/github/downloads/FantasmaGlad/Bobine/total?label=Downloads" alt="Downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue.svg" alt="License: AGPL-3.0"></a>
   <img src="https://img.shields.io/badge/Architecture-100%25%20Offline-success" alt="100% Offline">
   <img src="https://img.shields.io/badge/Privacy-Zero%20Telemetry-purple" alt="Zero Telemetry">
