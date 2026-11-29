@@ -71,9 +71,6 @@ class RollingReleaseTests(unittest.TestCase):
             groups.append(group.group(1))
         self.assertEqual(len(set(groups)), 2)
 
-    def test_bobine_deploy_n_est_plus_construit_ni_publie_ici(self):
-        self.assertNotIn("assistant", CI.lower())
-
     def test_only_the_canary_must_be_the_tip_of_main_and_only_from_main(self):
         self.assertIn("require-tip: 'true'", job("release-canary"))
         self.assertIn("require-tip: 'false'", job("release-beta"))

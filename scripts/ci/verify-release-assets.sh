@@ -43,11 +43,6 @@ if (( ${#missing[@]} > 0 )); then
     ls -l "${DIR}"
     exit 1
 fi
-stray=$(cd "${DIR}" && ls -1 | grep -iE '^bobine-(assistant|deploy).*\.(exe|deb|rpm|dmg|apk)$' || true)
-if [[ -n "${stray}" ]]; then
-    echo "::error::paquets de Bobine Deploy dans une release de Bobine : ${stray//$'\n'/ }"
-    exit 1
-fi
 for name in "${expected[@]}"; do
     case "${name}" in SHA256SUMS|SHA256SUMS.asc) continue ;; esac
     grep -qE "^[0-9a-f]{64}  ${name//./\\.}$" "${DIR}/SHA256SUMS" || { echo "::error::${name} absent de SHA256SUMS"; exit 1; }

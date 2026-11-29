@@ -3,8 +3,6 @@ set -euo pipefail
 export LC_ALL=C
 family="${1:?deb, rpm ou arch}"; channel="${2:?canal (stable, beta, canary...)}"
 packages=$(realpath "${3:?paquets signés}"); destination=$(realpath "${4:?copie du dépôt Pages}")
-deploy=""
-[ -n "${5:-}" ] && deploy=$(realpath "$5")
 case "$family" in deb|rpm|arch) ;; *) exit 2 ;; esac
 . "$(dirname "$0")/container-images.sh"
 python3 "$(dirname "$0")/../../packaging/common/channel.py" is-channel "$channel" || exit 2
@@ -68,17 +66,11 @@ EOF
         reprepro -b "$debian_dir" includedeb stable "$deb_amd64"
         reprepro -b "$debian_dir" includedeb stable "$deb_arm64"
     fi
-    reprepro -b "$debian_dir" remove "$channel" bobine-assistant || true
-    if [ -n "$deploy" ]; then
-        mapfile -d '' deploy_debs < <(find "$deploy" -maxdepth 1 -type f -name "bobine-deploy_*.deb" -print0)
-        if [ "${#deploy_debs[@]}" -gt 0 ]; then
-            [ "${#deploy_debs[@]}" = 2 ] || { echo "Deux paquets deb de Bobine Deploy (amd64 et arm64) attendus." >&2; exit 1; }
-            reprepro -b "$debian_dir" remove "$channel" bobine-deploy || true
-            for deb in "${deploy_debs[@]}"; do
-                reprepro -b "$debian_dir" includedeb "$channel" "$deb"
-            done
-        fi
-    fi
+    suites=$(sed -n 's/^Codename: //p' "$debian_dir/conf/distributions")
+    for suite in $suites; do
+        reprepro -b "$debian_dir" list "$suite" | awk '$2 != "bobine" {print $2}' | sort -u \
+            | xargs -r reprepro -b "$debian_dir" remove "$suite"
+    done
     cat "$debian_dir"/dists/*/main/binary-*/Packages | sed -n 's/^Filename: //p' | sort -u > "$debian_dir/.referenced.txt"
     if [ -s "$debian_dir/.referenced.txt" ]; then
         (
@@ -89,9 +81,17 @@ EOF
         )
     fi
     rm -f "$debian_dir/.referenced.txt" "$debian_dir/.pool-files.txt"
-    gpg --batch --verify "$debian_dir/dists/$channel/InRelease"
+    for suite in $suites; do
+        [ ! -f "$debian_dir/dists/$suite/InRelease" ] || gpg --batch --verify "$debian_dir/dists/$suite/InRelease"
+    done
     exit 0
 fi
+
+index_rpm_repository() {
+    createrepo_c --general-compress-type=gz "$1"
+    gpg --batch --yes --local-user "$fingerprint" --armor --detach-sign "$1/repodata/repomd.xml"
+    gpg --batch --verify "$1/repodata/repomd.xml.asc" "$1/repodata/repomd.xml"
+}
 
 for arch in x86_64 aarch64; do
     if [ "$family" = rpm ]; then
@@ -103,7 +103,7 @@ for arch in x86_64 aarch64; do
     fi
     target="$destination/$sub_dir/$channel/$arch"
     [ ! -L "$destination/$sub_dir" ] && [ ! -L "$destination/$sub_dir/$channel" ] && [ ! -L "$target" ] || exit 2
-    mapfile -d '' matches < <(find "$packages" -type f -name "bobine-*$suffix" ! -name "bobine-assistant-*" ! -name "bobine-deploy-*" -print0)
+    mapfile -d '' matches < <(find "$packages" -type f -name "bobine-*$suffix" -print0)
     [ "${#matches[@]}" = 1 ] || { echo "Un paquet $family/$arch attendu." >&2; exit 1; }
     package="${matches[0]}"
     if [ "$family" = rpm ]; then
@@ -113,34 +113,22 @@ for arch in x86_64 aarch64; do
     else
         gpg --batch --verify "$package.sig" "$package"
     fi
-    extra=()
-    if [ "$family" = rpm ]; then
-        source_dir=""
-        if [ -n "$deploy" ] && compgen -G "$deploy/bobine-deploy-*$suffix" > /dev/null; then
-            source_dir="$deploy"
-        elif [ -d "$target" ]; then
-            source_dir="$target"
-        fi
-        if [ -n "$source_dir" ]; then
-            keep=$(mktemp -d)
-            find "$source_dir" -maxdepth 1 -type f -name "bobine-deploy-*$suffix" -exec cp {} "$keep/" \;
-            mapfile -d '' extra < <(find "$keep" -type f -print0)
-            [ "${#extra[@]}" -le 1 ] || { echo "Un seul paquet rpm/$arch de Bobine Deploy attendu." >&2; exit 1; }
-        fi
-    fi
     rm -rf "$target"
     mkdir -p "$target"
     cp "$package" "$target/"
-    for rpm_package in "${extra[@]}"; do
-        verification=$(rpmkeys --dbpath "${BOBINE_RPMDB:?base rpm de verification}" --checksig "$rpm_package")
-        echo "$verification"
-        [[ "$verification" == *"digests signatures OK"* ]] || exit 1
-        cp "$rpm_package" "$target/"
-    done
     if [ "$family" = rpm ]; then
-        createrepo_c --general-compress-type=gz "$target"
-        gpg --batch --yes --local-user "$fingerprint" --armor --detach-sign "$target/repodata/repomd.xml"
-        gpg --batch --verify "$target/repodata/repomd.xml.asc" "$target/repodata/repomd.xml"
+        index_rpm_repository "$target"
+        for other in "$destination/$sub_dir"/*/"$arch"; do
+            [ -d "$other" ] && [ "$other" != "$target" ] || continue
+            foreign=()
+            for rpm_file in "$other"/*.rpm; do
+                [ -f "$rpm_file" ] || continue
+                [ "$(rpm -qp --queryformat '%{NAME}' "$rpm_file" 2>/dev/null)" = bobine ] || foreign+=("$rpm_file")
+            done
+            [ "${#foreign[@]}" -gt 0 ] || continue
+            rm -f -- "${foreign[@]}"
+            index_rpm_repository "$other"
+        done
     else
         cp "$package.sig" "$target/"
         "${CONTAINER_ENGINE:-docker}" run --rm --network=none -v "$target:/repo" "$ARCH_IMAGE" \
