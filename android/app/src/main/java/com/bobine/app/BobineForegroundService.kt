@@ -84,6 +84,7 @@ class BobineForegroundService : Service() {
         super.onCreate()
         instance = this
         PythonRuntime.init(this)
+        DisplayAwake.disableInactivitySleep(this)
         startForeground(SERVICE_NOTIFICATION_ID, serviceNotification(this))
         locks.acquireMulticast()
         locks.acquireWifi()
