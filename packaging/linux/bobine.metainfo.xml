@@ -59,6 +59,12 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="6.0.1" date="2026-11-29" type="development">
+      <description>
+        <p>Version 6.0.1: in development on the Canary channel.</p>
+        <p xml:lang="fr">Version 6.0.1 : en développement sur le canal Canary.</p>
+      </description>
+    </release>
     <release version="6.0.0" date="2026-11-29">
       <description>
         <p>Version 6.0.0: three separate outputs (wired, Network 1, Network 2), each with its own radio and one display mode at a time; the network radio becomes Network 2's; a Visuals space to loop images, GIFs and videos on an output; a timeline preview and chapter jumps on the seek bar; settings as a tree with sound grouped in one place; AVIF and HEIC images read on every platform. The HTTP API and the bobine command change: outputs are driven under /api/outputs and with bobine output.</p>

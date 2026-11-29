@@ -8,7 +8,7 @@ from pathlib import Path
 
 from app.config import ROOT_DIR
 
-_FALLBACK_VERSION = "6.0.0"
+_FALLBACK_VERSION = "6.0.1"
 _FALLBACK_COMMIT = "unknown"
 
 
