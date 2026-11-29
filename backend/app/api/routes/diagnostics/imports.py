@@ -51,7 +51,7 @@ def directory_state(path: Path | str) -> dict:
 
 
 def executor_state() -> dict:
-    from app.utils.executors import ffmpeg_executor, io_executor
+    from app.utils.executors import io_executor, media_executor
 
     def describe(executor) -> dict:
         threads = getattr(executor, "_threads", None) or set()
@@ -64,7 +64,7 @@ def executor_state() -> dict:
             "shutdown": bool(getattr(executor, "_shutdown", False)),
         }
 
-    return {"ffmpeg": describe(ffmpeg_executor), "io": describe(io_executor)}
+    return {"ffmpeg": media_executor.state(), "io": describe(io_executor)}
 
 
 def jobs_state() -> dict:

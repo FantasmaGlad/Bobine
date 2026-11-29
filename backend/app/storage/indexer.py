@@ -26,7 +26,7 @@ def plan_index(root: str, entries: list[dict[str, str]], kind: str) -> Plan:
 
 def run_index_job(job_id: str, lib_id: int, root: str, plan: Plan, on_finished=lambda: None) -> dict[str, Any]:
     from app.database import SessionLocal
-    from app.utils.executors import ffmpeg_executor
+    from app.utils.executors import MediaPriority, media_executor
     from app.utils.import_jobs import JobCancelledError, is_job_cancelled, update_job
     from app.utils.ws_manager import manager as ws_manager
 
@@ -41,7 +41,7 @@ def run_index_job(job_id: str, lib_id: int, root: str, plan: Plan, on_finished=l
             try:
                 with SessionLocal() as db:
                     if unit.kind == "video":
-                        result = ffmpeg_executor.submit(_index_video, db, lib_id, root, unit).result()
+                        result = media_executor.submit(MediaPriority.IMPORT, _index_video, db, lib_id, root, unit).result()
                     elif unit.kind == "audio_course":
                         result = _index_audio_course(db, lib_id, root, unit)
                     else:

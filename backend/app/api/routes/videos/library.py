@@ -13,7 +13,7 @@ from app.api.paging import Window, window
 from app.api.responses import Message
 from app.database import get_db
 from app.utils._pydantic_compat import pattern_arg
-from app.utils.executors import ffmpeg_executor
+from app.utils.executors import MediaPriority, media_executor
 from app.utils.video_utils.compatibility import check_compatibility
 from app.utils.video_utils.probe import extract_metadata
 from app.utils.web_rendition import remove_web_file, request_web_rendition
@@ -141,5 +141,5 @@ def manual_normalize(video_id: int, db: Session = Depends(get_db)):
     compat = check_compatibility(meta, video.file_path)
     if not compat["needs_normalization"]:
         return {"message": "La vidéo est déjà compatible Direct Play, aucune action requise."}
-    ffmpeg_executor.submit(bg_normalize, video_id, compat["actions"], meta)
+    media_executor.submit(MediaPriority.IMPORT, bg_normalize, video_id, compat["actions"], meta)
     return {"message": "La tâche de normalisation a été démarrée en tâche de fond."}

@@ -9,7 +9,7 @@ from typing import List
 
 from fastapi import APIRouter, File, Form, UploadFile
 
-from app.utils.executors import ffmpeg_executor
+from app.utils.executors import MediaPriority, media_executor
 from app.utils.import_jobs import create_job, register_job_future
 from app.utils.staged_uploads import receive_single_upload
 from app.utils.subtitles import SUBTITLE_EXTENSIONS
@@ -38,7 +38,7 @@ def upload_videos_archive(file: UploadFile | None = File(None), upload_id: str |
     """Import d'une archive (ZIP ou tar) de vidéos : un cours par fichier, en une seule tâche."""
     temp_path, filename = receive_single_upload(file, upload_id, forced_suffix=".zip")
     job_id = create_job("video", filename, Path(filename).stem)
-    future = ffmpeg_executor.submit(run_video_archive_job, job_id, temp_path)
+    future = media_executor.submit(MediaPriority.IMPORT, run_video_archive_job, job_id, temp_path)
     register_job_future(job_id, future, [temp_path])
     return {"job_id": job_id}
 
@@ -58,6 +58,6 @@ def upload_video(
     subtitle_temps = _stage_subtitles(subtitles)
     job_id = create_job("video", filename, title or Path(filename).stem)
     fields = {"title": title, "program": program, "release": release, "description": description}
-    future = ffmpeg_executor.submit(run_video_import_job, job_id, temp_path, filename, fields, subtitle_temps)
+    future = media_executor.submit(MediaPriority.IMPORT, run_video_import_job, job_id, temp_path, filename, fields, subtitle_temps)
     register_job_future(job_id, future, [temp_path, *(path for path, _ in subtitle_temps)])
     return {"job_id": job_id}

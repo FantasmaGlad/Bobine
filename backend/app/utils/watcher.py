@@ -1,6 +1,5 @@
 import logging
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
 try:
     from watchdog.observers import Observer
     from watchdog.events import FileSystemEventHandler
@@ -15,7 +14,7 @@ from app.utils.importer.formats import SUPPORTED_EXTENSIONS, BACKGROUND_SUPPORTE
 from app.utils.audio_importer import import_audio_course_from_watched_folder, wait_for_folder_to_stabilize
 from app.radio.importer import import_radio_track_from_watched_file
 from app.radio.track_files import AUDIO_EXTENSIONS as RADIO_AUDIO_EXTENSIONS
-from app.utils.executors import ffmpeg_executor as _ffmpeg_executor, io_executor as _io_executor
+from app.utils.executors import MediaPriority, io_executor as _io_executor, media_executor
 from app.utils.import_jobs import create_job, update_job
 from app.utils.ws_manager import manager as ws_manager
 
@@ -26,7 +25,9 @@ class _BaseWatchHandler(FileSystemEventHandler):
 
     supported_extensions: set[str] = set()
     kind_label = "fichier"
-    executor: ThreadPoolExecutor = _ffmpeg_executor
+
+    def _schedule(self, file_path: str) -> None:
+        media_executor.submit(MediaPriority.IMPORT, self._safe_import, file_path)
 
     def on_created(self, event):
         if event.is_directory:
@@ -46,7 +47,7 @@ class _BaseWatchHandler(FileSystemEventHandler):
             return
 
         logger.info(f"Watcher : {self.kind_label} détecté dans le dossier surveillé : {path.name}")
-        self.executor.submit(self._safe_import, str(path))
+        self._schedule(str(path))
 
     def _safe_import(self, file_path: str):
         raise NotImplementedError
@@ -137,7 +138,9 @@ class RadioTrackWatchHandler(_BaseWatchHandler):
 
     supported_extensions = RADIO_AUDIO_EXTENSIONS
     kind_label = "Morceau radio"
-    executor = _io_executor
+
+    def _schedule(self, file_path: str) -> None:
+        _io_executor.submit(self._safe_import, file_path)
 
     def _safe_import(self, file_path: str):
         path = Path(file_path)

@@ -13,6 +13,7 @@ from app.utils.ffmpeg_binaries import (
     with_nostdin,
 )
 from app.process.priority import background_priority_popen_kwargs, lower_process_priority
+from app.utils.executors import media_executor
 from app.utils.video_utils.limits import FFMPEG_NORMALIZE_TIMEOUT_SECONDS, FFMPEG_STALL_TIMEOUT_SECONDS, FFMPEG_STDERR_TAIL_CHARS
 
 logger = logging.getLogger(__name__)
@@ -187,14 +188,22 @@ def run_ffmpeg_with_progress(
     width: int | None = None,
     height: int | None = None,
 ) -> tuple[int, str]:
-    """Exécute FFmpeg en sous-processus Popen avec télémétrie en direct, arrêté s'il n'avance plus."""
-    from app.utils.import_jobs import JobCancelledError, is_job_cancelled, register_job_process, unregister_job_process, update_job
+    """Exécute FFmpeg en sous-processus Popen avec télémétrie en direct, arrêté s'il n'avance plus ; un encodage à la fois."""
+    from app.utils.import_jobs import JobCancelledError, is_job_cancelled
 
-    if is_job_cancelled(job_id):
-        raise JobCancelledError(f"Job {job_id} annulé avant le démarrage de FFmpeg")
     full_cmd = with_nostdin(cmd)
     if "-progress" not in full_cmd:
         full_cmd.extend(["-progress", "pipe:1", "-nostats"])
+    with media_executor.heavy_lane:
+        if is_job_cancelled(job_id):
+            raise JobCancelledError(f"Job {job_id} annulé avant le démarrage de FFmpeg")
+        return _encode(full_cmd, job_id, duration_seconds, timeout, encoder_name, width, height)
+
+
+def _encode(full_cmd: list[str], job_id: str | None, duration_seconds: float | None, timeout: int,
+            encoder_name: str | None, width: int | None, height: int | None) -> tuple[int, str]:
+    from app.utils.import_jobs import JobCancelledError, is_job_cancelled, register_job_process, unregister_job_process, update_job
+
     proc = _spawn(full_cmd)
     if job_id:
         register_job_process(job_id, proc)

@@ -19,7 +19,7 @@ from app.database import SessionLocal, get_db
 from app.models import ImportSource
 from app.utils._pydantic_compat import OrmModel, _ComputedFieldsCompatMixin, computed_field
 from app.utils.archive_import import import_media_archive
-from app.utils.executors import ffmpeg_executor
+from app.utils.executors import MediaPriority, media_executor
 from app.utils.import_jobs import JobCancelledError, create_job, register_job_future, update_job
 from app.utils.importer.formats import BACKGROUND_SUPPORTED_EXTENSIONS, is_image_background
 from app.utils.staged_uploads import receive_single_upload
@@ -127,7 +127,7 @@ def asset_router(collection: AssetCollection) -> APIRouter:
     def upload(file: UploadFile | None = File(None), upload_id: str | None = Form(None), title: str | None = Form(None)):
         temp_path, filename = receive_single_upload(file, upload_id)
         job_id = create_job(collection.job_kind, filename, title or Path(filename).stem)
-        register_job_future(job_id, ffmpeg_executor.submit(_import_job, collection, job_id, temp_path, filename, title), [temp_path])
+        register_job_future(job_id, media_executor.submit(MediaPriority.IMPORT, _import_job, collection, job_id, temp_path, filename, title), [temp_path])
         return {"job_id": job_id}
 
     @router.post("/upload-zip", response_model=ImportJobAccepted, status_code=202,
@@ -135,7 +135,7 @@ def asset_router(collection: AssetCollection) -> APIRouter:
     def upload_zip(file: UploadFile | None = File(None), upload_id: str | None = Form(None)):
         temp_path, filename = receive_single_upload(file, upload_id, forced_suffix=".zip")
         job_id = create_job(collection.job_kind, filename, Path(filename).stem)
-        register_job_future(job_id, ffmpeg_executor.submit(_archive_job, collection, job_id, temp_path), [temp_path])
+        register_job_future(job_id, media_executor.submit(MediaPriority.IMPORT, _archive_job, collection, job_id, temp_path), [temp_path])
         return {"job_id": job_id}
 
     @router.get("", response_model=List[AssetResponse], description=f"{collection.plural}, du plus récent au plus ancien.")
