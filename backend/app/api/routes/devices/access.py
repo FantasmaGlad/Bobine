@@ -27,9 +27,6 @@ def is_local_request(request: Request) -> bool:
     """Requête venant de la machine elle-même (écran physique)."""
     if has_forwarding_headers(request.scope.get("headers") or ()):
         return False
-    host = (request.headers.get("host") or "").rsplit(":", 1)[0].strip("[]").lower()
-    if host.endswith(".onion"):
-        return False
     return locality.is_local_client(_client_ip(request))
 
 
