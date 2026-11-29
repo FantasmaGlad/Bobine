@@ -25,6 +25,30 @@ updates:
     ignore:
       - dependency-name: "pydantic-core"
 
+  - package-ecosystem: "pip"
+    directory: "/android/app"
+    schedule:
+      interval: "weekly"
+    groups:
+      android-python-dependencies:
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: "pydantic"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "fastapi"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "sqlalchemy"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "zeroconf"
+      - dependency-name: "pillow"
+      - dependency-name: "psutil"
+
+  - package-ecosystem: "rust-toolchain"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
   - package-ecosystem: "cargo"
     directory: "/devices"
     schedule:
@@ -67,7 +91,9 @@ updates:
       - dependency-name: "com.android.tools.build:gradle"
 
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "weekly"
     groups:
