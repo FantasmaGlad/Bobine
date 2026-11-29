@@ -109,6 +109,10 @@ class MainActivity : AppCompatActivity() {
                 lastPageFailed = false
             }
 
+            override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                keepScreenOn(isTv || DisplayAwake.isScreenPath(url?.let { android.net.Uri.parse(it).path }))
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest
@@ -176,6 +180,11 @@ class MainActivity : AppCompatActivity() {
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT
         ))
         loadWhenBackendReady(initialPath)
+    }
+
+    private fun keepScreenOn(on: Boolean) {
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     private fun loadWhenBackendReady(path: String) {
