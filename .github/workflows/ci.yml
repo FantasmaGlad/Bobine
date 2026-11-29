@@ -1313,12 +1313,13 @@ jobs:
             exit 1
           fi
           echo "body_path=docs/releases/${TAG}.md" >> "$GITHUB_OUTPUT"
+          echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           files: release-assets/*
           tag_name: ${{ needs.version.outputs.tag_name }}
-          name: Bobine ${{ needs.version.outputs.tag_name }}
+          name: Bobine ${{ needs.version.outputs.filename_version }} (${{ steps.release-notes.outputs.day }})
           body_path: ${{ steps.release-notes.outputs.body_path }}
           draft: false
           prerelease: false
