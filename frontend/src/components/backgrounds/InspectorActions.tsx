@@ -2,16 +2,17 @@
 
 import Icon from "@/components/Icon";
 import type { BackgroundItem } from "./types";
+import { outputIcon, type OutputPlayback } from "./useOutputPlayback";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 
-export default function InspectorActions({ t, bg, isDefault, onToggleDefault, onBroadcastCable, onBroadcastNetwork, onDelete }: {
+export default function InspectorActions({ t, bg, isDefault, onToggleDefault, outputs, onBroadcast, onDelete }: {
   t: Translate;
   bg: BackgroundItem;
   isDefault: boolean;
   onToggleDefault: (id: number) => void;
-  onBroadcastCable: (bg: BackgroundItem) => void;
-  onBroadcastNetwork: (bg: BackgroundItem) => void;
+  outputs: OutputPlayback[];
+  onBroadcast: (output: OutputPlayback, bg: BackgroundItem) => void;
   onDelete: (bg: BackgroundItem) => void;
 }) {
   return (
@@ -29,24 +30,18 @@ export default function InspectorActions({ t, bg, isDefault, onToggleDefault, on
       </div>
 
       <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          style={{ flex: 1, minWidth: "200px", height: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px" }}
-          onClick={() => onBroadcastCable(bg)}
-        >
-          <Icon name="cable" size={18} color="var(--accent-success-text)" />
-          {t("backgrounds.broadcastCable")}
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          style={{ flex: 1, minWidth: "200px", height: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px" }}
-          onClick={() => onBroadcastNetwork(bg)}
-        >
-          <Icon name="wifi" size={18} color="var(--accent-text)" />
-          {t("backgrounds.broadcastNetwork")}
-        </button>
+        {outputs.map((output) => (
+          <button
+            key={output.id}
+            type="button"
+            className="btn btn-secondary"
+            style={{ flex: 1, minWidth: "200px", height: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px" }}
+            onClick={() => onBroadcast(output, bg)}
+          >
+            <Icon name={outputIcon(output)} size={18} color={output.wired ? "var(--accent-success-text)" : "var(--accent-text)"} />
+            {t("backgrounds.broadcastOn", { output: t(`outputs.${output.id}`) })}
+          </button>
+        ))}
       </div>
 
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "8px" }}>

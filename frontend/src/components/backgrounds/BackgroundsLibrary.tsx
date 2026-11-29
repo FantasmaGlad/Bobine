@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { usePlaybackSocket } from "@/lib/usePlaybackSocket";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { useUploadManager } from "@/lib/UploadManager";
 import { useToast } from "@/lib/useToast";
@@ -14,11 +13,11 @@ import PendingBackgrounds from "@/components/backgrounds/PendingBackgrounds";
 import type { BackgroundItem } from "@/components/backgrounds/types";
 import { useBackgroundLibrary } from "@/components/backgrounds/useBackgroundLibrary";
 import { usePendingBackgrounds } from "@/components/backgrounds/usePendingBackgrounds";
+import { outputIcon, showsBackground, useOutputPlayback, type OutputPlayback } from "@/components/backgrounds/useOutputPlayback";
 
 export default function BackgroundsLibrary() {
   const { t } = useAppSettings();
-  const { state: cableState, sendCommand: sendCableCommand } = usePlaybackSocket(undefined, undefined, "cable");
-  const { state: networkState, sendCommand: sendNetworkCommand } = usePlaybackSocket(undefined, undefined, "network");
+  const outputs = useOutputPlayback();
   const { toast, showToast } = useToast();
   const [inspectingBg, setInspectingBg] = useState<BackgroundItem | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -27,13 +26,9 @@ export default function BackgroundsLibrary() {
   const [toDelete, setToDelete] = useState<BackgroundItem | null>(null);
   const { backgrounds, defaultCoachBgId, loading, handleToggleDefaultCoach, deleteBackground } = useBackgroundLibrary(t, showToast, uploads);
 
-  const handleBroadcastCable = (bg: BackgroundItem) => {
-    sendCableCommand("load_background", { background_id: bg.id });
-    showToast(t("backgrounds.launchedCableToast", { title: bg.title }));
-  };
-  const handleBroadcastNetwork = (bg: BackgroundItem) => {
-    sendNetworkCommand("load_background", { background_id: bg.id });
-    showToast(t("backgrounds.launchedNetworkToast", { title: bg.title }));
+  const handleBroadcast = (output: OutputPlayback, bg: BackgroundItem) => {
+    output.sendCommand("load_background", { background_id: bg.id });
+    showToast(t("backgrounds.launchedOnToast", { title: bg.title, output: t(`outputs.${output.id}`) }));
   };
   const confirmDelete = async () => {
     if (!toDelete) return;
@@ -44,8 +39,7 @@ export default function BackgroundsLibrary() {
     }
   };
 
-  const isCableBgActive = cableState.state === "background";
-  const isNetworkBgActive = networkState.state === "background";
+  const active = outputs.filter((output) => showsBackground(output));
 
   return (
     <div onDragEnter={handleDrag} onDragOver={handleDrag} onDragLeave={handleDrag} onDrop={handleDrop}>
@@ -55,18 +49,14 @@ export default function BackgroundsLibrary() {
         </div>
       )}
       <BackgroundsHeader t={t} fileInputRef={fileInputRef} addFiles={addFiles} />
-      {(isCableBgActive || isNetworkBgActive) && (
+      {active.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px" }}>
-          {isCableBgActive && (
-            <ActiveBackgroundBanner accent="var(--accent-success)" labelColor="var(--accent-success-text)" icon="cable"
-              label={`${t("backgrounds.onCable")} · ${t("backgrounds.onScreenNow")}`} title={cableState.current_background?.title}
-              stopLabel={t("backgrounds.stop")} onStop={() => sendCableCommand("stop")} />
-          )}
-          {isNetworkBgActive && (
-            <ActiveBackgroundBanner accent="var(--accent-primary)" labelColor="var(--accent-text)" icon="wifi"
-              label={`${t("backgrounds.onNetwork")} · ${t("backgrounds.onScreenNow")}`} title={networkState.current_background?.title}
-              stopLabel={t("backgrounds.stop")} onStop={() => sendNetworkCommand("stop")} />
-          )}
+          {active.map((output) => (
+            <ActiveBackgroundBanner key={output.id} accent={output.wired ? "var(--accent-success)" : "var(--accent-primary)"}
+              labelColor={output.wired ? "var(--accent-success-text)" : "var(--accent-text)"} icon={outputIcon(output)}
+              label={`${t("backgrounds.onOutput", { output: t(`outputs.${output.id}`) })} · ${t("backgrounds.onScreenNow")}`}
+              title={output.state.current_background?.title} stopLabel={t("backgrounds.stop")} onStop={() => output.sendCommand("stop")} />
+          ))}
         </div>
       )}
       {(dragActive || pendingSpecs.length > 0) && (
@@ -77,12 +67,11 @@ export default function BackgroundsLibrary() {
         />
       )}
       <BackgroundGrid t={t} loading={loading} backgrounds={backgrounds} defaultCoachBgId={defaultCoachBgId}
-        cableState={cableState} networkState={networkState} onInspect={setInspectingBg} onDelete={setToDelete} />
+        outputs={outputs} onInspect={setInspectingBg} onDelete={setToDelete} />
       {inspectingBg && (
         <BackgroundInspector
           t={t} bg={inspectingBg} isDefault={defaultCoachBgId === inspectingBg.id} onClose={() => setInspectingBg(null)}
-          onToggleDefault={handleToggleDefaultCoach} onBroadcastCable={handleBroadcastCable}
-          onBroadcastNetwork={handleBroadcastNetwork} onDelete={setToDelete}
+          onToggleDefault={handleToggleDefaultCoach} outputs={outputs} onBroadcast={handleBroadcast} onDelete={setToDelete}
         />
       )}
       {toDelete && <DeleteBackgroundModal t={t} target={toDelete} onCancel={() => setToDelete(null)} onConfirm={confirmDelete} />}

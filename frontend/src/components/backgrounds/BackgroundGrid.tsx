@@ -1,18 +1,15 @@
 "use client";
 
-import type { usePlaybackSocket } from "@/lib/usePlaybackSocket";
 import BackgroundCard from "./BackgroundCard";
 import type { BackgroundItem } from "./types";
+import { showsBackground, type OutputPlayback } from "./useOutputPlayback";
 
-type PlaybackState = ReturnType<typeof usePlaybackSocket>["state"];
-
-export default function BackgroundGrid({ t, loading, backgrounds, defaultCoachBgId, cableState, networkState, onInspect, onDelete }: {
+export default function BackgroundGrid({ t, loading, backgrounds, defaultCoachBgId, outputs, onInspect, onDelete }: {
   t: (key: string) => string;
   loading: boolean;
   backgrounds: BackgroundItem[];
   defaultCoachBgId: number | null;
-  cableState: PlaybackState;
-  networkState: PlaybackState;
+  outputs: OutputPlayback[];
   onInspect: (bg: BackgroundItem) => void;
   onDelete: (bg: BackgroundItem) => void;
 }) {
@@ -38,8 +35,7 @@ export default function BackgroundGrid({ t, loading, backgrounds, defaultCoachBg
           key={bg.id}
           bg={bg}
           isDefault={defaultCoachBgId === bg.id}
-          isActiveCable={cableState.state === "background" && cableState.current_background?.id === bg.id}
-          isActiveNetwork={networkState.state === "background" && networkState.current_background?.id === bg.id}
+          activeOutputs={outputs.filter((output) => showsBackground(output, bg.id))}
           onClick={() => onInspect(bg)}
           onDelete={() => onDelete(bg)}
         />

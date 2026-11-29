@@ -5,19 +5,18 @@ import CardBadge from "./CardBadge";
 import CardFooter from "./CardFooter";
 import CardPreview from "./CardPreview";
 import type { BackgroundItem } from "./types";
+import { outputIcon, type OutputPlayback } from "./useOutputPlayback";
 
 export default function BackgroundCard({
   bg,
   isDefault,
-  isActiveCable,
-  isActiveNetwork,
+  activeOutputs,
   onClick,
   onDelete,
 }: {
   bg: BackgroundItem;
   isDefault: boolean;
-  isActiveCable: boolean;
-  isActiveNetwork: boolean;
+  activeOutputs: OutputPlayback[];
   onClick: () => void;
   onDelete: () => void;
 }) {
@@ -26,7 +25,7 @@ export default function BackgroundCard({
 
   return (
     <div
-      className={`video-card olc-press ${isActiveCable || isActiveNetwork ? "program-rpm" : ""}`}
+      className={`video-card olc-press ${activeOutputs.length > 0 ? "program-rpm" : ""}`}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
       onClick={onClick}
@@ -42,8 +41,10 @@ export default function BackgroundCard({
         </div>
 
         <div style={{ position: "absolute", top: 8, right: 8, display: "flex", flexDirection: "column", gap: "6px", alignItems: "flex-end", zIndex: 3 }}>
-          {isActiveCable && <CardBadge icon="cable" label={t("backgrounds.onCable")} background="var(--accent-success)" color="var(--ink)" />}
-          {isActiveNetwork && <CardBadge icon="wifi" label={t("backgrounds.onNetwork")} background="var(--accent-primary)" color="var(--accent-primary-fg)" />}
+          {activeOutputs.map((output) => (
+            <CardBadge key={output.id} icon={outputIcon(output)} label={t("backgrounds.onOutput", { output: t(`outputs.${output.id}`) })}
+              background={output.wired ? "var(--accent-success)" : "var(--accent-primary)"} color={output.wired ? "var(--ink)" : "var(--accent-primary-fg)"} />
+          ))}
         </div>
 
         <span
