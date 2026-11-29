@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/FantasmaGlad/Bobine/actions/workflows/ci.yml"><img src="https://github.com/FantasmaGlad/Bobine/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/FantasmaGlad/Bobine/releases/latest"><img src="https://img.shields.io/github/v/release/FantasmaGlad/Bobine?label=Version&color=brightgreen" alt="Version"></a>
-  <a href="https://github.com/FantasmaGlad/Bobine/releases"><img src="https://img.shields.io/github/downloads/FantasmaGlad/Bobine/total?label=T%C3%A9l%C3%A9chargements" alt="Téléchargements"></a>
+  <a href="https://github.com/FantasmaGlad/Bobine/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FFantasmaGlad%2Fbobine-packages%2Fcompteurs%2Fraw.json&label=T%C3%A9l%C3%A9chargements" alt="Téléchargements"></a>
 </p>
 
 ---
