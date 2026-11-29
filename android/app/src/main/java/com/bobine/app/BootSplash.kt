@@ -1,6 +1,5 @@
 package com.bobine.app
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Typeface
 import android.view.Gravity
@@ -47,20 +46,5 @@ fun buildBootSplash(
         gravity = Gravity.CENTER
     }
     layout.addView(status)
-    if (!ValueAnimator.areAnimatorsEnabled()) showElapsedSeconds(status)
     return layout
-}
-
-private fun showElapsedSeconds(status: TextView) {
-    val label = status.text
-    var seconds = 0
-    val tick = object : Runnable {
-        override fun run() {
-            if (seconds > 0 && !status.isShown) return
-            seconds++
-            status.text = "$label $seconds s"
-            status.postDelayed(this, 1000)
-        }
-    }
-    status.postDelayed(tick, 1000)
 }

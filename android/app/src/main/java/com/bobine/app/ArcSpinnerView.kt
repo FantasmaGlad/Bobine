@@ -1,17 +1,16 @@
 package com.bobine.app
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.SweepGradient
+import android.view.Choreographer
 import android.view.View
-import android.view.animation.LinearInterpolator
 import androidx.core.graphics.ColorUtils
 
 private const val SWEEP_DEGREES = 270f
-private const val ROTATION_MS = 1100L
+private const val ROTATION_NANOS = 1_100_000_000L
 private const val MIN_CONTRAST = 3.0
 
 object SpinnerColors {
@@ -26,7 +25,8 @@ class ArcSpinnerView(context: Context, arcColor: Int, trackColor: Int, sizeDp: I
     private val sizePx = (sizeDp * density).toInt()
     private val strokePx = sizePx * 0.085f
     private val bounds = RectF()
-    private var rotation = 0f
+    private var running = false
+    private var startNanos = 0L
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -39,13 +39,12 @@ class ArcSpinnerView(context: Context, arcColor: Int, trackColor: Int, sizeDp: I
         strokeCap = Paint.Cap.ROUND
     }
     private val colors = SpinnerColors.gradient(arcColor)
-    private val animator = ValueAnimator.ofFloat(0f, 360f).apply {
-        duration = ROTATION_MS
-        repeatCount = ValueAnimator.INFINITE
-        interpolator = LinearInterpolator()
-        addUpdateListener {
-            rotation = it.animatedValue as Float
-            invalidate()
+    private val frame = object : Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            if (!running) return
+            if (startNanos == 0L) startNanos = frameTimeNanos
+            rotation = ((frameTimeNanos - startNanos) % ROTATION_NANOS) * 360f / ROTATION_NANOS
+            Choreographer.getInstance().postFrameCallback(this)
         }
     }
 
@@ -65,24 +64,27 @@ class ArcSpinnerView(context: Context, arcColor: Int, trackColor: Int, sizeDp: I
 
     override fun onDraw(canvas: Canvas) {
         canvas.drawOval(bounds, trackPaint)
-        canvas.save()
-        canvas.rotate(rotation, width / 2f, height / 2f)
         canvas.drawArc(bounds, 0f, SWEEP_DEGREES, false, arcPaint)
-        canvas.restore()
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        if (!animator.isStarted) animator.start()
+        spin(visibility == VISIBLE)
     }
 
     override fun onDetachedFromWindow() {
-        animator.cancel()
+        spin(false)
         super.onDetachedFromWindow()
     }
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
-        if (visibility == VISIBLE && isAttachedToWindow) { if (!animator.isStarted) animator.start() } else animator.pause()
+        spin(isShown && isAttachedToWindow)
+    }
+
+    private fun spin(on: Boolean) {
+        if (on == running) return
+        running = on
+        if (on) Choreographer.getInstance().postFrameCallback(frame) else Choreographer.getInstance().removeFrameCallback(frame)
     }
 }
