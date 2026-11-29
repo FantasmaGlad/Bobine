@@ -83,6 +83,7 @@ class BobineForegroundService : Service() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        PythonRuntime.init(this)
         startForeground(SERVICE_NOTIFICATION_ID, serviceNotification(this))
         locks.acquireMulticast()
         locks.acquireWifi()
