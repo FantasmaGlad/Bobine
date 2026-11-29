@@ -1,6 +1,9 @@
 import type { Dict } from "../core.ts";
 
 export const backgrounds: Dict = {
+  onOutput: "Sur {{output}}",
+  broadcastOn: "Diffuser sur {{output}}",
+  launchedOnToast: "Ambiance « {{title}} » lancée sur {{output}}",
   kindImage: "Image",
   kindVideo: "Vidéo",
   filesSelectedOne: "{{count}} fichier sélectionné",
@@ -13,16 +16,10 @@ export const backgrounds: Dict = {
   hubTitle: "Ambiances Visuelles",
   hubSubtitle: "Importez et gérez vos boucles vidéo et images pour les cours et les écrans de veille.",
   defaultBadge: "Par défaut Coach",
-  onCable: "Sur Câblé",
-  onNetwork: "Sur Réseau",
   setAsDefaultCoach: "Définir comme fond par défaut du Mode Coach",
   defaultSetToast: "Défini comme fond par défaut pour le mode coach",
   defaultClearedToast: "Fond par défaut du mode coach retiré",
   defaultErrorToast: "Erreur lors de la mise à jour du fond par défaut",
-  broadcastCable: "Diffuser sur Sortie Câblée",
-  broadcastNetwork: "Diffuser sur Sortie Réseau",
-  launchedCableToast: "Ambiance « {{title}} » lancée sur la sortie câblée",
-  launchedNetworkToast: "Ambiance « {{title}} » lancée sur la sortie réseau",
   durationLabel: "Durée",
   formatLabel: "Format",
   noBackgrounds: "Aucun fond animé disponible",

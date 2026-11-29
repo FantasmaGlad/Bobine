@@ -1,6 +1,9 @@
 import type { Dict } from "../core.ts";
 
 export const backgrounds: Dict = {
+  onOutput: "On {{output}}",
+  broadcastOn: "Show on {{output}}",
+  launchedOnToast: "Background “{{title}}” started on {{output}}",
   kindImage: "Image",
   kindVideo: "Video",
   filesSelectedOne: "{{count}} file selected",
@@ -13,16 +16,10 @@ export const backgrounds: Dict = {
   hubTitle: "Visual Ambiances",
   hubSubtitle: "Import and manage video loops and images for courses and standby screens.",
   defaultBadge: "Default Coach",
-  onCable: "On Wired",
-  onNetwork: "On Network",
   setAsDefaultCoach: "Set as Coach Mode default background",
   defaultSetToast: "Set as Coach mode default background",
   defaultClearedToast: "Coach mode default background removed",
   defaultErrorToast: "Error updating default background",
-  broadcastCable: "Broadcast to Wired output",
-  broadcastNetwork: "Broadcast to Network output",
-  launchedCableToast: "Ambiance \"{{title}}\" launched on wired output",
-  launchedNetworkToast: "Ambiance \"{{title}}\" launched on network output",
   durationLabel: "Duration",
   formatLabel: "Format",
   noBackgrounds: "No animated background available",

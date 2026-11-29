@@ -5,18 +5,19 @@ import { getApiUrl } from "@/lib/apiUrl";
 import type { BackgroundItem } from "./types";
 import InspectorActions from "./InspectorActions";
 import InspectorFacts from "./InspectorFacts";
+import type { OutputPlayback } from "./useOutputPlayback";
 interface BackgroundInspectorProps {
   t: (key: string, vars?: Record<string, string | number>) => string;
   bg: BackgroundItem;
   isDefault: boolean;
   onClose: () => void;
   onToggleDefault: (id: number) => void;
-  onBroadcastCable: (bg: BackgroundItem) => void;
-  onBroadcastNetwork: (bg: BackgroundItem) => void;
+  outputs: OutputPlayback[];
+  onBroadcast: (output: OutputPlayback, bg: BackgroundItem) => void;
   onDelete: (bg: BackgroundItem) => void;
 }
 
-export default function BackgroundInspector({ t, bg, isDefault, onClose, onToggleDefault, onBroadcastCable, onBroadcastNetwork, onDelete }: BackgroundInspectorProps) {
+export default function BackgroundInspector({ t, bg, isDefault, onClose, onToggleDefault, outputs, onBroadcast, onDelete }: BackgroundInspectorProps) {
   return (
         <div className="modal-overlay" onClick={onClose}>
           <div
@@ -62,7 +63,7 @@ export default function BackgroundInspector({ t, bg, isDefault, onClose, onToggl
 
             <InspectorFacts t={t} bg={bg} isDefault={isDefault} />
             <InspectorActions t={t} bg={bg} isDefault={isDefault} onToggleDefault={onToggleDefault}
-              onBroadcastCable={onBroadcastCable} onBroadcastNetwork={onBroadcastNetwork} onDelete={onDelete} />
+              outputs={outputs} onBroadcast={onBroadcast} onDelete={onDelete} />
           </div>
         </div>
   );
