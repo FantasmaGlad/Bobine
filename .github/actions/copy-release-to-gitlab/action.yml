@@ -1,0 +1,48 @@
+name: Copy a Stable release of Bobine to GitLab
+description: >-
+  Publishes a Stable release already published on GitHub on gitlab.com/FantasmaGlad/Bobine with the same files
+  (scripts/ci/release-gitlab.py). The files come from the given directory, else from the GitHub release, which
+  adds one to each file's download count. The repository must already be checked out.
+inputs:
+  tag:
+    description: Stable tag already published on GitHub (e.g. V5.2.2).
+    required: true
+  directory:
+    description: Directory holding the release files as published; empty to download them from the GitHub release.
+    required: false
+    default: ''
+  gitlab-token:
+    description: GitLab token allowed to write the project (secret GITLAB_TOKEN, passed by the caller).
+    required: true
+  github-token:
+    description: Token allowed to read the GitHub release.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Gather the release files
+      id: files
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        TAG: ${{ inputs.tag }}
+        DIRECTORY: ${{ inputs.directory }}
+      run: |
+        [[ "$TAG" =~ ^V[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a Stable tag: $TAG"; exit 1; }
+        if [ -z "$DIRECTORY" ]; then
+          DIRECTORY="$RUNNER_TEMP/gitlab-release"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$DIRECTORY"
+        fi
+        echo "directory=$DIRECTORY" >> "$GITHUB_OUTPUT"
+    - name: Publish on GitLab
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        GITLAB_TOKEN: ${{ inputs.gitlab-token }}
+        TAG: ${{ inputs.tag }}
+        DIRECTORY: ${{ steps.files.outputs.directory }}
+      run: |
+        NOTES=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+        TITLE=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json name --jq .name)
+        export NOTES TITLE
+        python3 scripts/ci/release-gitlab.py "$TAG" "$DIRECTORY"

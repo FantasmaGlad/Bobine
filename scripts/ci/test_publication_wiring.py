@@ -110,6 +110,18 @@ class PackageRepositoryPublicationTests(unittest.TestCase):
         self.assertIn("apt-get $APT_OPTIONS install -y -qq --no-install-recommends reprepro", job("version"))
 
 
+class GitlabReleaseTests(unittest.TestCase):
+    def test_only_a_published_stable_release_is_copied_to_gitlab(self):
+        text = job("release-gitlab")
+        self.assertIn("needs: [version, release-stable]", text)
+        self.assertIn("if: needs.version.outputs.channel == 'stable'", text)
+        self.assertIn("uses: ./.github/actions/copy-release-to-gitlab", text)
+        self.assertIn("name: stable-release-assets", job("release-stable"))
+        self.assertIn("directory: ${{ runner.temp }}/stable-release-assets", text)
+        for channel in ("canary", "beta"):
+            self.assertNotIn("copy-release-to-gitlab", job(f"release-{channel}"))
+
+
 class ScheduledRefreshTests(unittest.TestCase):
     def test_it_runs_every_week_and_can_be_started_by_hand(self):
         self.assertRegex(REFRESH, r"schedule:\n\s+- cron: '\d+ \d+ \* \* \d'")
