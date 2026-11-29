@@ -131,7 +131,7 @@ def test_migrate_update_channel_beta_to_canary_is_a_noop_for_other_values(tmp_pa
 
 _RELEASE_ASSETS = {
     "assets": [
-        {"name": "bobine-assistant", "browser_download_url": "u/assistant", "size": 1, "digest": "sha256:aa"},
+        {"name": "intrus", "browser_download_url": "u/intrus", "size": 1, "digest": "sha256:aa"},
         {"name": "Bobine-4.0.2.apk", "browser_download_url": "u/mobile.apk", "size": 2, "digest": "sha256:bb"},
         {"name": "Bobine-TV-4.0.2.apk", "browser_download_url": "u/tv.apk", "size": 3, "digest": "sha256:cc"},
         {"name": "Bobine-Setup-4.0.2.exe", "browser_download_url": "u/setup.exe", "size": 4, "digest": "sha256:dd"},

@@ -67,9 +67,9 @@ class FollowsReleaseTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("amd64 diffère de la release", errors[0])
 
-    def test_bobine_deploy_beside_bobine_is_ignored(self):
-        deploy = [{"Package": "bobine-deploy", "Architecture": a, "SHA256": "dd" * 32} for a in ("amd64", "arm64")]
-        self.assertEqual(probe.check_follows_release("canary", self.ENTRIES + deploy, self.assets()), [])
+    def test_another_package_beside_bobine_is_ignored(self):
+        other = [{"Package": "intrus", "Architecture": a, "SHA256": "dd" * 32} for a in ("amd64", "arm64")]
+        self.assertEqual(probe.check_follows_release("canary", self.ENTRIES + other, self.assets()), [])
 
     def test_a_missing_asset_or_package_fails(self):
         self.assertTrue(probe.check_follows_release("canary", self.ENTRIES, self.assets()[:1]))
