@@ -72,6 +72,17 @@ def media_subprocess_kwargs() -> dict:
     return kwargs
 
 
+def run_ffmpeg(cmd: list[str], timeout: float, *, text: bool = True, check: bool = False) -> subprocess.CompletedProcess:
+    """ffmpeg avec `-nostdin`, sorties capturées, délai et environnement communs aux outils médias."""
+    return subprocess.run(with_nostdin(cmd), capture_output=True, text=text, check=check, timeout=timeout,
+                          **media_subprocess_kwargs())
+
+
+def run_ffprobe(cmd: list[str], timeout: float, *, check: bool = False) -> subprocess.CompletedProcess:
+    """ffprobe avec sorties texte capturées, délai et environnement communs aux outils médias."""
+    return subprocess.run(cmd, capture_output=True, text=True, check=check, timeout=timeout, **media_subprocess_kwargs())
+
+
 _INSTALL_HINTS = {
     "macos": "Installez-le avec Homebrew (brew install ffmpeg), puis relancez Bobine.",
     "windows": "Réinstallez Bobine : ffmpeg est normalement fourni avec l'application.",

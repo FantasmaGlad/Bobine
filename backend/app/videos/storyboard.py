@@ -9,7 +9,7 @@ from pathlib import Path
 
 from app.config import settings
 from app.utils.executors import ffmpeg_executor
-from app.utils.ffmpeg_binaries import FFMPEG_BIN, media_subprocess_kwargs, with_nostdin
+from app.utils.ffmpeg_binaries import FFMPEG_BIN, run_ffmpeg
 
 from .storyboard_layout import StoryboardLayout, storyboard_layout
 
@@ -49,8 +49,7 @@ def generate_storyboard(video_id: int, source: str, duration_seconds: float | No
     partial.mkdir(parents=True)
     timeout = max(120, int(duration_seconds or 0) // 4)
     try:
-        result = subprocess.run(with_nostdin(_command(source, partial, layout)), capture_output=True, text=True,
-                                timeout=timeout, **media_subprocess_kwargs())
+        result = run_ffmpeg(_command(source, partial, layout), timeout)
     except (subprocess.TimeoutExpired, OSError) as exc:
         logger.warning("Planches d'aperçu de la vidéo %s non générées : %s", video_id, exc)
         shutil.rmtree(partial, ignore_errors=True)
