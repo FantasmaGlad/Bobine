@@ -165,6 +165,7 @@ jobs:
             sha256sum "$AAB"
           done
           AAPT2="$BOBINE_ANDROID_BUILD_TOOLS/aapt2"
+          python3 .workflow-tools/scripts/ci/check-play-manifest.py android/app/build/intermediates/merged_manifests/mobilePlay/processMobilePlayManifest/AndroidManifest.xml android/app/build/intermediates/merged_manifests/tvPlay/processTvPlayManifest/AndroidManifest.xml
           python3 .workflow-tools/scripts/ci/verify-android-bundles.py "aab-out/Bobine-${{ steps.ref.outputs.version_name }}.aab"
           python3 .workflow-tools/scripts/ci/verify-android-bundles.py "aab-out/Bobine-TV-${{ steps.ref.outputs.version_name }}.aab" --tv
           for APK in aab-out/*-play.apk; do

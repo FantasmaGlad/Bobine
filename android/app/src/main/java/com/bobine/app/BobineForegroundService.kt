@@ -117,10 +117,7 @@ class BobineForegroundService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun externalDisplays(): List<Display> =
-        displayManager.displays
-            .filter { it.displayId != Display.DEFAULT_DISPLAY && (it.flags and Display.FLAG_PRIVATE) == 0 }
-            .sortedByDescending { (it.flags and Display.FLAG_PRESENTATION) != 0 }
+    private fun externalDisplays(): List<Display> = externalDisplays(displayManager)
 
     private fun describeDisplays(): String =
         displayManager.displays.joinToString { "[id=${it.displayId} nom='${it.name}' flags=0x${Integer.toHexString(it.flags)} etat=${it.state}]" }
@@ -149,6 +146,7 @@ class BobineForegroundService : Service() {
 
     private fun showPresentationIfNeeded() {
         if (MainActivity.isTvDevice(this)) return
+        if (WiredDisplayMode.effective == WiredDisplayMode.HEADLESS) return closePresentation()
         if (presentation != null || presentationAttemptInFlight) return
         val external = externalDisplays().firstOrNull() ?: return
         val context = presentationContext()

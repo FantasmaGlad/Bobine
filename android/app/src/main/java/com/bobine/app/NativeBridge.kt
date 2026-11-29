@@ -82,4 +82,7 @@ class NativeBridge(private val context: Context) {
 
     @JavascriptInterface
     fun setStartOnBoot(enabled: Boolean) = StartOnBoot.set(context, enabled)
+
+    @JavascriptInterface
+    fun setWiredDisplayMode(mode: String) = WiredDisplayMode.set(mode)
 }
