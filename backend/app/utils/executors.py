@@ -13,7 +13,7 @@ class MediaPriority(IntEnum):
 
 
 def light_lanes(cores: int | None = None) -> int:
-    """Voies légères en plus de la voie lourde : la moitié des cœurs, de 1 à 4 (décision T11)."""
+    """Voies légères en plus de la voie lourde : la moitié des cœurs, de 1 à 4."""
     return max(1, min(4, (cores or os.cpu_count() or 1) // 2))
 
 
