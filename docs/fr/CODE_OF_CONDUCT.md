@@ -8,15 +8,9 @@ Les contributeurs, utilisateurs et le mainteneur s'engagent à garantir une part
 
 ## Standards
 
-Comportements attendus :
-- Donner et accepter les retours techniques constructifs fondés sur des faits reproductibles.
-- Respecter les points de vue différents et les utilisateurs non techniques.
-- Assumer ses erreurs et privilégier l'intérêt du projet.
+**Comportements attendus.** Donner et accepter les retours techniques constructifs fondés sur des faits reproductibles. Respecter les points de vue différents et les utilisateurs non techniques. Assumer ses erreurs et privilégier l'intérêt du projet.
 
-Comportements inacceptables :
-- Harcèlement, insultes, trolling, attaques personnelles ou politiques, langage ou images à caractère sexuel.
-- Publication d'informations privées d'autrui sans accord explicite.
-- Usurpation d'identité, spam ou promotion hors sujet.
+**Comportements inacceptables.** Harcèlement, insultes, trolling, attaques personnelles ou politiques, langage ou images à caractère sexuel. Publication d'informations privées d'autrui sans accord explicite. Usurpation d'identité, spam ou promotion hors sujet.
 
 ## Périmètre et application
 

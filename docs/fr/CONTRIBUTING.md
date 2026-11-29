@@ -4,32 +4,46 @@ Bobine fonctionne sans surveillance dans des salles de sport et des studios : un
 
 ## Périmètre et discipline
 
-- Ouvrir un ticket d'abord pour tout changement non trivial (fonctionnalité, changement de comportement, refactorisation, nouvelle dépendance).
-- Une seule modification logique par demande de fusion ; ne pas mêler correction et refactorisation.
-- Respecter l'architecture mono-processus et hors ligne (FastAPI et SQLite) ; aucun service cloud ni démon supplémentaire sans accord préalable.
-- Corriger la cause racine, pas le symptôme : aucun `try`/`except` silencieux, nouvelle tentative, attente ni contournement masquant une erreur.
-- Vous répondez de chaque ligne soumise : la comprendre, l'exécuter, vérifier la compatibilité AGPL-3.0, sans envoi automatisé ou non relu.
-- Profils cibles : Android ARM64, Linux bureau, Windows et macOS ; indiquer exactement ce qui a été testé et ce qui ne l'a pas été.
-- Tout changement de schéma passe par une migration idempotente dans `backend/app/database/` couverte par un test sur base existante.
-- Toute correction de bug inclut un test qui échoue sans elle ; tout nouveau comportement teste le cas nominal et les échecs.
+Ouvrir un ticket d'abord pour tout changement non trivial (fonctionnalité, changement de comportement, refactorisation, nouvelle dépendance). Une seule modification logique par demande de fusion ; ne pas mêler correction et refactorisation.
+
+Respecter l'architecture mono-processus et hors ligne (FastAPI et SQLite) ; aucun service cloud ni démon supplémentaire sans accord préalable.
+
+Corriger la cause racine, pas le symptôme : aucun `try`/`except` silencieux, nouvelle tentative, attente ni contournement masquant une erreur.
+
+Vous répondez de chaque ligne soumise : la comprendre, l'exécuter, vérifier la compatibilité AGPL-3.0, sans envoi automatisé ou non relu.
+
+Profils cibles : Android ARM64, Linux bureau, Windows et macOS ; indiquer exactement ce qui a été testé et ce qui ne l'a pas été.
+
+Tout changement de schéma passe par une migration idempotente dans `backend/app/database/` couverte par un test sur base existante. Toute correction de bug inclut un test qui échoue sans elle ; tout nouveau comportement teste le cas nominal et les échecs.
 
 ## Vérifications
 
 Exécuter les contrôles de chaque composant touché avant d'ouvrir une demande de fusion. La CI applique les mêmes.
 
+Backend (Python 3.11-3.13, nécessite `ffmpeg`, `pytest`, `httpx`) :
+
 ```bash
-# Backend (Python 3.11-3.13, nécessite ffmpeg, pytest, httpx)
 ruff check .
 python -m compileall -q backend/app scripts
 PYTHONPATH=backend python -m pytest backend/tests -q
+```
 
-# Frontend (Node 22, dans frontend/)
+Frontend (Node 22, dans `frontend/`) :
+
+```bash
 npm ci && npm test && npx tsc --noEmit && npm run lint && npm run build
+```
 
-# Rust (dans devices/, projector/, media/)
+Rust (dans `devices/`, `projector/` et `media/`) :
+
+```bash
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
-# Dans media/ également :
+```
+
+Contrôles supplémentaires dans `media/` :
+
+```bash
 cargo fmt --check
 python3 scripts/ci/check-media-licenses.py --offline
 ```
@@ -49,10 +63,9 @@ Les commits suivent [Conventional Commits](https://www.conventionalcommits.org/)
 | `build`, `ci`, `chore` | empaquetage, CI, maintenance |
 | `revert` | annulation d'un commit |
 
-- Rebaser sur `main`, garder chaque commit compilable et retirer les commits fixup ou wip.
-- Ne jamais commiter de secrets, données personnelles, médias, hôtes réels ou artefacts générés.
-- Ne pas modifier `VERSION` ni `docs/releases/`.
-- Indiquer dans la demande de fusion : problème et cause, approche, commandes et plateformes testées, risques et mise à jour de documentation.
+Rebaser sur `main`, garder chaque commit compilable et retirer les commits fixup ou wip. Ne jamais commiter de secrets, données personnelles, médias, hôtes réels ou artefacts générés. Ne pas modifier `VERSION` ni `docs/releases/`.
+
+Indiquer dans la demande de fusion : problème et cause, approche, commandes et plateformes testées, risques et mise à jour de documentation.
 
 ## Dépendances et licence
 

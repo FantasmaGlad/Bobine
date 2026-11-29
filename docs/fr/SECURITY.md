@@ -37,17 +37,22 @@ Objectifs, sans engagement contractuel (mainteneur unique) :
 
 ## Périmètre
 
-- **Dans le périmètre** : application Bobine et installateurs, `bobine.fit`, `packages.bobine.fit` et chaîne de signature.
-- **Modèle de confiance** : réseau local seul, sans compte. Toute IP publique (pair TCP, `X-Forwarded-For`, `Forwarded`) est refusée sauf autorisation par `BOBINE_ALLOWED_NETWORKS`. Une requête relayée n'a jamais les droits de l'écran local ; les requêtes modifiantes et WebSockets d'une autre origine sont refusés ; les installateurs limitent le pare-feu aux réseaux privés. Contourner ces contrôles est dans le périmètre.
-- **Hors périmètre** : services tiers (Vercel, Cloudflare, GitHub, Resend), ingénierie sociale, accès physique, déni de service, scans massifs, constats sans impact démontrable, erreurs de contenu ou traduction.
-- **Recherche de bonne foi** : aucune poursuite dans le périmètre ci-dessus ; ne pas détruire de données, perturber le service, installer de persistance ni divulguer avant correctif. Pas de programme de prime.
+**Dans le périmètre** : application Bobine et installateurs, `bobine.fit`, `packages.bobine.fit` et chaîne de signature.
+
+**Modèle de confiance** : réseau local seul, sans compte. Toute IP publique (pair TCP, `X-Forwarded-For`, `Forwarded`) est refusée sauf autorisation par `BOBINE_ALLOWED_NETWORKS`. Une requête relayée n'a jamais les droits de l'écran local ; les requêtes modifiantes et WebSockets d'une autre origine sont refusés ; les installateurs limitent le pare-feu aux réseaux privés. Contourner ces contrôles est dans le périmètre.
+
+**Hors périmètre** : services tiers (Vercel, Cloudflare, GitHub, Resend), ingénierie sociale, accès physique, déni de service, scans massifs, constats sans impact démontrable, erreurs de contenu ou traduction.
+
+**Recherche de bonne foi** : aucune poursuite dans le périmètre ci-dessus ; ne pas détruire de données, perturber le service, installer de persistance ni divulguer avant correctif. Pas de programme de prime.
 
 ## Vérification
 
 Clé de signature des paquets et de `SHA256SUMS` ([`bobine.gpg`](https://packages.bobine.fit/bobine.gpg)) :
 
-- Clé principale : `B77D 96D7 2F84 F36A CAA3 F872 9CBF 497D 829E E15A`
-- Sous-clé de signature : `941B 6F52 6A72 59F4 694C F4BC 1B5D 18A9 76FA AD15`
+| Clé | Empreinte |
+| :--- | :--- |
+| Clé principale | `B77D 96D7 2F84 F36A CAA3 F872 9CBF 497D 829E E15A` |
+| Sous-clé de signature | `941B 6F52 6A72 59F4 694C F4BC 1B5D 18A9 76FA AD15` |
 
 Les artefacts publiés depuis le 2026-11-18 portent une attestation de provenance Sigstore :
 
