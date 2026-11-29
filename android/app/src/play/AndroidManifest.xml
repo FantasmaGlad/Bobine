@@ -8,4 +8,9 @@
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:node="remove" />
+    <application>
+        <receiver
+            android:name="com.bobine.app.BobineDeviceAdminReceiver"
+            tools:node="remove" />
+    </application>
 </manifest>
