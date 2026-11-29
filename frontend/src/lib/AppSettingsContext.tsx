@@ -116,7 +116,8 @@ function useSettingsSync(apply: (patch: SettingsPatch) => void) {
         const stored = resolveStored(cachedTheme, localStorage.getItem("olc-theme-mode"));
         apply({ theme: stored.theme, themeMode: stored.mode });
       }
-    } catch {
+    } catch (err) {
+      console.warn("Thème mémorisé illisible", err);
     }
     refetch();
   }, [apply, refetch]);

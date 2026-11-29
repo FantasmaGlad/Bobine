@@ -10,10 +10,10 @@ async def pipe(r, w, rate=None):
             if not data: break
             if rate: await asyncio.sleep(len(data)/rate)
             w.write(data); await w.drain()
-    except Exception: pass
+    except (ConnectionError, asyncio.IncompleteReadError):
+        pass
     finally:
-        try: w.close()
-        except Exception: pass
+        w.close()
 async def handle(cr, cw):
     await asyncio.sleep(LAT)
     sr, sw = await asyncio.open_connection("127.0.0.1", TARGET)
