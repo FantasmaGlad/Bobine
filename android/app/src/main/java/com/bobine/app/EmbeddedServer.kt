@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.util.Log
 import androidx.core.content.ContextCompat
-import com.chaquo.python.Python
+import kotlin.concurrent.thread
 
 private const val TAG = "EmbeddedServer"
 private const val STORAGE_MAX_RETRIES = 30
@@ -21,9 +21,11 @@ class EmbeddedServer(private val context: Context, private val handler: Handler)
             Log.i(TAG, "Stockage amovible USB detecte et selectionne : ${removable.absolutePath} (espace libre: ${removable.freeSpace / (1024 * 1024)} Mo)")
         }
         val external = (removable ?: dirs.first()).absolutePath
-        Python.getInstance().getModule("bobine_bootstrap").callAttr(
-            "start_server_once", external, context.applicationInfo.nativeLibraryDir, context.filesDir.absolutePath, BuildConfig.VERSION_NAME,
-        )
+        thread(name = "bobine-python-start") {
+            PythonRuntime.get().getModule("bobine_bootstrap").callAttr(
+                "start_server_once", external, context.applicationInfo.nativeLibraryDir, context.filesDir.absolutePath, BuildConfig.VERSION_NAME,
+            )
+        }
     }
 
     private fun retryLater() {

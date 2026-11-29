@@ -51,7 +51,6 @@ class MainActivity : AppCompatActivity() {
     private var webView: WebView? = null
     private lateinit var startupPermissions: StartupPermissionFlow
 
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         activeActivity = java.lang.ref.WeakReference(this)
@@ -66,8 +65,6 @@ class MainActivity : AppCompatActivity() {
         }
         val initialPath = if (isTv) KIOSK_PATH else GRID_PATH
 
-        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-
         val themeColors = ThemeColors.load(this)
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(themeColors.background))
         val rootLayout = android.widget.FrameLayout(this).apply {
@@ -76,6 +73,19 @@ class MainActivity : AppCompatActivity() {
 
         val splashLayout = buildBootSplash(this, themeColors.background, themeColors.text, themeColors.accent, 140, 22, if (isTv) 56 else 40, 14f)
 
+        rootLayout.addView(splashLayout)
+        setContentView(rootLayout)
+        androidx.core.view.WindowCompat.getInsetsController(window, rootLayout).isAppearanceLightStatusBars =
+            androidx.core.graphics.ColorUtils.calculateLuminance(themeColors.background) > 0.5
+        android.view.Choreographer.getInstance().postFrameCallback {
+            handler.post { attachWebView(rootLayout, splashLayout, initialPath) }
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun attachWebView(rootLayout: android.widget.FrameLayout, splashLayout: android.view.View, initialPath: String) {
+        if (isDestroyed) return
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         var hasLoadedSuccessfully = false
         var lastPageFailed = false
 
@@ -161,14 +171,10 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        rootLayout.addView(webView, android.widget.FrameLayout.LayoutParams(
+        rootLayout.addView(webView, 0, android.widget.FrameLayout.LayoutParams(
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT
         ))
-        rootLayout.addView(splashLayout)
-        setContentView(rootLayout)
-        androidx.core.view.WindowCompat.getInsetsController(window, rootLayout).isAppearanceLightStatusBars =
-            androidx.core.graphics.ColorUtils.calculateLuminance(themeColors.background) > 0.5
         loadWhenBackendReady(initialPath)
     }
 

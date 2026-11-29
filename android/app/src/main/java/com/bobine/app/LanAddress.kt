@@ -3,7 +3,6 @@ package com.bobine.app
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
-import com.chaquo.python.Python
 import java.net.Inet4Address
 
 private const val TAG = "LanAddress"
@@ -33,7 +32,7 @@ object LanAddress {
     fun publish(ip: String?) {
         Thread({
             try {
-                val environ = Python.getInstance().getModule("os").get("environ") ?: return@Thread
+                val environ = PythonRuntime.get().getModule("os").get("environ") ?: return@Thread
                 if (ip == null) {
                     environ.callAttr("pop", LAN_IP_ENV, null)
                 } else {
