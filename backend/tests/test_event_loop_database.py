@@ -20,6 +20,7 @@ OFFLOADERS = frozenset({"run_in_threadpool", "asyncio.to_thread", "to_thread"})
 ALLOWED = {
     ("app/main.py", "lifespan"): "démarrage, avant la première requête servie",
     ("app/database/offload.py", "session_off_loop"): "seule ouverture d'une session pour le code asynchrone",
+    ("app/database/__init__.py", "get_db"): "session créée sans entrée-sortie, fermée dans le pool",
 }
 LOCK_HOLD_SECONDS = 3.0
 

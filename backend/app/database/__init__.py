@@ -89,12 +89,14 @@ def release_sqlite_files(db_path: Path) -> None:
         Path(f"{db_path}{suffix}").unlink(missing_ok=True)
 
 
-def get_db():
+async def get_db():
+    from fastapi.concurrency import run_in_threadpool
+
     db = SessionLocal()
     try:
         yield db
     finally:
-        db.close()
+        await run_in_threadpool(db.close)
 
 
 def init_db():

@@ -13,6 +13,7 @@ from app.api.routes.playback.commands import execute_command
 from app.api.routes.playback.core import CommandRejected
 from app.api.routes.settings.display import apply_display_output, get_display_output_value
 from app.database import get_db
+from app.database.settings_store import settings_batch
 from app.outputs import OUTPUTS, Output, get_output
 from app.playback.manager import get_playback_manager
 from app.radio.manager import get_radio_manager
@@ -55,7 +56,8 @@ async def _state_off_loop(db: Session, output: Output) -> dict[str, Any]:
 @router.get("", response_model=list[OutputState])
 def list_outputs(db: Session = Depends(get_db)):
     """Chaque sortie avec son mode affiché, l'état de sa lecture et celui de sa radio."""
-    return [_state(db, output) for output in OUTPUTS]
+    with settings_batch(db):
+        return [_state(db, output) for output in OUTPUTS]
 
 
 @router.get("/{output_id}", response_model=OutputState)
