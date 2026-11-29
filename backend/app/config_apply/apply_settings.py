@@ -13,7 +13,6 @@ from app.config_apply.resolve import _background
 from app.database.settings_store import put_setting
 
 
-_RETIRED_MACHINE_KEYS = ("update_tor", "update_tor_proxy")
 _START_ONLY_RADIO = {"volume_default": "radio_volume_default", "crossfade_seconds": "radio_crossfade_seconds",
                      "announcement_duck_level": "radio_announcement_duck_level"}
 
@@ -93,7 +92,7 @@ def _apply_machine(ctx: _Context, file: str, document: dict) -> None:
         ctx.fail(file, "« machine » doit être un objet")
         return
     unknown = sorted(set(body) - {
-        "display_mode", "media_native", "audio_routes", "audio_outputs", "storage", *_RETIRED_MACHINE_KEYS,
+        "display_mode", "media_native", "audio_routes", "audio_outputs", "storage",
     })
     for key in unknown:
         ctx.fail(file, f"réglage machine inconnu : {key}")
