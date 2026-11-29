@@ -1,7 +1,4 @@
-from pathlib import Path
-
-from app.desktop.monitors import Monitor, display_topology, external_monitors, parse_drm_connectors, parse_xrandr_listmonitors
-from app.desktop.system import linux
+from app.desktop.monitors import Monitor, display_topology, external_monitors, parse_xrandr_listmonitors
 
 
 def _monitor(name, primary=False, builtin=False):
@@ -35,28 +32,6 @@ def test_xrandr_names_tell_the_builtin_panel():
     assert [(m.name, m.builtin) for m in parse_xrandr_listmonitors(output)] == [("eDP-1", True), ("HDMI-1", False)]
 
 
-def test_drm_connectors_without_xrandr_and_with_the_lid_closed():
-    connectors = [("eDP-1", "connected", "1920x1200"), ("HDMI-A-1", "connected", "3840x2160"), ("DP-1", "disconnected", "")]
-    open_lid = parse_drm_connectors(connectors)
-    assert [(m.name, m.builtin, m.primary, m.resolution) for m in open_lid] == [("eDP-1", True, True, "1920x1200"), ("HDMI-A-1", False, False, "3840x2160")]
-    closed = parse_drm_connectors(connectors, lid_closed=True)
-    assert [(m.name, m.primary) for m in closed] == [("HDMI-A-1", True)]
-    assert display_topology(closed) == "external_only"
-
-
-def test_linux_reads_connectors_and_lid_from_sysfs(tmp_path: Path):
-    for name, status, modes in (("card0-eDP-1", "connected", "1920x1200\n1280x800\n"), ("card0-HDMI-A-1", "disconnected", "")):
-        (tmp_path / name).mkdir()
-        (tmp_path / name / "status").write_text(status + "\n")
-        (tmp_path / name / "modes").write_text(modes)
-    assert linux._drm_connectors(tmp_path) == [("HDMI-A-1", "disconnected", ""), ("eDP-1", "connected", "1920x1200")]
-    lid = tmp_path / "lid" / "LID"
-    lid.mkdir(parents=True)
-    (lid / "state").write_text("state:      closed\n")
-    assert linux._lid_closed(tmp_path / "lid") is True
-    assert linux._lid_closed(tmp_path / "absent") is False
-
-
 def test_the_native_report_becomes_monitors():
     from app.desktop.monitors import parse_native_displays
 
@@ -86,3 +61,41 @@ def test_macos_profiler_tells_the_internal_panel():
         {"_name": "TV", "_spdisplays_resolution": "1920 x 1080"},
     ]}]})
     assert [(m.name, m.builtin) for m in parse_macos_displays(payload)] == [("Color LCD", True), ("TV", False)]
+
+
+def test_an_event_wakes_the_watcher_and_a_change_is_confirmed_quickly():
+    import threading
+
+    from app.desktop.displays import DisplayWatcher
+
+    readings = [[_monitor("eDP-1", True, True)], [_monitor("eDP-1", True, True), _monitor("HDMI-1")]]
+    current = {"value": readings[0]}
+    seen = []
+    done = threading.Event()
+
+    def on_change(monitors):
+        seen.append(len(monitors))
+        if len(seen) == 2:
+            done.set()
+
+    events = {}
+
+    def watch(callback):
+        events["notify"] = callback
+        return None
+
+    watcher = DisplayWatcher(on_change, list_fn=lambda: current["value"], interval=60.0, watch_fn=watch)
+    watcher.start()
+    try:
+        assert done.wait(0.1) is False
+        for _ in range(30):
+            if seen:
+                break
+            threading.Event().wait(0.05)
+        current["value"] = readings[1]
+        events["notify"]()
+        assert done.wait(3.0)
+        assert seen == [1, 2]
+    finally:
+        watcher.stop()
+        watcher.join(2)

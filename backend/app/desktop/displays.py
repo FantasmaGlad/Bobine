@@ -8,12 +8,19 @@ import time
 from typing import Callable, Sequence
 from .display_report import report_display_state
 from .monitors import Monitor, display_topology, external_monitors, list_monitors
+from .native_displays import watch_native_displays
 from .projector import ProjectorWindow
 
 logger = logging.getLogger(__name__)
 
 
 POLL_INTERVAL_SECONDS = 2.0
+
+
+EVENT_POLL_INTERVAL_SECONDS = 15.0
+
+
+CONFIRM_INTERVAL_SECONDS = 0.5
 
 
 STABLE_POLLS_REQUIRED = 2
@@ -31,16 +38,24 @@ class DisplayWatcher(threading.Thread):
         list_fn: Callable[[], Sequence[Monitor]] = list_monitors,
         interval: float = POLL_INTERVAL_SECONDS,
         stable_polls: int = STABLE_POLLS_REQUIRED,
+        watch_fn: Callable[[Callable[[], None]], object | None] = watch_native_displays,
     ) -> None:
         super().__init__(daemon=True, name="bobine-display-watcher")
         self._on_change = on_change
         self._list_fn = list_fn
         self._interval = interval
         self._stable_polls = max(1, stable_polls)
+        self._watch_fn = watch_fn
         self._stop_event = threading.Event()
+        self._wake = threading.Event()
 
     def stop(self) -> None:
         self._stop_event.set()
+        self._wake.set()
+
+    def notify(self) -> None:
+        """Un écran a changé selon le système : relire tout de suite."""
+        self._wake.set()
 
     def poll_once(self, state: dict) -> None:
         """Un tour de sondage (séparé de `run` pour être testable)."""
@@ -58,11 +73,23 @@ class DisplayWatcher(threading.Thread):
             state["confirmed"] = current
             self._on_change(current)
 
+    @staticmethod
+    def pending(state: dict) -> bool:
+        return state.get("candidate") is not None and state.get("candidate") != state.get("confirmed")
+
     def run(self) -> None:
+        watcher = self._watch_fn(self.notify)
+        idle = EVENT_POLL_INTERVAL_SECONDS if watcher is not None else self._interval
         state: dict = {}
-        while not self._stop_event.is_set():
-            self.poll_once(state)
-            self._stop_event.wait(self._interval)
+        try:
+            while not self._stop_event.is_set():
+                self.poll_once(state)
+                self._wake.wait(CONFIRM_INTERVAL_SECONDS if self.pending(state) else idle)
+                self._wake.clear()
+        finally:
+            terminate = getattr(watcher, "terminate", None)
+            if terminate is not None:
+                terminate()
 
 
 class DisplayOrchestrator:

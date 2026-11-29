@@ -1,81 +1,9 @@
-use super::{is_builtin_technology, Display};
-use std::mem::size_of;
-
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-struct Luid {
-    low: u32,
-    high: i32,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-struct Rational {
-    numerator: u32,
-    denominator: u32,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-struct PathSourceInfo {
-    adapter_id: Luid,
-    id: u32,
-    mode_info_idx: u32,
-    status_flags: u32,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-struct PathTargetInfo {
-    adapter_id: Luid,
-    id: u32,
-    mode_info_idx: u32,
-    output_technology: u32,
-    rotation: u32,
-    scaling: u32,
-    refresh_rate: Rational,
-    scan_line_ordering: u32,
-    target_available: i32,
-    status_flags: u32,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-struct PathInfo {
-    source_info: PathSourceInfo,
-    target_info: PathTargetInfo,
-    flags: u32,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-struct ModeInfo {
-    info_type: u32,
-    id: u32,
-    adapter_id: Luid,
-    data: [u32; 12],
-}
-
-const _: () = assert!(size_of::<PathInfo>() == 72);
-const _: () = assert!(size_of::<ModeInfo>() == 64);
-
-const QDC_ONLY_ACTIVE_PATHS: u32 = 2;
-const MODE_INFO_TYPE_SOURCE: u32 = 1;
-const ERROR_SUCCESS: i32 = 0;
-const ERROR_INSUFFICIENT_BUFFER: i32 = 122;
-
-#[link(name = "user32")]
-extern "system" {
-    fn GetDisplayConfigBufferSizes(flags: u32, path_count: *mut u32, mode_count: *mut u32) -> i32;
-    fn QueryDisplayConfig(
-        flags: u32,
-        path_count: *mut u32,
-        paths: *mut PathInfo,
-        mode_count: *mut u32,
-        modes: *mut ModeInfo,
-        topology: *mut u32,
-    ) -> i32;
-}
+use super::ffi::{
+    GetDisplayConfigBufferSizes, ModeInfo, PathInfo, QueryDisplayConfig, ERROR_INSUFFICIENT_BUFFER,
+    ERROR_SUCCESS, MODE_INFO_TYPE_SOURCE, QDC_ONLY_ACTIVE_PATHS,
+};
+use crate::displays::technology::is_builtin_technology;
+use crate::displays::Display;
 
 pub fn list() -> Result<Vec<Display>, String> {
     for _ in 0..3 {
@@ -127,6 +55,7 @@ fn display(path: &PathInfo, modes: &[ModeInfo]) -> Display {
     });
     Display {
         name: format!("display-{}", path.target_info.id),
+        model: None,
         x,
         y,
         width,

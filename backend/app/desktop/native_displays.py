@@ -1,9 +1,11 @@
-"""Sonde native des écrans (`bobine-devices displays`, Windows et macOS) : position, dalle intégrée ou écran externe."""
+"""Sonde native des écrans (`bobine-devices displays`) : lecture ponctuelle, et surveillance qui réveille la boucle à chaque branchement."""
 
 from __future__ import annotations
 
 import logging
 import subprocess
+import threading
+from typing import Callable
 
 from app.desktop.monitors import Monitor, parse_native_displays
 from app.devices.sidecar import find_binary
@@ -29,3 +31,29 @@ def native_monitors(profile: str) -> list[Monitor] | None:
     if monitors is None:
         logger.warning(f"Sonde native des écrans illisible (code {result.returncode}) : {result.stdout[:200]}")
     return monitors
+
+
+def watch_native_displays(on_event: Callable[[], None]) -> subprocess.Popen | None:
+    """Lance `bobine-devices displays --watch` et appelle `on_event` à chaque changement signalé ; None si le composant est absent."""
+    command = find_binary("desktop")
+    if not command:
+        return None
+    try:
+        process = subprocess.Popen([*command, "displays", "--watch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.DEVNULL, text=True, **hidden_console_kwargs())
+    except OSError as exc:
+        logger.warning(f"Surveillance native des écrans indisponible : {exc}")
+        return None
+
+    def _relay() -> None:
+        assert process.stdout is not None
+        for line in process.stdout:
+            if len(line) <= MAX_LINE_CHARS:
+                on_event()
+        logger.info("Surveillance native des écrans arrêtée ; sondage périodique seul")
+
+    threading.Thread(target=_relay, daemon=True, name="bobine-display-events").start()
+    return process
+
+
+MAX_LINE_CHARS = 64 * 1024

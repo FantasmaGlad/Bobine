@@ -63,24 +63,6 @@ def parse_xrandr_listmonitors(output: str) -> list[Monitor]:
     return monitors
 
 
-def parse_drm_connectors(connectors: Sequence[tuple[str, str, str]], lid_closed: bool = False) -> list[Monitor]:
-    """Connecteurs DRM `(nom, status, premier mode)` lus dans `/sys/class/drm` (pur, testable) ; dalle intégrée écartée couvercle fermé."""
-    monitors: list[Monitor] = []
-    for name, status, mode in connectors:
-        if status != "connected":
-            continue
-        builtin = is_builtin_connector(name)
-        if builtin and lid_closed:
-            continue
-        match = _RESOLUTION_RE.search(mode)
-        width, height = (int(match.group(1)), int(match.group(2))) if match else (0, 0)
-        monitors.append(Monitor(name=name, x=0, y=0, width=width, height=height, builtin=builtin))
-    if monitors and not any(m.primary for m in monitors):
-        first = next((m for m in monitors if m.builtin), monitors[0])
-        monitors = [Monitor(**{**m.__dict__, "primary": m is first}) for m in monitors]
-    return monitors
-
-
 _RESOLUTION_RE = re.compile(r"(\d+)\s*x\s*(\d+)")
 
 
