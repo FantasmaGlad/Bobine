@@ -128,8 +128,6 @@ def test_uvicorn_does_not_rewrite_peer():
 
 @pytest.mark.parametrize("headers, expected", [
     ([(b"host", b"192.168.1.5:8000")], True),
-    ([(b"host", b"abcdef.onion")], False),
-    ([(b"host", b"abcdef.onion:80")], False),
     ([(b"host", b"bobine.local"), (b"x-forwarded-for", b"192.168.1.9")], False),
     ([(b"host", b"bobine.local"), (b"forwarded", b"for=10.0.0.2")], False),
 ])

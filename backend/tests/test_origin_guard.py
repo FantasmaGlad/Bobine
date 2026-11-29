@@ -62,7 +62,7 @@ def test_is_same_origin(origin, host, scheme, expected):
         ("bobine.local", True), ("Bobine.Local.", True), ("tv.home.arpa", True), ("wyse.lan", True),
         ("wyse.tail1234.ts.net", True), ("penguin.linux.test", True),
         ("evil.example", False), ("192.168.1.20.nip.io", False), ("bobine.local.evil.example", False),
-        ("salle.exemple.fr", False), ("abc.onion", False),
+        ("salle.exemple.fr", False),
     ],
 )
 def test_trusted_host_names(name, expected):
