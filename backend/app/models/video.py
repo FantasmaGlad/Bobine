@@ -8,15 +8,16 @@ from typing import TYPE_CHECKING
 from sqlalchemy import ForeignKey, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .base import Base, ExternalMediaMixin, ImportSource, UidMixin, utcnow
+from .base import Base, CatalogKeysMixin, ExternalMediaMixin, ImportSource, UidMixin, utcnow
 
 if TYPE_CHECKING:
     from .runtime import CourseRating, PlaybackSession
 
 
 
-class Video(UidMixin, ExternalMediaMixin, Base):
+class Video(UidMixin, CatalogKeysMixin, ExternalMediaMixin, Base):
     __uid_prefix__ = "vid"
+    __catalog_fields__ = ("title", "program")
     __tablename__ = "videos"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -92,8 +93,9 @@ class VideoChapter(Base):
     video: Mapped["Video"] = relationship(back_populates="chapters")
 
 
-class Playlist(UidMixin, Base):
+class Playlist(UidMixin, CatalogKeysMixin, Base):
     __uid_prefix__ = "pl"
+    __catalog_fields__ = ("name",)
     __tablename__ = "playlists"
 
     id: Mapped[int] = mapped_column(primary_key=True)

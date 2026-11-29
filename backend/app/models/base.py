@@ -9,6 +9,7 @@ from pathlib import Path
 from sqlalchemy import String, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from app.catalog.fold import fold
 from app.storage.availability import media_available
 from app.utils.media_formats import BACKGROUND_IMAGE
 
@@ -39,6 +40,26 @@ class ExternalMediaMixin:
     @property
     def external(self) -> bool:
         return self.storage_id is not None
+
+
+class CatalogKeysMixin:
+    """Clés pliées (casse, accents) de la recherche et du tri du catalogue, recalculées à chaque écriture."""
+
+    __catalog_fields__: tuple[str, ...] = ("title",)
+    search_key: Mapped[str | None] = mapped_column(String, nullable=True)
+    sort_key: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    def refresh_catalog_keys(self) -> None:
+        values = [fold(getattr(self, field)) for field in self.__catalog_fields__]
+        self.search_key = " ".join(values)
+        self.sort_key = values[0]
+
+
+@event.listens_for(Base, "before_insert", propagate=True)
+@event.listens_for(Base, "before_update", propagate=True)
+def _refresh_catalog_keys(mapper, connection, target) -> None:
+    if isinstance(target, CatalogKeysMixin):
+        target.refresh_catalog_keys()
 
 
 @event.listens_for(Base, "before_insert", propagate=True)

@@ -6,7 +6,6 @@ from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
-from app.catalog.fold import fold
 from app.config import settings
 from app.models import Base
 
@@ -32,7 +31,6 @@ engine = create_engine(
 def _set_sqlite_pragma(dbapi_connection, connection_record):
     if not _IS_SQLITE:
         return
-    dbapi_connection.create_function("bobine_fold", 1, fold, deterministic=True)
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA journal_mode=WAL")
     cursor.execute("PRAGMA synchronous=NORMAL")
@@ -133,6 +131,7 @@ def init_db():
     migrations.migrate_audio_playlist_items_to_tracks()
     Base.metadata.create_all(bind=engine)
     migrations.migrate_add_missing_columns()
+    migrations.migrate_backfill_catalog_keys()
     migrations.migrate_backfill_video_metadata()
     migrations.migrate_backfill_audio_duration()
     migrations.migrate_update_channel_beta_to_canary()
