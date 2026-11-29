@@ -160,16 +160,10 @@ impl Platform for MacOs {
             "audio.set_default" => self.audio_set_default(s("id")),
             "audio.set_volume" => audio_set_volume(params),
             "bluetooth.status" => self.bluetooth_status(),
-            "bluetooth.set_power" => {
-                self.blueutil_null(&["--power", if on() { "1" } else { "0" }], SHORT)
-            }
+            "bluetooth.set_power" => self.blueutil_null(&["--power", if on() { "1" } else { "0" }], SHORT),
             "bluetooth.scan" => self.bluetooth_scan(on()),
-            "bluetooth.pair" => {
-                self.blueutil_null(&["--pair", s("address")], Duration::from_secs(45))
-            }
-            "bluetooth.connect" => {
-                self.blueutil_null(&["--connect", s("address")], Duration::from_secs(30))
-            }
+            "bluetooth.pair" => self.blueutil_null(&["--pair", s("address")], Duration::from_secs(45)),
+            "bluetooth.connect" => self.blueutil_null(&["--connect", s("address")], Duration::from_secs(30)),
             "bluetooth.disconnect" => self.blueutil_null(&["--disconnect", s("address")], SHORT),
             "bluetooth.forget" => self.blueutil_null(&["--unpair", s("address")], SHORT),
             _ => Err(RpcError::unsupported(
