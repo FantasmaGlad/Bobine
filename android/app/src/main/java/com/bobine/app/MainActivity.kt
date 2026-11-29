@@ -186,7 +186,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun homePath(): String {
         val displays = getSystemService(Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager
-        return builtInScreenPath(isTv, externalDisplays(displays).size)
+        return builtInScreenPath(isTv, externalDisplays(displays).size, WiredDisplayMode.effective)
     }
 
     private fun isHomeSurface(path: String): Boolean =
@@ -213,6 +213,8 @@ class MainActivity : AppCompatActivity() {
         override fun onDisplayRemoved(displayId: Int) = followDisplays()
         override fun onDisplayChanged(displayId: Int) = Unit
     }
+
+    fun followWiredMode() = followDisplays()
 
     private fun followDisplays() {
         val path = webView?.url?.let { android.net.Uri.parse(it).path } ?: return

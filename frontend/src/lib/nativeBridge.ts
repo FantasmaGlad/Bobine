@@ -2,6 +2,7 @@ export interface BobineNativeBridge {
   setThemeColors(background: string, text: string): void;
   setThemeAccent?(accent: string): void;
   setUpdateChannel?(channel: string): void;
+  setWiredDisplayMode?(mode: string): void;
   getStartOnBoot(): boolean;
   setStartOnBoot(enabled: boolean): void;
 }
@@ -49,6 +50,15 @@ export function pushUpdateChannelToNative(channel: string): void {
   if (!bridge || typeof bridge.setUpdateChannel !== "function") return;
   try {
     bridge.setUpdateChannel(channel);
+  } catch {
+  }
+}
+
+export function pushWiredDisplayModeToNative(mode: string): void {
+  const bridge = getNativeBridge();
+  if (!bridge || typeof bridge.setWiredDisplayMode !== "function") return;
+  try {
+    bridge.setWiredDisplayMode(mode);
   } catch {
   }
 }
