@@ -72,8 +72,32 @@ def media_subprocess_kwargs() -> dict:
     return kwargs
 
 
-def run_ffmpeg(cmd: list[str], timeout: float, *, text: bool = True, check: bool = False) -> subprocess.CompletedProcess:
-    """ffmpeg avec `-nostdin`, sorties capturées, délai et environnement communs aux outils médias."""
+def _run_in_background(cmd: list[str], timeout: float, text: bool, check: bool) -> subprocess.CompletedProcess:
+    from app.process.priority import background_priority_popen_kwargs, lower_process_priority
+
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=text,
+                            **media_subprocess_kwargs(), **background_priority_popen_kwargs())
+    lower_process_priority(proc.pid)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        out, err = proc.communicate()
+        raise subprocess.TimeoutExpired(cmd, timeout, output=out, stderr=err) from None
+    except BaseException:
+        proc.kill()
+        proc.wait()
+        raise
+    if check and proc.returncode:
+        raise subprocess.CalledProcessError(proc.returncode, cmd, output=out, stderr=err)
+    return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+
+
+def run_ffmpeg(cmd: list[str], timeout: float, *, text: bool = True, check: bool = False,
+               background: bool = False) -> subprocess.CompletedProcess:
+    """ffmpeg avec `-nostdin`, sorties capturées, délai et environnement des outils médias ; `background` : priorité de fond."""
+    if background:
+        return _run_in_background(with_nostdin(cmd), timeout, text, check)
     return subprocess.run(with_nostdin(cmd), capture_output=True, text=text, check=check, timeout=timeout,
                           **media_subprocess_kwargs())
 
