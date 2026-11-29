@@ -22,8 +22,6 @@ updates:
       backend-dependencies:
         patterns:
           - "*"
-    ignore:
-      - dependency-name: "pydantic-core"
 
   - package-ecosystem: "pip"
     directory: "/android/app"
