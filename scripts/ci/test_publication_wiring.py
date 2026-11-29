@@ -116,6 +116,8 @@ class GitlabReleaseTests(unittest.TestCase):
         self.assertIn("needs: [version, release-stable]", text)
         self.assertIn("if: needs.version.outputs.channel == 'stable'", text)
         self.assertIn("uses: ./.github/actions/copy-release-to-gitlab", text)
+        self.assertIn("name: stable-release-assets", job("release-stable"))
+        self.assertIn("directory: ${{ runner.temp }}/stable-release-assets", text)
         for channel in ("canary", "beta"):
             self.assertNotIn("copy-release-to-gitlab", job(f"release-{channel}"))
 
