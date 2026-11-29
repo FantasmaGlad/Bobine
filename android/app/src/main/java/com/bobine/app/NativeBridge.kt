@@ -67,22 +67,32 @@ object StartOnBoot {
     }
 }
 
-class NativeBridge(private val context: Context) {
+class NativeBridge(private val context: Context, private val onLocalPage: () -> Boolean) {
     @JavascriptInterface
-    fun setThemeColors(background: String, text: String) = ThemeColors.save(context, background, text)
+    fun setThemeColors(background: String, text: String) {
+        if (onLocalPage()) ThemeColors.save(context, background, text)
+    }
 
     @JavascriptInterface
-    fun setThemeAccent(accent: String) = ThemeColors.saveAccent(context, accent)
+    fun setThemeAccent(accent: String) {
+        if (onLocalPage()) ThemeColors.saveAccent(context, accent)
+    }
 
     @JavascriptInterface
-    fun setUpdateChannel(channel: String) = UpdateChannelPref.save(context, channel)
+    fun setUpdateChannel(channel: String) {
+        if (onLocalPage()) UpdateChannelPref.save(context, channel)
+    }
 
     @JavascriptInterface
-    fun getStartOnBoot(): Boolean = StartOnBoot.isEnabled(context)
+    fun getStartOnBoot(): Boolean = onLocalPage() && StartOnBoot.isEnabled(context)
 
     @JavascriptInterface
-    fun setStartOnBoot(enabled: Boolean) = StartOnBoot.set(context, enabled)
+    fun setStartOnBoot(enabled: Boolean) {
+        if (onLocalPage()) StartOnBoot.set(context, enabled)
+    }
 
     @JavascriptInterface
-    fun setWiredDisplayMode(mode: String) = WiredDisplayMode.set(mode)
+    fun setWiredDisplayMode(mode: String) {
+        if (onLocalPage()) WiredDisplayMode.set(mode)
+    }
 }
