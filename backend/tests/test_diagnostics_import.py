@@ -30,7 +30,10 @@ def test_diagnostics_reports_every_block(client):
         assert key in body, key
     assert body["temp_dir"]["writable"] is True
     assert body["temp_dir"]["free_bytes"] > 0
-    assert body["executors"]["ffmpeg"]["max_workers"] == 1
+    from app.utils.executors import light_lanes
+
+    assert body["executors"]["ffmpeg"]["max_workers"] == 1 + light_lanes()
+    assert body["executors"]["ffmpeg"]["heavy_lanes"] == 1
     assert isinstance(body["problems"], list)
 
 

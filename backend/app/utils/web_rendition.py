@@ -9,7 +9,7 @@ from pathlib import Path
 from app.config import settings
 from app.database import SessionLocal
 from app.models import Video
-from app.utils.executors import ffmpeg_executor
+from app.utils.executors import MediaPriority, media_executor
 from app.utils.ffmpeg_binaries import FFMPEG_BIN
 from app.utils.import_jobs import JobCancelledError, create_job, register_job_future, update_job
 from app.utils.web_profile import build_web_rendition_command
@@ -57,7 +57,7 @@ def request_web_rendition(video_id: int) -> str | None:
         db.close()
 
     job_id = create_job("web_rendition", title, title)
-    future = ffmpeg_executor.submit(_run_job, job_id, video_id)
+    future = media_executor.submit(MediaPriority.RENDITION, _run_job, job_id, video_id)
     register_job_future(job_id, future)
     return job_id
 

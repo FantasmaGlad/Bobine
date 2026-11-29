@@ -1,4 +1,4 @@
-"""Planches d'aperçu des vidéos : génération par ffmpeg sur images clés, une vidéo à la fois en arrière-plan."""
+"""Planches d'aperçu des vidéos : génération par ffmpeg sur images clés, une tâche de fond par vidéo."""
 from __future__ import annotations
 
 import logging
@@ -8,15 +8,16 @@ import threading
 from pathlib import Path
 
 from app.config import settings
-from app.utils.executors import ffmpeg_executor
+from app.utils.executors import MediaPriority, media_executor
 from app.utils.ffmpeg_binaries import FFMPEG_BIN, run_ffmpeg
 
 from .storyboard_layout import StoryboardLayout, storyboard_layout
 
 logger = logging.getLogger(__name__)
 
-_pending = threading.Event()
-_lock = threading.Lock()
+_scan_requested = threading.Event()
+_queued: set[int] = set()
+_queued_lock = threading.Lock()
 
 
 def storyboard_dir(video_id: int) -> Path:
@@ -84,18 +85,28 @@ def _missing() -> list[tuple[int, str, float | None]]:
     return [(vid, path, duration) for vid, path, duration in rows if duration and is_stale(vid, path)]
 
 
-def _fill() -> None:
-    while _pending.is_set():
-        _pending.clear()
-        with _lock:
-            for video_id, source, duration in _missing():
-                if generate_storyboard(video_id, source, duration):
-                    logger.info("Planches d'aperçu de la vidéo %s générées", video_id)
+def _generate(video_id: int, source: str, duration: float | None) -> None:
+    try:
+        if generate_storyboard(video_id, source, duration):
+            logger.info("Planches d'aperçu de la vidéo %s générées", video_id)
+    finally:
+        with _queued_lock:
+            _queued.discard(video_id)
+
+
+def _scan() -> None:
+    _scan_requested.clear()
+    for video_id, source, duration in _missing():
+        with _queued_lock:
+            if video_id in _queued:
+                continue
+            _queued.add(video_id)
+        media_executor.submit(MediaPriority.BACKGROUND, _generate, video_id, source, duration)
 
 
 def request_storyboards() -> None:
     """Demande la génération des mosaïques manquantes ; les demandes rapprochées n'en font qu'une."""
-    if _pending.is_set():
+    if _scan_requested.is_set():
         return
-    _pending.set()
-    ffmpeg_executor.submit(_fill)
+    _scan_requested.set()
+    media_executor.submit(MediaPriority.BACKGROUND, _scan)
