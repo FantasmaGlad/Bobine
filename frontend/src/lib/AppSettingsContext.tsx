@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { translate, translateList, UI_LANGUAGE, type Language } from "@/lib/i18n";
-import { pushUpdateChannelToNative } from "@/lib/nativeBridge";
+import { pushUpdateChannelToNative, pushWiredDisplayModeToNative } from "@/lib/nativeBridge";
 import { DEFAULT_RELEASE_CHANNEL, type UpdateChannel } from "@/lib/releaseChannel";
 import { logoNeedsReload, sameNetwork } from "@/lib/settings/apply";
 import { readBranding, readSettings, fetchSettings, persistSettings, type SettingsPatch } from "@/lib/settings/payload";
@@ -82,7 +82,10 @@ function useSettingsState() {
       setHasCustomLogo(patch.hasCustomLogo);
     }
     if (patch.activeLogo !== undefined) setActiveLogo(patch.activeLogo);
-    if (patch.wiredDisplayMode !== undefined) setWiredDisplayMode(patch.wiredDisplayMode);
+    if (patch.wiredDisplayMode !== undefined) {
+      setWiredDisplayMode(patch.wiredDisplayMode);
+      pushWiredDisplayModeToNative(patch.wiredDisplayMode);
+    }
     if (patch.updateChannel !== undefined) {
       setUpdateChannel(patch.updateChannel);
       pushUpdateChannelToNative(patch.updateChannel);
