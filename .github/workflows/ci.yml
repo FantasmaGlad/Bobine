@@ -692,6 +692,10 @@ jobs:
           else
             ./gradlew :app:assembleTvDebug -PbobineEmulator=true --no-daemon
           fi
+      - name: Refuser les permissions de l'installation directe dans la variante Google Play
+        run: |
+          (cd android && ./gradlew ":app:process${{ matrix.flavor == 'mobile' && 'Mobile' || 'Tv' }}PlayManifest" --no-daemon)
+          python3 scripts/ci/check-play-manifest.py android/app/build/intermediates/merged_manifests/${{ matrix.flavor }}Play/process*PlayManifest/AndroidManifest.xml
       - name: Activer KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

@@ -35,6 +35,10 @@ object UpdateManager {
 
     fun downloadAndInstall(context: Context, downloadUrl: String, expectedDigest: String) {
         val appContext = context.applicationContext
+        if (BuildConfig.STORE_BUILD) {
+            reportCallback(appContext, "error", "Les mises à jour de cette installation passent par Google Play.")
+            return
+        }
         if (!appContext.packageManager.canRequestPackageInstalls()) {
             openUnknownSourcesSettings(appContext)
             reportCallback(
