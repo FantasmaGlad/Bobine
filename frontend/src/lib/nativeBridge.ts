@@ -30,7 +30,8 @@ export function pushThemeToNative(): void {
   if (accent && typeof bridge.setThemeAccent === "function") {
     try {
       bridge.setThemeAccent(accent);
-    } catch {
+    } catch (err) {
+      console.warn("Pont natif : couleur d'accent refusée", err);
     }
   }
 }
@@ -50,7 +51,8 @@ export function pushUpdateChannelToNative(channel: string): void {
   if (!bridge || typeof bridge.setUpdateChannel !== "function") return;
   try {
     bridge.setUpdateChannel(channel);
-  } catch {
+  } catch (err) {
+    console.warn("Pont natif : canal de mise à jour refusé", err);
   }
 }
 
@@ -59,6 +61,7 @@ export function pushWiredDisplayModeToNative(mode: string): void {
   if (!bridge || typeof bridge.setWiredDisplayMode !== "function") return;
   try {
     bridge.setWiredDisplayMode(mode);
-  } catch {
+  } catch (err) {
+    console.warn("Pont natif : mode d'affichage refusé", err);
   }
 }

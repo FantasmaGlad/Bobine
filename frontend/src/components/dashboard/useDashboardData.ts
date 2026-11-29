@@ -13,7 +13,10 @@ function loadList<T>(path: string, set: (items: T[]) => void) {
   fetch(getApiUrl(path), { cache: "no-store" })
     .then((res) => (res.ok ? res.json() : []))
     .then(set)
-    .catch(() => set([]));
+    .catch((err) => {
+      console.warn(`Lecture de ${path} impossible`, err);
+      set([]);
+    });
 }
 
 export function useDashboardData(channel: OutputId) {
@@ -29,7 +32,10 @@ export function useDashboardData(channel: OutputId) {
       fetch(getApiUrl(`/playback/interrupted?channel=${channel}`), { cache: "no-store" })
         .then((res) => (res.ok ? res.json() : null))
         .then(setInterrupted)
-        .catch(() => setInterrupted(null));
+        .catch((err) => {
+          console.warn("Lecture du cours interrompu impossible", err);
+          setInterrupted(null);
+        });
     };
     loadList<OccurrenceSummary>(occurrencesPath(channel, new Date()), (data) => setUpcoming(upcomingOnly(data, 3)));
     loadList("/backgrounds", setBackgrounds);
@@ -65,5 +71,5 @@ export function setDisplayOutput(channel: string, mode: string) {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ mode }),
-  }).catch(() => {});
+  }).catch((err) => console.warn(`Changement du mode de la sortie ${channel} impossible`, err));
 }
