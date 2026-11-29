@@ -74,3 +74,36 @@ def test_pages_follow_one_another_in_order():
         assert client.get("/api/media", params={"q": "introuvable zzz"}).json() == {"items": [], "total": 0, "limit": 100, "offset": 0}
     finally:
         _cleanup(video_id, playlist_id)
+
+
+def test_a_rename_is_found_at_once_under_its_new_name():
+    video_id, playlist_id = _seed()
+    try:
+        with SessionLocal() as db:
+            video = db.get(Video, video_id)
+            video.title, video.program = "Récupération Douce", "BODYBALANCE"
+            db.commit()
+            assert (video.search_key, video.sort_key) == ("recuperation douce bodybalance", "recuperation douce")
+        client = TestClient(app)
+        assert [e["id"] for e in client.get("/api/media", params={"kind": "video", "q": "recuperation bodybalance"}).json()["items"]] == [video_id]
+        assert client.get("/api/media", params={"kind": "video", "q": "echauffement"}).json()["total"] == 0
+    finally:
+        _cleanup(video_id, playlist_id)
+
+
+def test_existing_rows_receive_their_keys_at_startup():
+    from sqlalchemy import update
+
+    from app.database import migrations
+
+    video_id, playlist_id = _seed()
+    try:
+        with SessionLocal() as db:
+            db.execute(update(Video).where(Video.id == video_id).values(search_key=None, sort_key=None))
+            db.commit()
+        migrations.migrate_backfill_catalog_keys()
+        with SessionLocal() as db:
+            video = db.get(Video, video_id)
+            assert (video.search_key, video.sort_key) == ("echauffement energie bodypump", "echauffement energie")
+    finally:
+        _cleanup(video_id, playlist_id)

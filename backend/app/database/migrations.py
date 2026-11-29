@@ -81,6 +81,9 @@ def migrate_audio_playlist_items_to_tracks():
         logger.info("Migration : table audio_playlist_items recréée avec le schéma piste par piste")
 
 
+_CATALOG_TABLES = ("videos", "playlists", "audio_courses", "audio_playlists", "backgrounds", "radio_tracks", "radio_playlists")
+
+
 def migrate_add_missing_columns():
     from sqlalchemy import text
     from sqlalchemy.exc import OperationalError
@@ -113,6 +116,7 @@ def migrate_add_missing_columns():
         ("audio_tracks", "rel_path", "VARCHAR"),
         ("radio_tracks", "storage_id", "INTEGER REFERENCES external_volumes(id)"),
         ("radio_tracks", "rel_path", "VARCHAR"),
+        *((table, column, "VARCHAR") for table in _CATALOG_TABLES for column in ("search_key", "sort_key")),
     ]
     with database.engine.connect() as conn:
         for table, column, ddl in wanted:
@@ -339,3 +343,17 @@ def migrate_backfill_audio_duration():
                 logger.info(f"Migration : durée enrichie pour {updated} piste(s) audio/radio")
     except Exception as e:
         logger.warning(f"Avertissement lors de la rétro-migration des durées audio : {e}")
+
+
+def migrate_backfill_catalog_keys():
+    from app.models import AudioCourse, AudioPlaylist, Background, Playlist, RadioPlaylist, RadioTrack, Video
+
+    with database.SessionLocal() as db:
+        filled = 0
+        for model in (Video, Playlist, AudioCourse, AudioPlaylist, Background, RadioTrack, RadioPlaylist):
+            for row in db.query(model).filter(model.search_key.is_(None) | model.sort_key.is_(None)):
+                row.refresh_catalog_keys()
+                filled += 1
+        if filled:
+            db.commit()
+            logger.info(f"Migration : clés de recherche du catalogue calculées pour {filled} élément(s)")

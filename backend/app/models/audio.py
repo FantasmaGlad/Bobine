@@ -10,16 +10,17 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.utils.media_formats import BACKGROUND_IMAGE as IMAGE_EXTENSIONS
 
-from .base import Base, ExternalMediaMixin, UidMixin, VisualAssetMixin, utcnow
+from .base import Base, CatalogKeysMixin, ExternalMediaMixin, UidMixin, VisualAssetMixin, utcnow
 
 
-class Background(UidMixin, VisualAssetMixin, Base):
+class Background(UidMixin, CatalogKeysMixin, VisualAssetMixin, Base):
     __uid_prefix__ = "bg"
     __tablename__ = "backgrounds"
 
 
-class AudioCourse(UidMixin, Base):
+class AudioCourse(UidMixin, CatalogKeysMixin, Base):
     __uid_prefix__ = "crs"
+    __catalog_fields__ = ("title", "program")
     __tablename__ = "audio_courses"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -81,8 +82,9 @@ class AudioTrack(UidMixin, ExternalMediaMixin, Base):
         return Path(self.background.file_path).suffix.lower() in IMAGE_EXTENSIONS
 
 
-class AudioPlaylist(UidMixin, Base):
+class AudioPlaylist(UidMixin, CatalogKeysMixin, Base):
     __uid_prefix__ = "apl"
+    __catalog_fields__ = ("name",)
     """Playlist spéciale composée de pistes individuelles piochées dans
     n'importe quel cours audio :
     une "édition mixée" est une séquence de PISTES (pas de cours entiers

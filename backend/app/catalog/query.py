@@ -6,25 +6,20 @@ from app.catalog.fold import fold
 from app.models import AudioCourse, AudioPlaylist, Background, Playlist, RadioPlaylist, RadioTrack, Video
 
 SOURCES = {
-    "video": (Video, Video.title, Video.program),
-    "playlist": (Playlist, Playlist.name, None),
-    "audio": (AudioCourse, AudioCourse.title, AudioCourse.program),
-    "audio-playlist": (AudioPlaylist, AudioPlaylist.name, None),
-    "background": (Background, Background.title, None),
-    "radio-track": (RadioTrack, RadioTrack.title, RadioTrack.artist),
-    "radio-playlist": (RadioPlaylist, RadioPlaylist.name, None),
+    "video": Video,
+    "playlist": Playlist,
+    "audio": AudioCourse,
+    "audio-playlist": AudioPlaylist,
+    "background": Background,
+    "radio-track": RadioTrack,
+    "radio-playlist": RadioPlaylist,
 }
 
 
-def _folded(column):
-    return func.bobine_fold(column, type_=String)
-
-
 def _source(rank: int, kind: str, words: list[str]):
-    model, title, secondary = SOURCES[kind]
-    haystack = _folded(title) + " " + _folded(func.coalesce(secondary, "")) + " " + cast(model.id, String)
-    statement = select(literal(rank).label("rank"), literal(kind).label("kind"), model.id.label("id"),
-                       _folded(title).label("sort"))
+    model = SOURCES[kind]
+    haystack = func.coalesce(model.search_key, "") + " " + cast(model.id, String)
+    statement = select(literal(rank).label("rank"), literal(kind).label("kind"), model.id.label("id"), model.sort_key.label("sort"))
     return statement.where(*(func.instr(haystack, word) > 0 for word in words))
 
 

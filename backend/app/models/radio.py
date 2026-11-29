@@ -7,7 +7,7 @@ from datetime import datetime
 from sqlalchemy import Column, ForeignKey, Integer, Table
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .base import Base, ExternalMediaMixin, ImportSource, RadioAnnouncementRuleType, RadioCoverSource, UidMixin, utcnow
+from .base import Base, CatalogKeysMixin, ExternalMediaMixin, ImportSource, RadioAnnouncementRuleType, RadioCoverSource, UidMixin, utcnow
 
 radio_track_tags = Table(
     "radio_track_tags",
@@ -17,8 +17,9 @@ radio_track_tags = Table(
 )
 
 
-class RadioTrack(UidMixin, ExternalMediaMixin, Base):
+class RadioTrack(UidMixin, CatalogKeysMixin, ExternalMediaMixin, Base):
     __uid_prefix__ = "rtk"
+    __catalog_fields__ = ("title", "artist")
     """Un morceau de musique de la bibliothèque radio. Les
     champs de navigation (artiste/album/album_artist/genre) alimentent les vues
     « artiste/album » et « tags/genres » par regroupement dérivé — pas de tables
@@ -59,8 +60,9 @@ class RadioTag(UidMixin, Base):
     tracks: Mapped[list["RadioTrack"]] = relationship(secondary=radio_track_tags, back_populates="tags", passive_deletes=True)
 
 
-class RadioPlaylist(UidMixin, Base):
+class RadioPlaylist(UidMixin, CatalogKeysMixin, Base):
     __uid_prefix__ = "rpl"
+    __catalog_fields__ = ("name",)
     """Playlist radio créée à la main. `is_default` désigne la
     playlist d'ambiance qui tourne en boucle 24/7 : une seule à la
     fois, garantie applicativement (aucune contrainte SQL). `cover_path` est
