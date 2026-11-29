@@ -6,7 +6,7 @@ from app.desktop.displays import DisplayOrchestrator, DisplayWatcher
 from app.desktop.monitors import Monitor, external_monitors, parse_macos_displays, parse_xrandr_listmonitors
 from app.desktop.projector import ProjectorWindow, build_projector_command, find_kiosk_browser
 
-LAPTOP = Monitor("eDP-1", 0, 0, 1920, 1080, primary=True)
+LAPTOP = Monitor("eDP-1", 0, 0, 1920, 1080, primary=True, builtin=True)
 PROJECTOR = Monitor("HDMI-1", 1920, 0, 1920, 1080)
 
 XRANDR_TWO = """Monitors: 2
@@ -30,7 +30,7 @@ def test_parse_xrandr_moniteur_defini_a_la_main_sans_prefixe_plus():
     out = parse_xrandr_listmonitors(
         "Monitors: 2\n 0: +*eDP-1 3072/340x1920/220+0+0  eDP-1\n 1: projecteur-virtuel 1920/508x1080/286+3072+0 \n"
     )
-    assert out == [Monitor("eDP-1", 0, 0, 3072, 1920, True), Monitor("projecteur-virtuel", 3072, 0, 1920, 1080, False)]
+    assert out == [Monitor("eDP-1", 0, 0, 3072, 1920, True, builtin=True), Monitor("projecteur-virtuel", 3072, 0, 1920, 1080, False)]
     assert parse_xrandr_listmonitors(" 0: *DP-1 1920/1x1080/1+0+0  DP-1")[0].primary is True
 
 

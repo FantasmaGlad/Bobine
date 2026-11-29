@@ -1,3 +1,4 @@
+mod displays;
 mod exec;
 mod parse;
 mod platform;
@@ -35,6 +36,11 @@ fn read_bounded_line<R: BufRead>(reader: &mut R, max: usize) -> Line {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("displays") {
+        let (line, code) = displays::report(displays::list());
+        println!("{line}");
+        std::process::exit(code);
+    }
     let platform = platform::current();
     let stdin = std::io::stdin();
     let stdout = std::io::stdout();

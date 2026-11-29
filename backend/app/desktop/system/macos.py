@@ -58,7 +58,11 @@ def launch_kiosk(target_url: str, kiosk_args: list[str]) -> bool:
 
 def list_monitors() -> list:
     from app.desktop.monitors import parse_macos_displays
+    from app.desktop.native_displays import native_monitors
 
+    native = native_monitors("macos")
+    if native is not None:
+        return native
     result = subprocess.run(
         ["system_profiler", "SPDisplaysDataType", "-json"], capture_output=True, text=True, timeout=15, check=False,
     )
