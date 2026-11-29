@@ -1,13 +1,30 @@
 use serde::Serialize;
 
+mod change;
+mod report;
+#[cfg(any(target_os = "windows", test))]
+mod technology;
+mod watch;
+
+#[cfg(target_os = "linux")]
+mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "windows")]
 mod windows;
 
+#[cfg(target_os = "linux")]
+use linux as system;
+#[cfg(target_os = "macos")]
+use macos as system;
+#[cfg(target_os = "windows")]
+use windows as system;
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Display {
     pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
     pub x: i32,
     pub y: i32,
     pub width: u32,
@@ -16,65 +33,38 @@ pub struct Display {
     pub builtin: bool,
 }
 
-#[cfg(target_os = "windows")]
-pub fn list() -> Result<Vec<Display>, String> {
-    windows::list()
+pub fn once() -> i32 {
+    let result = system::list();
+    println!("{}", report::report(&result));
+    i32::from(result.is_err())
 }
 
-#[cfg(target_os = "macos")]
-pub fn list() -> Result<Vec<Display>, String> {
-    macos::list()
-}
-
-#[cfg(not(any(target_os = "windows", target_os = "macos")))]
-pub fn list() -> Result<Vec<Display>, String> {
-    Err("display probe unsupported on this system".into())
-}
-
-#[cfg(any(target_os = "windows", test))]
-pub fn is_builtin_technology(technology: u32) -> bool {
-    matches!(technology, 0x8000_0000 | 6 | 11 | 13)
-}
-
-pub fn report(result: Result<Vec<Display>, String>) -> (String, i32) {
-    match result {
-        Ok(displays) => (serde_json::json!({ "displays": displays }).to_string(), 0),
-        Err(error) => (serde_json::json!({ "error": error }).to_string(), 1),
+pub fn follow() -> i32 {
+    let (sender, receiver) = std::sync::mpsc::channel();
+    if let Err(error) = system::start_events(sender.clone()) {
+        eprintln!("display events unavailable, periodic reading only: {error}");
     }
+    exit_with_parent();
+    let mut out = std::io::stdout();
+    let mut emit = |line: &str| {
+        use std::io::Write;
+        writeln!(out, "{line}").and_then(|()| out.flush()).is_ok()
+    };
+    watch::run(
+        &receiver,
+        &system::list,
+        &mut emit,
+        watch::SETTLE,
+        watch::REFRESH,
+    );
+    drop(sender);
+    0
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn internal_panels_are_builtin_and_cables_are_not() {
-        for technology in [0x8000_0000, 6, 11, 13] {
-            assert!(is_builtin_technology(technology), "{technology}");
-        }
-        for technology in [0, 5, 10, 12, 15, 16, 17] {
-            assert!(!is_builtin_technology(technology), "{technology}");
-        }
-    }
-
-    #[test]
-    fn the_report_is_one_json_line_with_an_exit_code() {
-        let display = Display {
-            name: "display-1".into(),
-            x: 0,
-            y: 0,
-            width: 1920,
-            height: 1080,
-            primary: true,
-            builtin: true,
-        };
-        assert_eq!(
-            report(Ok(vec![display])),
-            (r#"{"displays":[{"builtin":true,"height":1080,"name":"display-1","primary":true,"width":1920,"x":0,"y":0}]}"#.to_string(), 0)
-        );
-        assert_eq!(
-            report(Err("no".into())),
-            (r#"{"error":"no"}"#.to_string(), 1)
-        );
-    }
+fn exit_with_parent() {
+    std::thread::spawn(|| {
+        let mut sink = Vec::new();
+        let _ = std::io::Read::read_to_end(&mut std::io::stdin(), &mut sink);
+        std::process::exit(0);
+    });
 }

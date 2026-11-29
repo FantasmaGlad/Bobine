@@ -1,36 +1,8 @@
-use super::Display;
-
-type DisplayId = u32;
-
-#[repr(C)]
-struct Point {
-    x: f64,
-    y: f64,
-}
-
-#[repr(C)]
-struct Size {
-    width: f64,
-    height: f64,
-}
-
-#[repr(C)]
-struct Rect {
-    origin: Point,
-    size: Size,
-}
-
-const MAX_DISPLAYS: u32 = 16;
-
-#[link(name = "CoreGraphics", kind = "framework")]
-extern "C" {
-    fn CGGetActiveDisplayList(max: u32, displays: *mut DisplayId, count: *mut u32) -> i32;
-    fn CGDisplayBounds(display: DisplayId) -> Rect;
-    fn CGDisplayIsBuiltin(display: DisplayId) -> u32;
-    fn CGDisplayIsMain(display: DisplayId) -> u32;
-    fn CGDisplayPixelsWide(display: DisplayId) -> usize;
-    fn CGDisplayPixelsHigh(display: DisplayId) -> usize;
-}
+use super::ffi::{
+    CGDisplayBounds, CGDisplayIsBuiltin, CGDisplayIsMain, CGDisplayPixelsHigh, CGDisplayPixelsWide,
+    CGGetActiveDisplayList, DisplayId, MAX_DISPLAYS,
+};
+use crate::displays::Display;
 
 pub fn list() -> Result<Vec<Display>, String> {
     let mut ids = [0 as DisplayId; MAX_DISPLAYS as usize];
@@ -59,6 +31,7 @@ fn display(id: DisplayId) -> Display {
     };
     Display {
         name: format!("display-{id}"),
+        model: None,
         x: bounds.origin.x as i32,
         y: bounds.origin.y as i32,
         width: width as u32,

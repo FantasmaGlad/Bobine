@@ -65,4 +65,5 @@ find "${DEST}/usr/share" "${DEST}/etc" -type f -exec chmod 0644 {} +
 chmod 0644 "${DEST}/usr/lib/systemd/user/bobine.service"
 chmod 0755 "${DEST}/usr/lib/bobine/BobineBackend" "${DEST}/usr/lib/bobine/BobineTray"
 [ -f "${DEST}/usr/lib/bobine/bobine-media" ] && chmod 0755 "${DEST}/usr/lib/bobine/bobine-media"
+[ -f "${DEST}/usr/lib/bobine/bobine-devices" ] && chmod 0755 "${DEST}/usr/lib/bobine/bobine-devices"
 exit 0

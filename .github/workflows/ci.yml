@@ -1003,6 +1003,12 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/media-stage"
           python3 scripts/ci/stage-media.py --dest "$RUNNER_TEMP/media-stage"
+      - name: Compiler le composant des écrans (bobine-devices)
+        working-directory: devices
+        env:
+          CARGO_NET_RETRY: "10"
+          CARGO_HTTP_TIMEOUT: "60"
+        run: cargo build --release --locked
       - name: Construire le paquet Debian (.deb)
         env:
           VERSION: ${{ needs.version.outputs.deb_version }}
@@ -1042,6 +1048,8 @@ jobs:
           test -x /usr/lib/bobine/BobineTray
           test -x /usr/lib/bobine/bobine-media
           python3 scripts/ci/stage-media.py --check /usr/lib/bobine/bobine-media
+          test -x /usr/lib/bobine/bobine-devices
+          { /usr/lib/bobine/bobine-devices displays || true; } | python3 -c 'import json, sys; report = json.load(sys.stdin); assert "displays" in report or "error" in report, report'
           test -f /usr/share/icons/hicolor/256x256/apps/bobine.png
           test -f /usr/share/pixmaps/bobine.png
       - name: Lancer l'application installée (BobineBackend, /api/health)

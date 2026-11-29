@@ -51,7 +51,8 @@ def launch_kiosk(target_url: str, kiosk_args: list[str]) -> bool:
 
 
 def list_monitors() -> list:
-    from app.desktop.monitors import parse_drm_connectors, parse_xrandr_listmonitors
+    from app.desktop.monitors import parse_xrandr_listmonitors
+    from app.desktop.native_displays import native_monitors
 
     xrandr = shutil.which("xrandr")
     if xrandr:
@@ -59,26 +60,7 @@ def list_monitors() -> list:
         monitors = parse_xrandr_listmonitors(result.stdout)
         if monitors:
             return monitors
-    return parse_drm_connectors(_drm_connectors(), _lid_closed())
-
-
-def _drm_connectors(root: Path = Path("/sys/class/drm")) -> list[tuple[str, str, str]]:
-    connectors = []
-    for entry in sorted(root.glob("card*-*")):
-        try:
-            status = (entry / "status").read_text().strip()
-            modes = (entry / "modes").read_text().splitlines()
-        except OSError:
-            continue
-        connectors.append((entry.name.split("-", 1)[1], status, modes[0] if modes else ""))
-    return connectors
-
-
-def _lid_closed(root: Path = Path("/proc/acpi/button/lid")) -> bool:
-    try:
-        return any("closed" in (lid / "state").read_text() for lid in root.iterdir())
-    except OSError:
-        return False
+    return native_monitors("linux") or []
 
 
 def find_kiosk_browser(which, exists, environ) -> str | None:
