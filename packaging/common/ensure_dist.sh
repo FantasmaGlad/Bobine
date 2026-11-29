@@ -30,5 +30,10 @@ if [ ! -f "${DIST_DIR}/BobineBackend" ] || [ ! -f "${DIST_DIR}/BobineTray" ]; th
         cp "${MEDIA_BINARY}" "${DIST_DIR}/bobine-media"
         chmod 0755 "${DIST_DIR}/bobine-media"
     fi
+    DEVICES_BINARY="${BOBINE_DEVICES_BINARY:-${REPO_DIR}/devices/target/release/bobine-devices}"
+    if [ -x "${DEVICES_BINARY}" ]; then
+        cp "${DEVICES_BINARY}" "${DIST_DIR}/bobine-devices"
+        chmod 0755 "${DIST_DIR}/bobine-devices"
+    fi
 fi
 echo "${DIST_DIR}"
