@@ -25,8 +25,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 
-private const val GRID_PATH = "/grid/"
-private const val KIOSK_PATH = "/kiosk"
 private const val BACKEND_POLL_MS = 200L
 
 class MainActivity : AppCompatActivity() {
@@ -63,7 +61,7 @@ class MainActivity : AppCompatActivity() {
         if (isTv) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
-        val initialPath = if (isTv) KIOSK_PATH else GRID_PATH
+        val initialPath = homePath()
 
         val themeColors = ThemeColors.load(this)
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(themeColors.background))
@@ -110,7 +108,11 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
-                keepScreenOn(isTv || DisplayAwake.isScreenPath(url?.let { android.net.Uri.parse(it).path }))
+                val path = url?.let { android.net.Uri.parse(it).path }
+                keepScreenOn(isTv || DisplayAwake.isScreenPath(path))
+                if (path != null && isHomeSurface(path) && path.trimEnd('/') != homePath().substringBefore('?').trimEnd('/')) {
+                    loadWhenBackendReady(homePath())
+                }
             }
 
             override fun shouldOverrideUrlLoading(
@@ -123,7 +125,7 @@ class MainActivity : AppCompatActivity() {
                 val isLocal = host == "127.0.0.1" || host == "localhost"
 
                 if (!isTv) {
-                    if (path != "/grid" && !path.startsWith("/grid/")) {
+                    if (path != "/grid" && !path.startsWith("/grid/") && !DisplayAwake.isScreenPath(path)) {
                         try {
                             val intent = Intent(Intent.ACTION_VIEW, uri)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -182,6 +184,14 @@ class MainActivity : AppCompatActivity() {
         loadWhenBackendReady(initialPath)
     }
 
+    private fun homePath(): String {
+        val displays = getSystemService(Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager
+        return builtInScreenPath(isTv, externalDisplays(displays).size)
+    }
+
+    private fun isHomeSurface(path: String): Boolean =
+        !isTv && (path == "/grid" || path.startsWith("/grid/") || path == "/screen" || path.startsWith("/screen/"))
+
     private fun keepScreenOn(on: Boolean) {
         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -198,8 +208,22 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val displayListener = object : android.hardware.display.DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = followDisplays()
+        override fun onDisplayRemoved(displayId: Int) = followDisplays()
+        override fun onDisplayChanged(displayId: Int) = Unit
+    }
+
+    private fun followDisplays() {
+        val path = webView?.url?.let { android.net.Uri.parse(it).path } ?: return
+        if (isTv || !(isHomeSurface(path) || DisplayAwake.isScreenPath(path))) return
+        val home = homePath()
+        if (path.trimEnd('/') != home.substringBefore('?').trimEnd('/')) loadWhenBackendReady(home)
+    }
+
     override fun onResume() {
         super.onResume()
+        (getSystemService(Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager).registerDisplayListener(displayListener, handler)
         activeActivity = java.lang.ref.WeakReference(this)
         Permissions.resumePending(this)
         BobineForegroundService.notifyDisplayStateChanged()
@@ -207,6 +231,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        (getSystemService(Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager).unregisterDisplayListener(displayListener)
         webView?.onPause()
         super.onPause()
     }
