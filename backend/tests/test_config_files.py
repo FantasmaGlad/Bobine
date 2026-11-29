@@ -112,3 +112,10 @@ def test_a_successful_change_requests_a_mirror_update(monkeypatch):
     client.put("/api/settings", json={"language": "xx"})
     client.put("/api/settings", json={"language": "fr"})
     assert len(calls) == 2
+
+
+def test_courses_follow_one_another_without_waiting_by_default():
+    from app.config import Settings
+
+    fields = getattr(Settings, "model_fields", None) or Settings.__fields__
+    assert fields["wait_time_between_courses"].default == 0
