@@ -20,14 +20,14 @@ class PlayManifestTests(unittest.TestCase):
     def test_a_clean_manifest_passes(self):
         self.assertEqual(self.check('<application><receiver android:name=".Boot" /></application>'), [])
 
-    def test_direct_install_permissions_are_refused(self):
-        found = self.check('<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />'
-                           '<uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />')
-        self.assertEqual(len(found), 2)
+    def test_the_install_permission_is_refused(self):
+        found = self.check('<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />')
+        self.assertEqual(found, ["permission android.permission.REQUEST_INSTALL_PACKAGES"])
 
-    def test_a_device_admin_receiver_is_refused(self):
-        found = self.check('<application><receiver android:name=".Admin" android:permission="android.permission.BIND_DEVICE_ADMIN" /></application>')
-        self.assertEqual(found, ["receiver .Admin (android.permission.BIND_DEVICE_ADMIN)"])
+    def test_the_other_permissions_of_the_direct_variant_are_allowed(self):
+        found = self.check('<uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />'
+                           '<application><receiver android:name=".Admin" android:permission="android.permission.BIND_DEVICE_ADMIN" /></application>')
+        self.assertEqual(found, [])
 
     def test_the_command_fails_on_a_forbidden_entry(self):
         with tempfile.TemporaryDirectory() as directory:
