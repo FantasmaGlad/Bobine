@@ -304,7 +304,14 @@ jobs:
         run: scripts/ci/apt-install-cached.sh ~/ffmpeg-debs ffmpeg
       - name: Suite de tests sous le profil Android
         run: |
-          python -c 'import pydantic, fastapi, zeroconf; assert pydantic.VERSION == "1.10.26"; assert fastapi.__version__ == "0.99.1"; assert zeroconf.__version__ == "0.39.4"; import app.main'
+          python - <<'PYTHON'
+          from pathlib import Path
+          import fastapi, pydantic, zeroconf
+          pins = dict(line.split("==") for line in Path("android/app/requirements.txt").read_text().split())
+          for name, installed in (("pydantic", str(pydantic.VERSION)), ("fastapi", fastapi.__version__), ("zeroconf", zeroconf.__version__)):
+              assert installed == pins[name], f"{name} {installed} installed, {pins[name]} pinned for Android"
+          import app.main
+          PYTHON
           python -m pytest backend/tests -q -W error::RuntimeWarning -W error::pytest.PytestUnraisableExceptionWarning
         env:
           PYTHONPATH: backend
