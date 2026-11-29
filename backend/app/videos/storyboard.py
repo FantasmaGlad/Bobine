@@ -49,7 +49,7 @@ def generate_storyboard(video_id: int, source: str, duration_seconds: float | No
     partial.mkdir(parents=True)
     timeout = max(120, int(duration_seconds or 0) // 4)
     try:
-        result = run_ffmpeg(_command(source, partial, layout), timeout)
+        result = run_ffmpeg(_command(source, partial, layout), timeout, background=True)
     except (subprocess.TimeoutExpired, OSError) as exc:
         logger.warning("Planches d'aperçu de la vidéo %s non générées : %s", video_id, exc)
         shutil.rmtree(partial, ignore_errors=True)
