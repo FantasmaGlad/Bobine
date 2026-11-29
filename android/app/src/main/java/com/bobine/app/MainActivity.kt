@@ -47,6 +47,7 @@ class MainActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private var loadRetry = Runnable { }
     private var webView: WebView? = null
+    @Volatile private var onLocalPage = false
     private lateinit var startupPermissions: StartupPermissionFlow
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,7 +90,7 @@ class MainActivity : AppCompatActivity() {
 
         val webView = WebView(this)
         this.webView = webView
-        webView.addJavascriptInterface(NativeBridge(applicationContext), "BobineNative")
+        webView.addJavascriptInterface(NativeBridge(applicationContext) { onLocalPage }, "BobineNative")
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
         webView.settings.databaseEnabled = true
@@ -105,9 +106,11 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                 lastPageFailed = false
+                onLocalPage = BackendEndpoint.isBackendUrl(this@MainActivity, url)
             }
 
             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                onLocalPage = BackendEndpoint.isBackendUrl(this@MainActivity, url)
                 val path = url?.let { android.net.Uri.parse(it).path }
                 keepScreenOn(isTv || DisplayAwake.isScreenPath(path))
                 if (path != null && isHomeSurface(path) && path.trimEnd('/') != homePath().substringBefore('?').trimEnd('/')) {
