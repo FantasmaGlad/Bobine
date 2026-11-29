@@ -8,15 +8,9 @@ Contributors, users and the maintainer pledge to keep participation in Bobine ha
 
 ## Standards
 
-Expected behavior:
-- Give and accept constructive technical feedback based on reproducible facts.
-- Respect differing viewpoints and non-technical users.
-- Take responsibility for mistakes and focus on what is best for the project.
+**Expected behavior.** Give and accept constructive technical feedback based on reproducible facts. Respect differing viewpoints and non-technical users. Take responsibility for mistakes and focus on what is best for the project.
 
-Unacceptable behavior:
-- Harassment, insults, trolling, personal or political attacks, sexualized language or imagery.
-- Publishing others' private information without explicit consent.
-- Impersonating participants, spam or off-topic promotion.
+**Unacceptable behavior.** Harassment, insults, trolling, personal or political attacks, sexualized language or imagery. Publishing others' private information without explicit consent. Impersonating participants, spam or off-topic promotion.
 
 ## Scope and enforcement
 

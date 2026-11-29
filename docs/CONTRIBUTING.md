@@ -4,32 +4,46 @@ Bobine runs unattended in gyms and studios: a regression stops a class. Issues a
 
 ## Scope and discipline
 
-- Open an issue first for anything beyond a small fix (feature, behavior change, refactoring, new dependency).
-- One logical change per pull request; never mix a fix with a refactoring.
-- Keep the single-process, offline-first architecture (FastAPI and SQLite); no cloud service or background daemon without prior agreement.
-- Fix root causes, not symptoms: no silent `try`/`except`, retries, sleeps or workarounds masking a failure.
-- You answer for every line you submit: understand it, run it, verify AGPL-3.0 license compatibility, and submit no unreviewed or bulk automated changes.
-- Target profiles are Android ARM64, Linux desktop, Windows and macOS; state explicitly what you tested and what you did not.
-- Schema changes go through idempotent migrations in `backend/app/database/` with tests on existing data.
-- Bug fixes include a regression test that fails without the fix; new behavior tests normal and failure paths.
+Open an issue first for anything beyond a small fix (feature, behavior change, refactoring, new dependency). One logical change per pull request; never mix a fix with a refactoring.
+
+Keep the single-process, offline-first architecture (FastAPI and SQLite); no cloud service or background daemon without prior agreement.
+
+Fix root causes, not symptoms: no silent `try`/`except`, retries, sleeps or workarounds masking a failure.
+
+You answer for every line you submit: understand it, run it, verify AGPL-3.0 license compatibility, and submit no unreviewed or bulk automated changes.
+
+Target profiles are Android ARM64, Linux desktop, Windows and macOS; state explicitly what you tested and what you did not.
+
+Schema changes go through idempotent migrations in `backend/app/database/` with tests on existing data. Bug fixes include a regression test that fails without the fix; new behavior tests normal and failure paths.
 
 ## Checks
 
 Run the checks for every component you touch before opening a pull request. CI enforces the same ones.
 
+Backend (Python 3.11-3.13, requires `ffmpeg`, `pytest`, `httpx`):
+
 ```bash
-# Backend (Python 3.11-3.13, requires ffmpeg, pytest, httpx)
 ruff check .
 python -m compileall -q backend/app scripts
 PYTHONPATH=backend python -m pytest backend/tests -q
+```
 
-# Frontend (Node 22, in frontend/)
+Frontend (Node 22, in `frontend/`):
+
+```bash
 npm ci && npm test && npx tsc --noEmit && npm run lint && npm run build
+```
 
-# Rust (in devices/, projector/, media/)
+Rust (in `devices/`, `projector/` and `media/`):
+
+```bash
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
-# In media/ also:
+```
+
+Additional checks in `media/`:
+
+```bash
 cargo fmt --check
 python3 scripts/ci/check-media-licenses.py --offline
 ```
@@ -49,10 +63,9 @@ Commits use [Conventional Commits](https://www.conventionalcommits.org/) in Engl
 | `build`, `ci`, `chore` | packaging, CI, maintenance |
 | `revert` | revert a commit |
 
-- Rebase on `main`, keep each commit buildable, and drop fixup or wip commits.
-- Never commit secrets, personal data, media files, real hosts or generated artifacts.
-- Never edit `VERSION` or `docs/releases/`.
-- In the pull request description, state: problem and cause, approach, exact checks and platforms tested, risks, and documentation updates.
+Rebase on `main`, keep each commit buildable, and drop fixup or wip commits. Never commit secrets, personal data, media files, real hosts or generated artifacts. Never edit `VERSION` or `docs/releases/`.
+
+In the pull request description, state: problem and cause, approach, exact checks and platforms tested, risks, and documentation updates.
 
 ## Dependencies and license
 

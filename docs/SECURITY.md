@@ -37,17 +37,22 @@ Targets, not contractual commitments (single maintainer):
 
 ## Scope
 
-- **In scope**: Bobine application and installers, `bobine.fit`, `packages.bobine.fit` and the signing chain.
-- **Trust model**: local network only, no user accounts. Public peer and forwarded IPs (`X-Forwarded-For`, `Forwarded`) are rejected unless allowed via `BOBINE_ALLOWED_NETWORKS`. Proxied requests never receive local-screen rights; cross-origin state-changing requests and WebSockets are rejected; installers restrict firewall rules to private networks. Bypassing any of these controls is in scope.
-- **Out of scope**: third-party services (Vercel, Cloudflare, GitHub, Resend), social engineering, physical access, DoS, mass scans, findings without demonstrable impact, content or translation errors.
-- **Good-faith research**: no legal action for good-faith testing within scope; do not destroy data, disrupt service, install persistence or disclose before fix. No bounty program.
+**In scope**: Bobine application and installers, `bobine.fit`, `packages.bobine.fit` and the signing chain.
+
+**Trust model**: local network only, no user accounts. Public peer and forwarded IPs (`X-Forwarded-For`, `Forwarded`) are rejected unless allowed via `BOBINE_ALLOWED_NETWORKS`. Proxied requests never receive local-screen rights; cross-origin state-changing requests and WebSockets are rejected; installers restrict firewall rules to private networks. Bypassing any of these controls is in scope.
+
+**Out of scope**: third-party services (Vercel, Cloudflare, GitHub, Resend), social engineering, physical access, DoS, mass scans, findings without demonstrable impact, content or translation errors.
+
+**Good-faith research**: no legal action for good-faith testing within scope; do not destroy data, disrupt service, install persistence or disclose before fix. No bounty program.
 
 ## Verification
 
 Package and `SHA256SUMS` signing key ([`bobine.gpg`](https://packages.bobine.fit/bobine.gpg)):
 
-- Primary: `B77D 96D7 2F84 F36A CAA3 F872 9CBF 497D 829E E15A`
-- Signing subkey: `941B 6F52 6A72 59F4 694C F4BC 1B5D 18A9 76FA AD15`
+| Key | Fingerprint |
+| :--- | :--- |
+| Primary | `B77D 96D7 2F84 F36A CAA3 F872 9CBF 497D 829E E15A` |
+| Signing subkey | `941B 6F52 6A72 59F4 694C F4BC 1B5D 18A9 76FA AD15` |
 
 Release artifacts since 2026-11-18 carry Sigstore provenance attestations:
 
