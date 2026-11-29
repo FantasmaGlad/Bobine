@@ -1,4 +1,5 @@
 import { edgeFallbackIndex, scrollContainerOf } from "../scrollContainer.ts";
+import { pickNearestCentre, type Direction } from "../spatialNav.ts";
 
 export const REMOTE_FOCUS_CLASS = "kiosk-remote-focus";
 
@@ -14,90 +15,22 @@ export function selectRemoteTarget(items: HTMLElement[], el: HTMLElement): void 
   }
 }
 
-export function moveDomFocus2D(
-  selector: string,
-  direction: "left" | "right" | "up" | "down"
-): void {
+export function moveDomFocus2D(selector: string, direction: Direction): void {
   if (typeof document === "undefined") return;
   const items = Array.from(document.querySelectorAll<HTMLElement>(selector)).filter(
     (el) => el.offsetParent !== null && !el.hasAttribute("disabled")
   );
   if (items.length === 0) return;
-
   const active = document.activeElement as HTMLElement | null;
   let currentIndex = items.findIndex((el) => el.classList.contains(REMOTE_FOCUS_CLASS));
   if (currentIndex < 0 && active) currentIndex = items.indexOf(active);
-
   if (currentIndex < 0) {
     selectRemoteTarget(items, items[0]);
     return;
   }
-
-  const currentEl = items[currentIndex];
-  const currentRect = currentEl.getBoundingClientRect();
-  const currentCx = currentRect.left + currentRect.width / 2;
-  const currentCy = currentRect.top + currentRect.height / 2;
-
-  let bestItem: HTMLElement | null = null;
-  let bestScore = Infinity;
-
-  for (let i = 0; i < items.length; i++) {
-    if (i === currentIndex) continue;
-    const it = items[i];
-    const r = it.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-
-    const dx = cx - currentCx;
-    const dy = cy - currentCy;
-
-    let inDirection = false;
-    let mainDist = 0;
-    let crossDist = 0;
-
-    switch (direction) {
-      case "left":
-        if (dx < -6) {
-          inDirection = true;
-          mainDist = -dx;
-          crossDist = Math.abs(dy);
-        }
-        break;
-      case "right":
-        if (dx > 6) {
-          inDirection = true;
-          mainDist = dx;
-          crossDist = Math.abs(dy);
-        }
-        break;
-      case "up":
-        if (dy < -6) {
-          inDirection = true;
-          mainDist = -dy;
-          crossDist = Math.abs(dx);
-        }
-        break;
-      case "down":
-        if (dy > 6) {
-          inDirection = true;
-          mainDist = dy;
-          crossDist = Math.abs(dx);
-        }
-        break;
-    }
-
-    if (inDirection) {
-      const score = mainDist + crossDist * 2.2;
-      if (score < bestScore) {
-        bestScore = score;
-        bestItem = it;
-      }
-    }
-  }
-
-  const targetEl = bestItem ?? items[edgeFallbackIndex(currentIndex, items.length, direction)];
-
-  if (targetEl) selectRemoteTarget(items, targetEl);
+  const nearest = pickNearestCentre(items.map((el) => el.getBoundingClientRect()), currentIndex, direction);
+  const target = nearest >= 0 ? items[nearest] : items[edgeFallbackIndex(currentIndex, items.length, direction)];
+  if (target) selectRemoteTarget(items, target);
 }
 
 export function moveDomFocus(selector: string, direction: 1 | -1): void {
