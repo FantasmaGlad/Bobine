@@ -1,0 +1,36 @@
+name: Copy a Stable release of Bobine to GitLab
+description: >-
+  Downloads the files of a Stable release published on GitHub and publishes the same release on
+  gitlab.com/FantasmaGlad/Bobine (scripts/ci/release-gitlab.py). The repository must already be checked out.
+inputs:
+  tag:
+    description: Stable tag already published on GitHub (e.g. V5.2.2).
+    required: true
+  gitlab-token:
+    description: GitLab token allowed to write the project (secret GITLAB_TOKEN, passed by the caller).
+    required: true
+  github-token:
+    description: Token allowed to read the GitHub release.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Download the GitHub release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        TAG: ${{ inputs.tag }}
+      run: |
+        [[ "$TAG" =~ ^V[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a Stable tag: $TAG"; exit 1; }
+        gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/gitlab-release"
+    - name: Publish on GitLab
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        GITLAB_TOKEN: ${{ inputs.gitlab-token }}
+        TAG: ${{ inputs.tag }}
+      run: |
+        NOTES=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+        TITLE=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json name --jq .name)
+        export NOTES TITLE
+        python3 scripts/ci/release-gitlab.py "$TAG" "$RUNNER_TEMP/gitlab-release"

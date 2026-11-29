@@ -1,0 +1,28 @@
+name: GitLab release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Stable tag already published on GitHub (e.g. V5.2.2)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitlab-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    name: Copy the Stable release to GitLab
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/copy-release-to-gitlab
+        with:
+          tag: ${{ inputs.tag }}
+          gitlab-token: ${{ secrets.GITLAB_TOKEN }}
+          github-token: ${{ github.token }}

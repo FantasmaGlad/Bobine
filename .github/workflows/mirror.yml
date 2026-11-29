@@ -1,0 +1,32 @@
+name: Mirror
+
+# Refs moved with the workflow token start no workflow: the schedule catches them.
+on:
+  push:
+  delete:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+
+jobs:
+  gitlab:
+    name: Copy to GitLab
+    if: github.repository_owner == 'FantasmaGlad' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Copy branches and tags
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          REPOSITORY: ${{ github.event.repository.name }}
+        run: |
+          git clone --bare --quiet "https://github.com/${GITHUB_REPOSITORY}.git" repository.git
+          git -C repository.git push --prune "https://oauth2:${GITLAB_TOKEN}@gitlab.com/FantasmaGlad/${REPOSITORY}.git" \
+            '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'

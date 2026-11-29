@@ -1325,6 +1325,22 @@ jobs:
           prerelease: false
           generate_release_notes: false
 
+  release-gitlab:
+    name: Copy the Stable release to GitLab
+    needs: [version, release-stable]
+    if: needs.version.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: ./.github/actions/copy-release-to-gitlab
+        with:
+          tag: ${{ needs.version.outputs.tag_name }}
+          gitlab-token: ${{ secrets.GITLAB_TOKEN }}
+          github-token: ${{ github.token }}
+
   release-canary:
     name: Publish/Update Canary Release
     needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, firefox-smoke, install-script, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, linux-packages, linux-package-signing]
