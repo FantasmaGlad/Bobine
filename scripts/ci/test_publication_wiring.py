@@ -83,6 +83,11 @@ class RollingReleaseTests(unittest.TestCase):
         self.assertIn("path: .workflow-tools", stable)
         self.assertIn("uses: ./.workflow-tools/.github/actions/assemble-release-assets", stable)
 
+    def test_the_stable_title_is_the_version_and_its_build_day(self):
+        stable = job("release-stable")
+        self.assertIn('echo "day=$(date -u +%F)"', stable)
+        self.assertIn("name: Bobine ${{ needs.version.outputs.filename_version }} (${{ steps.release-notes.outputs.day }})", stable)
+
     def test_rolling_notes_templates_exist_for_each_channel(self):
         for channel in ("canary", "beta"):
             template = (ROOT / f"scripts/ci/rolling-notes/{channel}.md").read_text(encoding="utf-8")
