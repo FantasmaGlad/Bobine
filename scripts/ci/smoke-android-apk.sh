@@ -21,8 +21,8 @@ cleanup() {
 trap cleanup EXIT
 adb shell am force-stop com.bobine.app
 adb shell am force-stop com.bobine.app.tv
-adb install --no-streaming -r -g "$apk"
-adb shell pm clear "$package"
+adb uninstall "$package" || echo "Aucune installation précédente de $package."
+adb install --no-streaming -g "$apk"
 adb logcat -c
 adb shell am start -W -n "$package/com.bobine.app.MainActivity"
 device_port=""
