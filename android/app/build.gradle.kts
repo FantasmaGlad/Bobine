@@ -199,20 +199,7 @@ chaquopy {
         version = "3.13"
 
         pip {
-            install("pydantic==1.10.26")
-            install("fastapi==0.99.1")
-            install("uvicorn==0.52.1")
-            install("websockets==17.3")
-            install("sqlalchemy==2.0.51")
-            install("python-multipart==0.0.32")
-            install("apscheduler==3.11.3")
-            install("tzlocal==5.4.4")
-            install("tzdata==2026.5")
-            install("aiofiles==25.1.0")
-            install("pillow==11.0.0")
-            install("psutil==7.1.3")
-            install("pystray==0.19.5")
-            install("zeroconf==0.39.4")
+            install("-r", "requirements.txt")
         }
     }
 }

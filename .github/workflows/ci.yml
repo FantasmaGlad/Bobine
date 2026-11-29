@@ -284,9 +284,9 @@ jobs:
           import os, re
           requirements = Path("backend/requirements.txt").read_text().splitlines()
           requirements = [line for line in requirements if line.strip() != "pydantic-settings" and not line.startswith(("-c ", "zeroconf"))]
-          gradle = Path("android/app/build.gradle.kts").read_text()
+          android = Path("android/app/requirements.txt").read_text()
           for package in ("pydantic", "fastapi", "zeroconf"):
-              requirements.append(re.search(r'install\("(' + package + r'==[^"\n]+)"\)', gradle).group(1))
+              requirements.append(re.search(r"(?m)^(" + package + r"==\S+)$", android).group(1))
           requirements += ["httpx==0.24.1", "pytest==9.1.1"]
           Path(os.environ["RUNNER_TEMP"], "android-backend.txt").write_text("\n".join(requirements))
           PYTHON
