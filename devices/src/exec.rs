@@ -50,7 +50,11 @@ fn spawn(
         })
 }
 
-fn wait_within(child: &mut Child, program: &str, timeout: Duration) -> Result<ExitStatus, RpcError> {
+fn wait_within(
+    child: &mut Child,
+    program: &str,
+    timeout: Duration,
+) -> Result<ExitStatus, RpcError> {
     let started = Instant::now();
     loop {
         match child.try_wait() {

@@ -26,7 +26,8 @@ fn device_kind(name: &str) -> &'static str {
     let lowered = name.to_lowercase();
     if lowered.contains("bluetooth") {
         "bluetooth"
-    } else if lowered.contains("hdmi") || lowered.contains("nvidia") || lowered.contains("display") {
+    } else if lowered.contains("hdmi") || lowered.contains("nvidia") || lowered.contains("display")
+    {
         "hdmi"
     } else if lowered.contains("usb") {
         "usb"

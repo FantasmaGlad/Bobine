@@ -46,9 +46,12 @@ def launch_kiosk(target_url: str, kiosk_args: list[str]) -> bool:
 
 
 def list_monitors() -> list:
+    from app.desktop.native_displays import native_monitors
+
     from .windows_monitors import enumerate_monitors
 
-    return enumerate_monitors()
+    native = native_monitors("windows")
+    return native if native is not None else enumerate_monitors()
 
 
 def find_kiosk_browser(which, exists, environ) -> str | None:

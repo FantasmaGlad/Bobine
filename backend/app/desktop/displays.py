@@ -7,7 +7,7 @@ import threading
 import time
 from typing import Callable, Sequence
 from .display_report import report_display_state
-from .monitors import Monitor, external_monitors, list_monitors
+from .monitors import Monitor, display_topology, external_monitors, list_monitors
 from .projector import ProjectorWindow
 
 logger = logging.getLogger(__name__)
@@ -102,7 +102,7 @@ class DisplayOrchestrator:
         externals = tuple(external_monitors(monitors))
         self._last_externals = externals
         self._generation += 1
-        logger.info(f"Topologie des écrans : {len(monitors)} moniteur(s), {len(externals)} externe(s)")
+        logger.info(f"Topologie des écrans : {display_topology(monitors)}, {len(monitors)} moniteur(s), {len(externals)} externe(s)")
         resolution = externals[0].resolution if externals else None
         self._spawn(self._reporter, self._state_url, len(externals), resolution, name="bobine-display-report")
         self._spawn(self._apply, self._generation, externals, name="bobine-display-apply")
