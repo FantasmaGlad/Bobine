@@ -2,12 +2,7 @@
 import subprocess
 import json
 import logging
-from app.utils.ffmpeg_binaries import (
-    FFPROBE_BIN,
-    is_missing_tool_error,
-    media_subprocess_kwargs,
-    missing_tool_error,
-)
+from app.utils.ffmpeg_binaries import FFPROBE_BIN, is_missing_tool_error, missing_tool_error, run_ffprobe
 from app.utils.video_utils.limits import FFPROBE_TIMEOUT_SECONDS
 
 
@@ -25,10 +20,7 @@ def get_video_info(file_path: str) -> dict:
         file_path
     ]
     try:
-        res = subprocess.run(
-            cmd, capture_output=True, text=True, check=True, timeout=FFPROBE_TIMEOUT_SECONDS,
-            **media_subprocess_kwargs(),
-        )
+        res = run_ffprobe(cmd, FFPROBE_TIMEOUT_SECONDS, check=True)
         return json.loads(res.stdout)
     except subprocess.TimeoutExpired:
         logger.error(f"ffprobe : délai dépassé ({FFPROBE_TIMEOUT_SECONDS}s) pour {file_path}")

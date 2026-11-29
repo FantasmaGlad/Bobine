@@ -5,7 +5,7 @@ import re
 import subprocess
 from typing import Any
 
-from app.utils.ffmpeg_binaries import FFPROBE_BIN, media_subprocess_kwargs
+from app.utils.ffmpeg_binaries import FFPROBE_BIN, run_ffprobe
 
 MAX_CHAPTERS = 200
 MAX_TITLE_LENGTH = 120
@@ -161,13 +161,9 @@ def normalize(chapters: list[dict[str, Any]], duration_seconds: float | None) ->
 def read_embedded(file_path: str) -> list[dict[str, Any]]:
     """Chapitres incorporés au conteneur (MKV, MP4) ; liste vide s'il n'y en a pas."""
     try:
-        completed = subprocess.run(
+        completed = run_ffprobe(
             [FFPROBE_BIN, "-v", "error", "-print_format", "json", "-show_chapters", file_path],
-            capture_output=True,
-            text=True,
-            timeout=_FFPROBE_TIMEOUT_SECONDS,
-            check=True,
-            **media_subprocess_kwargs(),
+            _FFPROBE_TIMEOUT_SECONDS, check=True,
         )
         data = json.loads(completed.stdout or "{}")
     except (OSError, subprocess.SubprocessError, json.JSONDecodeError):

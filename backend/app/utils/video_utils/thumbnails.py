@@ -4,13 +4,7 @@ import logging
 import uuid
 import time
 from pathlib import Path
-from app.utils.ffmpeg_binaries import (
-    FFMPEG_BIN,
-    is_missing_tool_error,
-    media_subprocess_kwargs,
-    missing_tool_error,
-    with_nostdin,
-)
+from app.utils.ffmpeg_binaries import FFMPEG_BIN, is_missing_tool_error, missing_tool_error, run_ffmpeg
 from app.utils.video_utils.limits import FFMPEG_THUMBNAIL_TIMEOUT_SECONDS
 
 
@@ -36,10 +30,7 @@ def _command(video_path: str, offset: str, thumb_path: Path) -> list[str]:
 
 
 def _produced(cmd: list[str], thumb_path: Path) -> bool:
-    subprocess.run(
-        with_nostdin(cmd), capture_output=True, text=True, check=True,
-        timeout=FFMPEG_THUMBNAIL_TIMEOUT_SECONDS, **media_subprocess_kwargs(),
-    )
+    run_ffmpeg(cmd, FFMPEG_THUMBNAIL_TIMEOUT_SECONDS, check=True)
     return thumb_path.exists() and thumb_path.stat().st_size > 0
 
 
