@@ -11,13 +11,62 @@ type Live<T> = T & { playing: boolean; position_seconds: number };
 
 type Send = (command: string, params?: Record<string, unknown>) => void;
 
+interface CommandRefs<V> {
+  viewRef: { current: V | null };
+  seekRef: { current: Seek | null };
+  pendingRef: { current: boolean | null };
+  sendCommand: Send;
+  tick: () => void;
+}
+
+function useNowPlayingCommands<V extends { playing: boolean; position_seconds: number; duration_seconds?: number }>({
+  viewRef, seekRef, pendingRef, sendCommand, tick,
+}: CommandRefs<V>) {
+  const seekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (seekTimerRef.current) clearTimeout(seekTimerRef.current);
+  }, [tick]);
+
+  const holdSeek = useCallback((position: number) => {
+    seekRef.current = { position, timestamp: Date.now() };
+    if (seekTimerRef.current) clearTimeout(seekTimerRef.current);
+    seekTimerRef.current = setTimeout(() => {
+      seekRef.current = null;
+    }, SEEK_HOLD_MS);
+    sendCommand("cinema_command", { action: "seek", position_seconds: position });
+    tick();
+  }, [sendCommand, tick, seekRef]);
+
+  const playPause = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    pendingRef.current = !view.playing;
+    sendCommand("cinema_command", { action: pendingRef.current ? "play" : "pause" });
+    tick();
+  }, [sendCommand, tick, viewRef, pendingRef]);
+
+  const seekDelta = useCallback((delta: number) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const base = seekRef.current ? seekRef.current.position : view.position_seconds;
+    holdSeek(Math.max(0, Math.min(base + delta, view.duration_seconds || Infinity)));
+  }, [holdSeek, viewRef, seekRef]);
+
+  const stop = useCallback(() => {
+    sendCommand("cinema_command", { action: "stop" });
+    pendingRef.current = null;
+    seekRef.current = null;
+  }, [sendCommand, pendingRef, seekRef]);
+
+  return { holdSeek, playPause, seekDelta, stop };
+}
+
 export function useNowPlaying<T extends RemoteCinema>(cinemaState: T | null | undefined, sendCommand: Send, smooth = false) {
   const [nowPlaying, setNowPlaying] = useState<Live<T> | null>(null);
   const stateRef = useRef(cinemaState);
   const receivedAtRef = useRef(0);
   const pendingRef = useRef<boolean | null>(null);
   const seekRef = useRef<Seek | null>(null);
-  const seekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const smoothedRef = useRef(0);
   const lastTickRef = useRef(0);
   const viewRef = useRef<Live<T> | null>(null);
@@ -56,42 +105,10 @@ export function useNowPlaying<T extends RemoteCinema>(cinemaState: T | null | un
 
   useEffect(() => {
     const id = setInterval(tick, TICK_MS);
-    return () => {
-      clearInterval(id);
-      if (seekTimerRef.current) clearTimeout(seekTimerRef.current);
-    };
+    return () => clearInterval(id);
   }, [tick]);
 
-  const holdSeek = useCallback((position: number) => {
-    seekRef.current = { position, timestamp: Date.now() };
-    if (seekTimerRef.current) clearTimeout(seekTimerRef.current);
-    seekTimerRef.current = setTimeout(() => {
-      seekRef.current = null;
-    }, SEEK_HOLD_MS);
-    sendCommand("cinema_command", { action: "seek", position_seconds: position });
-    tick();
-  }, [sendCommand, tick]);
-
-  const playPause = useCallback(() => {
-    const view = viewRef.current;
-    if (!view) return;
-    pendingRef.current = !view.playing;
-    sendCommand("cinema_command", { action: pendingRef.current ? "play" : "pause" });
-    tick();
-  }, [sendCommand, tick]);
-
-  const seekDelta = useCallback((delta: number) => {
-    const view = viewRef.current;
-    if (!view) return;
-    const base = seekRef.current ? seekRef.current.position : view.position_seconds;
-    holdSeek(Math.max(0, Math.min(base + delta, view.duration_seconds || Infinity)));
-  }, [holdSeek]);
-
-  const stop = useCallback(() => {
-    sendCommand("cinema_command", { action: "stop" });
-    pendingRef.current = null;
-    seekRef.current = null;
-  }, [sendCommand]);
+  const { playPause, seekDelta, holdSeek, stop } = useNowPlayingCommands({ viewRef, seekRef, pendingRef, sendCommand, tick });
 
   return { nowPlaying, playPause, seekDelta, commitSeek: holdSeek, stop };
 }
