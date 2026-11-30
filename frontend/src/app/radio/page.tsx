@@ -1,405 +1,44 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { useInterpolatedPosition } from "@/lib/useInterpolatedPosition";
-import { RadioEvent, RadioTrackInfo, selectRadioTarget, useRadioSocket, type RadioState } from "@/lib/useRadioSocket";
-import { useMediaClockFollower } from "@/lib/useMediaClockFollower";
+import { useRadioSocket, type RadioEvent } from "@/lib/useRadioSocket";
 import { radioChannelId } from "@/lib/displayChannel";
 import UpcomingCourse from "@/components/UpcomingCourse";
 import { UI_LANGUAGE } from "@/lib/i18n";
 import { useNextCourse } from "@/lib/useNextCourse";
-import { type MixStage } from "@/lib/radioMixGraph";
-import { clampMix } from "@/lib/radioMix";
-import { createRadioAudioEngine, type RadioAudioEngine } from "@/lib/audio/radioAudioEngine";
-import { useAudioRoute } from "@/lib/useAudioRoute";
-import { detectAutoplayAllowed } from "@/lib/autoplayProbe";
-import { getDisplayChannel, useDisplayOutputRedirect } from "@/lib/useDisplayOutputRedirect";
+import { getDisplayChannel } from "@/lib/useDisplayOutputRedirect";
 import Icon from "@/components/Icon";
-import { getApiUrl } from "@/lib/apiUrl";
-import { unloadMedia } from "@/lib/mediaElement";
 import NowPlaying from "@/components/radio/NowPlaying";
 import UnlockOverlay from "@/components/radio/UnlockOverlay";
-import { useAudioContextKeepAlive } from "@/components/radio/useAudioContextKeepAlive";
-import { useDuckSettings } from "@/components/radio/useDuckSettings";
-import { useLevelMeter } from "@/components/radio/useLevelMeter";
 import { useRadioRemote } from "@/components/radio/useRadioRemote";
-import { crossfadeDurationMs, crossfadeSeconds, crossfadeTarget } from "@/components/radio/engine/crossfade";
-import { decideTrack, otherSlot, shouldSyncSameTrackGain, targetGain, transportAction, type Slot } from "@/components/radio/engine/trackSync";
-import { planAnnouncement, type ActiveAnnouncement } from "@/components/radio/engine/announcements";
-import { RECOVERY_POLL_MS, STALL_CHECK_MS, recoveryOutcome, stalled } from "@/components/radio/engine/recovery";
+import { useRadioDecks, useRadioPipeline, useRadioUnlock } from "@/components/radio/useRadioDecks";
+import { applyRadioEvent, slotEnded, slotError, slotProgress } from "@/components/radio/engine/radioDecks";
 
 export default function RadioScreenPage() {
   const { t } = useAppSettings();
-
-  const audioARef = useRef<HTMLAudioElement | null>(null);
-  const audioBRef = useRef<HTMLAudioElement | null>(null);
-  const announcementAudioRef = useRef<HTMLAudioElement | null>(null);
-  const getAudioEl = (slot: Slot): HTMLAudioElement | null => (slot === 0 ? audioARef.current : audioBRef.current);
-
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const mixStageRef = useRef<MixStage | null>(null);
-  const engineRef = useRef<RadioAudioEngine | null>(null);
-  const [graphReady, setGraphReady] = useState(false);
-
-  const [unlocked, setUnlocked] = useState(false);
+  const radio = useRadioDecks();
+  const { getDecks, audioARef, audioBRef, announcementAudioRef, unlocked } = radio;
   const [lastCause, setLastCause] = useState("sync");
-  const lastReportRef = useRef(0);
-  const isPrimaryRef = useRef(false);
-
-  const activeSlotRef = useRef<Slot>(0);
-  const slotTrackIdRef = useRef<[number | null, number | null]>([null, null]);
-  const crossfadingRef = useRef(false);
-
-  const lastProgressRef = useRef<[number, number]>([0, 0]);
-  const recoveringRef = useRef(false);
-  const unlockedRef = useRef(false);
-  const playingRef = useRef(false);
-
-  const activeAnnouncementRef = useRef<ActiveAnnouncement | null>(null);
-  const announcementFadeOutTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const recoveryPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const duckSettingsRef = useDuckSettings();
-
-  const ensureEngine = useCallback((): RadioAudioEngine => {
-    if (!engineRef.current) {
-      engineRef.current = createRadioAudioEngine({
-        getSlot: (slot) => (slot === 0 ? audioARef.current : audioBRef.current),
-        getAnnouncement: () => announcementAudioRef.current,
-        onGraphReady: (ctx, stage) => {
-          audioCtxRef.current = ctx;
-          mixStageRef.current = stage;
-          setGraphReady(true);
-        },
-      });
-    }
-    return engineRef.current;
-  }, []);
-
-  const setGainNow = (slot: Slot, value: number) => ensureEngine().setSlotGain(slot, value);
-
-  const rampGain = (slot: Slot, to: number, durationMs: number) => ensureEngine().rampSlotGain(slot, to, durationMs);
-
-  const loadDirect = (track: RadioTrackInfo, positionSeconds: number, playing: boolean, gainValue: number) => {
-    const slot = activeSlotRef.current;
-    const el = getAudioEl(slot);
-    if (!el) return;
-    slotTrackIdRef.current[slot] = track.id;
-    lastProgressRef.current[slot] = Date.now();
-    el.src = getApiUrl(`/radio/tracks/${track.id}/stream`);
-    el.load();
-    setGainNow(slot, gainValue);
-    const onReady = () => {
-      el.removeEventListener("canplay", onReady);
-      try {
-        el.currentTime = positionSeconds || 0;
-      } catch {
-      }
-      if (playing && unlockedRef.current) el.play().catch(() => {});
-    };
-    el.addEventListener("canplay", onReady);
-  };
-
-  const startCrossfade = (nextTrack: RadioTrackInfo, volumePercent: number, seconds: number) => {
-    if (crossfadingRef.current) return;
-    const fromSlot = activeSlotRef.current;
-    const toSlot = otherSlot(fromSlot);
-    const toEl = getAudioEl(toSlot);
-    if (!toEl || !unlockedRef.current) return;
-    crossfadingRef.current = true;
-    slotTrackIdRef.current[toSlot] = nextTrack.id;
-    lastProgressRef.current[toSlot] = Date.now();
-    toEl.src = getApiUrl(`/radio/tracks/${nextTrack.id}/stream`);
-    toEl.currentTime = 0;
-    setGainNow(toSlot, 0);
-    toEl.play().catch(() => {});
-    const durationMs = crossfadeDurationMs(seconds);
-    rampGain(fromSlot, 0, durationMs);
-    rampGain(toSlot, volumePercent / 100, durationMs);
-  };
-
-  const abortCrossfadeIfAny = (restoreVolumePercent: number) => {
-    if (!crossfadingRef.current) return;
-    const idle = otherSlot(activeSlotRef.current);
-    getAudioEl(idle)?.pause();
-    setGainNow(idle, 0);
-    setGainNow(activeSlotRef.current, restoreVolumePercent / 100);
-    slotTrackIdRef.current[idle] = null;
-    crossfadingRef.current = false;
-  };
-
-  const applyAnnouncement = (evt: RadioEvent) => {
-    const data = evt.data;
-    const announcementAudio = announcementAudioRef.current;
-    const ann = data.current_announcement;
-    const wasAnnouncing = activeAnnouncementRef.current;
-    if (!announcementAudio) return;
-    const plan = planAnnouncement(wasAnnouncing, ann, data.volume, duckSettingsRef.current);
-    if (plan.kind === "start" && ann) {
-      activeAnnouncementRef.current = { id: ann.id, mode: ann.mode };
-      abortCrossfadeIfAny(data.volume);
-      if (announcementFadeOutTimeoutRef.current) {
-        clearTimeout(announcementFadeOutTimeoutRef.current);
-        announcementFadeOutTimeoutRef.current = null;
-      }
-      announcementAudio.src = getApiUrl(`/radio/announcements/${ann.id}/stream`);
-      announcementAudio.load();
-      if (unlockedRef.current) announcementAudio.play().catch(() => {});
-      const [from, to] = plan.announcementGain;
-      ensureEngine().rampAnnouncementGain(from, to, plan.fadeMs);
-      if (plan.musicRamp !== null) rampGain(activeSlotRef.current, plan.musicRamp, plan.fadeMs);
-    } else if (plan.kind === "end") {
-      activeAnnouncementRef.current = null;
-      ensureEngine().rampAnnouncementGain(null, plan.announcementGain[1], plan.unloadAfterMs);
-      announcementFadeOutTimeoutRef.current = setTimeout(() => {
-        unloadMedia(announcementAudio);
-        announcementFadeOutTimeoutRef.current = null;
-      }, plan.unloadAfterMs);
-      if (plan.musicRamp !== null) rampGain(activeSlotRef.current, plan.musicRamp, plan.unloadAfterMs);
-    }
-  };
-
-  const syncSameTrack = (evt: RadioEvent, ducking: boolean) => {
-    const data = evt.data;
-    const slot = activeSlotRef.current;
-    const el = getAudioEl(slot);
-    if (!el) return;
-    const duck = duckSettingsRef.current;
-    const transport = transportAction(evt.cause, data.current_announcement, data.playing, el.paused, crossfadingRef.current);
-    if (transport.abortCrossfade) abortCrossfadeIfAny(ducking ? duck.level : data.volume);
-    if (shouldSyncSameTrackGain(evt.cause, ducking, crossfadingRef.current, Boolean(announcementFadeOutTimeoutRef.current))) {
-      const gain = targetGain("same", ducking, data.volume, duck);
-      if (gain !== null) setGainNow(slot, gain);
-    }
-    const { seek, action } = transport;
-    if (seek) {
-      try {
-        el.currentTime = data.position_seconds;
-      } catch {
-      }
-    }
-    if (action === "play" && unlockedRef.current) el.play().catch(() => {});
-    else if (action === "pause") el.pause();
-  };
-
-  const promoteCrossfadeSlot = (playing: boolean, gain: number) => {
-    const fromSlot = activeSlotRef.current;
-    const toSlot = otherSlot(fromSlot);
-    setGainNow(fromSlot, 0);
-    setGainNow(toSlot, gain);
-    getAudioEl(fromSlot)?.pause();
-    activeSlotRef.current = toSlot;
-    crossfadingRef.current = false;
-    const newEl = getAudioEl(toSlot);
-    if (newEl && !playing && !newEl.paused) newEl.pause();
-  };
-
   const handleEvent = (evt: RadioEvent) => {
     setLastCause(evt.cause);
-    applyAnnouncement(evt);
-    const data = evt.data;
-    const ducking = activeAnnouncementRef.current?.mode === "duck";
-    const track = data.current_track;
-    const decks = { active: activeSlotRef.current, trackIds: slotTrackIdRef.current, crossfading: crossfadingRef.current };
-    const decision = decideTrack(track?.id ?? null, decks);
-    if (decision === "unload" || !track) {
-      for (const slot of [0, 1] as Slot[]) {
-        unloadMedia(getAudioEl(slot));
-        slotTrackIdRef.current[slot] = null;
-      }
-      crossfadingRef.current = false;
-      return;
-    }
-    if (decision === "same") return syncSameTrack(evt, ducking);
-    const gain = targetGain(decision, ducking, data.volume, duckSettingsRef.current) ?? 0;
-    if (decision === "promote") return promoteCrossfadeSlot(data.playing, gain);
-    abortCrossfadeIfAny(data.volume);
-    loadDirect(track, data.position_seconds || 0, data.playing, gain);
+    applyRadioEvent(getDecks(), evt);
   };
 
   const [displayChannel] = useState(() => getDisplayChannel("radio"));
   const radioChannel = radioChannelId(displayChannel);
   const nextCourse = useNextCourse(displayChannel, 60000);
-  const { state, connected, sendCommand, isPrimary, isMirror, serverNow, displayOutputs } = useRadioSocket(
+  const socket = useRadioSocket(
     handleEvent,
     "kiosk",
     radioChannel,
   );
-  const policyKey = JSON.stringify([state.sound, state.mix, state.route ?? null, Boolean(state.meter)]);
-  useEffect(() => {
-    const [sound, mix, route, meter] = JSON.parse(policyKey) as [
-      RadioState["sound"],
-      RadioState["mix"],
-      RadioState["route"],
-      boolean,
-    ];
-    ensureEngine().updatePolicy(sound, clampMix(mix), route, meter);
-  }, [policyKey, ensureEngine]);
-  useAudioRoute({ ctxRef: audioCtxRef, stageRef: mixStageRef, route: state.route ?? null, ready: graphReady, connected, sendCommand });
-  useLevelMeter(mixStageRef, graphReady, Boolean(state.meter), isPrimary, sendCommand);
-  useDisplayOutputRedirect("radio", displayOutputs);
-  const activeMediaRef = useMemo(
-    () => ({ get current() { return getAudioEl(activeSlotRef.current); } }),
-    [],
-  );
-  useMediaClockFollower({
-    mediaRef: activeMediaRef,
-    state,
-    select: selectRadioTarget,
-    enabled: isMirror,
-    serverNow,
-    tryPlay: (el) => {
-      if (unlockedRef.current) el?.play().catch(() => {});
-    },
-  });
-  useEffect(() => {
-    isPrimaryRef.current = isPrimary;
-  }, [isPrimary]);
-  useEffect(() => {
-    unlockedRef.current = unlocked;
-  }, [unlocked]);
-  useEffect(() => {
-    playingRef.current = state.playing;
-  }, [state.playing]);
-
+  const { state, connected, sendCommand } = socket;
+  useRadioPipeline(radio, socket);
   const livePosition = useInterpolatedPosition(state.position_seconds, state.playing, lastCause);
 
-
-  useEffect(() => {
-    const slotA = audioARef;
-    const slotB = audioBRef;
-    const announcement = announcementAudioRef;
-    return () => {
-      if (announcementFadeOutTimeoutRef.current) clearTimeout(announcementFadeOutTimeoutRef.current);
-      if (recoveryPollRef.current) clearInterval(recoveryPollRef.current);
-      unloadMedia(slotA.current);
-      unloadMedia(slotB.current);
-      unloadMedia(announcement.current);
-      engineRef.current?.dispose();
-      engineRef.current = null;
-      audioCtxRef.current = null;
-      mixStageRef.current = null;
-    };
-  }, []);
-
-  const maybeStartCrossfade = (el: HTMLAudioElement) => {
-    const flags = {
-      crossfading: crossfadingRef.current,
-      graphReady: unlockedRef.current,
-      announcing: Boolean(activeAnnouncementRef.current),
-    };
-    const nextTrack = crossfadeTarget(state, el, flags);
-    if (nextTrack) startCrossfade(nextTrack, state.volume, crossfadeSeconds(state));
-  };
-
-  const handleTimeUpdateForSlot = (slot: Slot) => {
-    const el = getAudioEl(slot);
-    if (!el || slot !== activeSlotRef.current) return;
-    lastProgressRef.current[slot] = Date.now();
-    if (isPrimaryRef.current) {
-      const nowMs = Date.now();
-      if (nowMs - lastReportRef.current >= 900) {
-        lastReportRef.current = nowMs;
-        sendCommand("report_position", { position_seconds: el.currentTime });
-      }
-    }
-    maybeStartCrossfade(el);
-  };
-  const handleTimeUpdateA = () => handleTimeUpdateForSlot(0);
-  const handleTimeUpdateB = () => handleTimeUpdateForSlot(1);
-
-  const handleEndedForSlot = (slot: Slot) => {
-    if (slot === activeSlotRef.current) sendCommand("radio_track_ended", { track_id: slotTrackIdRef.current[slot] });
-  };
-  const handleEndedA = () => handleEndedForSlot(0);
-  const handleEndedB = () => handleEndedForSlot(1);
-
-  const attemptRecovery = useCallback((slot: Slot) => {
-    if (recoveringRef.current || slot !== activeSlotRef.current) return;
-    recoveringRef.current = true;
-    const el = getAudioEl(slot);
-    if (el) {
-      const pos = el.currentTime;
-      try {
-        el.load();
-        el.currentTime = pos;
-      } catch {
-      }
-      if (unlockedRef.current) el.play().catch(() => {});
-    }
-    const attemptStartedAt = Date.now();
-    lastProgressRef.current[slot] = attemptStartedAt;
-    if (recoveryPollRef.current) clearInterval(recoveryPollRef.current);
-    const pollId = setInterval(() => {
-      const outcome = recoveryOutcome(
-        lastProgressRef.current[slot] > attemptStartedAt,
-        Date.now() - attemptStartedAt,
-        slot === activeSlotRef.current,
-        playingRef.current,
-        Boolean(activeAnnouncementRef.current),
-      );
-      if (outcome === "wait") return;
-      clearInterval(pollId);
-      recoveringRef.current = false;
-      if (outcome === "skip") sendCommand("radio_track_ended", { track_id: slotTrackIdRef.current[slot] });
-    }, RECOVERY_POLL_MS);
-    recoveryPollRef.current = pollId;
-  }, [sendCommand]);
-
-  const handleErrorForSlot = (slot: Slot) => {
-    if (slot === activeSlotRef.current) {
-      attemptRecovery(slot);
-    } else if (crossfadingRef.current) {
-      abortCrossfadeIfAny(state.volume);
-    }
-  };
-  const handleErrorA = () => handleErrorForSlot(0);
-  const handleErrorB = () => handleErrorForSlot(1);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      const slot = activeSlotRef.current;
-      const sinceProgress = Date.now() - lastProgressRef.current[slot];
-      if (stalled(playingRef.current, Boolean(activeAnnouncementRef.current), recoveringRef.current, sinceProgress)) {
-        attemptRecovery(slot);
-      }
-    }, STALL_CHECK_MS);
-    return () => clearInterval(id);
-  }, [attemptRecovery]);
-
-  useAudioContextKeepAlive(audioCtxRef, unlockedRef);
-
-  const handleUnlock = () => {
-    setUnlocked(true);
-    unlockedRef.current = true;
-    ensureEngine().unlock(activeSlotRef.current, state.volume / 100);
-    const radioIsActive = !!state.current_track && state.state !== "idle";
-    const el = getAudioEl(activeSlotRef.current);
-    if (el && radioIsActive && state.playing) {
-      el.play().catch(() => {});
-    }
-    const announcementAudio = announcementAudioRef.current;
-    if (announcementAudio && radioIsActive && state.current_announcement) {
-      announcementAudio.play().catch(() => {});
-    }
-  };
-
-  const [autoplayProbed, setAutoplayProbed] = useState(false);
-  const handleUnlockRef = useRef<() => void>(() => {});
-  useEffect(() => {
-    handleUnlockRef.current = handleUnlock;
-  });
-  useEffect(() => {
-    let cancelled = false;
-    detectAutoplayAllowed().then((allowed) => {
-      if (cancelled) return;
-      if (allowed && !unlockedRef.current) handleUnlockRef.current();
-      setAutoplayProbed(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { handleUnlock, autoplayProbed } = useRadioUnlock(radio, state);
 
   const currentTrack = state.current_track;
 
@@ -409,8 +48,8 @@ export default function RadioScreenPage() {
 
   return (
     <div className="radio-screen">
-      <audio ref={audioARef} onTimeUpdate={handleTimeUpdateA} onEnded={handleEndedA} onError={handleErrorA} />
-      <audio ref={audioBRef} onTimeUpdate={handleTimeUpdateB} onEnded={handleEndedB} onError={handleErrorB} />
+      <audio ref={audioARef} onTimeUpdate={() => slotProgress(getDecks(), 0, state, sendCommand)} onEnded={() => slotEnded(getDecks(), 0, sendCommand)} onError={() => slotError(getDecks(), 0, state.volume, sendCommand)} />
+      <audio ref={audioBRef} onTimeUpdate={() => slotProgress(getDecks(), 1, state, sendCommand)} onEnded={() => slotEnded(getDecks(), 1, sendCommand)} onError={() => slotError(getDecks(), 1, state.volume, sendCommand)} />
       <audio ref={announcementAudioRef} onEnded={() => sendCommand("announcement_ended")} />
 
       {state.current_announcement && (
