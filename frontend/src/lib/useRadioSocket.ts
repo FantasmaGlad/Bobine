@@ -1,17 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { clearCachesAndReload } from "@/lib/cacheReload";
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { ClockAnchor } from "@/lib/playbackClock";
 import { ServerClockSync } from "@/lib/serverClockSync";
-import { parseDisplayOutput, parseDisplayOutputs, type DisplayOutputs } from "@/lib/displayChannel";
-import { DEFAULT_RADIO_CHANNEL, isOutputId, outputOfRadio, type RadioChannelId } from "@/lib/outputs";
+import { parseDisplayOutputs, type DisplayOutput, type DisplayOutputs } from "@/lib/displayChannel";
+import { DEFAULT_RADIO_CHANNEL, outputOfRadio, type OutputId, type RadioChannelId } from "@/lib/outputs";
 import { defaultSound, type RadioSoundSettings } from "@/lib/radioSound";
 import { defaultMix, type RadioMix } from "@/lib/radioMix";
 import type { RadioRoute } from "@/lib/audioRoute";
 import type { ClockTarget } from "@/lib/mediaClockFollower";
 import { getApiUrl, getPlaybackWsUrl } from "@/lib/apiUrl";
-import { applyRemoteBindings } from "@/lib/remoteBindingsStore";
+import { flushPending, handleControlMessage, loadDisplayOutputs, openLink, sendOrQueue, type PendingCommand } from "@/lib/playbackLink";
 import { mergeRadioState, SILENT_LINK_MS, type RadioStatePatch } from "@/lib/radioEvent";
 
 export interface RadioTrackInfo {
@@ -93,6 +92,67 @@ export interface RadioEvent {
   client_ts?: number;
 }
 
+interface RadioLink {
+  channel: RadioChannelId;
+  role?: "kiosk";
+  wsRef: { current: WebSocket | null };
+  pendingCommandsRef: { current: PendingCommand[] };
+  bootIdRef: { current: string | null };
+  clockSync: ServerClockSync;
+  setConnected: (connected: boolean) => void;
+  setIsPrimary: (primary: boolean) => void;
+  setIsMirror: (mirror: boolean) => void;
+  setDisplayOutputs: Dispatch<SetStateAction<DisplayOutputs>>;
+  applyState: (data: RadioStatePatch, evt: Omit<RadioEvent, "data">) => void;
+}
+
+function connectRadio(link: RadioLink): () => void {
+  const { channel, role, wsRef, clockSync, setConnected, setIsPrimary, setIsMirror } = link;
+  let silenceTimer: ReturnType<typeof setTimeout> | undefined;
+  const setRole = (primary: boolean) => {
+    setIsPrimary(primary);
+    setIsMirror(!primary);
+  };
+  return openLink({
+    url: getPlaybackWsUrl([channel]),
+    wsRef,
+    errorLabel: "Message WebSocket radio invalide",
+    onOpen: (ws) => {
+      setConnected(true);
+      ws.send(JSON.stringify({ command: "subscribe", params: { channels: [channel] } }));
+      clockSync.start(ws, () => wsRef.current === ws);
+      if (role === "kiosk") ws.send(JSON.stringify({ command: "identify", params: { role: "kiosk", channel } }));
+      flushPending(ws, link.pendingCommandsRef);
+    },
+    onReceive: (ws) => {
+      clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(() => ws.close(), SILENT_LINK_MS);
+    },
+    onMessage: (ws, parsed) => {
+      const control = {
+        ws,
+        clockSync,
+        bootId: link.bootIdRef,
+        setRole,
+        onPromoted: () => setRole(true),
+        setDisplayOutput: (screen: OutputId, output: DisplayOutput) => link.setDisplayOutputs((prev) => ({ ...prev, [screen]: output })),
+      };
+      if (handleControlMessage(parsed, control)) return;
+      if (parsed.event === "state_change" && parsed.channel === channel) link.applyState(parsed.data as RadioStatePatch, parsed as unknown as RadioEvent);
+    },
+    onClosing: () => {
+      clearTimeout(silenceTimer);
+      clockSync.stop();
+    },
+    onLost: () => {
+      setConnected(false);
+      setIsPrimary(false);
+      setIsMirror(false);
+    },
+    onStop: () => clearTimeout(silenceTimer),
+  });
+}
+
 export function useRadioSocket(
   onEvent?: (evt: RadioEvent) => void,
   role?: "kiosk",
@@ -104,7 +164,7 @@ export function useRadioSocket(
   const [isMirror, setIsMirror] = useState(false);
   const [displayOutputs, setDisplayOutputs] = useState<DisplayOutputs>({});
   const wsRef = useRef<WebSocket | null>(null);
-  const pendingCommandsRef = useRef<{ payload: string; queuedAt: number }[]>([]);
+  const pendingCommandsRef = useRef<PendingCommand[]>([]);
   const onEventRef = useRef(onEvent);
   const stateRef = useRef<RadioState>(DEFAULT_STATE);
   const bootIdRef = useRef<string | null>(null);
@@ -121,113 +181,10 @@ export function useRadioSocket(
     onEventRef.current?.({ ...evt, data: next });
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    let reconnectTimer: ReturnType<typeof setTimeout>;
-    let silenceTimer: ReturnType<typeof setTimeout> | undefined;
-    let retryDelay = 1000;
-    const MAX_RETRY_DELAY = 30000;
-
-    const connect = () => {
-      if (cancelled) return;
-      const ws = new WebSocket(getPlaybackWsUrl([channel]));
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        if (wsRef.current !== ws) return;
-        setConnected(true);
-        retryDelay = 1000;
-        ws.send(JSON.stringify({ command: "subscribe", params: { channels: [channel] } }));
-        clockSyncRef.current.start(ws, () => wsRef.current === ws);
-        if (role === "kiosk") {
-          ws.send(JSON.stringify({ command: "identify", params: { role: "kiosk", channel } }));
-        }
-        const now = Date.now();
-        const pending = pendingCommandsRef.current.filter((p) => now - p.queuedAt < 5000);
-        pendingCommandsRef.current = [];
-        for (const p of pending) ws.send(p.payload);
-      };
-
-      ws.onmessage = (evt) => {
-        if (wsRef.current !== ws) return;
-        clearTimeout(silenceTimer);
-        silenceTimer = setTimeout(() => ws.close(), SILENT_LINK_MS);
-        try {
-          const parsed = JSON.parse(evt.data);
-          if (parsed.event === "ping") {
-            ws.send(JSON.stringify({ command: "pong" }));
-            return;
-          }
-          if (clockSyncRef.current.handleMessage(parsed)) return;
-          if (parsed.event === "boot_id") {
-            if (bootIdRef.current === null) {
-              bootIdRef.current = parsed.boot_id;
-            } else if (bootIdRef.current !== parsed.boot_id) {
-              void clearCachesAndReload();
-            }
-            return;
-          }
-          if (parsed.event === "kiosk_role") {
-            const primary = !!parsed.is_primary;
-            setIsPrimary(primary);
-            setIsMirror(!primary);
-            return;
-          }
-          if (parsed.event === "promoted_primary") {
-            setIsPrimary(true);
-            setIsMirror(false);
-            return;
-          }
-          if (parsed.event === "display_output") {
-            const screen = isOutputId(parsed.channel) ? parsed.channel : null;
-            const output = screen ? parseDisplayOutput(screen, parsed.output) : null;
-            if (screen && output) setDisplayOutputs((prev) => ({ ...prev, [screen]: output }));
-            return;
-          }
-          if (parsed.event === "inputs_change") {
-            applyRemoteBindings(parsed.bindings);
-            return;
-          }
-          if (parsed.event === "force_reload") {
-            void clearCachesAndReload();
-            return;
-          }
-          if (parsed.event === "state_change" && parsed.channel === channel) {
-            applyState(parsed.data, parsed);
-          }
-        } catch (err) {
-          console.error("Message WebSocket radio invalide", err);
-        }
-      };
-
-      ws.onclose = () => {
-        clearTimeout(silenceTimer);
-        clockSyncRef.current.stop();
-        if (wsRef.current !== ws) return;
-        setConnected(false);
-        setIsPrimary(false);
-        setIsMirror(false);
-        wsRef.current = null;
-        if (!cancelled) {
-          reconnectTimer = setTimeout(connect, retryDelay);
-          retryDelay = Math.min(retryDelay * 2, MAX_RETRY_DELAY);
-        }
-      };
-
-      ws.onerror = () => {
-        ws.close();
-      };
-    };
-
-    connect();
-
-    return () => {
-      cancelled = true;
-      clearTimeout(reconnectTimer);
-      clearTimeout(silenceTimer);
-      wsRef.current?.close();
-    };
-  }, [role, channel, applyState]);
+  useEffect(() => connectRadio({
+    channel, role, wsRef, pendingCommandsRef, bootIdRef, clockSync: clockSyncRef.current,
+    setConnected, setIsPrimary, setIsMirror, setDisplayOutputs, applyState,
+  }), [role, channel, applyState]);
 
   useEffect(() => {
     let cancelled = false;
@@ -247,32 +204,10 @@ export function useRadioSocket(
     };
   }, [channel, applyState]);
 
-  useEffect(() => {
-    let cancelled = false;
-    fetch(getApiUrl("/outputs"), { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data) return;
-        setDisplayOutputs((prev) => parseDisplayOutputs(data, prev));
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  useEffect(() => loadDisplayOutputs((data) => setDisplayOutputs((prev) => parseDisplayOutputs(data, prev))), []);
 
   const sendCommand = useCallback((command: string, params: Record<string, unknown> = {}) => {
-    const ws = wsRef.current;
-    const payload = JSON.stringify({
-      command,
-      params: { channel, ...params, client_ts: Date.now() },
-    });
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(payload);
-      return;
-    }
-    pendingCommandsRef.current.push({ payload, queuedAt: Date.now() });
-    if (pendingCommandsRef.current.length > 10) pendingCommandsRef.current.shift();
+    sendOrQueue(wsRef.current, pendingCommandsRef, command, channel, params);
   }, [channel]);
 
   const serverNow = useCallback(() => clockSyncRef.current.serverNow(), []);
