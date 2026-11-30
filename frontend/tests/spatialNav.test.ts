@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickEntryPoint, pickNeighbor, type Box } from "../src/lib/spatialNav.ts";
+import { pickEntryPoint, pickNearestCentre, pickNeighbor, type Box } from "../src/lib/spatialNav.ts";
 
 const box = (left: number, top: number, w = 100, h = 40): Box => ({ left, top, right: left + w, bottom: top + h });
 
@@ -56,4 +56,22 @@ test("point d'entrée : l'élément le plus proche du coin haut-gauche", () => {
   assert.equal(pickEntryPoint(grid), 0);
   assert.equal(pickEntryPoint([box(300, 300), box(10, 400), box(500, 10)]), 2);
   assert.equal(pickEntryPoint([]), -1);
+});
+
+test("par centres, la carte voisine dans la direction est choisie", () => {
+  const grid = [box(0, 0), box(150, 0), box(0, 100), box(150, 100)];
+  assert.equal(pickNearestCentre(grid, 0, "right"), 1);
+  assert.equal(pickNearestCentre(grid, 0, "down"), 2);
+  assert.equal(pickNearestCentre(grid, 3, "left"), 2);
+  assert.equal(pickNearestCentre(grid, 3, "up"), 1);
+});
+
+test("par centres, un décalage de six pixels ou moins ne compte pas comme une direction", () => {
+  assert.equal(pickNearestCentre([box(0, 0), box(6, 200)], 0, "right"), -1);
+  assert.equal(pickNearestCentre([box(0, 0), box(7, 200)], 0, "right"), 1);
+});
+
+test("par centres, l'écart transversal pèse plus que la distance principale", () => {
+  const items = [box(0, 0), box(300, 0), box(120, 90)];
+  assert.equal(pickNearestCentre(items, 0, "right"), 1);
 });
