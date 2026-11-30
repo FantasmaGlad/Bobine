@@ -10,23 +10,7 @@ import { entryDelayMs } from "@/lib/entryDelay";
 
 const ROW_SCROLL_FRACTION = 0.85;
 
-const CinemaRow = React.memo(function CinemaRow({
-  programName,
-  items,
-  rowIndex,
-  onSelect,
-  onHover,
-  coursesCountLabel,
-  accentTitle = false,
-}: {
-  programName: string;
-  items: CinemaVideo[];
-  rowIndex: number;
-  onSelect: (video: CinemaVideo) => void;
-  onHover: () => void;
-  coursesCountLabel: string;
-  accentTitle?: boolean;
-}) {
+function useRowArrows(itemCount: number) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -45,14 +29,85 @@ const CinemaRow = React.memo(function CinemaRow({
     const onResize = () => updateArrows();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [updateArrows, items.length]);
+  }, [updateArrows, itemCount]);
 
-  const { t } = useAppSettings();
   const scrollBy = (direction: 1 | -1) => {
     const el = scrollRef.current;
     if (!el) return;
     el.scrollBy({ left: direction * el.clientWidth * ROW_SCROLL_FRACTION, behavior: "smooth" });
   };
+
+  return { scrollRef, canScrollLeft, canScrollRight, updateArrows, scrollBy };
+}
+
+function RowArrow({ side, label, onClick }: { side: "left" | "right"; label: string; onClick: () => void }) {
+  return (
+    <button className={`cinema-row-arrow cinema-row-arrow-${side}`} onClick={onClick} aria-label={label}>
+      <Icon name={side === "left" ? "chevron_left" : "chevron_right"} size={32} />
+    </button>
+  );
+}
+
+function CinemaCard({
+  video,
+  delayIndex,
+  onSelect,
+  onHover,
+}: {
+  video: CinemaVideo;
+  delayIndex: number;
+  onSelect: (video: CinemaVideo) => void;
+  onHover: () => void;
+}) {
+  const thumb = thumbnailUrl(video);
+  return (
+    <button
+      className="cinema-card"
+      style={{ animationDelay: `${entryDelayMs(delayIndex)}ms` }}
+      onClick={() => onSelect(video)}
+      onMouseEnter={onHover}
+      title={video.title}
+    >
+      <div className="cinema-card-thumb">
+        {thumb ? (
+          <img src={thumb} alt="" loading="lazy" />
+        ) : (
+          <div className="cinema-card-thumb-fallback">
+            <Icon name="movie" size={40} color="var(--text-dim)" />
+          </div>
+        )}
+        <span className="cinema-card-play">
+          <Icon name="play_arrow" size={34} filled />
+        </span>
+        {video.duration_seconds ? (
+          <span className="cinema-card-duration">{formatMinutes(video.duration_seconds)}</span>
+        ) : null}
+      </div>
+      <MarqueeText text={video.title} className="cinema-card-title" />
+      <span className="cinema-card-meta">{video.release ?? ""}</span>
+    </button>
+  );
+}
+
+const CinemaRow = React.memo(function CinemaRow({
+  programName,
+  items,
+  rowIndex,
+  onSelect,
+  onHover,
+  coursesCountLabel,
+  accentTitle = false,
+}: {
+  programName: string;
+  items: CinemaVideo[];
+  rowIndex: number;
+  onSelect: (video: CinemaVideo) => void;
+  onHover: () => void;
+  coursesCountLabel: string;
+  accentTitle?: boolean;
+}) {
+  const { scrollRef, canScrollLeft, canScrollRight, updateArrows, scrollBy } = useRowArrows(items.length);
+  const { t } = useAppSettings();
 
   return (
     <section className="cinema-row" style={{ animationDelay: `${entryDelayMs(rowIndex)}ms` }}>
@@ -61,57 +116,13 @@ const CinemaRow = React.memo(function CinemaRow({
         <span className="cinema-row-count">{coursesCountLabel}</span>
       </div>
       <div className="cinema-row-wrap">
-        {canScrollLeft && (
-          <button
-            className="cinema-row-arrow cinema-row-arrow-left"
-            onClick={() => scrollBy(-1)}
-            aria-label={t("common.previous")}
-          >
-            <Icon name="chevron_left" size={32} />
-          </button>
-        )}
+        {canScrollLeft && <RowArrow side="left" label={t("common.previous")} onClick={() => scrollBy(-1)} />}
         <div className="cinema-row-scroll" ref={scrollRef} onScroll={updateArrows}>
-          {items.map((v, i) => {
-            const thumb = thumbnailUrl(v);
-            return (
-              <button
-                key={v.id}
-                className="cinema-card"
-                style={{ animationDelay: `${entryDelayMs(rowIndex + i)}ms` }}
-                onClick={() => onSelect(v)}
-                onMouseEnter={onHover}
-                title={v.title}
-              >
-                <div className="cinema-card-thumb">
-                  {thumb ? (
-                    <img src={thumb} alt="" loading="lazy" />
-                  ) : (
-                    <div className="cinema-card-thumb-fallback">
-                      <Icon name="movie" size={40} color="var(--text-dim)" />
-                    </div>
-                  )}
-                  <span className="cinema-card-play">
-                    <Icon name="play_arrow" size={34} filled />
-                  </span>
-                  {v.duration_seconds ? (
-                    <span className="cinema-card-duration">{formatMinutes(v.duration_seconds)}</span>
-                  ) : null}
-                </div>
-                <MarqueeText text={v.title} className="cinema-card-title" />
-                <span className="cinema-card-meta">{v.release ?? ""}</span>
-              </button>
-            );
-          })}
+          {items.map((v, i) => (
+            <CinemaCard key={v.id} video={v} delayIndex={rowIndex + i} onSelect={onSelect} onHover={onHover} />
+          ))}
         </div>
-        {canScrollRight && (
-          <button
-            className="cinema-row-arrow cinema-row-arrow-right"
-            onClick={() => scrollBy(1)}
-            aria-label={t("common.next")}
-          >
-            <Icon name="chevron_right" size={32} />
-          </button>
-        )}
+        {canScrollRight && <RowArrow side="right" label={t("common.next")} onClick={() => scrollBy(1)} />}
       </div>
     </section>
   );
