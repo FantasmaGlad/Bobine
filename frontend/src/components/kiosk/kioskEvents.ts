@@ -1,7 +1,7 @@
 import { videoStreamUrl } from "@/lib/clientCodecSupport";
 import { getApiUrl } from "@/lib/apiUrl";
 import { unloadMedia } from "@/lib/mediaElement";
-import type { PlaybackEvent } from "@/lib/usePlaybackSocket";
+import type { PlaybackAudioTrack, PlaybackEvent, PlaybackState } from "@/lib/usePlaybackSocket";
 import { kioskFeedback, type OsdContent, type SeekHud } from "@/lib/kioskFeedback";
 
 export interface KioskMedia {
@@ -19,156 +19,184 @@ export interface KioskEventContext {
   showSeekHud: (hud: SeekHud) => void;
 }
 
-export function applyKioskEvent(evt: PlaybackEvent, media: KioskMedia, ctx: KioskEventContext): void {
-    const { cause, data } = evt;
-    const { video, bgVideo, audio } = media;
+type Handler = (s: KioskSync, ctx: KioskEventContext) => void;
 
-    const currentTrack =
-      data.audio_tracks && data.audio_track_index !== null && data.audio_track_index !== undefined
-        ? data.audio_tracks[data.audio_track_index]
-        : null;
-    const backgroundId = data.current_background?.id ?? data.current_audio_course?.background_id ?? null;
-    const backgroundIsImage = data.current_background?.is_image ?? false;
+interface KioskSync extends KioskMedia {
+  data: PlaybackState;
+  track: PlaybackAudioTrack | null;
+  backgroundId: number | null;
+  backgroundIsImage: boolean;
+}
 
-    const applyVolume = (el: HTMLMediaElement) => {
-      el.muted = false;
-      el.volume = data.volume / 100;
-    };
+function syncState(data: PlaybackState, media: KioskMedia): KioskSync {
+  const index = data.audio_track_index;
+  return {
+    ...media,
+    data,
+    track: data.audio_tracks && index !== null && index !== undefined ? data.audio_tracks[index] : null,
+    backgroundId: data.current_background?.id ?? data.current_audio_course?.background_id ?? null,
+    backgroundIsImage: data.current_background?.is_image ?? false,
+  };
+}
 
-    const syncAudioToTrack = (resetTime: boolean) => {
-      if (!audio || !currentTrack) return;
-      const src = getApiUrl(`/audio/tracks/${currentTrack.id}/stream`);
-      if (!audio.src || !audio.src.endsWith(src)) {
-        audio.src = src;
-        audio.load();
-      }
-      void resetTime;
-      applyVolume(audio);
-      if (!data.audio_playing) audio.pause();
-    };
+function applyVolume(el: HTMLMediaElement, volume: number): void {
+  el.muted = false;
+  el.volume = volume / 100;
+}
 
-    const syncBackgroundLayer = () => {
-      if (!bgVideo) return;
-      if (!backgroundId || backgroundIsImage) {
-        unloadMedia(bgVideo);
-        return;
-      }
-      const bgSrc = getApiUrl(`/backgrounds/${backgroundId}/stream`);
-      if (!bgVideo.src || !bgVideo.src.endsWith(bgSrc)) {
-        bgVideo.src = bgSrc;
-        bgVideo.load();
-        if (data.audio_playing) bgVideo.play().catch(() => {});
-      }
-    };
+function lacksSource(el: HTMLMediaElement, src: string): boolean {
+  return !el.src || !el.src.endsWith(src);
+}
 
-    switch (cause) {
-      case "sync": {
-        if (!data.current_video) unloadMedia(video);
-        if (!backgroundId || backgroundIsImage) unloadMedia(bgVideo);
-        if (!data.current_audio_course) unloadMedia(audio);
-        if (backgroundId && !backgroundIsImage && bgVideo) {
-          const bgSrc = getApiUrl(`/backgrounds/${backgroundId}/stream`);
-          if (!bgVideo.src || !bgVideo.src.endsWith(bgSrc)) bgVideo.src = bgSrc;
-          if (!data.current_audio_course || data.audio_playing) bgVideo.play().catch(() => {});
-          else bgVideo.pause();
-        }
-        if (data.current_audio_course && audio && currentTrack) {
-          const aSrc = getApiUrl(`/audio/tracks/${currentTrack.id}/stream`);
-          if (!audio.src || !audio.src.endsWith(aSrc)) {
-            audio.src = aSrc;
-            audio.load();
-          }
-          applyVolume(audio);
-        }
-        if (!video || !data.current_video) break;
-        const src = videoStreamUrl(getApiUrl, data.current_video.id);
-        applyVolume(video);
-        const srcChanged = !video.src || !video.src.endsWith(src);
-        if (srcChanged) {
-          video.src = src;
-          video.load();
-        }
-        break;
-      }
-      case "position_tick": {
-        if (ctx.isPrimary()) break;
-        if (Date.now() - ctx.lastSeekTime() < 3000) break;
-        if (data.current_audio_course && audio && currentTrack) {
-          if (bgVideo && bgVideo.src) {
-            if (data.audio_playing && bgVideo.paused) ctx.tryPlay(bgVideo);
-            else if (!data.audio_playing && !bgVideo.paused) bgVideo.pause();
-          }
-        }
-        break;
-      }
-      case "load": {
-        unloadMedia(bgVideo);
-        unloadMedia(audio);
-        if (!video || !data.current_video) break;
-        video.src = videoStreamUrl(getApiUrl, data.current_video.id);
-        applyVolume(video);
-        video.load();
-        break;
-      }
-      case "load_background": {
-        unloadMedia(video);
-        unloadMedia(audio);
-        if (backgroundIsImage) {
-          unloadMedia(bgVideo);
-          break;
-        }
-        if (!bgVideo || !data.current_background) break;
-        bgVideo.src = getApiUrl(`/backgrounds/${data.current_background.id}/stream`);
-        bgVideo.load();
-        bgVideo.play().catch(() => {});
-        break;
-      }
-      case "load_audio_course":
-      case "audio_set_background": {
-        unloadMedia(video);
-        syncBackgroundLayer();
-        if (cause === "load_audio_course") syncAudioToTrack(true);
-        break;
-      }
-      case "audio_next_track":
-      case "audio_previous_track":
-      case "audio_jump_to_track":
-      case "audio_restart_track":
-        syncBackgroundLayer();
-        syncAudioToTrack(true);
-        break;
-      case "play":
-        if (data.current_audio_course) {
-          ctx.tryPlay(audio);
-          if (bgVideo && bgVideo.src) ctx.tryPlay(bgVideo);
-        }
-        break;
-      case "pause":
-        if (data.current_audio_course) {
-          audio?.pause();
-          bgVideo?.pause();
-        } else {
-          video?.pause();
-        }
-        break;
-      case "stop":
-        unloadMedia(video);
-        unloadMedia(bgVideo);
-        unloadMedia(audio);
-        break;
-      case "seek":
-      case "speed": {
-        const feedback = kioskFeedback(cause, data);
-        if (feedback && "seekHud" in feedback) ctx.showSeekHud(feedback.seekHud);
-        else if (feedback) ctx.showOsd(feedback.osd);
-        break;
-      }
-      case "volume":
-        if (video) applyVolume(video);
-        if (audio) applyVolume(audio);
-        ctx.showVolumeHud({ level: data.volume / 100, muted: false });
-        break;
-      default:
-        break;
+const backgroundUrl = (id: number) => getApiUrl(`/backgrounds/${id}/stream`);
+const trackUrl = (id: number) => getApiUrl(`/audio/tracks/${id}/stream`);
+
+function syncAudioToTrack({ audio, track, data }: KioskSync): void {
+  if (!audio || !track) return;
+  const src = trackUrl(track.id);
+  if (lacksSource(audio, src)) {
+    audio.src = src;
+    audio.load();
+  }
+  applyVolume(audio, data.volume);
+  if (!data.audio_playing) audio.pause();
+}
+
+function syncBackgroundLayer({ bgVideo, backgroundId, backgroundIsImage, data }: KioskSync): void {
+  if (!bgVideo) return;
+  if (!backgroundId || backgroundIsImage) {
+    unloadMedia(bgVideo);
+    return;
+  }
+  const src = backgroundUrl(backgroundId);
+  if (lacksSource(bgVideo, src)) {
+    bgVideo.src = src;
+    bgVideo.load();
+    if (data.audio_playing) bgVideo.play().catch(() => {});
+  }
+}
+
+function syncEverything(s: KioskSync): void {
+  const { data, video, bgVideo, audio, track, backgroundId, backgroundIsImage } = s;
+  if (!data.current_video) unloadMedia(video);
+  if (!backgroundId || backgroundIsImage) unloadMedia(bgVideo);
+  if (!data.current_audio_course) unloadMedia(audio);
+  if (backgroundId && !backgroundIsImage && bgVideo) {
+    const src = backgroundUrl(backgroundId);
+    if (lacksSource(bgVideo, src)) bgVideo.src = src;
+    if (!data.current_audio_course || data.audio_playing) bgVideo.play().catch(() => {});
+    else bgVideo.pause();
+  }
+  if (data.current_audio_course && audio && track) {
+    const src = trackUrl(track.id);
+    if (lacksSource(audio, src)) {
+      audio.src = src;
+      audio.load();
     }
+    applyVolume(audio, data.volume);
+  }
+  if (!video || !data.current_video) return;
+  const src = videoStreamUrl(getApiUrl, data.current_video.id);
+  applyVolume(video, data.volume);
+  if (lacksSource(video, src)) {
+    video.src = src;
+    video.load();
+  }
+}
+
+function followTick({ data, audio, bgVideo, track }: KioskSync, ctx: KioskEventContext): void {
+  if (ctx.isPrimary()) return;
+  if (Date.now() - ctx.lastSeekTime() < 3000) return;
+  if (!data.current_audio_course || !audio || !track || !bgVideo || !bgVideo.src) return;
+  if (data.audio_playing && bgVideo.paused) ctx.tryPlay(bgVideo);
+  else if (!data.audio_playing && !bgVideo.paused) bgVideo.pause();
+}
+
+function loadVideo({ data, video, bgVideo, audio }: KioskSync): void {
+  unloadMedia(bgVideo);
+  unloadMedia(audio);
+  if (!video || !data.current_video) return;
+  video.src = videoStreamUrl(getApiUrl, data.current_video.id);
+  applyVolume(video, data.volume);
+  video.load();
+}
+
+function loadBackground({ data, video, bgVideo, audio, backgroundIsImage }: KioskSync): void {
+  unloadMedia(video);
+  unloadMedia(audio);
+  if (backgroundIsImage) {
+    unloadMedia(bgVideo);
+    return;
+  }
+  if (!bgVideo || !data.current_background) return;
+  bgVideo.src = backgroundUrl(data.current_background.id);
+  bgVideo.load();
+  bgVideo.play().catch(() => {});
+}
+
+function play({ data, audio, bgVideo }: KioskSync, ctx: KioskEventContext): void {
+  if (!data.current_audio_course) return;
+  ctx.tryPlay(audio);
+  if (bgVideo && bgVideo.src) ctx.tryPlay(bgVideo);
+}
+
+function pause({ data, video, audio, bgVideo }: KioskSync): void {
+  if (data.current_audio_course) {
+    audio?.pause();
+    bgVideo?.pause();
+  } else {
+    video?.pause();
+  }
+}
+
+function stop({ video, bgVideo, audio }: KioskSync): void {
+  unloadMedia(video);
+  unloadMedia(bgVideo);
+  unloadMedia(audio);
+}
+
+function volume({ data, video, audio }: KioskSync, ctx: KioskEventContext): void {
+  if (video) applyVolume(video, data.volume);
+  if (audio) applyVolume(audio, data.volume);
+  ctx.showVolumeHud({ level: data.volume / 100, muted: false });
+}
+
+const feedback = (cause: string): Handler => ({ data }, ctx) => {
+  const shown = kioskFeedback(cause, data);
+  if (shown && "seekHud" in shown) ctx.showSeekHud(shown.seekHud);
+  else if (shown) ctx.showOsd(shown.osd);
+};
+
+function changeTrack(s: KioskSync): void {
+  syncBackgroundLayer(s);
+  syncAudioToTrack(s);
+}
+
+const HANDLERS: Record<string, Handler> = {
+  sync: syncEverything,
+  position_tick: followTick,
+  load: loadVideo,
+  load_background: loadBackground,
+  load_audio_course: (s) => {
+    unloadMedia(s.video);
+    changeTrack(s);
+  },
+  audio_set_background: (s) => {
+    unloadMedia(s.video);
+    syncBackgroundLayer(s);
+  },
+  audio_next_track: changeTrack,
+  audio_previous_track: changeTrack,
+  audio_jump_to_track: changeTrack,
+  audio_restart_track: changeTrack,
+  play,
+  pause,
+  stop,
+  seek: feedback("seek"),
+  speed: feedback("speed"),
+  volume,
+};
+
+export function applyKioskEvent(evt: PlaybackEvent, media: KioskMedia, ctx: KioskEventContext): void {
+  HANDLERS[evt.cause]?.(syncState(evt.data, media), ctx);
 }
