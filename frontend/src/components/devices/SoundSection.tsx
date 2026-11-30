@@ -7,7 +7,7 @@ import { audioDisplayName } from "@/lib/devices/audio";
 import { summarizeRouting, type RoutingRoute } from "@/lib/devices/routing";
 import { OUTPUT_IDS, RADIO_CHANNELS, type RadioChannelId } from "@/lib/outputs";
 import { hasSolo } from "@/lib/radioMix";
-import type { RadioFeed } from "@/lib/useRadioFeed";
+import type { RadioFeed } from "@/lib/radioFeedState";
 import { useRadioMixer } from "./mixer/useRadioMixer";
 import { UnlockLabelsNote } from "./routing/RoutingNotes";
 import { useRoutingModel, useRoutingSave, type RoutingSave } from "./routing/useRouting";

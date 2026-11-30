@@ -3,7 +3,7 @@ import { type MixerView } from "@/lib/devices/routing";
 import type { RadioChannelId } from "@/lib/outputs";
 import { clampMix, defaultMix, type RadioMix } from "@/lib/radioMix";
 import { clampSound, type RadioSoundSettings } from "@/lib/radioSound";
-import type { RadioFeed } from "@/lib/useRadioFeed";
+import type { RadioFeed } from "@/lib/radioFeedState";
 import { type SectionProps } from "../shared/section";
 import { useDevicesResource } from "../shared/useDevicesResource";
 import { mergePatch, type MixPatch } from "./mixPatch";
