@@ -1,136 +1,110 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { RADIO_CHANNELS, type RadioChannelId } from "@/lib/outputs";
-import { clampMix, smoothLevel, type MeterId, type RadioMix } from "@/lib/radioMix";
-import { clampSound, type RadioSoundSettings } from "@/lib/radioSound";
-import type { RadioRoute } from "@/lib/audioRoute";
 import { getPlaybackWsUrl } from "./apiUrl.ts";
-
-export interface RadioFeedChannel {
-  playing: boolean;
-  title: string | null;
-  mix: RadioMix;
-  sound: RadioSoundSettings;
-  route: RadioRoute | null;
-}
-
-export type FeedLevels = Partial<Record<MeterId, number>>;
-
-export interface RadioFeed {
-  connected: boolean;
-  channels: Partial<Record<RadioChannelId, RadioFeedChannel>>;
-  levels: Partial<Record<RadioChannelId, FeedLevels>>;
-}
+import { decayLevels, feedChannel, type LevelStamps, type RadioFeed } from "./radioFeedState.ts";
 
 const METER_RENEW_MS = 5000;
-const LEVEL_STALE_MS = 600;
 const DECAY_TICK_MS = 150;
+
+interface FeedSinks {
+  setChannels: Dispatch<SetStateAction<RadioFeed["channels"]>>;
+  setLevels: Dispatch<SetStateAction<RadioFeed["levels"]>>;
+  stamps: LevelStamps;
+}
+
+function requestMeters(ws: WebSocket): void {
+  for (const channel of RADIO_CHANNELS) ws.send(JSON.stringify({ command: "radio_meter", params: { channel } }));
+}
+
+function onFeedMessage(ws: WebSocket, payload: string, { setChannels, setLevels, stamps }: FeedSinks): void {
+  try {
+    const message = JSON.parse(payload);
+    if (message.event === "ping") {
+      ws.send(JSON.stringify({ command: "pong" }));
+    } else if (message.event === "state_change" && RADIO_CHANNELS.includes(message.channel)) {
+      setChannels((current) => ({ ...current, [message.channel]: feedChannel(message.data) }));
+    } else if (message.event === "radio_levels" && RADIO_CHANNELS.includes(message.channel)) {
+      const channel = message.channel as RadioChannelId;
+      stamps[channel] = Date.now();
+      setLevels((current) => ({ ...current, [channel]: { ...current[channel], ...message.levels } }));
+    }
+  } catch {
+  }
+}
+
+function connectFeed(
+  sinks: FeedSinks,
+  socketRef: { current: WebSocket | null },
+  meteringRef: { current: boolean },
+  setConnected: (connected: boolean) => void,
+): () => void {
+  let cancelled = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let renew: ReturnType<typeof setInterval> | undefined;
+  let delay = 1000;
+
+  const renewMeters = (ws: WebSocket) => {
+    if (meteringRef.current && ws.readyState === WebSocket.OPEN) requestMeters(ws);
+  };
+
+  const connect = () => {
+    if (cancelled) return;
+    const ws = new WebSocket(getPlaybackWsUrl(RADIO_CHANNELS));
+    socketRef.current = ws;
+    ws.onopen = () => {
+      delay = 1000;
+      setConnected(true);
+      ws.send(JSON.stringify({ command: "subscribe", params: { channels: RADIO_CHANNELS } }));
+      renewMeters(ws);
+      renew = setInterval(() => renewMeters(ws), METER_RENEW_MS);
+    };
+    ws.onmessage = (event) => onFeedMessage(ws, event.data, sinks);
+    ws.onclose = () => {
+      if (renew) clearInterval(renew);
+      setConnected(false);
+      if (socketRef.current === ws) socketRef.current = null;
+      if (cancelled) return;
+      timer = setTimeout(connect, delay);
+      delay = Math.min(delay * 2, 30000);
+    };
+    ws.onerror = () => ws.close();
+  };
+  connect();
+  return () => {
+    cancelled = true;
+    if (timer) clearTimeout(timer);
+    if (renew) clearInterval(renew);
+    socketRef.current?.close();
+    socketRef.current = null;
+  };
+}
 
 export function useRadioFeed(enabled: boolean, metering: boolean): RadioFeed {
   const [connected, setConnected] = useState(false);
   const [channels, setChannels] = useState<RadioFeed["channels"]>({});
   const [levels, setLevels] = useState<RadioFeed["levels"]>({});
-  const stampsRef = useRef<Partial<Record<RadioChannelId, number>>>({});
+  const stampsRef = useRef<LevelStamps>({});
   const meteringRef = useRef(metering);
   const socketRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
     meteringRef.current = metering;
     const ws = socketRef.current;
-    if (metering && ws && ws.readyState === WebSocket.OPEN) {
-      for (const channel of RADIO_CHANNELS) ws.send(JSON.stringify({ command: "radio_meter", params: { channel } }));
-    }
+    if (metering && ws && ws.readyState === WebSocket.OPEN) requestMeters(ws);
   }, [metering]);
 
   useEffect(() => {
     if (!enabled) return;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let renew: ReturnType<typeof setInterval> | undefined;
-    let delay = 1000;
-
-    const requestMeters = (ws: WebSocket) => {
-      if (!meteringRef.current || ws.readyState !== WebSocket.OPEN) return;
-      for (const channel of RADIO_CHANNELS) ws.send(JSON.stringify({ command: "radio_meter", params: { channel } }));
-    };
-
-    const connect = () => {
-      if (cancelled) return;
-      const ws = new WebSocket(getPlaybackWsUrl(RADIO_CHANNELS));
-      socketRef.current = ws;
-      ws.onopen = () => {
-        delay = 1000;
-        setConnected(true);
-        ws.send(JSON.stringify({ command: "subscribe", params: { channels: RADIO_CHANNELS } }));
-        requestMeters(ws);
-        renew = setInterval(() => requestMeters(ws), METER_RENEW_MS);
-      };
-      ws.onmessage = (event) => {
-        try {
-          const message = JSON.parse(event.data);
-          if (message.event === "ping") {
-            ws.send(JSON.stringify({ command: "pong" }));
-          } else if (message.event === "state_change" && RADIO_CHANNELS.includes(message.channel)) {
-            const data = message.data ?? {};
-            setChannels((current) => ({
-              ...current,
-              [message.channel]: {
-                playing: !!data.playing,
-                title: data.current_track?.title ?? null,
-                mix: clampMix(data.mix),
-                sound: clampSound(data.sound),
-                route: data.route ?? null,
-              },
-            }));
-          } else if (message.event === "radio_levels" && RADIO_CHANNELS.includes(message.channel)) {
-            stampsRef.current[message.channel as RadioChannelId] = Date.now();
-            setLevels((current) => ({ ...current, [message.channel]: { ...current[message.channel as RadioChannelId], ...message.levels } }));
-          }
-        } catch {
-        }
-      };
-      ws.onclose = () => {
-        if (renew) clearInterval(renew);
-        setConnected(false);
-        if (socketRef.current === ws) socketRef.current = null;
-        if (cancelled) return;
-        timer = setTimeout(connect, delay);
-        delay = Math.min(delay * 2, 30000);
-      };
-      ws.onerror = () => ws.close();
-    };
-    connect();
-    return () => {
-      cancelled = true;
-      if (timer) clearTimeout(timer);
-      if (renew) clearInterval(renew);
-      socketRef.current?.close();
-      socketRef.current = null;
-    };
+    return connectFeed({ setChannels, setLevels, stamps: stampsRef.current }, socketRef, meteringRef, setConnected);
   }, [enabled]);
 
   useEffect(() => {
     if (!enabled || !metering) return;
     const id = setInterval(() => {
       const now = Date.now();
-      setLevels((current) => {
-        let changed = false;
-        const next: RadioFeed["levels"] = {};
-        for (const channel of RADIO_CHANNELS) {
-          const meters = current[channel];
-          if (!meters) continue;
-          const stale = now - (stampsRef.current[channel] ?? 0) > LEVEL_STALE_MS;
-          const entry: FeedLevels = {};
-          for (const [id, value] of Object.entries(meters) as Array<[MeterId, number]>) {
-            const lowered = stale ? smoothLevel(value, 0) : value;
-            if (lowered !== value) changed = true;
-            entry[id] = lowered;
-          }
-          next[channel] = entry;
-        }
-        return changed ? next : current;
-      });
+      setLevels((current) => decayLevels(current, stampsRef.current, now));
     }, DECAY_TICK_MS);
     return () => clearInterval(id);
   }, [enabled, metering]);
