@@ -8,16 +8,15 @@ import { useHoverSound } from "@/lib/useHoverSound";
 import { useThemeAccentForeground } from "@/lib/useThemeAccentForeground";
 import { activateDomFocus, moveDomFocus, moveDomFocus2D } from "@/lib/input/focusNavigation";
 import { useKioskRemote } from "@/lib/input/useKioskRemote";
-import Icon from "@/components/Icon";
 import CinemaRow from "@/components/cinema/CinemaRow";
 import CinemaAllList from "@/components/cinema/CinemaAllList";
-import { thumbnailUrl, type CinemaVideo } from "@/lib/cinemaCatalog";
+import CinemaHero from "@/components/cinema/CinemaHero";
+import type { CinemaVideo } from "@/lib/cinemaCatalog";
 import { useFeatured, useProgramRows } from "@/components/cinema/useCinemaVideos";
 import AppLogo from "@/components/AppLogo";
 import CourseRatingWidget from "@/components/CourseRatingWidget";
-import { getResolutionBadge, getAudioQualityBadge } from "@/lib/videoBadges";
 import { getApiUrl } from "@/lib/apiUrl";
-import { formatMinutes, formatWallClock } from "@/lib/format";
+import { formatWallClock } from "@/lib/format";
 import GridRadioActive from "@/components/grid/GridRadioActive";
 import GridStandby from "@/components/grid/GridStandby";
 import NowPlayingCard from "@/components/grid/NowPlayingCard";
@@ -122,7 +121,6 @@ export default function GridPage() {
   const [ratingCourse, setRatingCourse] = useRatingPrompt(nowPlaying);
 
   const featured = useFeatured(videos);
-  const featuredThumb = featured ? thumbnailUrl(featured) : null;
 
   const rows = useProgramRows(videos, t("cinema.otherProgram"));
 
@@ -181,50 +179,7 @@ export default function GridPage() {
 
       <div className="cinema-layer cinema-grid-layer visible">
         {featured && (
-          <section className="cinema-hero">
-            {featuredThumb && (
-              <div className="cinema-hero-backdrop-wrap">
-                <img className="cinema-hero-backdrop" src={featuredThumb} alt="" />
-              </div>
-            )}
-            <div className="cinema-hero-scrim" />
-            <div className="cinema-hero-content">
-              <div className="cinema-hero-brand-row">
-                <AppLogo size={110} className="cinema-brand-logo" />
-              </div>
-              <h1 className="cinema-hero-title">{featured.title}</h1>
-              <div className="cinema-hero-meta-row">
-                {featured.program && (
-                  <span className="cinema-hero-program-tag">{featured.program}</span>
-                )}
-                {featured.release && (
-                  <span className="cinema-hero-year">{featured.release}</span>
-                )}
-                {featured.duration_seconds && (
-                  <span className="cinema-hero-duration">{formatMinutes(featured.duration_seconds)}</span>
-                )}
-                {getResolutionBadge(featured.width, featured.height) && (
-                  <span className="cinema-hero-badge-pill">
-                    {getResolutionBadge(featured.width, featured.height)}
-                  </span>
-                )}
-                {getAudioQualityBadge(featured.audio_channels, featured.audio_codec, undefined, t) && (
-                  <span className="cinema-hero-badge-pill">
-                    {getAudioQualityBadge(featured.audio_channels, featured.audio_codec, undefined, t)}
-                  </span>
-                )}
-              </div>
-              {featured.description && (
-                <p className="cinema-hero-description">{featured.description}</p>
-              )}
-              <div className="cinema-hero-actions">
-                <button className="cinema-hero-play" style={{ color: themeFg }} onClick={() => handleSelect(featured)}>
-                  <Icon name="play_arrow" size={28} color={themeFg} filled />
-                  {t("cinema.launchCourse")}
-                </button>
-              </div>
-            </div>
-
+          <CinemaHero featured={featured} onSelect={handleSelect}>
             {ratingCourse ? (
               <CourseRatingWidget
                 videoId={ratingCourse.videoId}
@@ -243,7 +198,7 @@ export default function GridPage() {
                 commitSeek={commitSeek}
               />
             ) : null}
-          </section>
+          </CinemaHero>
         )}
 
         <div className="cinema-sections">
