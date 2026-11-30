@@ -1,0 +1,74 @@
+"use client";
+
+import { useCallback, useEffect, useRef } from "react";
+import { usePlaybackSocket, PlaybackEvent } from "@/lib/usePlaybackSocket";
+import { useAudioClockFollower } from "@/lib/useAudioClockFollower";
+import { useVideoClockFollower } from "@/lib/useVideoClockFollower";
+import { useDisplayOutputRedirect } from "@/lib/useDisplayOutputRedirect";
+import { useApplySubtitleMode, useVideoSubtitles } from "@/lib/subtitles";
+import { useVideoChapters } from "@/lib/chapters";
+import { useStoryboard } from "@/lib/useStoryboard";
+import { useMediaSound } from "@/lib/useMediaSound";
+import { getApiUrl } from "@/lib/apiUrl";
+import type { OsdContent, SeekHud } from "@/lib/kioskFeedback";
+import type { VolumeState } from "@/lib/volumeHud";
+import type { OutputId } from "@/lib/outputs";
+import { applyKioskEvent } from "./kioskEvents";
+import { useStallWatchdog } from "./useStallWatchdog";
+import { useKioskControls } from "./useKioskControls";
+import { usePositionReport, type useKioskMedia } from "./useKioskMedia";
+
+interface KioskPlayback {
+  channel: OutputId;
+  media: ReturnType<typeof useKioskMedia>;
+  showOsd: (content: OsdContent) => void;
+  showVolumeHud: (state: VolumeState) => void;
+  showSeekHud: (hud: SeekHud) => void;
+}
+
+export function useKioskPlayback({ channel, media, showOsd, showVolumeHud, showSeekHud }: KioskPlayback) {
+  const { videoRef, bgVideoRef, audioRef, tryPlay } = media;
+  const lastSeekTimeRef = useRef(0);
+  const isPrimaryRef = useRef(false);
+  const handleEvent = useCallback(
+    (evt: PlaybackEvent) => applyKioskEvent(
+      evt,
+      { video: videoRef.current, bgVideo: bgVideoRef.current, audio: audioRef.current },
+      { isPrimary: () => isPrimaryRef.current, lastSeekTime: () => lastSeekTimeRef.current, tryPlay, showOsd, showVolumeHud, showSeekHud },
+    ),
+    [videoRef, bgVideoRef, audioRef, showOsd, showVolumeHud, showSeekHud, tryPlay]
+  );
+
+  const { state, sendCommand, serverNow, isPrimary, isMirror, displayOutputs } = usePlaybackSocket(handleEvent, "kiosk", channel, undefined, "kiosk");
+
+  const subtitles = useVideoSubtitles(state.current_video?.id, getApiUrl);
+  useApplySubtitleMode([videoRef], subtitles, state.subtitle ?? null);
+  const chapters = useVideoChapters(state.current_video?.id, getApiUrl);
+  const storyboard = useStoryboard(state.current_video?.id);
+  useVideoClockFollower({
+    videoRef,
+    state,
+    rateCorrection: isMirror,
+    serverNow,
+    tryPlay,
+    onSeek: () => {
+      lastSeekTimeRef.current = Date.now();
+    },
+  });
+  useAudioClockFollower({ audioRef, state, rateCorrection: isMirror, serverNow, tryPlay });
+  useEffect(() => {
+    isPrimaryRef.current = isPrimary;
+  }, [isPrimary]);
+  useDisplayOutputRedirect("kiosk", displayOutputs);
+
+  const handleTimeUpdate = usePositionReport(videoRef, isPrimary, (position) => sendCommand("report_position", { position_seconds: position }));
+  const handleAudioTimeUpdate = usePositionReport(audioRef, isPrimary, (position) => sendCommand("audio_report_position", { position_seconds: position }));
+
+  useStallWatchdog(videoRef, lastSeekTimeRef);
+  useMediaSound(videoRef, state.sound);
+  useMediaSound(audioRef, state.sound);
+  useKioskControls({ state, chapters, videoRef, audioRef, sendCommand, showSeekHud, showVolumeHud });
+
+
+  return { state, sendCommand, subtitles, chapters, storyboard, handleTimeUpdate, handleAudioTimeUpdate };
+}
