@@ -1,7 +1,8 @@
 "use client";
 
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
-import { useMediaClockFollower, type ClockTarget } from "@/lib/useMediaClockFollower";
+import { useMediaClockFollower } from "@/lib/useMediaClockFollower";
+import type { ClockTarget } from "@/lib/mediaClockFollower";
 
 interface AudioOptions {
   audioRef: React.RefObject<HTMLAudioElement | null>;
