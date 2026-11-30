@@ -9,7 +9,7 @@ import { DEFAULT_RADIO_CHANNEL, isOutputId, outputOfRadio, type RadioChannelId }
 import { defaultSound, type RadioSoundSettings } from "@/lib/radioSound";
 import { defaultMix, type RadioMix } from "@/lib/radioMix";
 import type { RadioRoute } from "@/lib/audioRoute";
-import type { ClockTarget } from "@/lib/useMediaClockFollower";
+import type { ClockTarget } from "@/lib/mediaClockFollower";
 import { getApiUrl, getPlaybackWsUrl } from "@/lib/apiUrl";
 import { applyRemoteBindings } from "@/lib/remoteBindingsStore";
 import { mergeRadioState, SILENT_LINK_MS, type RadioStatePatch } from "@/lib/radioEvent";
