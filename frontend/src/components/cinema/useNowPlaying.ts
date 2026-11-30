@@ -1,22 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { displayedPosition, seekSettled, type RemoteCinema, type Seek } from "./nowPlayingClock";
 
 const TICK_MS = 250;
 const STALE_MS = 8000;
 const SEEK_HOLD_MS = 2000;
-
-interface Seek {
-  position: number;
-  timestamp: number;
-}
-
-interface RemoteCinema {
-  title?: string | null;
-  playing?: boolean;
-  position_seconds?: number;
-  duration_seconds?: number;
-}
 
 type Live<T> = T & { playing: boolean; position_seconds: number };
 
@@ -38,29 +27,19 @@ export function useNowPlaying<T extends RemoteCinema>(cinemaState: T | null | un
     const report = stateRef.current;
     const raw = report && report.title && now - receivedAtRef.current < STALE_MS ? report : null;
     const playing = pendingRef.current ?? raw?.playing ?? false;
-    const seek = seekRef.current;
-    const duration = raw?.duration_seconds || Infinity;
     const dt = Math.max(0, Math.min(1, (now - lastTickRef.current) / 1000));
     lastTickRef.current = now;
-    let position = 0;
-    if (!raw) {
-      smoothedRef.current = 0;
-    } else if (seek) {
-      position = Math.min(duration, seek.position + (playing ? Math.max(0, (now - seek.timestamp) / 1000) : 0));
-      smoothedRef.current = position;
-    } else {
-      const base = raw.position_seconds ?? 0;
-      const reported = Math.min(duration, base + (raw.playing ? Math.max(0, (now - receivedAtRef.current) / 1000) : 0));
-      if (smooth && !playing) {
-        position = base;
-      } else if (smooth) {
-        const expected = smoothedRef.current + dt;
-        position = Math.min(duration, Math.abs(expected - reported) >= 2.5 ? reported : Math.max(expected, reported - 0.5));
-      } else {
-        position = reported;
-      }
-      smoothedRef.current = position;
-    }
+    const position = displayedPosition({
+      raw,
+      playing,
+      seek: seekRef.current,
+      now,
+      receivedAt: receivedAtRef.current,
+      previous: smoothedRef.current,
+      dt,
+      smooth,
+    });
+    smoothedRef.current = position;
     viewRef.current = raw ? { ...raw, playing, position_seconds: position } : null;
     setNowPlaying(viewRef.current);
   }, [smooth]);
@@ -70,12 +49,7 @@ export function useNowPlaying<T extends RemoteCinema>(cinemaState: T | null | un
     stateRef.current = cinemaState;
     receivedAtRef.current = now;
     pendingRef.current = null;
-    const seek = seekRef.current;
-    if (seek) {
-      const elapsed = (now - seek.timestamp) / 1000;
-      const expected = seek.position + (cinemaState?.playing ? elapsed : 0);
-      if (Math.abs((cinemaState?.position_seconds ?? 0) - expected) < 2.5 || elapsed > 1.2) seekRef.current = null;
-    }
+    if (seekRef.current && seekSettled(seekRef.current, cinemaState, now)) seekRef.current = null;
     const id = setTimeout(tick, 0);
     return () => clearTimeout(id);
   }, [cinemaState, tick]);
