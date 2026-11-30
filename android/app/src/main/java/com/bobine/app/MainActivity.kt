@@ -1,6 +1,5 @@
 package com.bobine.app
 
-import android.annotation.SuppressLint
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
@@ -16,13 +15,8 @@ import android.view.MotionEvent
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
-import android.webkit.ConsoleMessage
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
-import android.webkit.WebSettings
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 
 private const val BACKEND_POLL_MS = 200L
@@ -81,31 +75,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
     private fun attachWebView(rootLayout: android.widget.FrameLayout, splashLayout: android.view.View, initialPath: String) {
         if (isDestroyed) return
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-        var hasLoadedSuccessfully = false
-        var lastPageFailed = false
-
         val webView = WebView(this)
         this.webView = webView
         webView.addJavascriptInterface(NativeBridge(applicationContext) { onLocalPage }, "BobineNative")
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-        webView.settings.databaseEnabled = true
-        webView.settings.mediaPlaybackRequiresUserGesture = false
-        webView.settings.cacheMode = WebSettings.LOAD_DEFAULT
-        webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
-        webView.webChromeClient = object : WebChromeClient() {
-            override fun onConsoleMessage(message: ConsoleMessage): Boolean {
-                Log.d("WebViewConsole", "${message.message()} (${message.sourceId()}:${message.lineNumber()})")
-                return true
-            }
-        }
-        webView.webViewClient = object : WebViewClient() {
+        configureBobineWebView(webView, "WebViewConsole")
+        webView.webViewClient = object : BootWebViewClient(this, splashLayout, handler, { loadWhenBackendReady(initialPath) }) {
             override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
-                lastPageFailed = false
+                super.onPageStarted(view, url, favicon)
                 onLocalPage = BackendEndpoint.isBackendUrl(this@MainActivity, url)
             }
 
@@ -151,33 +130,6 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 return false
-            }
-
-            override fun onReceivedError(
-                view: WebView,
-                request: WebResourceRequest,
-                error: WebResourceError
-            ) {
-                if (request.isForMainFrame) {
-                    lastPageFailed = true
-                    handler.postDelayed({
-                        if (!hasLoadedSuccessfully) {
-                            loadWhenBackendReady(initialPath)
-                        }
-                    }, 400)
-                }
-            }
-
-            override fun onPageFinished(view: WebView, url: String?) {
-                if (!lastPageFailed && !hasLoadedSuccessfully && url != null && BackendEndpoint.isBackendUrl(this@MainActivity, url)) {
-                    hasLoadedSuccessfully = true
-                    splashLayout.animate()
-                        .alpha(0f)
-                        .setDuration(350)
-                        .withEndAction {
-                            splashLayout.visibility = android.view.View.GONE
-                        }
-                }
             }
         }
         rootLayout.addView(webView, 0, android.widget.FrameLayout.LayoutParams(
