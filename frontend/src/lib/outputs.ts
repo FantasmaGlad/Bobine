@@ -1,8 +1,6 @@
-export const OUTPUTS = [
-  { id: "cable", radioChannel: "radio_cable", modes: ["kiosk", "cinema", "radio", "signage"], wired: true, coach: true },
-  { id: "network", radioChannel: "radio_network", modes: ["kiosk", "cinema", "radio", "signage"], wired: false, coach: false },
-  { id: "network_2", radioChannel: "radio_network_2", modes: ["kiosk", "cinema", "radio", "signage"], wired: false, coach: false },
-] as const;
+import { OUTPUTS } from "./outputs.generated.ts";
+
+export { OUTPUTS };
 
 export type OutputSpec = (typeof OUTPUTS)[number];
 export type OutputId = OutputSpec["id"];

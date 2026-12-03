@@ -122,23 +122,20 @@ def test_display_outputs_follow_the_contract(client):
         client.put(f"/api/outputs/{channel}/mode", json={"mode": "kiosk"})
 
 
-def test_frontend_offers_exactly_the_contract_outputs():
-    import re
+def test_frontend_output_table_is_generated_from_the_registry():
+    import subprocess
+    import sys
 
     from app.outputs import OUTPUTS
 
-    source = (Path(__file__).resolve().parents[2] / "frontend/src/lib/outputs.ts")
-    if not source.exists():
-        pytest.skip("frontend absent de cette arborescence")
-    text = source.read_text(encoding="utf-8")
-    pattern = r'\{ id: "([^"]+)", radioChannel: (?:"([^"]+)"|null), modes: \[([^\]]*)\], wired: (true|false), coach: (true|false) \}'
-    listed = [
-        (output_id, radio or None, tuple(re.findall(r'"([^"]+)"', modes)), wired == "true", coach == "true")
-        for output_id, radio, modes, wired, coach in re.findall(pattern, text)
-    ]
-    assert listed == [(o.id, o.radio_channel, o.modes, o.wired, o.coach) for o in OUTPUTS]
+    script = Path(__file__).resolve().parents[2] / "scripts" / "generators" / "sync_outputs.py"
+    if not script.exists():
+        pytest.skip("générateurs absents de cette arborescence")
+    result = subprocess.run([sys.executable, str(script), "--check"], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    modes_by_output = {o.id: o.modes for o in OUTPUTS}
     for channel, modes in contract.DISPLAY_OUTPUTS_BY_CHANNEL.items():
-        assert next(entry for entry in listed if entry[0] == channel)[2] == modes
+        assert modes_by_output[channel] == modes
     assert set(contract.LOCKED_OUTPUTS) == set(contract.DISPLAY_OUTPUTS) - {"kiosk"}
 
 
