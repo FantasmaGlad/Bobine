@@ -26,7 +26,7 @@ gpg --fingerprint security@bobine.fit
 
 ## Timelines
 
-Targets, not contractual commitments (single maintainer):
+Targets, not contractual commitments:
 
 | Step | Target |
 | :--- | :--- |

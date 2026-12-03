@@ -26,7 +26,7 @@ gpg --fingerprint security@bobine.fit
 
 ## Délais
 
-Objectifs, sans engagement contractuel (mainteneur unique) :
+Objectifs, sans engagement contractuel :
 
 | Étape | Objectif |
 | :--- | :--- |
