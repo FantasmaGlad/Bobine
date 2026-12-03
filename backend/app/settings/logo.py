@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings as runtime_settings
 from app.database.settings_store import get_setting, put_setting
+from app.utils.image_decode.pillow import open_image
 
 from .model import _logo_path
 
@@ -16,7 +17,7 @@ def _write_logo(raw: bytes) -> None:
     from PIL import Image, UnidentifiedImageError
 
     try:
-        with Image.open(io.BytesIO(raw)) as img:
+        with open_image(io.BytesIO(raw)) as img:
             img = img.convert("RGBA")
             img.thumbnail((800, 800))
             Path(runtime_settings.branding_dir).mkdir(parents=True, exist_ok=True)

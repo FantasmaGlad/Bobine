@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 
 from app.utils import audio_utils, media_native
+from app.utils.image_decode.pillow import open_image
 from app.radio import track_files
 from app.utils.media_sidecar import get_media_client
 
@@ -44,9 +45,8 @@ def extract_audio_duration(file_path: str) -> float | None:
 
 def render_cover(data: bytes) -> bytes:
     """The Pillow step of the cover pipeline, from the raw bytes of an embedded picture."""
-    from PIL import Image
 
-    with Image.open(io.BytesIO(data)) as image:
+    with open_image(io.BytesIO(data)) as image:
         image = image.convert("RGB")
         image.thumbnail(COVER_MAX_SIZE)
         output = io.BytesIO()

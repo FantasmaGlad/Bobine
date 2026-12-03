@@ -6,6 +6,7 @@ from pathlib import Path
 
 from app.config import settings
 from app.models import ImportSource
+from app.utils.image_decode.pillow import open_image
 from app.utils.import_jobs import update_job
 from app.utils.importer.formats import IMAGE_EXTENSIONS, is_image_background
 from app.utils.importer.pipeline import Target, import_media, save, thumbnail_or_placeholder, wait_if_watched
@@ -28,7 +29,7 @@ def _title(original_filename: str) -> str:
 def _image_thumbnail(source: Path, file_id: str) -> str:
     from PIL import Image
 
-    with Image.open(source) as img:
+    with open_image(source) as img:
         img = img.convert("RGB")
         img.thumbnail((1920, 1080), Image.Resampling.LANCZOS)
         dest = Path(settings.thumbnails_dir) / f"thumb_{file_id}.jpg"
@@ -65,7 +66,6 @@ def _save_web(img, dest: Path, image_format: str) -> None:
 
 
 def _store_image(collection: AssetCollection, source: Path, original_filename: str, file_id: str) -> Path:
-    from PIL import Image
 
     stem = Path(collection.directory()) / f"{collection.file_prefix}_{file_id}"
     if is_image_background(original_filename):
@@ -75,7 +75,7 @@ def _store_image(collection: AssetCollection, source: Path, original_filename: s
     image_format, suffix = web_image_format()
     dest = stem.with_suffix(suffix)
     try:
-        with Image.open(source) as img:
+        with open_image(source) as img:
             _save_web(img, dest, image_format)
     except Exception:
         dest.unlink(missing_ok=True)
@@ -109,7 +109,7 @@ def import_asset_image(collection: AssetCollection, src_path: str, original_file
 
     source = Path(src_path)
     try:
-        with Image.open(source) as img:
+        with open_image(source) as img:
             img.verify()
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as e:
         source = _decoded_by_platform(source, original_filename, e)

@@ -72,3 +72,40 @@ def test_a_png_that_pillow_cannot_read_is_not_sent_to_the_platform_decoder(tmp_p
     with pytest.raises(ValueError, match="pas une image valide"):
         background._decoded_by_platform(tmp_path / "broken.png", "broken.png", OSError("truncated"))
     assert not Path(tmp_path / "broken.png.decoded.png").exists()
+
+
+def _encoded(image_format: str, mode: str = "RGB") -> bytes:
+    import io
+
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new(mode, (8, 8)).save(buffer, image_format)
+    return buffer.getvalue()
+
+
+def test_pillow_never_tries_a_decoder_outside_the_accepted_formats(tmp_path):
+    import io
+
+    from PIL import Image, UnidentifiedImageError
+
+    from app.utils.image_decode.pillow import open_image
+
+    disguised = tmp_path / "logo.png"
+    disguised.write_bytes(_encoded("MSP", "1"))
+    with Image.open(disguised) as image:
+        assert image.format == "MSP"
+    with pytest.raises(UnidentifiedImageError):
+        open_image(disguised)
+    for image_format in ("PNG", "JPEG", "TIFF", "GIF", "WEBP", "BMP"):
+        with open_image(io.BytesIO(_encoded(image_format))) as image:
+            assert image.format == image_format
+
+
+def test_a_logo_in_a_refused_format_is_rejected_before_any_write(tmp_path, monkeypatch):
+    from app.settings import logo
+
+    monkeypatch.setattr(logo.runtime_settings, "branding_dir", str(tmp_path / "branding"))
+    with pytest.raises(ValueError):
+        logo._write_logo(_encoded("MSP", "1"))
+    assert not (tmp_path / "branding").exists()
