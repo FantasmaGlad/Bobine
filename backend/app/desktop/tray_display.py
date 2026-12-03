@@ -10,7 +10,7 @@ import urllib.request
 import webbrowser
 
 from app.desktop import system
-from app.desktop.chromium import OFFLINE_FLAGS
+from app.desktop.chromium import KIOSK_FLAGS
 from app.desktop.displays import REPORT_REFRESH_SECONDS, DisplayOrchestrator, DisplayWatcher
 from app.desktop.monitors import external_monitors, list_monitors
 from app.desktop.projector import ProjectorWindow
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 def launch_kiosk_browser(url: str | None = None) -> None:
     """Lance le navigateur en mode kiosque optionnel."""
     target_url = url or _kiosk_url()
-    kiosk_args = ["--kiosk", "--autoplay-policy=no-user-gesture-required", *OFFLINE_FLAGS, target_url]
+    kiosk_args = [*KIOSK_FLAGS, target_url]
     if not system.current().launch_kiosk(target_url, kiosk_args):
         webbrowser.open(target_url)
 

@@ -10,7 +10,7 @@ import sys
 import tempfile
 from typing import Callable
 from app.desktop import system as desktop_system
-from app.desktop.chromium import OFFLINE_FLAGS
+from app.desktop.chromium import KIOSK_FLAGS
 from .display_report import _resolve_url
 from .monitors import Monitor
 
@@ -64,17 +64,7 @@ def build_projector_command(
         f"--window-position={monitor.x},{monitor.y}",
         f"--window-size={monitor.width},{monitor.height}",
         "--start-fullscreen",
-        "--kiosk",
-        "--autoplay-policy=no-user-gesture-required",
-        "--no-first-run",
-        "--no-default-browser-check",
-        "--noerrdialogs",
-        "--disable-infobars",
-        "--disable-session-crashed-bubble",
-        "--disable-pinch",
-        "--overscroll-history-navigation=0",
-        "--check-for-update-interval=31536000",
-        *OFFLINE_FLAGS,
+        *KIOSK_FLAGS,
     ]
     if wayland:
         command.append("--ozone-platform=x11")
