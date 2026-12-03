@@ -5,16 +5,17 @@ import React, { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { formatCleanDescription } from "@/lib/formatDescription";
 import { isArchiveName, partitionVideoFiles } from "@/lib/mediaFiles";
-import { parseMediaName } from "@/lib/parseMediaName";
+import { proposeNames } from "@/lib/mediaNames";
 import { useUploadManager } from "@/lib/UploadManager";
 import type { PendingUploadSpec } from "@/lib/uploads/types";
 import type { ShowToast } from "@/lib/useToast";
 
 import type { PendingSpec } from "./types";
 
-function specsFor(files: File[], subtitles: File[], programs: string[]): PendingSpec[] {
-  return files.map((file) => {
-    const { title, program, release } = parseMediaName(file.name, programs);
+async function specsFor(files: File[], subtitles: File[]): Promise<PendingSpec[]> {
+  const names = await proposeNames("video", files.map((file) => file.name));
+  return files.map((file, index) => {
+    const { title, program, release } = names[index];
     const baseStem = file.name.substring(0, file.name.lastIndexOf(".")).toLowerCase();
     const matched = subtitles.filter((sub) => sub.name.toLowerCase().startsWith(baseStem) || files.length === 1);
     return { key: Math.random().toString(36).slice(2), kind: "video" as const, file, title, program, release, description: "", subtitles: matched };
@@ -38,7 +39,7 @@ function useVideoDropZone(accept: (files: File[]) => void) {
   return { dragActive, onDrag, onDrop };
 }
 
-export function useLibraryUploads(programs: () => string[], showToast: ShowToast) {
+export function useLibraryUploads(showToast: ShowToast) {
   const { t } = useAppSettings();
   const { addUploads } = useUploadManager();
   const [specs, setSpecs] = useState<PendingSpec[]>([]);
@@ -59,7 +60,7 @@ export function useLibraryUploads(programs: () => string[], showToast: ShowToast
     const archives = all.filter((f) => isArchiveName(f.name));
     if (archives.length > 0) addUploads(archives.map((file) => ({ kind: "video_zip" as const, file, title: file.name })));
     const { accepted, subtitles, rejected } = partitionVideoFiles(all.filter((f) => !isArchiveName(f.name)));
-    if (accepted.length > 0) setSpecs((prev) => [...prev, ...specsFor(accepted, subtitles, programs())]);
+    if (accepted.length > 0) void specsFor(accepted, subtitles).then((added) => setSpecs((prev) => [...prev, ...added]));
     else if (subtitles.length > 0) attachSubtitles(subtitles);
     if (rejected.length > 0) {
       const names = rejected.slice(0, 3).map((f) => f.name).join(", ") + (rejected.length > 3 ? "…" : "");

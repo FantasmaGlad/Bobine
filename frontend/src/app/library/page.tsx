@@ -19,9 +19,8 @@ export default function LibraryPage() {
   const { t } = useAppSettings();
   const [mode, setMode] = useUrlView("vue", LIBRARY_VIEWS);
   const fileInput = useRef<HTMLInputElement>(null);
-  const programs = useRef<string[]>([]);
   const { toast, showToast } = useToast();
-  const uploads = useLibraryUploads(() => programs.current, showToast);
+  const uploads = useLibraryUploads(showToast);
   const media = mode === "media";
   const pick = () => fileInput.current?.click();
 
@@ -51,7 +50,7 @@ export default function LibraryPage() {
           </div>
         )}
       />
-      {media ? <LibraryMedia uploads={uploads} onPick={pick} toast={toast} showToast={showToast} programsRef={programs} />
+      {media ? <LibraryMedia uploads={uploads} onPick={pick} toast={toast} showToast={showToast} />
         : <VideoPlaylistManager />}
     </div>
   );

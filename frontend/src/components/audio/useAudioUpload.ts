@@ -4,7 +4,7 @@ import React, { useState } from "react";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { isArchiveName } from "@/lib/mediaFiles";
-import { parseMediaName } from "@/lib/parseMediaName";
+import { proposeNames } from "@/lib/mediaNames";
 import { useUploadManager } from "@/lib/UploadManager";
 import type { ShowToast } from "@/lib/useToast";
 
@@ -59,12 +59,12 @@ export function useAudioUpload(programs: string[], showToast: ShowToast) {
     if (mode === "zip") {
       const archive = all.find((f) => isArchiveName(f.name)) || all[0];
       setZip(archive);
-      adopt(parseMediaName(archive.name, programs));
+      void proposeNames("audio", [archive.name]).then(([name]) => adopt(name));
       return;
     }
     const audio = all.filter(isAudioFile);
     setFiles(audio);
-    if (audio.length && !title) adopt(guessCourseName(audio, folderHint || folderOf(audio[0]), programs, t("audio.newCourseFallback")));
+    if (audio.length && !title) void guessCourseName(audio, folderHint || folderOf(audio[0]), programs, t("audio.newCourseFallback")).then(adopt);
   };
 
   const { dragActive, onDrag, onDrop } = useAudioDropZone(mode, select);

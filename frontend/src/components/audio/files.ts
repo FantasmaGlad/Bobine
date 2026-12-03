@@ -1,5 +1,5 @@
 import { COURSE_AUDIO_EXTENSIONS, hasExtension } from "@/lib/mediaFiles";
-import { parseMediaName } from "@/lib/parseMediaName";
+import { proposeNames } from "@/lib/mediaNames";
 
 export const AUDIO_ACCEPT = `${COURSE_AUDIO_EXTENSIONS.join(",")},audio/*`;
 
@@ -49,9 +49,9 @@ export interface CourseName {
   release?: string;
 }
 
-export function guessCourseName(files: File[], folder: string | null, programs: string[], fallback: string): CourseName {
-  if (folder) return parseMediaName(folder, programs);
-  const parsed = parseMediaName(files[0].name, programs);
+export async function guessCourseName(files: File[], folder: string | null, programs: string[], fallback: string): Promise<CourseName> {
+  const [parsed] = await proposeNames("audio", [folder ?? files[0].name]);
+  if (folder) return parsed;
   const known = parsed.program && programs.some((p) => p.toLowerCase() === parsed.program.toLowerCase());
   if (known && parsed.release) return parsed;
   const base = files[0].name.replace(/\.(mp3|m4a|wav|aac|flac|ogg)$/i, "").replace(/^\d+[\s._-]*/, "").split(/[_-]/)[0];

@@ -43,3 +43,30 @@ def test_a_program_already_in_the_library_keeps_its_spelling():
         finally:
             db.delete(course)
             db.commit()
+
+
+def test_the_upload_screen_gets_the_same_names_from_the_server():
+    from fastapi.testclient import TestClient
+
+    from app.database import init_db
+    from app.main import app
+
+    init_db()
+    client = TestClient(app)
+    answer = client.post("/api/media/names", json={"kind": "audio", "names": ["Été 3.m4a", "cours 2024"]})
+    assert answer.status_code == 200
+    assert answer.json() == [{"title": "Été 3", "program": "Été", "release": "3"}, {"title": "cours 2024", "program": "", "release": ""}]
+
+
+@pytest.mark.parametrize("body", [
+    {"kind": "radio", "names": ["a"]},
+    {"kind": "video", "names": ["a"] * 201},
+    {"kind": "video", "names": ["a" * 513]},
+])
+def test_names_request_is_bounded(body):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    answer = TestClient(app).post("/api/media/names", json=body)
+    assert answer.status_code == 422 and answer.json()["detail"]["code"] == "invalid"

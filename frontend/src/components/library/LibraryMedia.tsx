@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
 import Icon from "@/components/Icon";
 import Toast from "@/components/Toast";
@@ -25,7 +25,6 @@ interface Props {
   onPick: () => void;
   toast: ToastState | null;
   showToast: ShowToast;
-  programsRef: React.MutableRefObject<string[]>;
 }
 
 const CENTERED = { display: "flex", flex: 1, alignItems: "center", justifyContent: "center", minHeight: "300px", color: "var(--text-muted)" } as const;
@@ -41,17 +40,15 @@ function EmptyLibrary() {
   );
 }
 
-export default function LibraryMedia({ uploads, onPick, toast, showToast, programsRef }: Props) {
+export default function LibraryMedia({ uploads, onPick, toast, showToast }: Props) {
   const { t } = useAppSettings();
   const [filters, setFilters] = useState<LibraryFilters>({ search: "", program: "", release: "", sortBy: "imported_at" });
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [selected, setSelected] = useState<Video | null>(null);  const data = useLibraryData(filters, showToast);
+  const [selected, setSelected] = useState<Video | null>(null);
+  const data = useLibraryData(filters, showToast);
   const selection = useSelection(data.videos);
   const { toDelete, setToDelete, bulkDelete, setBulkDelete, addOpen, setAddOpen, target, setTarget, confirmDelete, confirmBulkDelete, closeAdd, confirmAdd } =
     useLibraryActions(data, selection, showToast, selected, setSelected);
-  useEffect(() => {
-    programsRef.current = data.availablePrograms;
-  }, [programsRef, data.availablePrograms]);
 
   const replaceVideo = (video: Video) => {
     data.setVideos((prev) => prev.map((v) => (v.id === video.id ? video : v)));

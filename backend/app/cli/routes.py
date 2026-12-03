@@ -82,6 +82,7 @@ EXEMPT: tuple[Exemption, ...] = (
     Exemption(r"POST /api/settings/system/restart", "autre outil : menu de la barre système"),
     Exemption(r"GET /api/config", "liste des fichiers : `bobine config export` les écrit"),
     Exemption(r"(POST|GET|PATCH|DELETE) /api/uploads.*", "envoi reprenable par morceaux du navigateur : `bobine <famille> import` envoie en une fois"),
+    Exemption(r"POST /api/media/names", "pré-remplissage de l'écran d'envoi : `bobine <famille> import` reçoit le nom proposé par le serveur à l'import"),
 )
 
 
