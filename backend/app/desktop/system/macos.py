@@ -13,7 +13,7 @@ from .other import BACKEND_CREATIONFLAGS, FIREWALL_HINT
 
 __all__ = [
     "BACKEND_CREATIONFLAGS", "FIREWALL_HINT", "SOURCE_LABEL", "ensure_desktop_shortcut", "ensure_launch_agent",
-    "find_kiosk_browser", "find_native_projector", "keep_awake_while", "launch_kiosk", "list_monitors",
+    "MONITOR_ORDER", "find_kiosk_browser", "find_native_projector", "keep_awake_while", "launch_kiosk", "probe_monitors",
     "set_display_always_on",
 ]
 
@@ -56,13 +56,12 @@ def launch_kiosk(target_url: str, kiosk_args: list[str]) -> bool:
     return False
 
 
-def list_monitors() -> list:
-    from app.desktop.monitors import parse_macos_displays
-    from app.desktop.native_displays import native_monitors
+MONITOR_ORDER = ("native", "probe")
 
-    native = native_monitors("macos")
-    if native is not None:
-        return native
+
+def probe_monitors() -> list:
+    from app.desktop.monitors import parse_macos_displays
+
     result = subprocess.run(
         ["system_profiler", "SPDisplaysDataType", "-json"], capture_output=True, text=True, timeout=15, check=False,
     )
