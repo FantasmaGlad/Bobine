@@ -5,18 +5,23 @@ import CourseCard from "@/components/CourseCard";
 import SubtitlePicker from "@/components/SubtitlePicker";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { Chapter } from "@/lib/chapters";
+import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
 import RemoteSeek from "./RemoteSeek";
 
 interface KioskNowCardProps {
   state: PlaybackState;
-  livePosition: number;
+  position: PositionFeed;
   getApiUrl: (path: string) => string;
   chapters: Chapter[];
   sendCommand: (command: string, params?: Record<string, unknown>) => void;
 }
 
-export default function KioskNowCard({ state, livePosition, getApiUrl, chapters, sendCommand }: KioskNowCardProps) {
+function LiveSeek({ position, ...props }: Omit<React.ComponentProps<typeof RemoteSeek>, "position"> & { position: PositionFeed }) {
+  return <RemoteSeek position={useInterpolatedPosition(position)} {...props} />;
+}
+
+export default function KioskNowCard({ state, position, getApiUrl, chapters, sendCommand }: KioskNowCardProps) {
   const { t } = useAppSettings();
   const duration = state.current_video?.duration_seconds ?? 0;
   const nextPlaylistItem =
@@ -42,8 +47,8 @@ export default function KioskNowCard({ state, livePosition, getApiUrl, chapters,
           <span className="mobile-remote-title">{state.current_background?.title ?? ""}</span>
         </div>
       )}
-      <RemoteSeek
-        position={livePosition}
+      <LiveSeek
+        position={position}
         duration={duration}
         chapters={chapters}
         disabled={state.state === "background"}

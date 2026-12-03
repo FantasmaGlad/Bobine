@@ -8,7 +8,6 @@ import NowPlayingCard from "@/components/radio/remote/NowPlayingCard";
 import PlaylistLauncher from "@/components/radio/remote/PlaylistLauncher";
 import QueuePanel from "@/components/radio/remote/QueuePanel";
 import type { RadioChannelId } from "@/lib/outputs";
-import { useInterpolatedPosition } from "@/lib/useInterpolatedPosition";
 import { RadioEvent, useRadioSocket } from "@/lib/useRadioSocket";
 
 interface RadioRemotePanelProps {
@@ -21,11 +20,11 @@ export default function RadioRemotePanel({ channel, variant = "full" }: RadioRem
   const [lastCause, setLastCause] = useState("sync");
   const handleRadioEvent = (evt: RadioEvent) => setLastCause(evt.cause);
   const { state, connected, sendCommand } = useRadioSocket(handleRadioEvent, undefined, channel);
-  const livePosition = useInterpolatedPosition(state.position_seconds, state.playing, lastCause);
+  const position = { seconds: state.position_seconds, playing: state.playing, cause: lastCause };
 
   return (
     <>
-      <NowPlayingCard state={state} connected={connected} livePosition={livePosition} sendCommand={sendCommand} />
+      <NowPlayingCard state={state} connected={connected} position={position} sendCommand={sendCommand} />
       <div className="dashboard-bento-grid" style={variant === "compact" ? { gridTemplateColumns: "1fr" } : undefined}>
         <div className="bento-col-main">
           <PlaylistLauncher sendCommand={sendCommand} />

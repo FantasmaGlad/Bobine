@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { useInterpolatedPosition } from "@/lib/useInterpolatedPosition";
 import { useRadioSocket, type RadioEvent } from "@/lib/useRadioSocket";
 import { radioChannelId } from "@/lib/displayChannel";
 import UpcomingCourse from "@/components/UpcomingCourse";
@@ -36,7 +35,7 @@ export default function RadioScreenPage() {
   );
   const { state, connected, sendCommand } = socket;
   useRadioPipeline(radio, socket);
-  const livePosition = useInterpolatedPosition(state.position_seconds, state.playing, lastCause);
+  const position = { seconds: state.position_seconds, playing: state.playing, cause: lastCause };
 
   const { handleUnlock, autoplayProbed } = useRadioUnlock(radio, state);
 
@@ -62,7 +61,7 @@ export default function RadioScreenPage() {
       {autoplayProbed && !unlocked && <UnlockOverlay t={t} onUnlock={handleUnlock} />}
 
       <NowPlaying
-        t={t} state={state} connected={connected} livePosition={livePosition}
+        t={t} state={state} connected={connected} position={position}
         sendCommand={sendCommand} handlePlayPause={handlePlayPause}
       />
 
