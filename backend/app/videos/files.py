@@ -15,6 +15,7 @@ from app.config import settings
 from app.models import ScheduleTargetType, Video
 from app.scheduling.targets import drop_schedules_targeting, remove_jobs
 from app.utils import chapters as chapter_utils
+from app.utils.image_decode.pillow import open_image
 from app.utils.web_rendition import remove_web_file
 from app.videos.storyboard import remove_storyboard
 
@@ -47,9 +48,9 @@ def write_manual_thumbnail(source: BinaryIO) -> Path:
     from PIL import Image, UnidentifiedImageError
 
     try:
-        Image.open(source).verify()
+        open_image(source).verify()
         source.seek(0)
-        img = Image.open(source).convert("RGB")
+        img = open_image(source).convert("RGB")
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise ValueError(str(exc)) from exc
     thumbnails_dir = Path(settings.thumbnails_dir)

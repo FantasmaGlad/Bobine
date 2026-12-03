@@ -9,6 +9,7 @@ from pathlib import Path
 
 from app.utils.ffmpeg_binaries import FFMPEG_BIN, FFPROBE_BIN, run_ffmpeg, run_ffprobe
 from app.utils import media_formats
+from app.utils.image_decode.pillow import open_image
 from app.utils.video_utils.limits import FFMPEG_NORMALIZE_TIMEOUT_SECONDS, FFMPEG_THUMBNAIL_TIMEOUT_SECONDS, FFPROBE_TIMEOUT_SECONDS
 
 logger = logging.getLogger(__name__)
@@ -121,9 +122,8 @@ def extract_embedded_cover(file_path: str, covers_dir: str, file_id: str) -> str
         res = run_ffmpeg(cmd, FFMPEG_THUMBNAIL_TIMEOUT_SECONDS, text=False)
         if res.returncode != 0 or not os.path.exists(tmp.name) or os.path.getsize(tmp.name) == 0:
             return None
-        from PIL import Image
         dest = Path(covers_dir) / f"cover_{file_id}.jpg"
-        with Image.open(tmp.name) as img:
+        with open_image(tmp.name) as img:
             img = img.convert("RGB")
             img.thumbnail((600, 600))
             img.save(dest, "JPEG", quality=85)
@@ -141,9 +141,8 @@ def extract_embedded_cover(file_path: str, covers_dir: str, file_id: str) -> str
 def save_cover_image(src_image_path: str, covers_dir: str, file_id: str) -> str:
     """Enregistre une pochette fournie manuellement (upload) : redimensionnée et normalisée en JPEG, comme les pochettes extraites."""
     Path(covers_dir).mkdir(parents=True, exist_ok=True)
-    from PIL import Image
     dest = Path(covers_dir) / f"cover_{file_id}.jpg"
-    with Image.open(src_image_path) as img:
+    with open_image(src_image_path) as img:
         img = img.convert("RGB")
         img.thumbnail((600, 600))
         img.save(dest, "JPEG", quality=85)

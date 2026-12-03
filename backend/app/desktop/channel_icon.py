@@ -9,6 +9,7 @@ from pathlib import Path
 from PIL import Image
 
 from app import release_channel
+from app.utils.image_decode.pillow import open_image
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +44,7 @@ def icon_candidates(channel: str, exe_dir: Path, images_dir: Path) -> list[Path]
 
 
 def _square_thumbnail(path: Path, size: int) -> Image.Image:
-    image = Image.open(path).convert("RGBA")
+    image = open_image(path).convert("RGBA")
     bbox = image.getbbox()
     cropped = image.crop(bbox) if bbox else image
     side = max(cropped.size)
