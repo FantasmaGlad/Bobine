@@ -4,6 +4,7 @@ import type { NowPlaying } from "@/components/cinema/useNowPlaying";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { outputById, type OutputId } from "@/lib/outputs";
+import type { PositionFeed } from "@/lib/useInterpolatedPosition";
 import type { CinemaRemoteState, PlaybackState } from "@/lib/usePlaybackSocket";
 
 import { PlaylistBar, PlaylistWaiting } from "./KioskPlaylist";
@@ -16,14 +17,14 @@ interface Props {
   channel: OutputId;
   cinema: boolean;
   state: PlaybackState;
-  livePosition: number;
+  position: PositionFeed;
   remote: NowPlaying<CinemaRemoteState>;
   videos: VideoSummary[];
   backgrounds: BackgroundSummary[];
   sendCommand: Send;
 }
 
-function Kiosk({ state, livePosition, backgroundThumb, sendCommand }: Pick<Props, "state" | "livePosition" | "sendCommand"> & { backgroundThumb: string | null }) {
+function Kiosk({ state, position, backgroundThumb, sendCommand }: Pick<Props, "state" | "position" | "sendCommand"> & { backgroundThumb: string | null }) {
   const { t } = useAppSettings();
   const index = state.playlist_index;
   const next = state.playlist_items && index !== null && index !== undefined ? state.playlist_items[index + 1] : null;
@@ -35,12 +36,12 @@ function Kiosk({ state, livePosition, backgroundThumb, sendCommand }: Pick<Props
       )}
       {state.state === "playlist_waiting"
         ? <PlaylistWaiting state={state} next={next} sendCommand={sendCommand} />
-        : <KioskPlayer state={state} livePosition={livePosition} backgroundThumb={backgroundThumb} sendCommand={sendCommand} />}
+        : <KioskPlayer state={state} position={position} backgroundThumb={backgroundThumb} sendCommand={sendCommand} />}
     </>
   );
 }
 
-export default function LiveHero({ channel, cinema, state, livePosition, remote, videos, backgrounds, sendCommand }: Props) {
+export default function LiveHero({ channel, cinema, state, position, remote, videos, backgrounds, sendCommand }: Props) {
   const { t } = useAppSettings();
   const active = state.current_video !== null || state.state === "playlist_waiting" || state.state === "background";
   const live = remote.nowPlaying;
@@ -61,7 +62,7 @@ export default function LiveHero({ channel, cinema, state, livePosition, remote,
           <p className="live-block-hint" style={{ margin: 0 }}>{outputById(channel).wired ? t("dashboard.liveChannelHintCable") : t("dashboard.liveChannelHintNetwork", { output: t(`outputs.${channel}`) })}</p>
         </div>
         {cinema ? <LiveCinema remote={remote} video={cinemaVideo} thumb={cinemaThumb} sendCommand={sendCommand} />
-          : active ? <Kiosk state={state} livePosition={livePosition} backgroundThumb={backgroundThumb} sendCommand={sendCommand} />
+          : active ? <Kiosk state={state} position={position} backgroundThumb={backgroundThumb} sendCommand={sendCommand} />
           : <div className="live-empty">{t("dashboard.emptyLive")}</div>}
       </div>
     </div>

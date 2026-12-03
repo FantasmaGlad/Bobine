@@ -3,11 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 const MAX_EXTRAPOLATION_MS = 6000;
-export function useInterpolatedPosition(
-  serverPosition: number,
-  playing: boolean,
-  cause: string,
-): number {
+
+export interface PositionFeed {
+  seconds: number;
+  playing: boolean;
+  cause: string;
+}
+
+export function useInterpolatedPosition({ seconds: serverPosition, playing, cause }: PositionFeed): number {
   const baselineRef = useRef({ value: serverPosition, receivedAt: 0 });
   const [display, setDisplay] = useState(serverPosition);
 

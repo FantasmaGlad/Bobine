@@ -10,6 +10,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import { useVideoChapters } from "@/lib/chapters";
 import { formatTime } from "@/lib/format";
+import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
 import { VOLUME_PRESETS } from "@/lib/volumeHud";
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
 
@@ -20,7 +21,7 @@ const SPEED_OPTIONS = [0.5, 1, 1.25, 1.5, 2];
 
 interface Props {
   state: PlaybackState;
-  livePosition: number;
+  position: PositionFeed;
   backgroundThumb: string | null;
   sendCommand: Send;
 }
@@ -94,8 +95,9 @@ function Volume({ state, sendCommand }: Pick<Props, "state" | "sendCommand">) {
   );
 }
 
-function Timeline({ state, livePosition, sendCommand }: Omit<Props, "backgroundThumb">) {
+function Timeline({ state, position: feed, sendCommand }: Omit<Props, "backgroundThumb">) {
   const [drag, setDrag] = useState<number | null>(null);
+  const livePosition = useInterpolatedPosition(feed);
   const chapters = useVideoChapters(state.current_video?.id, getApiUrl);
   const duration = state.current_video?.duration_seconds ?? 0;
   const position = drag ?? livePosition;

@@ -4,6 +4,7 @@ import React from "react";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/apiUrl";
+import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
 import type { RadioState } from "@/lib/useRadioSocket";
 import SeekBar from "./SeekBar";
 import TrackSummary from "./TrackSummary";
@@ -14,7 +15,7 @@ import VolumeControl from "./VolumeControl";
 interface NowPlayingCardProps {
   state: RadioState;
   connected: boolean;
-  livePosition: number;
+  position: PositionFeed;
   sendCommand: SendRadioCommand;
 }
 
@@ -29,7 +30,11 @@ const PLAYLIST_BADGE: React.CSSProperties = {
   width: "fit-content",
 };
 
-export default function NowPlayingCard({ state, connected, livePosition, sendCommand }: NowPlayingCardProps) {
+function LiveSeekBar({ position, duration, sendCommand }: { position: PositionFeed; duration: number; sendCommand: SendRadioCommand }) {
+  return <SeekBar position={useInterpolatedPosition(position)} duration={duration} sendCommand={sendCommand} />;
+}
+
+export default function NowPlayingCard({ state, connected, position, sendCommand }: NowPlayingCardProps) {
   const { t } = useAppSettings();
   const currentTrack = state.current_track;
   const coverSrc = currentTrack?.cover_url ? getApiUrl(currentTrack.cover_url) : null;
@@ -55,7 +60,7 @@ export default function NowPlayingCard({ state, connected, livePosition, sendCom
         {currentTrack ? (
           <>
             <TrackSummary track={currentTrack} coverSrc={coverSrc} />
-            <SeekBar position={livePosition} duration={duration} sendCommand={sendCommand} />
+            <LiveSeekBar position={position} duration={duration} sendCommand={sendCommand} />
             <TransportControls playing={state.playing} shuffle={state.shuffle} repeat={state.repeat} sendCommand={sendCommand} />
             <VolumeControl volume={state.volume} sendCommand={sendCommand} />
           </>

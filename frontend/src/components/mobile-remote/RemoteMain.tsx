@@ -8,6 +8,7 @@ import KioskNowCard from "@/components/mobile-remote/KioskNowCard";
 import type { VideoSummary } from "@/components/dashboard/LaunchSheet";
 import type { useVideoChapters } from "@/lib/chapters";
 import type { DisplayOutput, DisplayOutputs } from "@/lib/displayChannel";
+import type { PositionFeed } from "@/lib/useInterpolatedPosition";
 import type { CinemaRemoteState, PlaybackState } from "@/lib/usePlaybackSocket";
 import { OUTPUTS, type OutputId, type RadioChannelId } from "@/lib/outputs";
 
@@ -23,7 +24,7 @@ interface MainProps {
   cinemaChapters: Chapters;
   kioskChapters: Chapters;
   state: PlaybackState;
-  livePosition: number;
+  position: PositionFeed;
   videos: VideoSummary[];
   getApiUrl: (path: string) => string;
   sendCommand: (command: string, params?: Record<string, unknown>) => void;
@@ -56,12 +57,12 @@ function idleMain({ onLaunch, t }: MainProps) {
 }
 
 export function RemoteMain(props: MainProps) {
-  const { connected, radioChannel, channelCinema, isActive, state, livePosition, getApiUrl, kioskChapters, sendCommand, t } = props;
+  const { connected, radioChannel, channelCinema, isActive, state, position, getApiUrl, kioskChapters, sendCommand, t } = props;
   if (!connected) return <div className="mobile-remote-empty">{t("mobileRemote.connectingHint")}</div>;
   if (radioChannel) return <RadioRemotePanel key={radioChannel} channel={radioChannel} variant="compact" />;
   if (channelCinema) return cinemaMain(props);
   if (!isActive) return idleMain(props);
-  return <KioskNowCard state={state} livePosition={livePosition} getApiUrl={getApiUrl} chapters={kioskChapters} sendCommand={sendCommand} />;
+  return <KioskNowCard state={state} position={position} getApiUrl={getApiUrl} chapters={kioskChapters} sendCommand={sendCommand} />;
 }
 
 interface SwitchProps {

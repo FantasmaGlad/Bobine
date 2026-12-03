@@ -15,7 +15,6 @@ import { setDisplayOutput, useDashboardData } from "@/components/dashboard/useDa
 import MobileRemote from "@/components/MobileRemote";
 import RadioRemotePanel from "@/components/RadioRemotePanel";
 import { getApiUrl } from "@/lib/apiUrl";
-import { useInterpolatedPosition } from "@/lib/useInterpolatedPosition";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { hasMode, outputById, type OutputId } from "@/lib/outputs";
 import { usePlaybackSocket } from "@/lib/usePlaybackSocket";
@@ -27,7 +26,7 @@ export default function DashboardScreen({ channel }: { channel: OutputId }) {
   const [ambianceOpen, setAmbianceOpen] = useState(false);
   const { state, connected, sendCommand, displayOutputs, cinemaLocked, lockedReason, cinemaState } =
     usePlaybackSocket((evt) => setLastCause(evt.cause), undefined, channel, undefined, "dashboard");
-  const livePosition = useInterpolatedPosition(state.position_seconds, state.state === "playing", lastCause);
+  const position = { seconds: state.position_seconds, playing: state.state === "playing", cause: lastCause };
   const remote = useNowPlaying(cinemaState, sendCommand);
   const data = useDashboardData(channel);
   const spec = outputById(channel);
@@ -43,7 +42,7 @@ export default function DashboardScreen({ channel }: { channel: OutputId }) {
 
   if (isMobile) {
     return (
-      <MobileRemote state={state} livePosition={livePosition} connected={connected} sendCommand={sendCommand} videos={data.videos} playlists={data.playlists}
+      <MobileRemote state={state} position={position} connected={connected} sendCommand={sendCommand} videos={data.videos} playlists={data.playlists}
         backgrounds={data.backgrounds} getApiUrl={getApiUrl} displayOutputs={displayOutputs}
         cinemaLive={remote.nowPlaying} onCinemaPlayPause={remote.playPause} onSetDisplayOutput={setDisplayOutput} channel={channel} />
     );
@@ -79,7 +78,7 @@ export default function DashboardScreen({ channel }: { channel: OutputId }) {
       {channelCard}
       <div className="dashboard-bento-grid" style={cinema ? { gridTemplateColumns: "1fr" } : undefined}>
         <div className="bento-col-main">
-          <LiveHero channel={channel} cinema={cinema} state={state} livePosition={livePosition} remote={remote} videos={data.videos} backgrounds={data.backgrounds} sendCommand={sendCommand} />
+          <LiveHero channel={channel} cinema={cinema} state={state} position={position} remote={remote} videos={data.videos} backgrounds={data.backgrounds} sendCommand={sendCommand} />
           {!cinema && <ActionCards channel={channel} locked={cinemaLocked} onAmbiance={() => setAmbianceOpen(true)} />}
           {!cinema && <UpcomingList channel={channel} upcoming={data.upcoming} />}
         </div>

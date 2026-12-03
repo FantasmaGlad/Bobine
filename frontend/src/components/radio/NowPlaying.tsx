@@ -4,6 +4,7 @@ import AppLogo from "@/components/AppLogo";
 import Icon from "@/components/Icon";
 import { getApiUrl } from "@/lib/apiUrl";
 import { formatTime, formatWallClock } from "@/lib/format";
+import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
 import type { RadioState } from "@/lib/useRadioSocket";
 import { useServerClock } from "./useServerClock";
 
@@ -11,16 +12,36 @@ function RadioClock() {
   return <span className="radio-screen-clock">{formatWallClock(useServerClock())}</span>;
 }
 
+function RadioProgress({ position, duration, sendCommand }: { position: PositionFeed; duration: number; sendCommand: NowPlayingProps["sendCommand"] }) {
+  const livePosition = useInterpolatedPosition(position);
+  return (
+    <div className="radio-screen-progress">
+      <span>{formatTime(livePosition)}</span>
+      <input
+        type="range"
+        min={0}
+        max={duration || 0}
+        step={1}
+        value={livePosition}
+        onChange={(e) => sendCommand("radio_seek", { position_seconds: Number(e.target.value) })}
+        className="seek-slider"
+        style={{ flex: 1 }}
+      />
+      <span>{formatTime(duration)}</span>
+    </div>
+  );
+}
+
 interface NowPlayingProps {
   t: (key: string, vars?: Record<string, string | number>) => string;
   state: RadioState;
   connected: boolean;
-  livePosition: number;
+  position: PositionFeed;
   sendCommand: (command: string, params?: Record<string, unknown>) => void;
   handlePlayPause: () => void;
 }
 
-export default function NowPlaying({ t, state, connected, livePosition, sendCommand, handlePlayPause }: NowPlayingProps) {
+export default function NowPlaying({ t, state, connected, position, sendCommand, handlePlayPause }: NowPlayingProps) {
   const currentTrack = state.current_track;
   const coverSrc = currentTrack?.cover_url ? getApiUrl(currentTrack.cover_url) : null;
   const duration = state.duration_seconds ?? currentTrack?.duration_seconds ?? 0;
@@ -48,20 +69,7 @@ export default function NowPlaying({ t, state, connected, livePosition, sendComm
             </div>
           </div>
 
-          <div className="radio-screen-progress">
-            <span>{formatTime(livePosition)}</span>
-            <input
-              type="range"
-              min={0}
-              max={duration || 0}
-              step={1}
-              value={livePosition}
-              onChange={(e) => sendCommand("radio_seek", { position_seconds: Number(e.target.value) })}
-              className="seek-slider"
-              style={{ flex: 1 }}
-            />
-            <span>{formatTime(duration)}</span>
-          </div>
+          <RadioProgress position={position} duration={duration} sendCommand={sendCommand} />
 
           <div className="radio-screen-controls">
             <button className="radio-transport-btn" onClick={() => sendCommand("radio_previous_track")} title={t("radioRemote.previousTrack")}>

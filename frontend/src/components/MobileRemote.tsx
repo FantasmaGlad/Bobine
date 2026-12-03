@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import type { CinemaRemoteState, PlaybackState } from "@/lib/usePlaybackSocket";
 import { useAppSettings } from "@/lib/AppSettingsContext";
+import type { PositionFeed } from "@/lib/useInterpolatedPosition";
 import { useVideoChapters } from "@/lib/chapters";
 import type { DisplayOutput, DisplayOutputs } from "@/lib/displayChannel";
 import KioskControls from "@/components/mobile-remote/KioskControls";
@@ -13,7 +14,7 @@ import { DEFAULT_OUTPUT, hasMode, outputById, type OutputId } from "@/lib/output
 
 interface MobileRemoteProps {
   state: PlaybackState;
-  livePosition: number;
+  position: PositionFeed;
   connected: boolean;
   sendCommand: (command: string, params?: Record<string, unknown>) => void;
   videos: VideoSummary[];
@@ -29,7 +30,7 @@ interface MobileRemoteProps {
 
 export default function MobileRemote({
   state,
-  livePosition,
+  position,
   connected,
   sendCommand,
   videos,
@@ -61,7 +62,7 @@ export default function MobileRemote({
   const main = connected && channelSignage ? <SignagePanel channel={current} /> : (
     <RemoteMain
       connected={connected} radioChannel={radioChannel} channelCinema={channelCinema} isActive={isActive}
-      cinemaLive={cinemaLive} cinemaChapters={cinemaChapters} kioskChapters={kioskChapters} state={state} livePosition={livePosition}
+      cinemaLive={cinemaLive} cinemaChapters={cinemaChapters} kioskChapters={kioskChapters} state={state} position={position}
       videos={videos} getApiUrl={getApiUrl} sendCommand={sendCommand} onCinemaPlayPause={onCinemaPlayPause} onLaunch={() => setSheet("launch")} t={t}
     />
   );
