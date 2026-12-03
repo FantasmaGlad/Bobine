@@ -11,7 +11,8 @@ from app.api.contract import PLAYBACK_ACTIONS, RADIO_ACTIONS
 from app.api.responses import OutputState
 from app.api.routes.playback.commands import execute_command
 from app.api.routes.playback.core import CommandRejected
-from app.api.routes.settings.display import apply_display_output, get_display_output_value
+from app.settings.display_output import get_display_output_value
+from app.settings.display_switch import apply_display_output
 from app.database import get_db
 from app.database.settings_store import settings_batch
 from app.outputs import OUTPUTS, Output, get_output

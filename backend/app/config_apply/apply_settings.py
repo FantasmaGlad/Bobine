@@ -11,6 +11,8 @@ from app import config_builders
 from app.config_apply.context import _Context
 from app.config_apply.resolve import _background
 from app.database.settings_store import put_setting
+from app.settings.display_output import get_display_output_value
+from app.settings.display_switch import apply_display_output
 
 
 _START_ONLY_RADIO = {"volume_default": "radio_volume_default", "crossfade_seconds": "radio_crossfade_seconds",
@@ -130,7 +132,6 @@ def _apply_machine(ctx: _Context, file: str, document: dict) -> None:
 
 def _apply_display_outputs(ctx: _Context, file: str, document: dict) -> None:
     from app.api.contract import DISPLAY_OUTPUTS_BY_CHANNEL
-    from app.api.routes.settings.display import apply_display_output, get_display_output_value
 
     outputs = document.get("outputs")
     if not isinstance(outputs, dict):

@@ -14,6 +14,7 @@ from app.outputs import output_of_radio
 from app.radio.channels import DEFAULT_RADIO_CHANNEL, normalize_radio_channel
 from app.radio.manager import get_all_radio_managers, get_radio_manager
 from app.database.settings_store import get_setting, put_setting
+from app.settings.display_output import get_display_output_value
 
 logger = logging.getLogger(__name__)
 
@@ -66,8 +67,6 @@ def resolve_radio_default_playlist(db: Session, radio_channel: str) -> RadioPlay
 
 def _radio_output_is_audible(db: Session, radio_channel: str) -> bool:
     """Vrai si la radio s'entend : sortie sans mode radio à l'écran, ou écran basculé sur la radio."""
-    from app.api.routes.settings.display import get_display_output_value
-
     output = output_of_radio(normalize_radio_channel(radio_channel))
     if "radio" not in output.modes:
         return True

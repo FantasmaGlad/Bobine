@@ -9,7 +9,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.contract import LOCKED_OUTPUTS
-from app.api.routes.settings.display import get_display_output_value
+from app.settings.display_output import get_display_output_value
 from app.outputs import get_output
 from app.utils.activity_log import log_activity
 from app.utils.ws_manager import manager as ws_manager

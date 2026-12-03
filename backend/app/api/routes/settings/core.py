@@ -10,7 +10,6 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app import release_channel
-from app.api.contract import CHANNELS
 from app.config import (
     settings as runtime_settings,
 )
@@ -58,7 +57,6 @@ _VALID_THEME_MODES = set(themes.MODES)
 _VALID_ACTIVE_LOGOS = {"default", "custom"}
 _VALID_WIRED_DISPLAY_MODES = {"dual_screen", "headless"}
 
-_DISPLAY_OUTPUT_KEYS = {channel: f"display_output_{channel}" for channel in CHANNELS}
 
 
 
