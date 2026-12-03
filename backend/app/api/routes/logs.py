@@ -6,14 +6,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, BinaryIO, List
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import PlainTextResponse
 from app.api.responses import binary, DeletedEntries, Message
 from app.utils._pydantic_compat import OrmModel
 from sqlalchemy.orm import Session
 
 from app.api.contract import LOG_LEVELS
-from app.api.paging import MAX_OFFSET
+from app.api.paging import MAX_OFFSET, Window
 from app.config import settings
 from app.database import get_db
 from app.models import ActivityLog
@@ -169,6 +169,7 @@ def read_logs(
 
 @router.get("/activity", response_model=List[ActivityLogResponse])
 def list_activity_logs(
+    response: Response,
     event_type: str | None = None,
     limit: int = Query(200, ge=1, le=1000),
     offset: int = Query(0, ge=0, le=MAX_OFFSET),
@@ -178,7 +179,7 @@ def list_activity_logs(
     query = db.query(ActivityLog).order_by(ActivityLog.id.desc())
     if event_type:
         query = query.filter(ActivityLog.event_type == event_type)
-    return query.offset(offset).limit(limit).all()
+    return Window(response, limit, offset).rows(query)
 
 
 @router.get("/activity/event-types", response_model=List[str])
