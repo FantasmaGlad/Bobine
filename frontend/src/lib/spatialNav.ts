@@ -60,35 +60,3 @@ export function pickEntryPoint(candidates: readonly Box[]): number {
   });
   return best;
 }
-
-const CENTRE_MIN_OFFSET = 6;
-const CENTRE_CROSS_WEIGHT = 2.2;
-
-export function centreDistance(direction: Direction, dx: number, dy: number): number | null {
-  switch (direction) {
-    case "left":
-      return dx < -CENTRE_MIN_OFFSET ? -dx + Math.abs(dy) * CENTRE_CROSS_WEIGHT : null;
-    case "right":
-      return dx > CENTRE_MIN_OFFSET ? dx + Math.abs(dy) * CENTRE_CROSS_WEIGHT : null;
-    case "up":
-      return dy < -CENTRE_MIN_OFFSET ? -dy + Math.abs(dx) * CENTRE_CROSS_WEIGHT : null;
-    case "down":
-      return dy > CENTRE_MIN_OFFSET ? dy + Math.abs(dx) * CENTRE_CROSS_WEIGHT : null;
-  }
-}
-
-export function pickNearestCentre(candidates: readonly Box[], from: number, direction: Direction): number {
-  const ox = (candidates[from].left + candidates[from].right) / 2;
-  const oy = (candidates[from].top + candidates[from].bottom) / 2;
-  let best = -1;
-  let bestScore = Infinity;
-  candidates.forEach((box, index) => {
-    if (index === from) return;
-    const score = centreDistance(direction, (box.left + box.right) / 2 - ox, (box.top + box.bottom) / 2 - oy);
-    if (score !== null && score < bestScore) {
-      bestScore = score;
-      best = index;
-    }
-  });
-  return best;
-}
