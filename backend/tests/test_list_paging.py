@@ -56,3 +56,24 @@ def test_every_list_accepts_a_window():
         answer = client.get(path, params={"limit": 1})
         assert answer.status_code == 200 and len(answer.json()) <= 1, path
         assert answer.headers["x-total-count"].isdigit(), path
+
+
+def test_activity_log_keeps_its_default_page_and_reports_the_total():
+    from app.models import ActivityLog
+
+    init_db()
+    with SessionLocal() as db:
+        rows = [ActivityLog(event_type="test_paging", detail=str(n)) for n in range(3)]
+        db.add_all(rows)
+        db.commit()
+        ids = [row.id for row in rows]
+    try:
+        client = TestClient(app)
+        answer = client.get("/api/logs/activity", params={"event_type": "test_paging", "limit": 2})
+        assert [entry["detail"] for entry in answer.json()] == ["2", "1"]
+        assert answer.headers["x-total-count"] == "3"
+        assert client.get("/api/logs/activity", params={"event_type": "test_paging"}).headers["x-total-count"] == "3"
+    finally:
+        with SessionLocal() as db:
+            db.query(ActivityLog).filter(ActivityLog.id.in_(ids)).delete(synchronize_session=False)
+            db.commit()
