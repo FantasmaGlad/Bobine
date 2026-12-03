@@ -18,6 +18,7 @@ function handleMessage(ws: WebSocket, parsed: Record<string, unknown>, boot: { i
   if (parsed.event === "boot_id") {
     if (boot.id === null) boot.id = parsed.boot_id as string;
     else if (boot.id !== parsed.boot_id) void clearCachesAndReload();
+    else handlers.refetch();
     return;
   }
   if (parsed.event === "settings_change") handlers.apply({ ...readLook(parsed), logoChanged: typeof parsed.has_custom_logo === "boolean" });
