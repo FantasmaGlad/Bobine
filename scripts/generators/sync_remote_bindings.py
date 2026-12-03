@@ -3,23 +3,12 @@
 
 from __future__ import annotations
 
-import argparse
-import importlib.util
 import json
-import sys
-from pathlib import Path
 
-REPO_DIR = Path(__file__).resolve().parents[2]
+from generated_files import REPO_DIR, load_module, run
+
 FRONTEND_TS = REPO_DIR / "frontend" / "src" / "lib" / "remoteBindings.generated.ts"
 REGISTRY_PATH = REPO_DIR / "backend" / "app" / "inputs" / "bindings.py"
-
-
-def load_registry():
-    spec = importlib.util.spec_from_file_location("bobine_remote_bindings", REGISTRY_PATH)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def render_frontend_ts(registry) -> str:
@@ -39,25 +28,9 @@ def render_frontend_ts(registry) -> str:
     )
 
 
-def outputs() -> dict[Path, str]:
-    return {FRONTEND_TS: render_frontend_ts(load_registry())}
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true", help="échoue si un fichier généré est absent ou périmé")
-    args = parser.parse_args(argv)
-    expected = outputs()
-    if args.check:
-        stale = [p for p, text in expected.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
-        for path in stale:
-            print(f"périmé : {path.relative_to(REPO_DIR)} — relancer scripts/generators/sync_remote_bindings.py", file=sys.stderr)
-        return 1 if stale else 0
-    for path, text in expected.items():
-        path.write_text(text, encoding="utf-8")
-        print(f"écrit : {path.relative_to(REPO_DIR)}")
-    return 0
+def outputs() -> dict:
+    return {FRONTEND_TS: render_frontend_ts(load_module("bobine_remote_bindings", REGISTRY_PATH))}
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run(__doc__, "sync_remote_bindings.py", outputs))

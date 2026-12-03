@@ -3,13 +3,10 @@
 
 from __future__ import annotations
 
-import argparse
-import importlib.util
 import json
-import sys
-from pathlib import Path
 
-REPO_DIR = Path(__file__).resolve().parents[2]
+from generated_files import REPO_DIR, load_module, run
+
 ANDROID_JSON = REPO_DIR / "android" / "release-channels.json"
 FRONTEND_TS = REPO_DIR / "frontend" / "src" / "lib" / "releaseChannels.generated.ts"
 REGISTRY_PATH = REPO_DIR / "backend" / "app" / "release_channel.py"
@@ -17,16 +14,8 @@ QUICK_ACTIONS_PATH = REPO_DIR / "backend" / "app" / "quick_actions.py"
 PUBLIC_DIR = REPO_DIR / "frontend" / "public"
 
 
-def _load(name: str, path: Path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
 def load_registry():
-    return _load("bobine_release_channel", REGISTRY_PATH)
+    return load_module("bobine_release_channel", REGISTRY_PATH)
 
 
 def render_android_json(registry) -> str:
@@ -79,9 +68,9 @@ def render_web_manifest(channel_id: str, default_channel: str, quick_actions) ->
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
-def outputs() -> dict[Path, str]:
+def outputs() -> dict:
     registry = load_registry()
-    quick_actions = _load("bobine_quick_actions", QUICK_ACTIONS_PATH).QUICK_ACTIONS
+    quick_actions = load_module("bobine_quick_actions", QUICK_ACTIONS_PATH).QUICK_ACTIONS
     manifests = {
         PUBLIC_DIR / f"manifest-{channel_id}.json": render_web_manifest(channel_id, registry.DEFAULT_CHANNEL, quick_actions)
         for channel_id in registry.CHANNEL_IDS
@@ -89,21 +78,5 @@ def outputs() -> dict[Path, str]:
     return {ANDROID_JSON: render_android_json(registry), FRONTEND_TS: render_frontend_ts(registry), **manifests}
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true", help="échoue si un fichier généré est absent ou périmé")
-    args = parser.parse_args(argv)
-    expected = outputs()
-    if args.check:
-        stale = [p for p, text in expected.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
-        for path in stale:
-            print(f"périmé : {path.relative_to(REPO_DIR)} — relancer scripts/generators/sync_release_channels.py", file=sys.stderr)
-        return 1 if stale else 0
-    for path, text in expected.items():
-        path.write_text(text, encoding="utf-8")
-        print(f"écrit : {path.relative_to(REPO_DIR)}")
-    return 0
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run(__doc__, "sync_release_channels.py", outputs))
