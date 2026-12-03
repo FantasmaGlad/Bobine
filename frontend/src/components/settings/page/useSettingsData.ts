@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { fetchSettings } from "@/lib/settings/payload";
+import { useServerEvent } from "@/lib/useServerEvent";
 import type { SettingsData } from "../types";
 
 export function useSettingsData() {
@@ -21,9 +22,8 @@ export function useSettingsData() {
 
   useEffect(() => {
     void refreshSettings();
-    const id = setInterval(() => void refreshSettings(), 15000);
-    return () => clearInterval(id);
   }, [refreshSettings]);
+  useServerEvent("settings_saved", refreshSettings);
 
   return { data, setData, loading, refreshingNetwork, refreshNetwork };
 }
