@@ -243,11 +243,11 @@ def stage_settings(updates: dict[str, Any], db: Session) -> None:
 
 _BROADCAST_KEYS = frozenset({
     "theme", "theme_mode", "language", "active_logo", "wired_display_mode", "display_mode_setting", "update_channel",
-    "simplified_ui",
+    "simplified_ui", "wait_time_between_courses",
 })
 _BROADCAST_FIELDS = (
     "theme", "theme_mode", "language", "ui_language", "simplified_ui", "has_custom_logo", "active_logo",
-    "wired_display_mode", "update_channel",
+    "wired_display_mode", "update_channel", "wait_time_between_courses",
 )
 
 

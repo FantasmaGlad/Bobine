@@ -123,8 +123,11 @@ function useSettingsSync(apply: (patch: SettingsPatch) => void) {
   }, [apply, refetch]);
 
   useEffect(() => {
-    const id = setInterval(refetch, 15000);
-    return () => clearInterval(id);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refetch();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, [refetch]);
 
   useSettingsSocket({ apply, refetch });

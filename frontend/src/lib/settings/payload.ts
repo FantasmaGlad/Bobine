@@ -1,8 +1,8 @@
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "../apiUrl.ts";
 import type { Language } from "@/lib/i18n";
-import { isReleaseChannel, type UpdateChannel } from "@/lib/releaseChannel";
-import { resolveStored, type ThemeId, type ThemeMode } from "@/lib/themePalettes";
-import { DEFAULT_NETWORK, type ActiveLogo, type DisplayModeSetting, type NetworkInfo, type WiredDisplayMode } from "./types";
+import { isReleaseChannel, type UpdateChannel } from "../releaseChannel.ts";
+import { resolveStored, type ThemeId, type ThemeMode } from "../themePalettes.ts";
+import { DEFAULT_NETWORK, type ActiveLogo, type DisplayModeSetting, type NetworkInfo, type WiredDisplayMode } from "./types.ts";
 
 export interface SettingsPatch {
   theme?: ThemeId;
@@ -41,6 +41,7 @@ export function readLook(data: Raw): SettingsPatch {
   Object.assign(patch, readBranding(data));
   if (data.wired_display_mode === "dual_screen" || data.wired_display_mode === "headless") patch.wiredDisplayMode = data.wired_display_mode;
   if (isReleaseChannel(data.update_channel)) patch.updateChannel = data.update_channel;
+  if (typeof data.wait_time_between_courses === "number") patch.waitTimeBetweenCourses = data.wait_time_between_courses;
   return patch;
 }
 
@@ -59,7 +60,6 @@ export function readSettings(data: Raw): SettingsPatch {
     patch.displayModeSetting = data.display_mode_setting;
   }
   patch.displayExternalCount = typeof data.display_external_count === "number" ? data.display_external_count : null;
-  if (typeof data.wait_time_between_courses === "number") patch.waitTimeBetweenCourses = data.wait_time_between_courses;
   if (data.network && typeof data.network === "object") patch.network = readNetwork(data.network);
   return patch;
 }
