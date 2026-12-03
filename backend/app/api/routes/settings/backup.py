@@ -25,13 +25,9 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app.api.responses import binary
-from app.config import (
-    ROOT_DIR,
-    _global_config_path,
-)
-from app.config import (
-    settings as runtime_settings,
-)
+from app.config import _global_config_path
+from app.config import settings as runtime_settings
+from app.paths import ROOT_DIR
 from app.database import _IS_SQLITE, engine, get_db, init_db, release_sqlite_files
 from app.utils.activity_log import log_activity
 from app.utils.deployment import (

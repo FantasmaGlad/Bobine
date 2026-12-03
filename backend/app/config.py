@@ -10,13 +10,10 @@ except ImportError:
 
     SettingsConfigDict = None
 
-from app.paths import data_root, global_config_path, install_root
+from app.paths import ROOT_DIR, data_root, global_config_path
 from app.utils.android_runtime import is_android
 
 logger = logging.getLogger(__name__)
-
-ROOT_DIR = install_root(Path(__file__).resolve().parent.parent)
-
 
 def _data_root() -> Path:
     return data_root(ROOT_DIR)
