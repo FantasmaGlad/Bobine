@@ -16,6 +16,7 @@ from app.models import (
 )
 from app.api.contract import DEFAULT_CHANNEL
 from app.playback.manager import get_playback_manager
+from app.scheduling.interrupted import interrupted_changed
 from app.scheduling.occurrences import ensure_utc, resolve_target_title
 from app.videos.describe import playlist_video_items, video_details
 
@@ -39,8 +40,10 @@ def _latest_state(db: Session, channel: str) -> PlaybackState | None:
 
 
 def _discard(db: Session, state: PlaybackState) -> None:
+    channel = state.channel
     db.delete(state)
     db.commit()
+    interrupted_changed(channel)
 
 
 @router.get("/api/playback/interrupted", response_model=InterruptedStateResponse | None)

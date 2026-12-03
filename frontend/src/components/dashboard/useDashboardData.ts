@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { getApiUrl } from "@/lib/apiUrl";
 import type { OutputId } from "@/lib/outputs";
+import { useServerEvent } from "@/lib/useServerEvent";
 
 import { occurrencesPath, upcomingOnly } from "@/lib/upcoming";
 import type { BackgroundSummary, InterruptedState, OccurrenceSummary, PlaylistSummary, VideoSummary } from "./types";
@@ -27,24 +28,26 @@ export function useDashboardData(channel: OutputId) {
   const [interrupted, setInterrupted] = useState<InterruptedState | null>(null);
   const [resuming, setResuming] = useState(false);
 
+  const fetchInterrupted = useCallback(() => {
+    fetch(getApiUrl(`/playback/interrupted?channel=${channel}`), { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(setInterrupted)
+      .catch((err) => {
+        console.warn("Lecture du cours interrompu impossible", err);
+        setInterrupted(null);
+      });
+  }, [channel]);
+
   useEffect(() => {
-    const fetchInterrupted = () => {
-      fetch(getApiUrl(`/playback/interrupted?channel=${channel}`), { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then(setInterrupted)
-        .catch((err) => {
-          console.warn("Lecture du cours interrompu impossible", err);
-          setInterrupted(null);
-        });
-    };
     loadList<OccurrenceSummary>(occurrencesPath(channel, new Date()), (data) => setUpcoming(upcomingOnly(data, 3)));
     loadList("/backgrounds", setBackgrounds);
     loadList("/videos?sort_by=imported_at&order=desc", setVideos);
     loadList("/playlists", setPlaylists);
     fetchInterrupted();
-    const id = setInterval(fetchInterrupted, 10000);
-    return () => clearInterval(id);
-  }, [channel]);
+  }, [channel, fetchInterrupted]);
+  useServerEvent("interrupted_change", (message) => {
+    if (message.channel === channel) fetchInterrupted();
+  });
 
   const resume = async () => {
     setResuming(true);

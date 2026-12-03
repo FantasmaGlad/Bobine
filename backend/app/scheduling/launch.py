@@ -27,6 +27,7 @@ from app.scheduling.offsets import playback_offset, playlist_resume_point
 from app.videos.describe import video_details, video_item
 from app.settings.display_switch import apply_display_output
 
+from .interrupted import interrupted_changed
 from .occurrences import LOCAL_TZ
 from .radio import _launch_radio_target, _radio_output_is_audible, _revert_radio_to_default
 
@@ -68,6 +69,7 @@ def _replace_saved_state(db: Session, channel: str, **fields) -> None:
     db.query(PlaybackState).filter(PlaybackState.channel == channel).delete()
     db.add(PlaybackState(channel=channel, **fields))
     db.commit()
+    interrupted_changed(channel)
 
 
 _IDLE_STATES = (PlaybackStateEnum.waiting.value, PlaybackStateEnum.offline.value, PlaybackStateEnum.playlist_waiting.value)
