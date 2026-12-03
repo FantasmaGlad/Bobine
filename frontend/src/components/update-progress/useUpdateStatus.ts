@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getApiUrl, getPlaybackWsUrl } from "@/lib/apiUrl";
+import { readSocketMessage } from "@/lib/socketMessage";
 import { type UpdateStatus } from "./updateStatus";
 
 function subscribeUpdateProgress(apply: (status: UpdateStatus) => void): () => void {
@@ -11,17 +12,10 @@ function subscribeUpdateProgress(apply: (status: UpdateStatus) => void): () => v
     if (cancelled || typeof window === "undefined") return;
     ws = new WebSocket(getPlaybackWsUrl([]));
     ws.onopen = () => ws?.send(JSON.stringify({ command: "subscribe", params: { channels: [] } }));
-    ws.onmessage = (evt) => {
-      try {
-        const parsed = JSON.parse(evt.data);
-        if (parsed.event === "ping") {
-          ws?.send(JSON.stringify({ command: "pong" }));
-          return;
-        }
-        if (parsed.event === "update_progress") apply(parsed as UpdateStatus);
-      } catch {
-      }
-    };
+    ws.onmessage = (evt) => readSocketMessage(evt.data, "Message WebSocket de mise à jour invalide", (parsed) => {
+      if (parsed.event === "ping") ws?.send(JSON.stringify({ command: "pong" }));
+      else if (parsed.event === "update_progress") apply(parsed as unknown as UpdateStatus);
+    });
     ws.onclose = () => {
       if (!cancelled) reconnectTimer = setTimeout(connect, 3000);
     };
