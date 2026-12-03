@@ -1,5 +1,5 @@
 import { edgeFallbackIndex, scrollContainerOf } from "../scrollContainer.ts";
-import { pickNearestCentre, type Direction } from "../spatialNav.ts";
+import { pickNeighbor, type Direction } from "../spatialNav.ts";
 
 export const REMOTE_FOCUS_CLASS = "kiosk-remote-focus";
 
@@ -28,7 +28,8 @@ export function moveDomFocus2D(selector: string, direction: Direction): void {
     selectRemoteTarget(items, items[0]);
     return;
   }
-  const nearest = pickNearestCentre(items.map((el) => el.getBoundingClientRect()), currentIndex, direction);
+  const boxes = items.map((el) => el.getBoundingClientRect());
+  const nearest = pickNeighbor(boxes[currentIndex], boxes, direction);
   const target = nearest >= 0 ? items[nearest] : items[edgeFallbackIndex(currentIndex, items.length, direction)];
   if (target) selectRemoteTarget(items, target);
 }
