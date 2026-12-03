@@ -48,5 +48,5 @@ def test_the_websocket_reports_the_refusal(client):
         message = ws.receive_json()
         while message.get("event") != "command_rejected":
             message = ws.receive_json()
-    assert message["reason"] == "invalid_params"
+    assert message["code"] == "invalid_params" and "volume" in message["message"]
     assert manager.state["volume"] == 64

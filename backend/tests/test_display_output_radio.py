@@ -195,7 +195,7 @@ def test_un_lancement_video_est_verrouille_quand_le_cable_est_en_radio(client):
         message = ws.receive_json()
         while message.get("event") != "command_rejected":
             message = ws.receive_json()
-        assert message["reason"] == "radio_locked"
+        assert message["code"] == "radio_locked"
         assert message["channel"] == "cable"
 
 
@@ -326,5 +326,5 @@ def test_un_lancement_video_est_verrouille_quand_le_canal_diffuse_un_visuel(clie
         message = ws.receive_json()
         while message.get("event") != "command_rejected":
             message = ws.receive_json()
-        assert message["reason"] == "signage_locked"
+        assert message["code"] == "signage_locked"
         assert message["channel"] == "network"

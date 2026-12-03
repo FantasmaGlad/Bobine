@@ -30,7 +30,7 @@ interface SessionState {
   chunk_size: number;
 }
 
-type ChunkResult = { status: number; offset: number; detail?: string };
+type ChunkResult = { status: number; offset: number; detail?: unknown };
 type SendChunkFn = (
   uploadId: string,
   file: File,
@@ -162,9 +162,10 @@ const sendChunk: SendChunkFn = (uploadId, file, offset, end, opts, onBytes) => {
     xhr.upload.addEventListener("progress", (e) => { armStall(); if (e.lengthComputable) onBytes(e.loaded); });
     xhr.addEventListener("load", () => {
       cleanup();
-      let body: { offset?: number; detail?: string } = {};
+      let body: { offset?: number; detail?: { offset?: unknown } } = {};
       try { body = JSON.parse(xhr.responseText); } catch { }
-      resolve({ status: xhr.status, offset: typeof body.offset === "number" ? body.offset : offset, detail: body.detail });
+      const reported = xhr.status === 200 ? body.offset : body.detail?.offset;
+      resolve({ status: xhr.status, offset: typeof reported === "number" ? reported : offset, detail: body.detail });
     });
     xhr.addEventListener("error", () => { cleanup(); reject(new UploadNoticeError("uploads.reason.network", "Erreur réseau")); });
     xhr.addEventListener("timeout", () => { cleanup(); reject(new UploadNoticeError("uploads.reason.timeout", "Délai dépassé", { seconds: CHUNK_TIMEOUT_MS / 1000 })); });
