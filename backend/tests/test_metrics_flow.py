@@ -248,7 +248,7 @@ class TestMetricsFlow(unittest.TestCase):
             self.assertEqual(res_npu["points"][-1]["value"], 35.5)
 
     def test_settings_logs_retention_days_update(self):
-        from app.api.routes.settings.core import SettingsUpdate
+        from app.settings.model import SettingsUpdate
         from app.api.routes.settings.values import update_settings, get_settings
         import asyncio
 

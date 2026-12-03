@@ -10,6 +10,8 @@ from sqlalchemy.orm import sessionmaker
 from app import release_channel
 from app.models import Base, Setting
 from app.api.routes import settings
+from app.settings import values as settings_values
+from app.settings.model import SettingsUpdate
 from app.updates import github, local_build
 
 MODULE_PATH = Path(release_channel.__file__)
@@ -201,7 +203,7 @@ def store_build(monkeypatch):
     from app.utils import deployment
 
     monkeypatch.setattr(deployment, "get_profile_handler", lambda: _StoreProfile())
-    monkeypatch.setattr(settings.values, "get_profile_handler", lambda: _StoreProfile())
+    monkeypatch.setattr(settings_values, "get_profile_handler", lambda: _StoreProfile())
 
 
 def test_build_boutique_reste_sur_stable_quel_que_soit_le_reglage_enregistre(db, store_build, installed_as_canary):
@@ -218,7 +220,7 @@ def test_build_boutique_refuse_de_rejoindre_un_autre_canal(db, store_build):
     from fastapi import HTTPException
 
     with pytest.raises(HTTPException) as refused:
-        asyncio.run(settings.values.update_settings(settings.core.SettingsUpdate(update_channel="canary"), db))
+        asyncio.run(settings.values.update_settings(SettingsUpdate(update_channel="canary"), db))
     assert refused.value.status_code == 409
 
 

@@ -8,14 +8,14 @@ from sqlalchemy.orm import Session
 from app.outputs import WIRED_OUTPUT
 from app.utils.ws_manager import manager as ws_manager
 
-from .values import get_settings
+from app.settings.values import read_settings
 
 logger = logging.getLogger(__name__)
 
 
 async def broadcast_display_mode(db: Session) -> str:
     """Diffuse le mode effectif à tous les écrans (frontend : `settings_change` et `display_mode_change`, déjà consommés par AppSettingsContext)."""
-    snapshot = await run_in_threadpool(get_settings, db)
+    snapshot = await run_in_threadpool(read_settings, db)
     mode = snapshot["wired_display_mode"]
     await ws_manager.broadcast({
         "event": "settings_change",
