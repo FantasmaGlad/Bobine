@@ -6,7 +6,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from app.config import ROOT_DIR
+from app.paths import ROOT_DIR
 
 _FALLBACK_VERSION = "7.0.0"
 _FALLBACK_COMMIT = "unknown"
@@ -21,41 +21,13 @@ def _app_root() -> Path:
 @lru_cache(maxsize=1)
 def get_app_version() -> str:
     """Numéro de version nu."""
-    env_ver = os.environ.get("BOBINE_VERSION", "").strip()
-    if env_ver:
-        return env_ver.lstrip("vV")
-
-    for candidate_dir in (_app_root(), Path(__file__).resolve().parent, Path(__file__).resolve().parent.parent, ROOT_DIR):
-        try:
-            ver_file = candidate_dir / "VERSION"
-            if ver_file.is_file():
-                content = ver_file.read_text(encoding="utf-8").strip()
-                if content:
-                    return content
-        except OSError:
-            pass
-
-    return _FALLBACK_VERSION
+    return _read_version_uncached()
 
 
 @lru_cache(maxsize=1)
 def get_app_commit() -> str:
     """Commit court (7 caractères) du build courant."""
-    env_commit = os.environ.get("BOBINE_COMMIT", "").strip()
-    if env_commit:
-        return env_commit
-
-    for candidate_dir in (_app_root(), Path(__file__).resolve().parent, Path(__file__).resolve().parent.parent, ROOT_DIR):
-        try:
-            commit_file = candidate_dir / "COMMIT"
-            if commit_file.is_file():
-                content = commit_file.read_text(encoding="utf-8").strip()
-                if content:
-                    return content
-        except OSError:
-            pass
-
-    return _FALLBACK_COMMIT
+    return _read_commit_uncached()
 
 
 def get_app_tag() -> str:
