@@ -12,6 +12,7 @@ from app.api.contract import CHANNELS, DASHBOARD_CHANNELS, DEFAULT_CHANNEL, DASH
 from app.database import get_db
 from app.models import CourseRating, Video
 from app.metrics.dashboard import build_dashboard
+from app.metrics.events import metrics_changed
 from app.metrics.history import hardware_history
 from app.utils.activity_log import log_activity
 from app.utils._pydantic_compat import pattern_arg
@@ -67,6 +68,7 @@ def create_course_rating(payload: RatingCreate, db: Session = Depends(get_db)):
     db.add(rating)
     db.commit()
     db.refresh(rating)
+    metrics_changed("course_rated")
 
     log_activity(db, "course_rated", f"{video.title} : {payload.rating} étoiles ({payload.source})")
     return {

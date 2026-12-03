@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from app.api.contract import DEFAULT_CHANNEL
+from app.metrics.events import metrics_changed
 from app.models import PlaybackSession, Video
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,7 @@ def start_playback_session(
         db.add(session)
         db.commit()
         db.refresh(session)
+        metrics_changed("session_started")
         logger.info(
             f"Session de lecture #{session.id} créée (vidéo {video_id}, canal {channel}, type {launch_type})"
         )
@@ -59,12 +61,16 @@ def update_playback_session_progress(
         if position_seconds > session.duration_played_seconds:
             session.duration_played_seconds = round(float(position_seconds), 1)
 
+        newly_completed = False
         if session.total_duration_seconds > 0:
             ratio = session.duration_played_seconds / session.total_duration_seconds
             if ratio >= 0.90:
+                newly_completed = not session.completed
                 session.completed = True
 
         db.commit()
+        if newly_completed:
+            metrics_changed("session_completed")
     except Exception as e:
         db.rollback()
         logger.debug(f"Erreur lors de la mise à jour de la session #{session_id} : {e}")
@@ -93,6 +99,7 @@ def close_playback_session(
             session.completed = (session.duration_played_seconds / session.total_duration_seconds) >= 0.90
 
         db.commit()
+        metrics_changed("session_closed")
         logger.info(
             f"Session de lecture #{session.id} clôturée (durée {session.duration_played_seconds:.1f}s / "
             f"{session.total_duration_seconds:.1f}s, complétée={session.completed})"
