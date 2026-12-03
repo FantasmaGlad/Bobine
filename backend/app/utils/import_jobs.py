@@ -5,6 +5,7 @@ import threading
 import time
 import uuid
 import logging
+from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
 
@@ -205,3 +206,15 @@ def list_jobs() -> list[dict]:
         job["queue_eta_seconds"] = round(cumulative)
 
     return jobs
+
+
+def run_import_job(job_id: str, label: str, work: Callable[[], int | None], cleanup: Callable[[], None] | None = None) -> None:
+    """Exécute un import en tâche de fond : identifiant produit ou erreur reportés sur la tâche, nettoyage dans tous les cas."""
+    try:
+        update_job(job_id, stage="done", result_id=work())
+    except Exception as e:
+        logger.error(f"{label} (job {job_id}) échoué : {e}", exc_info=True)
+        update_job(job_id, stage="error", error=str(e))
+    finally:
+        if cleanup is not None:
+            cleanup()

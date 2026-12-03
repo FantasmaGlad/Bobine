@@ -23,7 +23,8 @@ from app.models import RadioAnnouncement, RadioAnnouncementRule, RadioAnnounceme
 from app.api.contract import RADIO_CHANNELS
 from app.radio.channels import DEFAULT_RADIO_CHANNEL, normalize_radio_channel
 from app.utils.executors import io_executor
-from app.utils.import_jobs import create_job, update_job
+from app.utils.import_jobs import create_job, run_import_job
+from app.utils.staged_uploads import receive_multiple_uploads
 from app.radio.importer import import_radio_announcement, import_radio_announcements_from_files
 
 logger = logging.getLogger(__name__)
@@ -148,30 +149,17 @@ def upload_announcement(
 
 
 def _run_announcements_import_job(job_id: str, tmp_dir: Path, temp_paths: list[str]) -> None:
-    try:
+    def work() -> int | None:
         announcements = import_radio_announcements_from_files(temp_paths, job_id=job_id)
-        update_job(job_id, stage="done", result_id=announcements[0].id if announcements else None)
-    except Exception as e:
-        logger.error(f"Import de rappels (job {job_id}) échoué : {e}", exc_info=True)
-        update_job(job_id, stage="error", error=str(e))
-    finally:
-        shutil.rmtree(tmp_dir, ignore_errors=True)
+        return announcements[0].id if announcements else None
+
+    run_import_job(job_id, "Import de rappels", work, lambda: shutil.rmtree(tmp_dir, ignore_errors=True))
 
 
 @router.post("/announcements/upload-batch", response_model=ImportJobAccepted, status_code=202)
 def upload_announcements_batch(files: List[UploadFile] = File(...)):
     """Import groupé (plusieurs fichiers ou dossier entier) : traité en arrière-plan comme les morceaux — voir GET /api/import-jobs."""
-    tmp_dir = Path(tempfile.mkdtemp(prefix="olmc_announcement_upload_"))
-    temp_paths = []
-    try:
-        for f in files:
-            dest = tmp_dir / Path(f.filename).name
-            with open(dest, "wb") as out:
-                shutil.copyfileobj(f.file, out)
-            temp_paths.append(str(dest))
-    except Exception as e:
-        shutil.rmtree(tmp_dir, ignore_errors=True)
-        raise HTTPException(status_code=422, detail=str(e))
+    tmp_dir, temp_paths = receive_multiple_uploads(files, "olmc_announcement_upload_")
 
     label = Path(files[0].filename).name if files else "rappels"
     job_id = create_job("radio_announcement", label, label)
