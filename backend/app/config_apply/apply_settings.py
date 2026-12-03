@@ -12,6 +12,8 @@ from app.config_apply.context import _Context
 from app.config_apply.resolve import _background
 from app.database.settings_store import put_setting
 from app.settings.display_output import get_display_output_value
+from app.settings.model import SettingsUpdate
+from app.settings.values import after_settings_change, settings_updates, stage_settings
 from app.settings.display_switch import apply_display_output
 
 
@@ -20,9 +22,6 @@ _START_ONLY_RADIO = {"volume_default": "radio_volume_default", "crossfade_second
 
 
 def _apply_settings(ctx: _Context, file: str, document: dict) -> None:
-    from app.api.routes.settings.core import SettingsUpdate
-    from app.api.routes.settings.values import after_settings_change, settings_updates, stage_settings
-
     body = document.get("settings")
     if not isinstance(body, dict):
         ctx.fail(file, "« settings » doit être un objet")
@@ -85,8 +84,6 @@ def _stage(ctx, file, values, model, to_updates, stage, after) -> None:
 
 def _apply_machine(ctx: _Context, file: str, document: dict) -> None:
     from app.devices.routing import ROUTES_SETTING, sanitize_routes
-    from app.api.routes.settings.core import SettingsUpdate
-    from app.api.routes.settings.values import after_settings_change, settings_updates, stage_settings
     from app.storage import longevity
 
     body = document.get("machine")

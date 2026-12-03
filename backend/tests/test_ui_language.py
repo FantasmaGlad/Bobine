@@ -73,14 +73,14 @@ def test_language_change_requires_a_restart(client):
 
 def test_startup_serves_the_stored_language(client):
     from app.database import SessionLocal
-    from app.api.routes import settings as settings_router
+    from app.settings.model import stored_language
 
     client.put("/api/settings", json={"language": "en"})
     with SessionLocal() as db:
-        assert settings_router.stored_language(db) == "en"
+        assert stored_language(db) == "en"
     client.put("/api/settings", json={"language": "fr"})
     with SessionLocal() as db:
-        assert settings_router.stored_language(db) == "fr"
+        assert stored_language(db) == "fr"
 
 
 def test_simplified_ui_setting_roundtrip_and_validation(client):

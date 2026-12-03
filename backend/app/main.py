@@ -24,6 +24,7 @@ from app.api.http_compression import (
     ApiCompressionMiddleware,
 )
 from app.utils import ui_language
+from app.settings.model import stored_language
 from app.api.network_guard import LocalNetworkGuard
 from app.api.origin_guard import SameOriginGuard, dev_origins
 from app.api.security_headers import SecurityHeaders
@@ -80,7 +81,7 @@ async def lifespan(app: FastAPI):
     ws_manager.bind_loop(asyncio.get_running_loop())
     init_db()
     with SessionLocal() as language_db:
-        ui_language.set_served(settings_router.stored_language(language_db))
+        ui_language.set_served(stored_language(language_db))
     load_persisted_state_at_startup()
     from app.utils.staged_uploads import purge_stale
     purge_stale()

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.api.contract import CHANNELS, SCHEDULE_CHANNELS
 from app.config_files import PORTABLE_SETTINGS, envelope, file_name, schedule_path
 from app.settings.display_output import get_display_output_value
+from app.settings.values import read_settings
 from app.config_library import build_library_audio, build_library_backgrounds, build_library_radio, build_library_videos
 from app.models import (
     AudioPlaylist,
@@ -71,9 +72,7 @@ _BOOLEAN_SETTINGS = {"auto_update_enabled", "auto_web_rendition", "media_native"
 
 
 def _settings_values(db: Session) -> dict[str, Any]:
-    from app.api.routes.settings.values import get_settings
-
-    return get_settings(db)
+    return read_settings(db)
 
 
 def _typed(key: str, value: Any) -> Any:

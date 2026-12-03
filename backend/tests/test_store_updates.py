@@ -53,7 +53,7 @@ def play(monkeypatch):
     monkeypatch.setattr("app.api.routes.updates.get_profile_handler", lambda: handler)
     monkeypatch.setattr("app.api.routes.settings.backup.get_profile_handler", lambda: handler)
     monkeypatch.setattr("app.api.routes.settings.maintenance.get_profile_handler", lambda: handler)
-    monkeypatch.setattr("app.api.routes.settings.values.get_profile_handler", lambda: handler)
+    monkeypatch.setattr("app.settings.values.get_profile_handler", lambda: handler)
     return handler
 
 
