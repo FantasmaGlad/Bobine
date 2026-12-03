@@ -148,3 +148,9 @@ test("le gain de rattrapage du compresseur est annulé : le limiteur ne fait jam
   }
   assert.ok(LIMITER_ON.attack >= 0.01, "attaque assez lente pour ne pas déformer les basses");
 });
+
+test("clampSound : un son qui n'est pas un objet donne la base au lieu de lever", () => {
+  for (const raw of ["grave", 3, true]) {
+    assert.deepEqual(clampSound(raw as unknown as Parameters<typeof clampSound>[0]), clampSound(undefined));
+  }
+});

@@ -61,7 +61,7 @@ function clampInt(value: unknown, low: number, high: number, fallback: number): 
 }
 
 export function clampSound(raw: Partial<RadioSoundSettings> | null | undefined, base: RadioSoundSettings = DEFAULT_SOUND): RadioSoundSettings {
-  const input = raw ?? {};
+  const input: Partial<RadioSoundSettings> = raw && typeof raw === "object" ? raw : {};
   const bands: number[] = [];
   for (let i = 0; i < BAND_COUNT; i++) {
     const previous = clampInt(base.bands?.[i], BAND_GAIN_MIN_DB, BAND_GAIN_MAX_DB, 0);
