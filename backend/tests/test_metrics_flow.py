@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -89,6 +90,18 @@ class TestMetricsFlow(unittest.TestCase):
             self.assertTrue(s.completed)
             self.assertIsNotNone(s.ended_at)
             self.assertEqual(s.duration_played_seconds, 2750.0)
+
+    def test_every_metrics_write_tells_the_screens(self):
+        with patch("app.metrics.events.ws_manager.broadcast_threadsafe") as broadcast, SessionLocal() as db:
+            sess_id = start_playback_session(db, self.video_id, "cable", "grid", 3000.0)
+            update_playback_session_progress(db, sess_id, 1000.0)
+            update_playback_session_progress(db, sess_id, 2800.0)
+            update_playback_session_progress(db, sess_id, 2900.0)
+            close_playback_session(db, sess_id, position_seconds=2950.0)
+            create_course_rating(RatingCreate(video_id=self.video_id, rating=5, channel="cable", source="grid"), db=db)
+        reasons = [call.args[0]["reason"] for call in broadcast.call_args_list]
+        self.assertEqual(reasons, ["session_started", "session_completed", "session_closed", "course_rated"])
+        self.assertTrue(all(call.args[0]["event"] == "metrics_change" for call in broadcast.call_args_list))
 
     def test_playback_session_lifecycle_abandoned(self):
         with SessionLocal() as db:

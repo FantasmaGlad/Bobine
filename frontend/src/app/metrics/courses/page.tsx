@@ -11,6 +11,7 @@ import type { DashboardMetrics } from "@/components/metrics/types";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import { OUTPUTS, type OutputId } from "@/lib/outputs";
+import { useServerEvent } from "@/lib/useServerEvent";
 
 type Period = "7d" | "30d" | "this_month" | "all";
 type Channel = "all" | OutputId;
@@ -26,10 +27,7 @@ function useDashboard(period: Period, channel: Channel) {
   useEffect(() => {
     fetchDashboard();
   }, [fetchDashboard]);
-  useEffect(() => {
-    const id = setInterval(fetchDashboard, 15000);
-    return () => clearInterval(id);
-  }, [fetchDashboard]);
+  useServerEvent("metrics_change", fetchDashboard);
   return metrics;
 }
 
