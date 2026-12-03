@@ -278,6 +278,7 @@ async def publish_settings_change(updates: dict[str, Any], result: dict[str, Any
 
     if _BROADCAST_KEYS.intersection(updates):
         await ws_manager.broadcast({"event": "settings_change", **{key: result[key] for key in _BROADCAST_FIELDS}})
+    await ws_manager.broadcast({"event": "settings_saved", "keys": sorted(updates)})
 
     if "wired_display_mode" in updates or "display_mode_setting" in updates:
         await ws_manager.broadcast({
