@@ -59,10 +59,10 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
-    <release version="6.0.1" date="2026-11-29" type="development">
+    <release version="7.0.0" date="2026-12-03" type="development">
       <description>
-        <p>Version 6.0.1: in development on the Canary channel.</p>
-        <p xml:lang="fr">Version 6.0.1 : en développement sur le canal Canary.</p>
+        <p>Version 7.0.0: in development on the Canary channel.</p>
+        <p xml:lang="fr">Version 7.0.0 : en développement sur le canal Canary.</p>
       </description>
     </release>
     <release version="6.0.0" date="2026-11-29">
