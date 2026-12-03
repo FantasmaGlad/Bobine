@@ -1,5 +1,6 @@
 import socket
 import sys
+import threading
 import types
 
 from app.devices import locality
@@ -40,6 +41,7 @@ def android_zeroconf(monkeypatch):
     module.DNSQuestion = lambda name, record_type, record_class: name
     monkeypatch.setitem(sys.modules, "zeroconf", module)
     monkeypatch.setattr(mdns, "_PROBE_TIMEOUT_MS", 300)
+    monkeypatch.setattr(mdns, "_stop_event", threading.Event())
     monkeypatch.setattr(locality, "own_ip_addresses", lambda: {"10.0.0.5"})
 
 
