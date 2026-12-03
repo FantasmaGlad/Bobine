@@ -92,3 +92,16 @@ def test_postponed_playlist_relaunch_skips_unavailable_videos(db, manager):
     [(name, (playlist_id, playlist_name, items), _)] = manager.calls
     assert (name, playlist_id, playlist_name) == ("load_playlist", playlist.id, "pl")
     assert [item["title"] for item in items] == ["kept"]
+
+
+def test_every_change_of_the_interrupted_course_tells_the_dashboards(db, manager, monkeypatch):
+    from app.scheduling import launch
+
+    sent = []
+    monkeypatch.setattr("app.scheduling.interrupted.ws_manager.broadcast_threadsafe", sent.append)
+    video = _video(db, "a", duration_seconds=600.0)
+    launch._replace_saved_state(db, "cable", video_id=video.id, position_seconds=10.0, cause="schedule")
+    _resume(db)
+    launch._replace_saved_state(db, "network", video_id=video.id, position_seconds=20.0, cause="schedule")
+    state_routes.dismiss_interrupted_state(channel="network", db=db)
+    assert sent == [{"event": "interrupted_change", "channel": channel} for channel in ("cable", "cable", "network", "network")]
