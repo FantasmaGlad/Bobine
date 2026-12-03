@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
 
 from app.api.paging import Window, window
 from app.api.responses import Message
+from app.catalog.programs import audio_programs
 from app.database import get_db
 from app.models import AudioCourse, AudioTrack
 
@@ -60,13 +61,7 @@ def list_all_tracks(db: Session = Depends(get_db), page: Window = Depends(window
 @router.get("/programs", response_model=List[str])
 def list_audio_programs(db: Session = Depends(get_db)):
     """Catégories (programmes) réellement présentes parmi les cours audio, triées."""
-    rows = (
-        db.query(AudioCourse.program)
-        .filter(AudioCourse.program.isnot(None), AudioCourse.program != "")
-        .distinct()
-        .all()
-    )
-    return sorted({r[0] for r in rows}, key=str.casefold)
+    return audio_programs(db)
 
 
 @router.get("/{course_id}", response_model=AudioCourseDetailResponse)

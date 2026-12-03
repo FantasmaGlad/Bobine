@@ -30,7 +30,7 @@ def _index_course(env, vol, first_mount):
         lib = db.query(ExternalVolume).first()
         assert video.storage_id == lib.id and video.rel_path == "Cours/Rpm 101 test.mp4" and video.file_path == f"{first_mount}/Cours/Rpm 101 test.mp4"
         assert video.duration_seconds and video.thumbnail_path and str(env.tmp) not in video.thumbnail_path
-        assert video.program == "RPM"
+        assert video.program == "Rpm"
     again = env.client.post(f"/api/storage/volumes/{vol.key}/index", json={"entries": [{"path": "Cours"}], "kind": "video"}).json()
     assert wait_job(env.client, again["job_id"])["details"]["skipped"][0]["reason"] == "already_indexed"
     return video_id

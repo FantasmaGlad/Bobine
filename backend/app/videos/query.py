@@ -23,6 +23,3 @@ def video_query(db: Session, search: str | None, program: str | None, release: s
     return query.order_by(col.desc(), Video.id.desc())
 
 
-def program_names(db: Session) -> list[str]:
-    rows = db.query(Video.program).filter(Video.program.isnot(None), Video.program != "").distinct().all()
-    return sorted({r[0] for r in rows}, key=str.casefold)

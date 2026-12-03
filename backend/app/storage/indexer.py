@@ -77,7 +77,8 @@ def _index_video(db, lib_id: int, root: str, unit: Unit):
     from app.config import settings
     from app.models import ImportSource, Video
     from app.utils.importer.metadata import extract_metadata_or_unknown
-    from app.utils.importer.naming import parse_title_program_release
+    from app.catalog.programs import video_programs
+    from app.utils.importer.naming import parse_media_name
     from app.utils.video_utils.compatibility import check_compatibility
     from app.utils.video_utils.thumbnails import generate_thumbnail
 
@@ -99,9 +100,9 @@ def _index_video(db, lib_id: int, root: str, unit: Unit):
         thumbnail = generate_thumbnail(f.absolute, settings.thumbnails_dir, meta.get("duration_seconds"))
     except Exception as exc:
         logger.info("Miniature impossible pour %s : %s", name, exc)
-    title, program, release = parse_title_program_release(name)
+    proposed = parse_media_name(name, video_programs(db))
     video = Video(
-        file_path=mounted_path(root, f.rel), title=title, program=program, release=release,
+        file_path=mounted_path(root, f.rel), title=proposed.title, program=proposed.program or None, release=proposed.release or None,
         duration_seconds=meta.get("duration_seconds"), width=meta.get("width"), height=meta.get("height"),
         codec=meta.get("codec"), thumbnail_path=thumbnail, source=ImportSource.upload,
         description=meta.get("description"), audio_channels=meta.get("audio_channels"),
@@ -116,7 +117,8 @@ def _index_video(db, lib_id: int, root: str, unit: Unit):
 
 def _index_audio_course(db, lib_id: int, root: str, unit: Unit):
     from app.models import AudioCourse, AudioTrack
-    from app.utils.audio_importer import _guess_program, _guess_release
+    from app.catalog.programs import audio_programs
+    from app.utils.importer.naming import parse_media_name
     from app.utils.audio_utils import parse_track_number_and_title
     from app.utils.media_metadata import extract_audio_duration
 
@@ -128,7 +130,8 @@ def _index_audio_course(db, lib_id: int, root: str, unit: Unit):
         number, title = parse_track_number_and_title(os.path.basename(f.absolute))
         parsed.append((number, title, f))
     parsed.sort(key=lambda t: (t[0] is None, t[0] if t[0] is not None else 0, t[2].rel))
-    course = AudioCourse(title=unit.title, program=_guess_program(unit.title), release=_guess_release(unit.title))
+    proposed = parse_media_name(unit.title, audio_programs(db))
+    course = AudioCourse(title=unit.title, program=proposed.program or None, release=proposed.release or None)
     db.add(course)
     db.flush()
     for position, (number, title, f) in enumerate(parsed):

@@ -130,7 +130,7 @@ class TestVideoFlow(unittest.TestCase):
 
         video = import_video(temp_src, "RPM 98 Compatible.mp4", ImportSource.upload)
         self.assertIsNotNone(video.id)
-        self.assertEqual(video.program, "RPM")
+        self.assertEqual(video.program, "Rpm")
         self.assertEqual(video.release, "98")
         self.assertTrue(os.path.exists(video.file_path))
         self.assertTrue(os.path.exists(video.thumbnail_path))
@@ -191,7 +191,7 @@ class TestVideoFlow(unittest.TestCase):
             video = import_video(temp_src, "RPM 108.mp4", ImportSource.upload)
 
         self.assertIsNotNone(video.id)
-        self.assertEqual(video.program, "RPM")
+        self.assertEqual(video.program, "Rpm")
         self.assertTrue(os.path.exists(video.file_path))
         self.assertIsNotNone(video.duration_seconds)
         self.assertAlmostEqual(video.duration_seconds, 1.0, delta=0.5)

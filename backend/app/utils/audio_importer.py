@@ -1,5 +1,4 @@
 import os
-import re
 import time
 import uuid
 import shutil
@@ -11,6 +10,8 @@ from app.utils import media_formats
 from app.config import settings
 from app.database import SessionLocal
 from app.models import AudioCourse, AudioTrack
+from app.catalog.programs import audio_programs
+from app.utils.importer.naming import parse_media_name
 from app.utils.activity_log import log_activity
 from app.utils.audio_utils import parse_track_number_and_title
 from app.utils.media_metadata import extract_audio_duration
@@ -20,29 +21,6 @@ from app.utils.zip_safety import InvalidArchiveError, UnsafeZipError, safe_extra
 logger = logging.getLogger(__name__)
 
 AUDIO_EXTENSIONS = media_formats.COURSE_AUDIO
-
-
-def _guess_program(title: str) -> str | None:
-    upper = title.upper()
-    if "RPM" in upper:
-        return "RPM"
-    if "SPRINT" in upper:
-        return "Sprint"
-    if "TRIP" in upper:
-        return "The Trip"
-    return None
-
-
-_RESOLUTION_NUMBERS = {"144", "240", "360", "480", "720", "1080", "1440", "2160", "4320"}
-
-
-def _guess_release(title: str) -> str | None:
-    for word, number in re.findall(r"([A-Za-zÀ-ÖØ-öø-ÿ]+)[\s_-]+(\d{1,4})\b", title):
-        is_year = len(number) == 4 and 1900 <= int(number) <= 2099
-        if is_year or number in _RESOLUTION_NUMBERS:
-            continue
-        return number
-    return None
 
 
 def wait_for_folder_to_stabilize(dir_path: str, stable_secs: int = 3, timeout: int = 300) -> bool:
@@ -117,10 +95,11 @@ def import_audio_course_from_files(
     update_job(job_id, stage="saving")
     db = SessionLocal()
     try:
+        proposed = parse_media_name(course_title, audio_programs(db))
         course = AudioCourse(
             title=course_title,
-            program=program if program else _guess_program(course_title),
-            release=release if release else _guess_release(course_title),
+            program=program or proposed.program or None,
+            release=release or proposed.release or None,
         )
         db.add(course)
         db.flush()
