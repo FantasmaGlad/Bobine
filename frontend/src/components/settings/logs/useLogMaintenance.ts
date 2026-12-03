@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { errorMessage } from "@/lib/apiError";
 import { getApiUrl } from "@/lib/apiUrl";
+import { putSettings } from "@/lib/settings/payload";
 import type { ShowToast } from "@/lib/useToast";
 
 export function useLogMaintenance(initialDays: number, showToast: ShowToast) {
@@ -12,11 +13,7 @@ export function useLogMaintenance(initialDays: number, showToast: ShowToast) {
   const [isPurgingLogs, setIsPurgingLogs] = useState<boolean>(false);
   const handleSaveLogsRetention = async (days: number) => {
     try {
-      const res = await fetch(getApiUrl("/settings"), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ logs_retention_days: days }),
-      });
+      const res = await putSettings({ logs_retention_days: days });
       if (res.ok) {
         showToast(t("settingsPage.retentionSaved"), "success");
       } else {
