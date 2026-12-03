@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { getPlaybackWsUrl } from "./apiUrl.ts";
+import { readSocketMessage } from "./socketMessage.ts";
 
 export type ServerMessage = Record<string, unknown>;
 
@@ -26,14 +27,10 @@ export function useServerEvent(event: string, onMessage: (message: ServerMessage
         delay = 1000;
         ws.send(JSON.stringify({ command: "subscribe", params: { channels: [] } }));
       };
-      ws.onmessage = (message) => {
-        try {
-          const data = JSON.parse(message.data);
-          if (data.event === "ping") ws.send(JSON.stringify({ command: "pong" }));
-          else if (data.event === event) callbackRef.current(data);
-        } catch {
-        }
-      };
+      ws.onmessage = (message) => readSocketMessage(message.data, `Message WebSocket ${event} invalide`, (data) => {
+        if (data.event === "ping") ws.send(JSON.stringify({ command: "pong" }));
+        else if (data.event === event) callbackRef.current(data);
+      });
       ws.onclose = () => {
         if (cancelled) return;
         timer = setTimeout(connect, delay);

@@ -4,6 +4,7 @@ import { isOutputId, type OutputId } from "@/lib/outputs";
 import { applyRemoteBindings } from "@/lib/remoteBindingsStore";
 import type { ServerClockSync } from "@/lib/serverClockSync";
 import { getApiUrl } from "@/lib/apiUrl";
+import { readSocketMessage } from "@/lib/socketMessage";
 
 const FIRST_RETRY_MS = 1000;
 const MAX_RETRY_MS = 30000;
@@ -107,11 +108,7 @@ export function openLink(options: LinkOptions): () => void {
     ws.onmessage = (evt) => {
       if (wsRef.current !== ws) return;
       options.onReceive?.(ws);
-      try {
-        options.onMessage(ws, JSON.parse(evt.data));
-      } catch (err) {
-        console.error(errorLabel, err);
-      }
+      readSocketMessage(evt.data, errorLabel, (message) => options.onMessage(ws, message));
     };
     ws.onclose = () => {
       options.onClosing(ws);

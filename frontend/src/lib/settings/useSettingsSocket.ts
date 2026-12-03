@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { getPlaybackWsUrl } from "@/lib/apiUrl";
+import { readSocketMessage } from "@/lib/socketMessage";
 import { clearCachesAndReload } from "@/lib/cacheReload";
 import { readLook, type SettingsPatch } from "./payload";
 import type { WiredDisplayMode } from "./types";
@@ -40,12 +41,8 @@ export function useSettingsSocket(handlers: SettingsSocketHandlers) {
       const socket = new WebSocket(getPlaybackWsUrl([]));
       ws = socket;
       socket.onopen = () => socket.send(JSON.stringify({ command: "subscribe", params: { channels: [] } }));
-      socket.onmessage = (evt) => {
-        try {
-          handleMessage(socket, JSON.parse(evt.data), boot, { apply, refetch });
-        } catch {
-        }
-      };
+      socket.onmessage = (evt) => readSocketMessage(evt.data, "Message WebSocket des réglages invalide",
+        (message) => handleMessage(socket, message, boot, { apply, refetch }));
       socket.onclose = () => {
         if (!cancelled) reconnectTimer = setTimeout(connect, 3000);
       };

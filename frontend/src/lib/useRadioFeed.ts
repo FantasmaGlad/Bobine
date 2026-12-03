@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { RADIO_CHANNELS, type RadioChannelId } from "@/lib/outputs";
 import { getPlaybackWsUrl } from "./apiUrl.ts";
+import { readSocketMessage } from "./socketMessage.ts";
 import { decayLevels, feedChannel, type LevelStamps, type RadioFeed } from "./radioFeedState.ts";
 
 const METER_RENEW_MS = 5000;
@@ -18,19 +19,15 @@ function requestMeters(ws: WebSocket): void {
   for (const channel of RADIO_CHANNELS) ws.send(JSON.stringify({ command: "radio_meter", params: { channel } }));
 }
 
-function onFeedMessage(ws: WebSocket, payload: string, { setChannels, setLevels, stamps }: FeedSinks): void {
-  try {
-    const message = JSON.parse(payload);
-    if (message.event === "ping") {
-      ws.send(JSON.stringify({ command: "pong" }));
-    } else if (message.event === "state_change" && RADIO_CHANNELS.includes(message.channel)) {
-      setChannels((current) => ({ ...current, [message.channel]: feedChannel(message.data) }));
-    } else if (message.event === "radio_levels" && RADIO_CHANNELS.includes(message.channel)) {
-      const channel = message.channel as RadioChannelId;
-      stamps[channel] = Date.now();
-      setLevels((current) => ({ ...current, [channel]: { ...current[channel], ...message.levels } }));
-    }
-  } catch {
+function onFeedMessage(ws: WebSocket, message: Record<string, unknown>, { setChannels, setLevels, stamps }: FeedSinks): void {
+  const channel = message.channel as RadioChannelId;
+  if (message.event === "ping") {
+    ws.send(JSON.stringify({ command: "pong" }));
+  } else if (message.event === "state_change" && RADIO_CHANNELS.includes(channel)) {
+    setChannels((current) => ({ ...current, [channel]: feedChannel(message.data as Parameters<typeof feedChannel>[0]) }));
+  } else if (message.event === "radio_levels" && RADIO_CHANNELS.includes(channel)) {
+    stamps[channel] = Date.now();
+    setLevels((current) => ({ ...current, [channel]: { ...current[channel], ...(message.levels as object) } }));
   }
 }
 
@@ -60,7 +57,7 @@ function connectFeed(
       renewMeters(ws);
       renew = setInterval(() => renewMeters(ws), METER_RENEW_MS);
     };
-    ws.onmessage = (event) => onFeedMessage(ws, event.data, sinks);
+    ws.onmessage = (event) => readSocketMessage(event.data, "Message WebSocket du flux radio invalide", (message) => onFeedMessage(ws, message, sinks));
     ws.onclose = () => {
       if (renew) clearInterval(renew);
       setConnected(false);
