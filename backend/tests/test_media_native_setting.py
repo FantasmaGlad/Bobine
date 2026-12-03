@@ -154,7 +154,7 @@ def test_status_active_with_the_real_component_and_environment_forcing(client, m
 
 @pytest.fixture(scope="module")
 def equivalence():
-    spec = importlib.util.spec_from_file_location("cover_equivalence", ROOT / "scripts" / "media-bench" / "cover_equivalence.py")
+    spec = importlib.util.spec_from_file_location("media_cover_reference", Path(__file__).with_name("media_cover_reference.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
