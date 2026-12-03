@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getApiUrl } from "@/lib/apiUrl";
+import { fetchSettings, putSettings } from "@/lib/settings/payload";
 import type { useUploadManager } from "@/lib/UploadManager";
 import type { ShowToast } from "@/lib/useToast";
 import type { BackgroundItem } from "./types";
@@ -11,21 +12,14 @@ type Upload = ReturnType<typeof useUploadManager>["uploads"][number];
 
 function useDefaultCoachBackground(t: Translate, showToast: ShowToast) {
   const [defaultCoachBgId, setDefaultCoachBgId] = useState<number | null>(null);
-  const fetchSettings = useCallback(() => fetch(getApiUrl("/settings"), { cache: "no-store" })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => {
-      if (data) setDefaultCoachBgId(typeof data.default_coach_background_id === "number" ? data.default_coach_background_id : null);
-    })
-    .catch(() => {}), []);
+  const refreshSettings = useCallback(() => fetchSettings().then((data) => {
+    if (data) setDefaultCoachBgId(typeof data.default_coach_background_id === "number" ? data.default_coach_background_id : null);
+  }), []);
 
   const handleToggleDefaultCoach = async (bgId: number) => {
     const newId = defaultCoachBgId === bgId ? null : bgId;
     try {
-      const res = await fetch(getApiUrl("/settings"), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ default_coach_background_id: newId }),
-      });
+      const res = await putSettings({ default_coach_background_id: newId });
       if (res.ok) {
         setDefaultCoachBgId(newId);
         showToast(
@@ -42,14 +36,14 @@ function useDefaultCoachBackground(t: Translate, showToast: ShowToast) {
     }
   };
 
-  return { defaultCoachBgId, setDefaultCoachBgId, fetchSettings, handleToggleDefaultCoach };
+  return { defaultCoachBgId, setDefaultCoachBgId, refreshSettings, handleToggleDefaultCoach };
 }
 
 export function useBackgroundLibrary(t: Translate, showToast: ShowToast, uploads: Upload[]) {
   const [backgrounds, setBackgrounds] = useState<BackgroundItem[]>([]);
   const [loading, setLoading] = useState(true);
   const seenDoneIds = useRef<Set<string>>(new Set());
-  const { defaultCoachBgId, setDefaultCoachBgId, fetchSettings, handleToggleDefaultCoach } = useDefaultCoachBackground(t, showToast);
+  const { defaultCoachBgId, setDefaultCoachBgId, refreshSettings, handleToggleDefaultCoach } = useDefaultCoachBackground(t, showToast);
 
   const fetchBackgrounds = useCallback(() => fetch(getApiUrl("/backgrounds"), { cache: "no-store" })
     .then(async (res) => {
@@ -61,8 +55,8 @@ export function useBackgroundLibrary(t: Translate, showToast: ShowToast, uploads
 
   useEffect(() => {
     void fetchBackgrounds();
-    void fetchSettings();
-  }, [fetchBackgrounds, fetchSettings]);
+    void refreshSettings();
+  }, [fetchBackgrounds, refreshSettings]);
 
   useEffect(() => {
     const newlyDone = uploads.filter(

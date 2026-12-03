@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import { recallCatalog, rememberCatalog } from "@/lib/sessionCatalog";
+import { fetchSettings } from "@/lib/settings/payload";
 import { useUploadManager } from "@/lib/UploadManager";
 import type { ShowToast } from "@/lib/useToast";
 
@@ -24,8 +25,8 @@ function useCourseBackgrounds() {
   const [defaultBackgroundId, setDefaultBackgroundId] = useState<number | null>(null);
   useEffect(() => {
     loadJson<BackgroundOption[]>("/backgrounds", setBackgrounds);
-    loadJson<{ default_coach_background_id?: unknown }>("/settings", (data) => {
-      if (typeof data.default_coach_background_id === "number") setDefaultBackgroundId(data.default_coach_background_id);
+    fetchSettings().then((data) => {
+      if (data && typeof data.default_coach_background_id === "number") setDefaultBackgroundId(data.default_coach_background_id);
     });
   }, []);
   const defaultBackground = defaultBackgroundId ? backgrounds.find((b) => b.id === defaultBackgroundId) ?? null : null;

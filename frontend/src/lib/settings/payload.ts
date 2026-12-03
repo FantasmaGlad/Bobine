@@ -64,14 +64,29 @@ export function readSettings(data: Raw): SettingsPatch {
   return patch;
 }
 
-export function fetchSettings(): Promise<Raw | null> {
-  return fetch(getApiUrl("/settings"), { cache: "no-store" }).then((res) => (res.ok ? res.json() : null));
+let pendingRead: Promise<Raw | null> | null = null;
+
+export function fetchSettings<T extends object = Raw>(): Promise<T | null> {
+  pendingRead ??= fetch(getApiUrl("/settings"), { cache: "no-store" })
+    .then((res) => (res.ok ? res.json() : null))
+    .catch((err) => {
+      console.warn("Lecture des réglages impossible", err);
+      return null;
+    })
+    .finally(() => {
+      pendingRead = null;
+    });
+  return pendingRead as Promise<T | null>;
+}
+
+export function putSettings(body: object): Promise<Response> {
+  return fetch(getApiUrl("/settings"), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 }
 
 export function persistSettings(payload: Record<string, string | boolean>): void {
-  fetch(getApiUrl("/settings"), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  }).catch(() => {});
+  putSettings(payload).catch((err) => console.warn("Enregistrement des réglages impossible", err));
 }

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { errorMessage } from "@/lib/apiError";
 import { getApiUrl } from "@/lib/apiUrl";
+import { putSettings } from "@/lib/settings/payload";
 import { channelI18nSuffix, isRollingReleaseChannel, type UpdateChannel } from "@/lib/releaseChannel";
 import type { ShowToast } from "@/lib/useToast";
 import type { SettingsData } from "../types";
@@ -13,14 +14,6 @@ export type AutoUpdatePatch = {
   auto_update_enabled?: "true" | "false";
   auto_update_time?: string;
 };
-
-function putSettings(body: object) {
-  return fetch(getApiUrl("/settings"), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-}
 
 export function useApplyUpdate(t: Translate, showToast: ShowToast, isDowngrade: boolean | undefined, latest: string | null | undefined) {
   const [applyingUpdate, setApplyingUpdate] = useState(false);

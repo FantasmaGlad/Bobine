@@ -10,6 +10,7 @@ import {
   type MediaNativeStatus,
 } from "@/lib/mediaNative";
 import { getApiUrl } from "@/lib/apiUrl";
+import { putSettings } from "@/lib/settings/payload";
 
 export default function MediaNativeSetting() {
   const { t } = useAppSettings();
@@ -29,11 +30,7 @@ export default function MediaNativeSetting() {
     setBusy(true);
     setFailed(false);
     try {
-      const res = await fetch(getApiUrl("/settings"), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ media_native: checked ? "true" : "false" }),
-      });
+      const res = await putSettings({ media_native: checked ? "true" : "false" });
       if (!res.ok) setFailed(true);
     } catch {
       setFailed(true);
