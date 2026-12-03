@@ -21,7 +21,8 @@ from app.videos.events import notify_library
 from app.videos.files import delete_video as remove_video
 from app.videos.files import rename_video_file, replace_thumbnail, write_manual_thumbnail
 from app.videos.normalize import bg_normalize
-from app.videos.query import program_names, video_query
+from app.catalog.programs import video_programs
+from app.videos.query import video_query
 
 from .lookup import video_or_404
 from .schemas import ImportJobAccepted, VideoResponse, VideoUpdate
@@ -51,7 +52,7 @@ def list_videos(
 @router.get("/programs", response_model=List[str])
 def list_programs(db: Session = Depends(get_db)):
     """Catégories (programmes) réellement présentes dans la bibliothèque, triées."""
-    return program_names(db)
+    return video_programs(db)
 
 
 @router.get("/{video_id}", response_model=VideoResponse)

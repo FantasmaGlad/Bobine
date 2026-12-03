@@ -3,7 +3,9 @@ from pathlib import Path
 
 from app.config import settings
 from app.models import ImportSource, Video
-from app.utils.importer.naming import parse_title_program_release
+from app.catalog.programs import video_programs
+from app.database import SessionLocal
+from app.utils.importer.naming import parse_media_name
 from app.utils.importer.pipeline import Target, import_media, wait_if_watched
 
 _VIDEO = Target(directory=lambda: settings.media_dir, prefix="video", label="Vidéo")
@@ -13,7 +15,9 @@ _META_FIELDS = ("width", "height", "codec", "description", "audio_channels", "au
 def import_video(src_path: str, original_filename: str, source: ImportSource, job_id: str | None = None) -> Video:
     """Importe une vidéo : attente de copie, sonde, normalisation si besoin, miniature, enregistrement."""
     wait_if_watched(src_path, original_filename, source)
-    title, program, release = parse_title_program_release(original_filename)
+    with SessionLocal() as db:
+        name = parse_media_name(original_filename, video_programs(db))
+    title, program, release = name.title, name.program or None, name.release or None
 
     def build(dest: Path, meta: dict, thumbnail: str | None) -> Video:
         return Video(file_path=str(dest), title=title, program=program, release=release, source=source,

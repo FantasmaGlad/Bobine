@@ -156,6 +156,7 @@ def test_course_import_preserves_filename_titles_order_and_ignores_tag_numbers(t
     monkeypatch.setattr(importer, "settings", SimpleNamespace(audio_dir=str(tmp_path / "courses")))
     db = Mock()
     monkeypatch.setattr(importer, "SessionLocal", lambda: db)
+    monkeypatch.setattr(importer, "audio_programs", lambda session: [])
     monkeypatch.setattr(importer, "log_activity", Mock())
     client = Mock()
 
