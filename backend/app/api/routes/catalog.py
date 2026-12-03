@@ -1,15 +1,17 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.contract import MEDIA_KINDS, regex
 from app.api.paging import MAX_OFFSET
+from app.catalog.programs import audio_programs, video_programs
 from app.catalog.search import catalog
 from app.database import get_db
-from app.utils._pydantic_compat import pattern_arg
+from app.utils._pydantic_compat import list_max_items, pattern_arg
+from app.utils.importer.naming import parse_media_name
 
 router = APIRouter(prefix="/api/media", tags=["media"])
 
@@ -41,3 +43,30 @@ async def list_media(
     """Médias de toutes les bibliothèques avec leur identifiant de lecture, filtrés et paginés."""
     entries, total = await run_in_threadpool(catalog, db, (kind,) if kind else MEDIA_KINDS, q, limit, offset)
     return MediaPage(items=[MediaEntry(**entry.as_dict()) for entry in entries], total=total, limit=limit, offset=offset)
+
+
+NAMED_KINDS = {"video": video_programs, "audio": audio_programs}
+MAX_NAME_LENGTH = 512
+
+
+class NamesRequest(BaseModel):
+    kind: str
+    names: list[str] = list_max_items(200)
+
+
+class ProposedName(BaseModel):
+    title: str
+    program: str
+    release: str
+
+
+@router.post("/names", response_model=list[ProposedName])
+def propose_names(body: NamesRequest, db: Session = Depends(get_db)) -> list[ProposedName]:
+    """Titre, programme et version proposés pour des noms de fichiers ou de dossiers, avant l'envoi."""
+    programs = NAMED_KINDS.get(body.kind)
+    if programs is None:
+        raise HTTPException(status_code=422, detail=f"Type inconnu : {body.kind[:40]} (video ou audio).")
+    if any(len(name) > MAX_NAME_LENGTH for name in body.names):
+        raise HTTPException(status_code=422, detail=f"Nom trop long (plus de {MAX_NAME_LENGTH} caractères).")
+    known = programs(db)
+    return [ProposedName(**vars(parse_media_name(name, known))) for name in body.names]

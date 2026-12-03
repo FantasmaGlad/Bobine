@@ -1391,6 +1391,30 @@
       }
      ],
      "summary": "Médias de toutes les bibliothèques avec leur identifiant de lecture, filtrés et paginés."
+    },
+    {
+     "body": {
+      "fields": [
+       {
+        "choices": null,
+        "name": "kind",
+        "required": true,
+        "type": "string"
+       },
+       {
+        "choices": null,
+        "name": "names",
+        "required": true,
+        "type": "string[]"
+       }
+      ],
+      "format": "json"
+     },
+     "method": "POST",
+     "path": "/api/media/names",
+     "path_parameters": [],
+     "query": [],
+     "summary": "Titre, programme et version proposés pour des noms de fichiers ou de dossiers, avant l'envoi."
     }
    ]
   },
