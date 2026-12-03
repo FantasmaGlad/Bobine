@@ -50,7 +50,7 @@ from .core import (
     _logo_path,
     router,
 )
-from .wired_mode import get_display_mode_setting, get_effective_wired_display_mode
+from app.settings.display_mode import get_display_mode_setting, get_effective_wired_display_mode
 
 logger = logging.getLogger(__name__)
 

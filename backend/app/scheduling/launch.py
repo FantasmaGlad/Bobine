@@ -25,6 +25,7 @@ from app.outputs import DEFAULT_OUTPUT, get_output, output_of_radio, radio_chann
 from app.scheduling import launch_store as scheduled_launch_store
 from app.scheduling.offsets import playback_offset, playlist_resume_point
 from app.videos.describe import video_details, video_item
+from app.settings.display_switch import apply_display_output
 
 from .occurrences import LOCAL_TZ
 from .radio import _launch_radio_target, _radio_output_is_audible, _revert_radio_to_default
@@ -58,8 +59,6 @@ async def _launch_radio(db: Session, target_id: int, channel: str) -> None:
             logger.info(f"Programmation radio ({radio_channel}) : mode coach actif, playlist chargée en pause "
                         "sans basculer l'écran câblé")
         else:
-            from app.api.routes.settings.display import apply_display_output
-
             logger.info(f"Programmation radio ({radio_channel}) : l'écran câblé passe sur Radio")
             await apply_display_output(db, screen, "radio", activate_radio=False)
     await _launch_radio_target(db, target_id, radio_channel, start_paused=paused)

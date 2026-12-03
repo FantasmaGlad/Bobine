@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.api.contract import CHANNELS, SCHEDULE_CHANNELS
 from app.config_files import PORTABLE_SETTINGS, envelope, file_name, schedule_path
+from app.settings.display_output import get_display_output_value
 from app.config_library import build_library_audio, build_library_backgrounds, build_library_radio, build_library_videos
 from app.models import (
     AudioPlaylist,
@@ -124,7 +125,6 @@ def build_machine(db: Session) -> dict[str, Any]:
 
 
 def build_display_outputs(db: Session) -> dict[str, Any]:
-    from app.api.routes.settings.display import get_display_output_value
     from app.utils.video_sound import load_video_sound
 
     return envelope("display-outputs", {
