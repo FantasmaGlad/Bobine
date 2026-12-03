@@ -217,3 +217,22 @@ def receive_single_upload(file: UploadFile | None, upload_id: str | None, forced
                 pass
         logger.error(f"Erreur lors de la réception de l'upload : {e}", exc_info=True)
         raise HTTPException(status_code=422, detail=str(e))
+
+
+def receive_multiple_uploads(files: list[UploadFile], prefix: str) -> tuple[Path, list[str]]:
+    """Point d'entrée commun des handlers d'import multi-fichiers : chaque fichier, sous son seul nom, dans un dossier temporaire propre à l'envoi."""
+    import shutil
+
+    tmp_dir = Path(tempfile.mkdtemp(prefix=prefix))
+    temp_paths = []
+    try:
+        for f in files:
+            dest = tmp_dir / Path(f.filename).name
+            with open(dest, "wb") as out:
+                shutil.copyfileobj(f.file, out)
+            temp_paths.append(str(dest))
+    except Exception as e:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        logger.error(f"Erreur lors de la réception de l'envoi multi-fichiers : {e}", exc_info=True)
+        raise HTTPException(status_code=422, detail=str(e))
+    return tmp_dir, temp_paths
