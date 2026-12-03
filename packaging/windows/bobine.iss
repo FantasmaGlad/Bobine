@@ -1,6 +1,6 @@
 #define MyAppName "Bobine"
 #ifndef MyAppVersion
-  #define MyAppVersion "6.0.1"
+  #define MyAppVersion "7.0.0"
 #endif
 #ifndef MyOutputVersion
   #define MyOutputVersion MyAppVersion
