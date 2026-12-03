@@ -91,10 +91,26 @@ def parse_macos_displays(profiler_json: str) -> list[Monitor]:
     return monitors
 
 
+def _first_answer(implementation) -> list[Monitor]:
+    """Première source qui répond, dans l'ordre de la plateforme : la sonde native répond si elle n'est pas en échec, la sonde système si elle trouve un écran."""
+    from app.desktop.native_displays import native_monitors
+
+    for source in implementation.MONITOR_ORDER:
+        if source == "native":
+            found = native_monitors(implementation.SOURCE_LABEL)
+            if found is not None:
+                return found
+        else:
+            found = implementation.probe_monitors()
+            if found:
+                return found
+    return []
+
+
 def list_monitors() -> list[Monitor]:
     """Moniteurs connectés ; liste vide si l'énumération est impossible (ne lève jamais)."""
     try:
-        return system.current().list_monitors()
+        return _first_answer(system.current())
     except Exception as exc:  # pragma: no cover - dépend de l'OS
         logger.warning(f"Énumération des moniteurs impossible ({system.system_name()}) : {exc}")
     return []

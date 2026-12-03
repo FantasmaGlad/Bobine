@@ -20,7 +20,10 @@ def launch_kiosk(target_url: str, kiosk_args: list[str]) -> bool:
     return False
 
 
-def list_monitors() -> list:
+MONITOR_ORDER = ()
+
+
+def probe_monitors() -> list:
     return []
 
 

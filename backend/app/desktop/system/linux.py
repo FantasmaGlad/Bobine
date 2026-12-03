@@ -12,7 +12,7 @@ from .other import (
 
 __all__ = [
     "BACKEND_CREATIONFLAGS", "FIREWALL_HINT", "SOURCE_LABEL", "ensure_desktop_shortcut", "ensure_launch_agent",
-    "find_kiosk_browser", "find_native_projector", "keep_awake_while", "launch_kiosk", "list_monitors",
+    "MONITOR_ORDER", "find_kiosk_browser", "find_native_projector", "keep_awake_while", "launch_kiosk", "probe_monitors",
     "set_display_always_on",
 ]
 
@@ -50,17 +50,17 @@ def launch_kiosk(target_url: str, kiosk_args: list[str]) -> bool:
     return False
 
 
-def list_monitors() -> list:
+MONITOR_ORDER = ("probe", "native")
+
+
+def probe_monitors() -> list:
     from app.desktop.monitors import parse_xrandr_listmonitors
-    from app.desktop.native_displays import native_monitors
 
     xrandr = shutil.which("xrandr")
-    if xrandr:
-        result = subprocess.run([xrandr, "--listmonitors"], capture_output=True, text=True, timeout=5, check=False)
-        monitors = parse_xrandr_listmonitors(result.stdout)
-        if monitors:
-            return monitors
-    return native_monitors("linux") or []
+    if not xrandr:
+        return []
+    result = subprocess.run([xrandr, "--listmonitors"], capture_output=True, text=True, timeout=5, check=False)
+    return parse_xrandr_listmonitors(result.stdout)
 
 
 def find_kiosk_browser(which, exists, environ) -> str | None:

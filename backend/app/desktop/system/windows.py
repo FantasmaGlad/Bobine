@@ -8,7 +8,7 @@ from .other import ensure_desktop_shortcut, ensure_launch_agent
 
 __all__ = [
     "BACKEND_CREATIONFLAGS", "FIREWALL_HINT", "SOURCE_LABEL", "ensure_desktop_shortcut", "ensure_launch_agent",
-    "find_kiosk_browser", "find_native_projector", "keep_awake_while", "launch_kiosk", "list_monitors",
+    "MONITOR_ORDER", "find_kiosk_browser", "find_native_projector", "keep_awake_while", "launch_kiosk", "probe_monitors",
     "set_display_always_on",
 ]
 
@@ -45,13 +45,13 @@ def launch_kiosk(target_url: str, kiosk_args: list[str]) -> bool:
     return True
 
 
-def list_monitors() -> list:
-    from app.desktop.native_displays import native_monitors
+MONITOR_ORDER = ("native", "probe")
 
+
+def probe_monitors() -> list:
     from .windows_monitors import enumerate_monitors
 
-    native = native_monitors("windows")
-    return native if native is not None else enumerate_monitors()
+    return enumerate_monitors()
 
 
 def find_kiosk_browser(which, exists, environ) -> str | None:

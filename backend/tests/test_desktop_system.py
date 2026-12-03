@@ -8,7 +8,7 @@ from app.desktop.system import linux, macos, other, windows
 
 PUBLIC = (
     "SOURCE_LABEL", "FIREWALL_HINT", "BACKEND_CREATIONFLAGS", "set_display_always_on", "keep_awake_while", "launch_kiosk",
-    "list_monitors", "find_kiosk_browser", "find_native_projector", "ensure_launch_agent", "ensure_desktop_shortcut",
+    "MONITOR_ORDER", "probe_monitors", "find_kiosk_browser", "find_native_projector", "ensure_launch_agent", "ensure_desktop_shortcut",
 )
 
 
