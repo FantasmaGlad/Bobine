@@ -110,10 +110,11 @@ async def append_chunk(upload_id: str, request: Request) -> JSONResponse:
                 "Upload %s : reprise désynchronisée (client à %d, serveur à %d)",
                 staged.short_id(upload_id), declared, current,
             )
-            return JSONResponse(
+            raise HTTPException(
                 status_code=409,
                 headers={"Upload-Offset": str(current)},
-                content={"detail": "Décalage de reprise", "offset": current, "size": session.size},
+                detail={"code": "offset_mismatch", "message": "Décalage de reprise",
+                        "offset": current, "size": session.size},
             )
         written, elapsed = await _write_chunk(upload_id, request, current, session.size - current)
         state = _state(staged.get_session(upload_id))

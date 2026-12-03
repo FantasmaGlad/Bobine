@@ -98,7 +98,7 @@ function onPlaybackMessage(link: PlaybackLink, parsed: Record<string, unknown>):
   const forThisOutput = (parsed.channel ?? DEFAULT_OUTPUT) === link.channel;
   switch (parsed.event) {
     case "command_rejected":
-      showLocked(link, parsed.reason);
+      showLocked(link, parsed.code);
       return;
     case "cinema_state":
       if (forThisOutput) link.setCinemaState((parsed.data as CinemaRemoteState | undefined) ?? null);

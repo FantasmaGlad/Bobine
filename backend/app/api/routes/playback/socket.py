@@ -68,8 +68,8 @@ async def _execute(websocket: WebSocket, db: Session, session: _Session, message
         await execute_command(message, db, websocket, is_kiosk=session.is_kiosk, default_channel=session.channel)
     except CommandRejected as rejected:
         await websocket.send_json({
-            "event": "command_rejected", "command": message.get("command"),
-            "reason": rejected.reason, "channel": rejected.channel,
+            "event": "command_rejected", "command": message.get("command"), "channel": rejected.channel,
+            "code": rejected.reason, "message": rejected.message,
         })
     except WebSocketDisconnect:
         raise

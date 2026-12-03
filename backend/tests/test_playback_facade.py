@@ -89,7 +89,7 @@ def test_locked_channel_is_refused_on_both_transports(client):
     assert locked.status_code == 409 and locked.json()["detail"]["code"] == "radio_locked"
     with client.websocket_connect("/ws/playback") as ws:
         ws.send_json({"command": "load", "params": {"channel": "cable", "video_id": 1}})
-        assert _receive_until(ws, "command_rejected")["reason"] == "radio_locked"
+        assert _receive_until(ws, "command_rejected")["code"] == "radio_locked"
 
 
 def test_unknown_targets_and_screen_reports_are_not_exposed(client):
@@ -111,6 +111,6 @@ def test_existing_radio_routes_are_not_masked(client):
 def test_a_failing_command_keeps_the_websocket_open(client):
     with client.websocket_connect("/ws/playback") as ws:
         ws.send_json({"command": "seek", "params": {"channel": "cable", "position_seconds": "pas un nombre"}})
-        assert _receive_until(ws, "command_rejected")["reason"] == "invalid_params"
+        assert _receive_until(ws, "command_rejected")["code"] == "invalid_params"
         ws.send_json({"command": "volume", "params": {"channel": "cable", "volume": 55}})
         assert _receive_until(ws, "state_change")["data"]["volume"] == 55

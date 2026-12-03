@@ -56,7 +56,8 @@ def test_resume_after_desync_reports_real_offset(client):
     _patch(client, up["upload_id"], 0, DATA[:1000])
     r = _patch(client, up["upload_id"], 0, DATA[:500])
     assert r.status_code == 409
-    assert r.json()["offset"] == 1000 and r.headers["Upload-Offset"] == "1000"
+    assert r.json()["detail"] == {"code": "offset_mismatch", "message": "Décalage de reprise", "offset": 1000, "size": len(DATA)}
+    assert r.headers["Upload-Offset"] == "1000"
     assert client.get(f"/api/uploads/{up['upload_id']}").json()["offset"] == 1000
 
 
