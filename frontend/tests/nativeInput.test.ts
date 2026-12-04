@@ -2,7 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CROSS_PATH_WINDOW_MS, createCrossPathGate } from "../src/lib/input/crossPath.ts";
 import { createFire } from "../src/lib/input/dispatch.ts";
-import { listenNative, NATIVE_HOLD_LIMIT_MS, readNativeInput } from "../src/lib/input/native.ts";
+import { readFileSync } from "node:fs";
+import {
+  createNativeRemoteClaim,
+  listenNative,
+  NATIVE_HOLD_LIMIT_MS,
+  NATIVE_INPUT_EVENT,
+  readNativeInput,
+  subscribeWindowInputs,
+} from "../src/lib/input/native.ts";
 import { REPEAT_DELAY_MS, REPEAT_RATE_MS } from "../src/lib/input/repeat.ts";
 import { DEFAULT_REMOTE_BINDINGS } from "../src/lib/remoteBindings.ts";
 import type { ServerListener } from "../src/lib/serverBus.ts";
@@ -118,4 +126,38 @@ test("un bouton de manette déjà vu par le navigateur n'est pas rejoué", () =>
   bus.send("pad:0", "press");
   assert.equal(count, 1);
   stop();
+});
+
+test("un bouton de manette relayé par Android joue l'action liée", () => {
+  const clock = fakeClock();
+  const target = new EventTarget();
+  const played: string[] = [];
+  const fire = createFire(() => ({ play_pause: () => played.push("play_pause") }), clock.now);
+  const stop = listenNative(fire, bindings, (listener) => subscribeWindowInputs(listener, target), clock.timers);
+  const send = (detail: unknown) => target.dispatchEvent(new CustomEvent(NATIVE_INPUT_EVENT, { detail }));
+  send({ event: "native_input", source: "pad:2", state: "press" });
+  send({ event: "native_input", source: "pad:2", state: "release" });
+  send(null);
+  send("pad:2");
+  assert.deepEqual(played, ["play_pause"]);
+  stop();
+  send({ event: "native_input", source: "pad:2", state: "press" });
+  assert.deepEqual(played, ["play_pause"]);
+});
+
+test("Android capte les boutons tant qu'au moins une page les écoute", () => {
+  const pushed: boolean[] = [];
+  const claim = createNativeRemoteClaim((enabled) => pushed.push(enabled));
+  const first = claim();
+  const second = claim();
+  first();
+  first();
+  assert.deepEqual(pushed, [true]);
+  second();
+  assert.deepEqual(pushed, [true, false]);
+});
+
+test("Android et le frontend nomment le même événement", () => {
+  const kotlin = readFileSync(new URL("../../android/app/src/main/java/com/bobine/app/NativeRemote.kt", import.meta.url), "utf8");
+  assert.match(kotlin, new RegExp(`NATIVE_INPUT_EVENT = "${NATIVE_INPUT_EVENT}"`));
 });

@@ -42,6 +42,7 @@ class MainActivity : AppCompatActivity() {
     private var loadRetry = Runnable { }
     private var webView: WebView? = null
     @Volatile private var onLocalPage = false
+    @Volatile private var nativeRemoteClaimed = false
     private lateinit var startupPermissions: StartupPermissionFlow
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,11 +81,12 @@ class MainActivity : AppCompatActivity() {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         val webView = WebView(this)
         this.webView = webView
-        webView.addJavascriptInterface(NativeBridge(applicationContext) { onLocalPage }, "BobineNative")
+        webView.addJavascriptInterface(NativeBridge(applicationContext, { onLocalPage }, { nativeRemoteClaimed = it }), "BobineNative")
         configureBobineWebView(webView, "WebViewConsole")
         webView.webViewClient = object : BootWebViewClient(this, splashLayout, handler, { loadWhenBackendReady(initialPath) }) {
             override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                 super.onPageStarted(view, url, favicon)
+                nativeRemoteClaimed = false
                 onLocalPage = BackendEndpoint.isBackendUrl(this@MainActivity, url)
             }
 
@@ -206,14 +208,33 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) applyImmersiveFullscreen()
     }
 
-    private fun relayKeyToWeb(key: String, keyCode: Int, toPresentation: Boolean) {
-        val script = "window.dispatchEvent(new KeyboardEvent('keydown', " +
-            "{ key: '$key', code: '$key', keyCode: $keyCode, which: $keyCode, bubbles: true, cancelable: true }))"
+    private fun runInWebViews(script: String, toPresentation: Boolean) {
         webView?.evaluateJavascript(script, null)
         if (toPresentation) BobineForegroundService.currentPresentation?.webView?.evaluateJavascript(script, null)
     }
 
+    private fun relayKeyToWeb(key: String, keyCode: Int, toPresentation: Boolean) {
+        runInWebViews(
+            "window.dispatchEvent(new KeyboardEvent('keydown', " +
+                "{ key: '$key', code: '$key', keyCode: $keyCode, which: $keyCode, bubbles: true, cancelable: true }))",
+            toPresentation,
+        )
+    }
+
+    private fun relayPadButton(event: KeyEvent): Boolean {
+        if (!nativeRemoteClaimed) return false
+        return when (val key = NativeRemote.classify(event.keyCode, event.action, event.repeatCount)) {
+            is PadKey.Input -> {
+                runInWebViews(NativeRemote.script(key), toPresentation = true)
+                true
+            }
+            PadKey.Held -> true
+            PadKey.Other -> false
+        }
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (relayPadButton(event)) return true
         if (isTv) {
             if (event.keyCode == KeyEvent.KEYCODE_BACK) {
                 if (event.action == KeyEvent.ACTION_DOWN) {

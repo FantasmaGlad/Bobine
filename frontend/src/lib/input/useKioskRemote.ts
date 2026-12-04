@@ -5,7 +5,7 @@ import { currentRemoteBindings, loadRemoteBindings } from "../remoteBindingsStor
 import { actionHandlers, createFire, type RemoteHandlers } from "./dispatch.ts";
 import { listenGamepads } from "./gamepad.ts";
 import { listenKeyboard } from "./keyboard.ts";
-import { listenNative } from "./native.ts";
+import { claimNativeRemote, listenNative, subscribeWindowInputs } from "./native.ts";
 
 export function useKioskRemote(getHandlers: () => RemoteHandlers, enabled = true) {
   const handlersRef = useRef(getHandlers);
@@ -17,7 +17,13 @@ export function useKioskRemote(getHandlers: () => RemoteHandlers, enabled = true
     if (!enabled) return;
     void loadRemoteBindings();
     const fire = createFire(() => actionHandlers(handlersRef.current()));
-    const stops = [listenKeyboard(fire), listenGamepads(fire), listenNative(fire, currentRemoteBindings)];
+    const stops = [
+      listenKeyboard(fire),
+      listenGamepads(fire),
+      listenNative(fire, currentRemoteBindings),
+      listenNative(fire, currentRemoteBindings, subscribeWindowInputs),
+      claimNativeRemote(),
+    ];
     return () => stops.forEach((stop) => stop());
   }, [enabled]);
 }
