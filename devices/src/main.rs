@@ -4,6 +4,8 @@ mod inputs;
 mod parse;
 mod platform;
 mod protocol;
+#[cfg(windows)]
+mod win32;
 
 use std::io::{BufRead, Read, Write};
 
