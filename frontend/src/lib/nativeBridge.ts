@@ -3,6 +3,7 @@ export interface BobineNativeBridge {
   setThemeAccent?(accent: string): void;
   setUpdateChannel?(channel: string): void;
   setWiredDisplayMode?(mode: string): void;
+  setNativeRemote?(enabled: boolean): void;
   getStartOnBoot(): boolean;
   setStartOnBoot(enabled: boolean): void;
 }
@@ -64,4 +65,10 @@ export function pushWiredDisplayModeToNative(mode: string): void {
   } catch (err) {
     console.warn("Pont natif : mode d'affichage refusé", err);
   }
+}
+
+export function pushNativeRemoteToNative(enabled: boolean): void {
+  const bridge = getNativeBridge();
+  if (!bridge || typeof bridge.setNativeRemote !== "function") return;
+  bridge.setNativeRemote(enabled);
 }

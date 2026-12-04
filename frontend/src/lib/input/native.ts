@@ -1,9 +1,11 @@
+import { pushNativeRemoteToNative } from "../nativeBridge.ts";
 import { GAMEPAD_DIRECTIONS, type RemoteBindings } from "../remoteBindings.ts";
 import { BROWSER_TIMERS, subscribeServerEvents, type ServerListener, type ServerMessage, type Timers } from "../serverBus.ts";
 import type { Fire } from "./dispatch.ts";
 import { REPEAT_DELAY_MS, REPEAT_RATE_MS } from "./repeat.ts";
 
 export const NATIVE_HOLD_LIMIT_MS = 30_000;
+export const NATIVE_INPUT_EVENT = "bobine:native-input";
 const MAX_REPEATS = Math.ceil((NATIVE_HOLD_LIMIT_MS - REPEAT_DELAY_MS) / REPEAT_RATE_MS);
 
 export interface NativeInput {
@@ -19,6 +21,30 @@ export function readNativeInput(message: ServerMessage): NativeInput | null {
   if (state !== "press" && state !== "repeat" && state !== "release") return null;
   return { source, state };
 }
+
+export function subscribeWindowInputs(listener: ServerListener, target: EventTarget = window): () => void {
+  const onInput = (event: Event) => {
+    const detail = (event as CustomEvent<unknown>).detail;
+    if (detail && typeof detail === "object") listener(detail as ServerMessage);
+  };
+  target.addEventListener(NATIVE_INPUT_EVENT, onInput);
+  return () => target.removeEventListener(NATIVE_INPUT_EVENT, onInput);
+}
+
+export function createNativeRemoteClaim(push: (enabled: boolean) => void) {
+  let claims = 0;
+  return function claim(): () => void {
+    if (claims++ === 0) push(true);
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      if (--claims === 0) push(false);
+    };
+  };
+}
+
+export const claimNativeRemote = createNativeRemoteClaim(pushNativeRemoteToNative);
 
 function repeatsWhileHeld(source: string): boolean {
   return source.startsWith("pad:") && Number(source.slice(4)) in GAMEPAD_DIRECTIONS;

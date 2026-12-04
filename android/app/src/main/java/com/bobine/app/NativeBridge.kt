@@ -67,7 +67,11 @@ object StartOnBoot {
     }
 }
 
-class NativeBridge(private val context: Context, private val onLocalPage: () -> Boolean) {
+class NativeBridge(
+    private val context: Context,
+    private val onLocalPage: () -> Boolean,
+    private val claimNativeRemote: (Boolean) -> Unit,
+) {
     @JavascriptInterface
     fun setThemeColors(background: String, text: String) {
         if (onLocalPage()) ThemeColors.save(context, background, text)
@@ -94,5 +98,10 @@ class NativeBridge(private val context: Context, private val onLocalPage: () -> 
     @JavascriptInterface
     fun setWiredDisplayMode(mode: String) {
         if (onLocalPage()) WiredDisplayMode.set(mode)
+    }
+
+    @JavascriptInterface
+    fun setNativeRemote(enabled: Boolean) {
+        if (onLocalPage()) claimNativeRemote(enabled)
     }
 }
