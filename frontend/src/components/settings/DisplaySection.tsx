@@ -4,6 +4,7 @@ import Icon from "@/components/Icon";
 import DisplayLinkCard from "@/components/settings/display/DisplayLinkCard";
 import DisplayModeCard from "@/components/settings/display/DisplayModeCard";
 import LidSetting from "@/components/settings/display/LidSetting";
+import ScreenSleepNote from "@/components/settings/display/ScreenSleepNote";
 import type { SettingsData } from "@/components/settings/types";
 import type { DisplayModeSetting } from "@/lib/settings/types";
 import type { ShowToast } from "@/lib/useToast";
@@ -73,6 +74,8 @@ export default function DisplaySection({ hidden, data, showToast }: DisplaySecti
         )}
 
         <LidSetting showToast={showToast} />
+
+        <ScreenSleepNote style={NOTE} />
 
         {data?.deployment_profile === "android" && (
           <p className="settings-hint" style={{ marginTop: "12px" }}>

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import Response
 from pydantic import BaseModel
@@ -69,6 +69,12 @@ class AnnouncementPlayed(BaseModel):
 class LaptopLid(BaseModel):
     has_lid: bool
     prevent_sleep: bool
+
+
+class ScreenSleep(BaseModel):
+    supported: bool
+    turn_off_after_minutes: Optional[int] = None
+    status: Literal["ok", "auto", "action"]
 
 
 class RemoteInputs(BaseModel):
