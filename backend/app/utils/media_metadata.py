@@ -45,12 +45,13 @@ def extract_audio_duration(file_path: str) -> float | None:
 
 def render_cover(data: bytes) -> bytes:
     """The Pillow step of the cover pipeline, from the raw bytes of an embedded picture."""
+    from PIL import Image
 
     with open_image(io.BytesIO(data)) as image:
         image = image.convert("RGB")
-        image.thumbnail(COVER_MAX_SIZE)
+        image.thumbnail(COVER_MAX_SIZE, Image.Resampling.LANCZOS)
         output = io.BytesIO()
-        image.save(output, "JPEG", quality=COVER_JPEG_QUALITY)
+        image.save(output, "JPEG", quality=COVER_JPEG_QUALITY, optimize=True)
     return output.getvalue()
 
 

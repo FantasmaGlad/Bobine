@@ -114,6 +114,8 @@ def extract_radio_metadata(file_path: str) -> dict:
 
 def extract_embedded_cover(file_path: str, covers_dir: str, file_id: str) -> str | None:
     """Extrait la pochette embarquée (APIC / cover art) vers un JPEG redimensionné dans `covers_dir`."""
+    from PIL import Image
+
     Path(covers_dir).mkdir(parents=True, exist_ok=True)
     tmp = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
     tmp.close()
@@ -125,8 +127,8 @@ def extract_embedded_cover(file_path: str, covers_dir: str, file_id: str) -> str
         dest = Path(covers_dir) / f"cover_{file_id}.jpg"
         with open_image(tmp.name) as img:
             img = img.convert("RGB")
-            img.thumbnail((600, 600))
-            img.save(dest, "JPEG", quality=85)
+            img.thumbnail((600, 600), Image.Resampling.LANCZOS)
+            img.save(dest, "JPEG", quality=85, optimize=True)
         return str(dest)
     except Exception as e:
         logger.warning(f"Extraction de pochette échouée pour {file_path}: {e}")
@@ -140,12 +142,14 @@ def extract_embedded_cover(file_path: str, covers_dir: str, file_id: str) -> str
 
 def save_cover_image(src_image_path: str, covers_dir: str, file_id: str) -> str:
     """Enregistre une pochette fournie manuellement (upload) : redimensionnée et normalisée en JPEG, comme les pochettes extraites."""
+    from PIL import Image
+
     Path(covers_dir).mkdir(parents=True, exist_ok=True)
     dest = Path(covers_dir) / f"cover_{file_id}.jpg"
     with open_image(src_image_path) as img:
         img = img.convert("RGB")
-        img.thumbnail((600, 600))
-        img.save(dest, "JPEG", quality=85)
+        img.thumbnail((600, 600), Image.Resampling.LANCZOS)
+        img.save(dest, "JPEG", quality=85, optimize=True)
     return str(dest)
 
 
