@@ -37,8 +37,3 @@ extern "C" {
 pub type ReconfigurationCallback =
     unsafe extern "C" fn(display: DisplayId, flags: u32, user_info: *mut std::ffi::c_void);
 pub const BEGIN_CONFIGURATION: u32 = 1;
-
-#[link(name = "CoreFoundation", kind = "framework")]
-extern "C" {
-    pub fn CFRunLoopRun();
-}

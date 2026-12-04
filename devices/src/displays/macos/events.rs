@@ -1,6 +1,5 @@
-use super::ffi::{
-    CFRunLoopRun, CGDisplayRegisterReconfigurationCallback, DisplayId, BEGIN_CONFIGURATION,
-};
+use super::ffi::{CGDisplayRegisterReconfigurationCallback, DisplayId, BEGIN_CONFIGURATION};
+use core_foundation::runloop::CFRunLoop;
 use std::sync::mpsc::Sender;
 use std::sync::{Mutex, OnceLock};
 
@@ -28,12 +27,12 @@ pub fn start(sender: Sender<()>) -> Result<(), String> {
     std::thread::Builder::new()
         .name("display-events".into())
         .spawn(|| {
-            // SAFETY: registers a callback without user data on this thread, then runs its run loop, which delivers the callback.
-            unsafe {
-                if CGDisplayRegisterReconfigurationCallback(reconfigured, std::ptr::null_mut()) == 0
-                {
-                    CFRunLoopRun();
-                }
+            // SAFETY: registers a callback without user data, delivered by the run loop of this thread.
+            let status = unsafe {
+                CGDisplayRegisterReconfigurationCallback(reconfigured, std::ptr::null_mut())
+            };
+            if status == 0 {
+                CFRunLoop::run_current();
             }
         })
         .map(|_| ())
