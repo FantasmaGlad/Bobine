@@ -3955,6 +3955,11 @@
     },
     {
      "arguments": [],
+     "help": "délai système qui éteint l'écran",
+     "name": "screen-sleep"
+    },
+    {
+     "arguments": [],
      "help": "occupation du stockage",
      "name": "storage"
     }

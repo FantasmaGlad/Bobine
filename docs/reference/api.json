@@ -3393,6 +3393,14 @@
     {
      "body": null,
      "method": "GET",
+     "path": "/api/settings/screen-sleep",
+     "path_parameters": [],
+     "query": [],
+     "summary": "Indique si le système éteindra l'écran après un délai sans action à la télécommande."
+    },
+    {
+     "body": null,
+     "method": "GET",
      "path": "/api/settings/storage",
      "path_parameters": [],
      "query": [],
