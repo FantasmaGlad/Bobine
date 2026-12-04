@@ -1,5 +1,6 @@
 mod displays;
 mod exec;
+mod inputs;
 mod parse;
 mod platform;
 mod protocol;
@@ -44,6 +45,9 @@ fn main() {
             displays::once()
         };
         std::process::exit(code);
+    }
+    if arguments.first().map(String::as_str) == Some("inputs") {
+        std::process::exit(inputs::follow());
     }
     let platform = platform::current();
     let stdin = std::io::stdin();
