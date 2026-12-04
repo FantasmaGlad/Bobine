@@ -19,7 +19,7 @@ def _write_logo(raw: bytes) -> None:
     try:
         with open_image(io.BytesIO(raw)) as img:
             img = img.convert("RGBA")
-            img.thumbnail((800, 800))
+            img.thumbnail((800, 800), Image.Resampling.LANCZOS)
             Path(runtime_settings.branding_dir).mkdir(parents=True, exist_ok=True)
             img.save(_logo_path(), "PNG")
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
