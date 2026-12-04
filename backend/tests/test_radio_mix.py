@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 
 os.environ["BOBINE_DATABASE_URL"] = "sqlite:///data/test_database.db"
@@ -225,8 +226,8 @@ def test_le_flux_d_evenement_niveaux_est_propre_a_la_sortie():
         def __init__(self):
             self.received = []
 
-        async def send_json(self, message):
-            self.received.append(message)
+        async def send_text(self, text):
+            self.received.append(json.loads(text))
 
     async def scenario():
         m = ConnectionManager()

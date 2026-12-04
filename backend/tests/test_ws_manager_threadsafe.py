@@ -1,4 +1,5 @@
 import asyncio
+import json
 import threading
 import time
 
@@ -19,8 +20,8 @@ def test_broadcast_threadsafe_delivers_message_from_another_thread():
         received.append(message)
 
     class _FakeWebSocket:
-        async def send_json(self, message):
-            await _fake_send_json(message)
+        async def send_text(self, text):
+            await _fake_send_json(json.loads(text))
 
     loop_ready = threading.Event()
     loop_holder = {}
@@ -67,7 +68,7 @@ def test_broadcast_actually_closes_a_client_that_times_out(monkeypatch):
         def __init__(self):
             self.closed = False
 
-        async def send_json(self, message):
+        async def send_text(self, text):
             await asyncio.sleep(10)
 
         async def close(self):
@@ -78,8 +79,8 @@ def test_broadcast_actually_closes_a_client_that_times_out(monkeypatch):
             self.received = []
             self.closed = False
 
-        async def send_json(self, message):
-            self.received.append(message)
+        async def send_text(self, text):
+            self.received.append(json.loads(text))
 
         async def close(self):
             self.closed = True
