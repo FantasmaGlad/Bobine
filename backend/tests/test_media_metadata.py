@@ -6,7 +6,7 @@ import wave
 
 import pytest
 
-from app.utils import media_metadata
+from app.utils import media_metadata, media_native
 from app.utils.media_sidecar import CoverResult, MediaClient
 
 
@@ -20,8 +20,15 @@ def metadata(**overrides):
     return value
 
 
+@pytest.fixture()
+def native_setting_off():
+    media_native.configure(False)
+    yield
+    media_native.reset()
+
+
 @pytest.mark.parametrize("flag", [None, "", "0", "true"])
-def test_default_off_preserves_reference_and_never_creates_client(monkeypatch, flag):
+def test_setting_off_preserves_reference_and_never_creates_client(monkeypatch, native_setting_off, flag):
     if flag is None:
         monkeypatch.delenv("BOBINE_MEDIA_NATIVE", raising=False)
     else:

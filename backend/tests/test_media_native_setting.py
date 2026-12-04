@@ -43,16 +43,20 @@ def client():
         with SessionLocal() as db:
             db.query(Setting).filter(Setting.key == "media_native").delete(synchronize_session=False)
             db.commit()
-        media_native.configure(False)
+        media_native.reset()
         yield test_client
         with SessionLocal() as db:
             db.query(Setting).filter(Setting.key == "media_native").delete(synchronize_session=False)
             db.commit()
 
 
-def test_disabled_by_default():
-    assert media_native.is_enabled() is False
+def test_enabled_by_default_until_a_choice_is_saved():
+    media_native.reset()
+    assert media_native.is_enabled() is True
     assert media_native.source() == "default"
+    media_native.configure("false")
+    assert media_native.is_enabled() is False
+    assert media_native.source() == "setting"
 
 
 def test_setting_enables_and_disables():
@@ -73,7 +77,7 @@ def test_environment_override_has_priority(monkeypatch, setting, variable, expec
     media_native.configure(setting)
     monkeypatch.setenv("BOBINE_MEDIA_NATIVE", variable)
     assert media_native.is_enabled() is expected
-    assert media_native.source() == ("env" if variable in ("0", "1") else ("setting" if setting else "default"))
+    assert media_native.source() == ("env" if variable in ("0", "1") else "setting")
 
 
 def test_importers_use_the_reference_when_the_setting_is_off(monkeypatch):
@@ -100,9 +104,9 @@ def test_setting_alone_activates_the_native_path_and_a_failure_falls_back(monkey
 
 
 def test_api_default_write_validation_and_persistence(client):
-    assert client.get("/api/settings").json()["media_native"] == "false"
+    assert client.get("/api/settings").json()["media_native"] == "true"
     assert client.put("/api/settings", json={"media_native": "maybe"}).status_code == 422
-    assert media_native.is_enabled() is False
+    assert media_native.is_enabled() is True and media_native.source() == "default"
     response = client.put("/api/settings", json={"media_native": "true"})
     assert response.status_code == 200 and response.json()["media_native"] == "true"
     assert media_native.is_enabled() is True
@@ -118,9 +122,10 @@ def test_api_default_write_validation_and_persistence(client):
 
 
 def test_status_disabled_does_not_start_the_component(client, monkeypatch):
+    client.put("/api/settings", json={"media_native": "false"})
     monkeypatch.setattr("app.utils.media_sidecar.get_media_client", Mock(side_effect=AssertionError("started")))
     body = client.get("/api/settings/media-native").json()
-    assert body["state"] == "disabled" and body["enabled"] is False and body["source"] == "default"
+    assert body["state"] == "disabled" and body["enabled"] is False and body["source"] == "setting"
 
 
 def test_status_absent_when_enabled_without_executable(client, monkeypatch):
@@ -225,3 +230,17 @@ def test_equivalence_definition_rejects_a_visible_difference(equivalence):
     assert equivalence.measure(jpeg(base), jpeg(base))["equivalent"]
     assert equivalence.measure(jpeg(base), jpeg(base.resize((450, 350))))["reason"] == "dimensions"
     assert not equivalence.measure(jpeg(base), jpeg(Image.new("RGB", base.size, (255, 255, 255))))["equivalent"]
+
+
+def test_unset_key_loads_the_default_and_a_saved_choice_wins(client):
+    from app.database import SessionLocal
+
+    media_native.configure(False)
+    with SessionLocal() as db:
+        media_native.load_from_database(db)
+    assert media_native.is_enabled() is True and media_native.source() == "default"
+    client.put("/api/settings", json={"media_native": "false"})
+    media_native.reset()
+    with SessionLocal() as db:
+        media_native.load_from_database(db)
+    assert media_native.is_enabled() is False and media_native.source() == "setting"
