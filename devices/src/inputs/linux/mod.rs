@@ -1,5 +1,6 @@
 use super::capabilities::{bitmap, classify};
-use super::event::{decode, Hat, EVENT_BYTES};
+use super::event::{decode, EVENT_BYTES};
+use super::hat::Hat;
 use super::{Input, Support};
 use std::collections::HashSet;
 use std::fs::File;

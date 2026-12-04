@@ -7,6 +7,8 @@ mod capabilities;
 mod consumer;
 #[cfg(any(target_os = "linux", test))]
 mod event;
+#[cfg(any(target_os = "linux", test))]
+mod hat;
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(windows)]
