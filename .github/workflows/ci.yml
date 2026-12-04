@@ -1044,6 +1044,7 @@ jobs:
           test -f /usr/share/applications/com.bobine.app.desktop
           test -f /usr/share/metainfo/com.bobine.app.metainfo.xml
           test -f /usr/lib/systemd/user/bobine.service
+          udevadm verify /usr/lib/udev/rules.d/70-bobine-remotes.rules
           test -x /usr/lib/bobine/BobineBackend
           test -x /usr/lib/bobine/BobineTray
           test -x /usr/lib/bobine/bobine-media
@@ -1052,6 +1053,12 @@ jobs:
           { /usr/lib/bobine/bobine-devices displays || true; } | python3 -c 'import json, sys; report = json.load(sys.stdin); assert "displays" in report or "error" in report, report'
           test -f /usr/share/icons/hicolor/256x256/apps/bobine.png
           test -f /usr/share/pixmaps/bobine.png
+      - name: Vérifier la règle udev des télécommandes installée
+        if: matrix.deb_arch == 'amd64'
+        run: |
+          sudo modprobe uinput
+          sudo chown "$(id -u)" /dev/uinput
+          python3 -I scripts/ci/check-remote-udev-rule.py
       - name: Lancer l'application installée (BobineBackend, /api/health)
         run: bash scripts/ci/smoke-installed-backend.sh
       - name: Vérifier que apt refuse le paquet sur Debian 12 et Ubuntu 22.04 (plancher glibc)

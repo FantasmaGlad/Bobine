@@ -27,6 +27,7 @@ test -f /usr/lib/systemd/user/bobine.service
 test -f /usr/share/icons/hicolor/256x256/apps/bobine.png
 test -f /usr/share/pixmaps/bobine.png
 test -f /usr/lib/firewalld/services/bobine.xml
+test -f /usr/lib/udev/rules.d/70-bobine-remotes.rules
 if [ -e /usr/lib/bobine/bobine-media ]; then test -x /usr/lib/bobine/bobine-media; fi
 rpm -V bobine
 desktop-file-validate /usr/share/applications/com.bobine.app.desktop
