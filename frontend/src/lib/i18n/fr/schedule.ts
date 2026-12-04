@@ -14,6 +14,7 @@ export const schedule: Dict = {
   createdToast: "Programmation créée",
   saveError: "Erreur de sauvegarde",
   saveNetworkError: "Erreur réseau lors de la sauvegarde",
+  radioOverlapError: "Cette fenêtre radio chevauche une autre fenêtre radio de la même sortie",
   deletedToast: "Programmation supprimée",
   deleteError: "Impossible de supprimer la programmation",
   cancelledToast: "Occurrence annulée",

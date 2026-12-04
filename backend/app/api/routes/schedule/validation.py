@@ -17,6 +17,7 @@ from app.models import (
     Video,
 )
 from app.scheduling.occurrences import ensure_utc, resolve_target_display
+from app.scheduling.windows import overlapping, radio_window, window_of
 
 from .schemas import ScheduleInput
 
@@ -49,6 +50,26 @@ def check_target_exists(db: Session, target_type: ScheduleTargetType, target_id:
         found = db.query(Playlist).filter(Playlist.id == target_id).first()
     if not found:
         raise HTTPException(status_code=404, detail=f"Cible introuvable ({target_type.value} {target_id})")
+
+
+def check_radio_overlap(db: Session, data: ScheduleInput, recurrence_rule: str | None, channel: str,
+                        exclude_id: int | None = None) -> None:
+    """Lève 409 si la fenêtre radio demandée chevauche une autre fenêtre radio active de la même sortie."""
+    window = radio_window(data.target_type, data.schedule_type, data.active, recurrence_rule)
+    if window is None:
+        return
+    others = db.query(Schedule).filter(
+        Schedule.channel == channel, Schedule.target_type == ScheduleTargetType.radio_playlist, Schedule.active.is_(True),
+    ).all()
+    other = overlapping(window, others, exclude_id)
+    if other is None:
+        return
+    taken = window_of(other)
+    raise HTTPException(status_code=409, detail={
+        "code": "schedule_overlap",
+        "message": f"Cette fenêtre radio chevauche celle de {taken.start} à {taken.end} sur la même sortie",
+        "schedule_id": other.id,
+    })
 
 
 def validate_and_normalize(data: ScheduleInput) -> tuple[datetime | None, str | None]:

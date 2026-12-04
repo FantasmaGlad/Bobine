@@ -19,7 +19,14 @@ from app.scheduling.occurrences import ensure_utc, expand_occurrences, resolve_t
 from app.utils.activity_log import log_activity
 
 from .schemas import OccurrenceResponse, ScheduleInput, ScheduleResponse
-from .validation import check_target_exists, normalize_channel, storage_channel, to_response, validate_and_normalize
+from .validation import (
+    check_radio_overlap,
+    check_target_exists,
+    normalize_channel,
+    storage_channel,
+    to_response,
+    validate_and_normalize,
+)
 
 MAX_OCCURRENCE_SPAN = timedelta(days=62)
 
@@ -85,6 +92,7 @@ async def create_schedule(data: ScheduleInput, db: Session = Depends(get_db)):
 def _create_schedule(data: ScheduleInput, db: Session) -> dict:
     check_target_exists(db, data.target_type, data.target_id)
     run_at, recurrence_rule = validate_and_normalize(data)
+    check_radio_overlap(db, data, recurrence_rule, storage_channel(data.channel))
 
     schedule = Schedule(
         target_type=data.target_type,
@@ -115,6 +123,7 @@ def _update_schedule(schedule_id: int, data: ScheduleInput, db: Session) -> dict
         raise HTTPException(status_code=404, detail="Programmation non trouvée")
     check_target_exists(db, data.target_type, data.target_id)
     run_at, recurrence_rule = validate_and_normalize(data)
+    check_radio_overlap(db, data, recurrence_rule, storage_channel(data.channel), exclude_id=schedule_id)
 
     schedule.target_type = data.target_type
     schedule.target_id = data.target_id
