@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { dropIndex, visibleRange } from "../src/lib/listWindow.ts";
-import { gridSlice } from "../src/lib/useGridWindow.ts";
+import { gridSlice, stablePitch } from "../src/lib/useGridWindow.ts";
 
 test("la fenêtre couvre la vue et une marge de chaque côté", () => {
   assert.deepEqual(visibleRange(0, 420, 72, 3000, 8), [0, 14]);
@@ -43,4 +43,10 @@ test("la grille fenêtrée garde la hauteur de la grille complète", () => {
       }
     }
   }
+});
+
+test("le pas de la grille ne bouge pas pour un écart de rendu sous-pixel", () => {
+  assert.equal(stablePitch(0, 376.85), 376.85);
+  assert.equal(stablePitch(376.85, 376.9), 376.85);
+  assert.equal(stablePitch(376.85, 380), 380);
 });

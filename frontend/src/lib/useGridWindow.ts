@@ -2,6 +2,7 @@ import { useLayoutEffect, useState, type RefObject } from "react";
 import { OVERSCAN_ROWS, visibleRange } from "./listWindow.ts";
 
 const DEFAULT_VIEWPORT = 600;
+const PITCH_TOLERANCE_PX = 0.5;
 
 export interface GridSpan {
   columns: number;
@@ -33,12 +34,16 @@ function sameSpan(a: GridSpan, b: GridSpan): boolean {
   return a.columns === b.columns && a.pitch === b.pitch && a.gap === b.gap && a.startRow === b.startRow && a.endRow === b.endRow;
 }
 
-function measureSpan(grid: HTMLElement, scroller: HTMLElement | null, count: number, itemSelector: string): GridSpan {
+export function stablePitch(previous: number, measured: number): number {
+  return previous > 0 && Math.abs(measured - previous) < PITCH_TOLERANCE_PX ? previous : measured;
+}
+
+function measureSpan(grid: HTMLElement, scroller: HTMLElement | null, count: number, itemSelector: string, previousPitch: number): GridSpan {
   const style = getComputedStyle(grid);
   const columns = Math.max(1, style.gridTemplateColumns.split(" ").filter(Boolean).length);
   const gap = parseFloat(style.rowGap) || 0;
   const item = grid.querySelector<HTMLElement>(itemSelector);
-  const pitch = item ? item.getBoundingClientRect().height + gap : 0;
+  const pitch = item ? stablePitch(previousPitch, item.getBoundingClientRect().height + gap) : 0;
   const top = grid.getBoundingClientRect().top - (scroller ? scroller.getBoundingClientRect().top : 0);
   const viewport = (scroller ? scroller.clientHeight : window.innerHeight) || DEFAULT_VIEWPORT;
   const [startRow, endRow] = visibleRange(Math.max(0, -top), viewport, pitch, Math.ceil(count / columns));
@@ -55,8 +60,10 @@ export function useGridWindow(gridRef: RefObject<HTMLElement | null>, count: num
     let frame: number | null = null;
     const measure = () => {
       frame = null;
-      const next = measureSpan(grid, scroller, count, itemSelector);
-      setSpan((previous) => (sameSpan(previous, next) ? previous : next));
+      setSpan((previous) => {
+        const next = measureSpan(grid, scroller, count, itemSelector, previous.pitch);
+        return sameSpan(previous, next) ? previous : next;
+      });
     };
     const schedule = () => {
       if (frame === null) frame = requestAnimationFrame(measure);
