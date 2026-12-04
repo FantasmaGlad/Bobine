@@ -50,6 +50,16 @@
   min-height: 0;
 }
 
+.library-picker-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.library-picker-cards .picker-card-meta {
+  min-height: 16px;
+}
+
 @media (min-width: 769px) {
   .library-toolbar {
     flex-wrap: nowrap;
