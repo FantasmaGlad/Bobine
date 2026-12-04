@@ -1,16 +1,20 @@
-#[cfg(any(target_os = "linux", windows, test))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows, test))]
 use serde::Serialize;
 
 #[cfg(any(target_os = "linux", test))]
 mod capabilities;
-#[cfg(any(windows, test))]
+#[cfg(any(windows, target_os = "macos", test))]
 mod consumer;
 #[cfg(any(target_os = "linux", test))]
 mod event;
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(target_os = "linux", target_os = "macos", test))]
 mod hat;
+#[cfg(any(target_os = "macos", test))]
+mod hid;
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(target_os = "macos")]
+mod macos;
 #[cfg(windows)]
 mod windows;
 #[cfg(any(windows, test))]
@@ -18,10 +22,12 @@ mod xinput;
 
 #[cfg(target_os = "linux")]
 use linux as system;
+#[cfg(target_os = "macos")]
+use macos as system;
 #[cfg(windows)]
 use windows as system;
 
-#[cfg(any(target_os = "linux", windows, test))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows, test))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Support {
@@ -29,7 +35,7 @@ pub enum Support {
     Gamepad,
 }
 
-#[cfg(any(target_os = "linux", windows, test))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows, test))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum State {
@@ -39,7 +45,7 @@ pub enum State {
     Repeat,
 }
 
-#[cfg(any(target_os = "linux", windows, test))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows, test))]
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Input {
     pub support: Support,
@@ -48,12 +54,12 @@ pub struct Input {
     pub state: State,
 }
 
-#[cfg(any(target_os = "linux", windows, test))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows, test))]
 pub fn line(input: &Input) -> String {
     serde_json::to_string(input).unwrap_or_default()
 }
 
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub fn follow() -> i32 {
     use std::io::Write;
     let (sender, receiver) = std::sync::mpsc::channel();
@@ -71,7 +77,7 @@ pub fn follow() -> i32 {
     0
 }
 
-#[cfg(not(any(target_os = "linux", windows)))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 pub fn follow() -> i32 {
     eprintln!("native input reading is not available on this system");
     2

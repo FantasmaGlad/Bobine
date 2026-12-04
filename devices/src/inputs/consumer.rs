@@ -1,3 +1,4 @@
+#[cfg(any(windows, test))]
 use super::State;
 
 const CONSUMER_KEYS: [(u16, u16); 20] = [
@@ -23,20 +24,25 @@ const CONSUMER_KEYS: [(u16, u16); 20] = [
     (0x224, 158),
 ];
 
+pub fn code(usage: u16) -> Option<u16> {
+    CONSUMER_KEYS
+        .iter()
+        .find(|&&(known, _)| known == usage)
+        .map(|&(_, code)| code)
+}
+
+#[cfg(any(windows, test))]
 pub fn codes(usages: &[u16]) -> Vec<u16> {
     let mut codes = Vec::new();
-    for usage in usages {
-        let code = CONSUMER_KEYS
-            .iter()
-            .find(|(known, _)| known == usage)
-            .map(|&(_, code)| code);
-        if let Some(code) = code.filter(|code| !codes.contains(code)) {
+    for code in usages.iter().filter_map(|&usage| code(usage)) {
+        if !codes.contains(&code) {
             codes.push(code);
         }
     }
     codes
 }
 
+#[cfg(any(windows, test))]
 pub fn changes(previous: &[u16], current: &[u16]) -> Vec<(u16, State)> {
     let released = previous
         .iter()
@@ -49,6 +55,7 @@ pub fn changes(previous: &[u16], current: &[u16]) -> Vec<(u16, State)> {
     released.chain(pressed).collect()
 }
 
+#[cfg(any(windows, test))]
 pub fn reports(hid: &[u8]) -> Option<std::slice::Chunks<'_, u8>> {
     let size = u32::from_ne_bytes(hid.get(0..4)?.try_into().ok()?) as usize;
     let count = u32::from_ne_bytes(hid.get(4..8)?.try_into().ok()?) as usize;
