@@ -1,4 +1,6 @@
+import json
 import os
+from datetime import datetime, timedelta, timezone
 
 os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
 os.environ.setdefault("BOBINE_MEDIA_DIR", "data/test_videos")
@@ -24,8 +26,12 @@ from app.models import (
     RadioPlaylistItem,
     RadioTag,
     RadioTrack,
+    Schedule,
+    ScheduleTargetType,
+    ScheduleType,
     Video,
 )
+from app.scheduling.occurrences import expand_occurrences
 
 ROWS = 12
 PREFIX = "qcount-"
@@ -166,3 +172,33 @@ def test_radio_tracks_tags_are_still_returned_with_the_eager_load(client, seeded
     ours = [t for t in body if t["title"].startswith(PREFIX)]
     assert len(ours) == ROWS
     assert all(len(t["tags"]) == 2 for t in ours)
+
+
+def test_schedule_occurrences_resolve_each_target_once(seeded):
+    db = database.SessionLocal()
+    statements: list[str] = []
+
+    def _record(conn, cursor, statement, parameters, context, executemany):
+        statements.append(statement)
+
+    try:
+        schedules = [
+            Schedule(target_type=target_type, target_id=seeded[key], schedule_type=ScheduleType.recurring,
+                     recurrence_rule=json.dumps({"days_of_week": list(range(7)), "time": "07:00"}))
+            for target_type, key in ((ScheduleTargetType.playlist, "playlist"), (ScheduleTargetType.radio_playlist, "radio_playlist"))
+        ]
+        db.add_all(schedules)
+        db.flush()
+        db.expire_all()
+        start = datetime.now(timezone.utc)
+        event.listen(database.engine, "before_cursor_execute", _record)
+        try:
+            occurrences = expand_occurrences(db, schedules, start, start + timedelta(days=28))
+        finally:
+            event.remove(database.engine, "before_cursor_execute", _record)
+        assert len(occurrences) >= 54
+        assert {o["title"] for o in occurrences} == {f"{PREFIX}pl", f"{PREFIX}rpl"}
+        assert len(statements) <= MAX_QUERIES + 6, f"{len(statements)} requêtes SQL pour {len(occurrences)} occurrences (N+1 ?)"
+    finally:
+        db.rollback()
+        db.close()
