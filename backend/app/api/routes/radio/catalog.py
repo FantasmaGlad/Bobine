@@ -38,7 +38,7 @@ def list_albums(db: Session = Depends(get_db)):
     """Albums dérivés par regroupement (album_artist, album)."""
     albums: dict[tuple, dict] = {}
     tracks = (
-        db.query(RadioTrack)
+        db.query(RadioTrack.id, RadioTrack.album, RadioTrack.album_artist, RadioTrack.artist, RadioTrack.year, RadioTrack.cover_path)
         .filter(RadioTrack.album.isnot(None))
         .order_by(RadioTrack.disc_number.asc(), RadioTrack.track_number.asc())
         .all()
