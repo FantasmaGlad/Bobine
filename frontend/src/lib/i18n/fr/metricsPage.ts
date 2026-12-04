@@ -43,6 +43,7 @@ export const metricsPage: Dict = {
   sessionsCount: "séances",
   rankingTitle: "Palmarès des cours",
   rankingSubtitle: "Cours les plus diffusés et les mieux notés",
+  rankingMore: "Afficher {{count}} cours de plus (sur {{total}})",
   thRank: "#",
   thCourse: "Cours",
   thSessions: "Séances",
