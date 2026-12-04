@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { getApiUrl } from "@/lib/apiUrl";
-import { anchorPosition } from "@/lib/playbackClock";
 import { usePlaybackSocket, type PlaybackState } from "@/lib/usePlaybackSocket";
 import type { AudioCourseSummary, AudioPlaylistSummary, BackgroundSummary } from "./types";
 import { WIRED_OUTPUT } from "@/lib/outputs";
@@ -45,21 +44,4 @@ export function useCoachLibrary() {
   }, []);
 
   return { courses, loading, audioPlaylists, backgrounds };
-}
-
-export function useTrackPosition(state: PlaybackState, serverNow: () => number, trackDuration: number | null | undefined) {
-  const [anchoredPos, setLocalPos] = useState<number>(0);
-  const audioAnchor = state.audio_clock;
-  useEffect(() => {
-    if (!audioAnchor) return;
-    const compute = () => {
-      const position = anchorPosition(audioAnchor, serverNow());
-      setLocalPos(trackDuration ? Math.min(position, trackDuration) : position);
-    };
-    compute();
-    if (!audioAnchor.running) return;
-    const timer = setInterval(compute, 100);
-    return () => clearInterval(timer);
-  }, [audioAnchor, trackDuration, serverNow]);
-  return audioAnchor ? anchoredPos : state.audio_position_seconds || 0;
 }
