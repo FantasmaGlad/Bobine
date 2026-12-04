@@ -1,3 +1,4 @@
+use super::hat::Hat;
 use super::State;
 
 pub const EVENT_BYTES: usize = if cfg!(target_pointer_width = "64") {
@@ -11,40 +12,6 @@ const EV_ABS: u16 = 3;
 const ABS_HAT0X: u16 = 0x10;
 const ABS_HAT0Y: u16 = 0x11;
 const KEY_MAX: u16 = 0x2ff;
-pub const BTN_DPAD_UP: u16 = 0x220;
-pub const BTN_DPAD_DOWN: u16 = 0x221;
-pub const BTN_DPAD_LEFT: u16 = 0x222;
-pub const BTN_DPAD_RIGHT: u16 = 0x223;
-
-#[derive(Debug, Default)]
-pub struct Hat {
-    x: i32,
-    y: i32,
-}
-
-impl Hat {
-    fn axis(&mut self, horizontal: bool, value: i32) -> Vec<(u16, State)> {
-        let (previous, negative, positive) = if horizontal {
-            (&mut self.x, BTN_DPAD_LEFT, BTN_DPAD_RIGHT)
-        } else {
-            (&mut self.y, BTN_DPAD_UP, BTN_DPAD_DOWN)
-        };
-        let value = value.signum();
-        if *previous == value {
-            return Vec::new();
-        }
-        let button = |direction: i32| if direction < 0 { negative } else { positive };
-        let mut changes = Vec::new();
-        if *previous != 0 {
-            changes.push((button(*previous), State::Release));
-        }
-        if value != 0 {
-            changes.push((button(value), State::Press));
-        }
-        *previous = value;
-        changes
-    }
-}
 
 fn key_state(value: i32) -> Option<State> {
     match value {
@@ -86,6 +53,7 @@ pub fn raw(kind: u16, code: u16, value: i32) -> [u8; EVENT_BYTES] {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::inputs::hat::{BTN_DPAD_DOWN, BTN_DPAD_LEFT, BTN_DPAD_RIGHT, BTN_DPAD_UP};
 
     #[test]
     fn key_presses_releases_and_repeats_are_kept() {
