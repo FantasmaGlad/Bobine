@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { dropIndex, visibleRange } from "../src/lib/listWindow.ts";
+import { gridSlice } from "../src/lib/useGridWindow.ts";
 
 test("la fenêtre couvre la vue et une marge de chaque côté", () => {
   assert.deepEqual(visibleRange(0, 420, 72, 3000, 8), [0, 14]);
@@ -21,4 +22,25 @@ test("l'emplacement de dépôt suit l'ancien calcul par bas de ligne", () => {
     return i < 0 ? count - 1 : i;
   };
   for (let y = -20; y < count * pitch + 40; y += 1) assert.equal(dropIndex(y, pitch, rowHeight, count), legacy(y), `y=${y}`);
+});
+
+test("la grille fenêtrée garde la hauteur de la grille complète", () => {
+  const pitch = 99.1;
+  const gap = 10;
+  for (const columns of [1, 2, 3, 5]) {
+    for (const count of [1, 7, 800, 801]) {
+      const rows = Math.ceil(count / columns);
+      const full = rows * pitch - gap;
+      for (let startRow = 0; startRow < rows; startRow += 7) {
+        const span = { columns, pitch, gap, startRow, endRow: startRow + 12 };
+        const slice = gridSlice(span, count);
+        const shownRows = Math.ceil((slice.end - slice.start) / columns);
+        const parts = [slice.before, shownRows * pitch - gap, slice.after].filter((height, i) => i === 1 || height > 0);
+        const height = parts.reduce((sum, part) => sum + part, 0) + gap * (parts.length - 1);
+        assert.ok(Math.abs(height - full) < 1e-6, `columns=${columns} count=${count} startRow=${startRow}`);
+        assert.equal(slice.start, startRow * columns);
+        assert.equal(slice.end, Math.min(count, (startRow + 12) * columns));
+      }
+    }
+  }
 });
