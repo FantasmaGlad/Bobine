@@ -7,6 +7,7 @@ import { formatMinutes } from "@/lib/format";
 import Icon from "@/components/Icon";
 import MarqueeText from "@/components/MarqueeText";
 import { entryDelayMs } from "@/lib/entryDelay";
+import { useListWindow } from "@/lib/useListWindow";
 
 const ROW_SCROLL_FRACTION = 0.85;
 
@@ -107,7 +108,12 @@ const CinemaRow = React.memo(function CinemaRow({
   accentTitle?: boolean;
 }) {
   const { scrollRef, canScrollLeft, canScrollRight, updateArrows, scrollBy } = useRowArrows(items.length);
+  const view = useListWindow(scrollRef, items.length, { axis: "x", itemSelector: ".cinema-card" });
   const { t } = useAppSettings();
+  const onScroll = () => {
+    updateArrows();
+    view.onScroll();
+  };
 
   return (
     <section className="cinema-row" style={{ animationDelay: `${entryDelayMs(rowIndex)}ms` }}>
@@ -117,10 +123,12 @@ const CinemaRow = React.memo(function CinemaRow({
       </div>
       <div className="cinema-row-wrap">
         {canScrollLeft && <RowArrow side="left" label={t("common.previous")} onClick={() => scrollBy(-1)} />}
-        <div className="cinema-row-scroll" ref={scrollRef} onScroll={updateArrows}>
-          {items.map((v, i) => (
-            <CinemaCard key={v.id} video={v} delayIndex={rowIndex + i} onSelect={onSelect} onHover={onHover} />
+        <div className="cinema-row-scroll" ref={scrollRef} onScroll={onScroll}>
+          {view.start > 0 && <div aria-hidden="true" style={{ width: view.start * view.pitch - view.gap, flexShrink: 0 }} />}
+          {items.slice(view.start, view.end).map((v, offset) => (
+            <CinemaCard key={v.id} video={v} delayIndex={rowIndex + view.start + offset} onSelect={onSelect} onHover={onHover} />
           ))}
+          {view.end < items.length && <div aria-hidden="true" style={{ width: (items.length - view.end) * view.pitch - view.gap, flexShrink: 0 }} />}
         </div>
         {canScrollRight && <RowArrow side="right" label={t("common.next")} onClick={() => scrollBy(1)} />}
       </div>

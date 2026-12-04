@@ -4,8 +4,14 @@ import { visibleRange } from "@/lib/listWindow";
 const DEFAULT_PITCH = 72;
 const DEFAULT_VIEWPORT = 600;
 
-export function useListWindow(containerRef: RefObject<HTMLElement | null>, count: number) {
-  const [scrollTop, setScrollTop] = useState(0);
+export interface ListWindowOptions {
+  axis?: "x" | "y";
+  itemSelector?: string;
+}
+
+export function useListWindow(containerRef: RefObject<HTMLElement | null>, count: number, { axis = "y", itemSelector = '[role="listitem"]' }: ListWindowOptions = {}) {
+  const horizontal = axis === "x";
+  const [offset, setOffset] = useState(0);
   const [viewport, setViewport] = useState(0);
   const [pitch, setPitch] = useState(DEFAULT_PITCH);
   const [gap, setGap] = useState(0);
@@ -16,17 +22,18 @@ export function useListWindow(containerRef: RefObject<HTMLElement | null>, count
     const container = containerRef.current;
     if (!container) return;
     const measure = () => {
-      setViewport(container.clientHeight);
-      const rowGap = parseFloat(getComputedStyle(container).rowGap) || 0;
-      const row = container.querySelector<HTMLElement>('[role="listitem"]');
-      setGap(rowGap);
-      if (row) setPitch(row.offsetHeight + rowGap);
+      const style = getComputedStyle(container);
+      const itemGap = parseFloat(horizontal ? style.columnGap : style.rowGap) || 0;
+      const item = container.querySelector<HTMLElement>(itemSelector);
+      setViewport(horizontal ? container.clientWidth : container.clientHeight);
+      setGap(itemGap);
+      if (item) setPitch((horizontal ? item.offsetWidth : item.offsetHeight) + itemGap);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [containerRef, hasRows]);
+  }, [containerRef, hasRows, horizontal, itemSelector]);
 
   useEffect(() => () => {
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
@@ -36,10 +43,11 @@ export function useListWindow(containerRef: RefObject<HTMLElement | null>, count
     if (frameRef.current !== null) return;
     frameRef.current = requestAnimationFrame(() => {
       frameRef.current = null;
-      setScrollTop(containerRef.current?.scrollTop ?? 0);
+      const container = containerRef.current;
+      setOffset((horizontal ? container?.scrollLeft : container?.scrollTop) ?? 0);
     });
-  }, [containerRef]);
+  }, [containerRef, horizontal]);
 
-  const [start, end] = visibleRange(scrollTop, viewport || DEFAULT_VIEWPORT, pitch, count);
+  const [start, end] = visibleRange(offset, viewport || DEFAULT_VIEWPORT, pitch, count);
   return { start, end, pitch, gap, onScroll };
 }
