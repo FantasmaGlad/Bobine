@@ -30,24 +30,28 @@ export function useStorageListing(t: Translate, lang: "fr" | "en", notify: ShowT
     void loadStatus();
   }, [loadStatus]);
 
-  const reload = useCallback(() => Promise.all([storageRequest<VolumeListing>("/volumes"), storageRequest<PortableListing>("/portable")]).then(([volumes, phones]) => {
-    if (volumes.ok) {
-      const before = previous.current;
-      previous.current = volumes.data.volumes;
-      setListing(volumes.data);
-      if (before) {
-        const abrupt = new Set(volumes.data.recent_removals.filter((r) => r.abrupt).map((r) => r.key));
-        const diff = diffVolumes(before, volumes.data.volumes, abrupt);
-        const removed = diff.removed[0];
-        if (removed?.abrupt) notify(t("storage.abrupt", { name: removed.name }), "warning");
-        else if (removed) notify(t("storage.unplugged", { name: removed.name }), "success");
-        else if (diff.added[0]) notify(t("storage.plugged", { name: diff.added[0] }), "success");
-      }
-    } else {
+  const loadVolumes = useCallback(() => storageRequest<VolumeListing>("/volumes").then((volumes) => {
+    if (!volumes.ok) {
       notify(storageErrorText(volumes.error, t, lang), "error");
+      return;
     }
-    if (phones.ok) setPortable(phones.data);
+    const before = previous.current;
+    previous.current = volumes.data.volumes;
+    setListing(volumes.data);
+    if (!before) return;
+    const abrupt = new Set(volumes.data.recent_removals.filter((r) => r.abrupt).map((r) => r.key));
+    const diff = diffVolumes(before, volumes.data.volumes, abrupt);
+    const removed = diff.removed[0];
+    if (removed?.abrupt) notify(t("storage.abrupt", { name: removed.name }), "warning");
+    else if (removed) notify(t("storage.unplugged", { name: removed.name }), "success");
+    else if (diff.added[0]) notify(t("storage.plugged", { name: diff.added[0] }), "success");
   }), [notify, t, lang]);
+
+  const loadPortable = useCallback(() => storageRequest<PortableListing>("/portable").then((phones) => {
+    if (phones.ok) setPortable(phones.data);
+  }), []);
+
+  const reload = useCallback(() => Promise.all([loadVolumes(), loadPortable()]), [loadVolumes, loadPortable]);
 
   useEffect(() => {
     if (!status) return;
