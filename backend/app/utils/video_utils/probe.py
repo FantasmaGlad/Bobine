@@ -81,7 +81,11 @@ def _is_drm(streams: list[dict]) -> bool:
 
 def extract_metadata(file_path: str) -> dict:
     """Extrait les métadonnées pertinentes (durée, résolution, codecs, DRM) du fichier vidéo."""
-    info = get_video_info(file_path)
+    return metadata_from_probe(get_video_info(file_path))
+
+
+def metadata_from_probe(info: dict) -> dict:
+    """Métadonnées retenues d'une sortie au format de ffprobe (`format`, `streams`)."""
     streams = info.get("streams", [])
     fmt = info.get("format", {})
     video = next((s for s in streams if s.get("codec_type") == "video"), None) or {}
