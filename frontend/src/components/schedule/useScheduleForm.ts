@@ -2,10 +2,10 @@
 
 import React, { useState } from "react";
 
-import { errorMessage } from "@/lib/apiError";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import { toDatetimeLocalValue, type ChannelValue, type ScheduleDetail, type ScheduleTypeValue, type TargetType } from "@/lib/scheduleTime";
+import { scheduleSaveError } from "@/lib/scheduleErrors";
 import type { ShowToast } from "@/lib/useToast";
 
 export interface ScheduleForm {
@@ -111,7 +111,7 @@ function useScheduleWrite(form: ScheduleForm, channel: ChannelValue, editingId: 
         onChanged();
       } else {
         const data = await res.json().catch(() => null);
-        showToast(errorMessage(data, t("schedule.saveError")), "error");
+        showToast(scheduleSaveError(data, t), "error");
       }
     } catch {
       showToast(t("schedule.saveNetworkError"), "error");

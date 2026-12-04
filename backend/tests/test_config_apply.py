@@ -168,3 +168,22 @@ def test_start_only_radio_settings_come_back_in_the_export(single_names):
     assert result["restart_required"] == ["radio.crossfade_seconds"]
     assert _export()["settings.json"]["settings"]["radio"]["crossfade_seconds"] == wanted
     assert _apply({"settings.json": _export()["settings.json"]}, dry_run=True)["changes"] == {}
+
+
+def _radio_windows(*windows):
+    return [{"target": {"type": "radio_playlist", "name": "Ambiance"}, "type": "recurring", "active": True,
+             "recurrence": {"days_of_week": days, "time": start, "end_time": end}} for days, start, end in windows]
+
+
+def test_overlapping_radio_windows_of_an_output_are_refused(single_names):
+    document = _export()["schedule/network.json"]
+    document["schedules"] = _radio_windows(([0, 2], "08:00", "10:00"), ([2], "09:30", "11:00"))
+    with pytest.raises(ConfigErrors) as refused:
+        _apply({"schedule/network.json": document})
+    assert "fenêtres radio qui se chevauchent : 08:00-10:00 et 09:30-11:00" in " ".join(refused.value.errors)
+
+
+def test_radio_windows_that_only_touch_are_applied(single_names):
+    document = _export()["schedule/network.json"]
+    document["schedules"] = _radio_windows(([0, 2], "08:00", "10:00"), ([2], "10:00", "11:00"), ([1], "09:00", "12:00"))
+    assert _apply({"schedule/network.json": document})["applied"] is True

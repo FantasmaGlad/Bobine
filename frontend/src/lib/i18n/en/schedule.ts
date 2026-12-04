@@ -14,6 +14,7 @@ export const schedule: Dict = {
   createdToast: "Schedule created",
   saveError: "Save error",
   saveNetworkError: "Network error while saving",
+  radioOverlapError: "This radio window overlaps another radio window of the same output",
   deletedToast: "Schedule deleted",
   deleteError: "Unable to delete the schedule",
   cancelledToast: "Occurrence cancelled",

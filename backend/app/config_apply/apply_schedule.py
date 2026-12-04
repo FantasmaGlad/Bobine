@@ -12,6 +12,7 @@ from app.models import (
 from app.config_apply.context import _Context, _by_uid
 from app.config_apply.resolve import _unique_by_name, _video
 from app.config_apply.values import _TIME_RE, _flag, _list
+from app.scheduling.windows import overlapping, window_of
 
 
 def _resync_schedules(db: Session, channel: str | None, removed_ids: tuple[int, ...] = ()) -> None:
@@ -141,6 +142,7 @@ def _apply_schedule(ctx: _Context, file: str, document: dict, channel: str) -> N
         schedule = _place_schedule(ctx, entry, wanted, by_uid, unused, kept)
         _sync_overrides(ctx, schedule, overrides)
         kept.append(schedule)
+    _check_radio_windows(ctx, file, kept)
     removed_ids = [s.id for s in unused]
     for old in unused:
         ctx.db.delete(old)
@@ -149,6 +151,14 @@ def _apply_schedule(ctx: _Context, file: str, document: dict, channel: str) -> N
         await run_in_threadpool(_resync_schedules, db, channel, tuple(removed_ids))
 
     ctx.effects.append(resync)
+
+
+def _check_radio_windows(ctx: _Context, file: str, schedules: list[Schedule]) -> None:
+    for index, schedule in enumerate(schedules):
+        other = overlapping(window_of(schedule), schedules[index + 1:])
+        if other is not None:
+            first, second = window_of(schedule), window_of(other)
+            ctx.fail(file, f"fenêtres radio qui se chevauchent : {first.start}-{first.end} et {second.start}-{second.end}")
 
 
 def _sync_overrides(ctx: _Context, schedule: Schedule, wanted: list) -> None:
