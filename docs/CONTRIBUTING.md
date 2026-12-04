@@ -12,7 +12,7 @@ Fix root causes, not symptoms: no silent `try`/`except`, retries, sleeps or work
 
 You answer for every line you submit: understand it, run it, verify AGPL-3.0 license compatibility, and submit no unreviewed or bulk automated changes.
 
-Target profiles are Android ARM64, Linux desktop, Windows and macOS; state explicitly what you tested and what you did not.
+Target profiles are Android and Android TV (ARM), Linux desktop, Windows and macOS; state explicitly what you tested and what you did not.
 
 Schema changes go through idempotent migrations in `backend/app/database/` with tests on existing data. Bug fixes include a regression test that fails without the fix; new behavior tests normal and failure paths.
 

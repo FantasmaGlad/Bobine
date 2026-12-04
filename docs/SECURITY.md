@@ -37,7 +37,7 @@ Targets, not contractual commitments:
 
 ## Scope
 
-**In scope**: Bobine application and installers, `bobine.fit`, `packages.bobine.fit` and the signing chain.
+**In scope**: Bobine application and installers, `bobine.fit`, `packages.bobine.fit`, `security.bobine.fit`, the Homebrew tap and the signing chain.
 
 **Trust model**: local network only, no user accounts. Public peer and forwarded IPs (`X-Forwarded-For`, `Forwarded`) are rejected unless allowed via `BOBINE_ALLOWED_NETWORKS`. Proxied requests never receive local-screen rights; cross-origin state-changing requests and WebSockets are rejected; installers restrict firewall rules to private networks. Bypassing any of these controls is in scope.
 
