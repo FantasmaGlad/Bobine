@@ -4,7 +4,6 @@ import logging
 import os
 import socket
 import threading
-import time
 from pathlib import Path
 from typing import Any
 
@@ -44,29 +43,10 @@ def get_status() -> dict[str, Any]:
         return {**_status, "host": f"{_hostname}.local"}
 
 
-def _query_addresses(zc: Any, name: str) -> set[str]:
-    """Sonde de repli (zeroconf sans `AddressResolverIPv4`, 0.39 sur Android) : question A envoyée, réponses lues dans le cache."""
-    from zeroconf import DNSOutgoing, DNSQuestion, const
-
-    out = DNSOutgoing(const._FLAGS_QR_QUERY)
-    out.add_question(DNSQuestion(name, const._TYPE_A, const._CLASS_IN))
-    zc.send(out)
-    deadline = time.monotonic() + _PROBE_TIMEOUT_MS / 1000
-    while not _stop_event.is_set():
-        found = {socket.inet_ntoa(record.address) for record in zc.cache.get_all_by_details(name, const._TYPE_A, const._CLASS_IN)}
-        if found or time.monotonic() >= deadline:
-            return found
-        time.sleep(0.1)
-    return set()
-
-
 def _probe_addresses(zc: Any, host: str) -> set[str]:
-    name = f"{host}.local."
-    try:
-        from zeroconf import AddressResolverIPv4
-    except ImportError:
-        return _query_addresses(zc, name)
-    resolver = AddressResolverIPv4(name)
+    from zeroconf import AddressResolverIPv4
+
+    resolver = AddressResolverIPv4(f"{host}.local.")
     if not resolver.request(zc, _PROBE_TIMEOUT_MS):
         return set()
     return set(resolver.parsed_addresses())
