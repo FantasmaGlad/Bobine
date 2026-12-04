@@ -4,7 +4,7 @@ export function visibleRange(scrollTop: number, viewport: number, pitch: number,
   if (count === 0) return [0, 0];
   if (pitch <= 0) return [0, Math.min(count, overscan)];
   const start = Math.max(0, Math.floor(scrollTop / pitch) - overscan);
-  const end = Math.min(count, Math.ceil((scrollTop + viewport) / pitch) + overscan);
+  const end = Math.max(0, Math.min(count, Math.ceil((scrollTop + viewport) / pitch) + overscan));
   return [Math.min(start, end), end];
 }
 

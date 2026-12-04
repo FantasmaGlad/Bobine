@@ -43,10 +43,10 @@ function measureSpan(grid: HTMLElement, scroller: HTMLElement | null, count: num
   const columns = Math.max(1, style.gridTemplateColumns.split(" ").filter(Boolean).length);
   const gap = parseFloat(style.rowGap) || 0;
   const item = grid.querySelector<HTMLElement>(itemSelector);
-  const pitch = item ? stablePitch(previousPitch, item.getBoundingClientRect().height + gap) : 0;
+  const pitch = item ? stablePitch(previousPitch, item.getBoundingClientRect().height + gap) : previousPitch;
   const top = grid.getBoundingClientRect().top - (scroller ? scroller.getBoundingClientRect().top : 0);
   const viewport = (scroller ? scroller.clientHeight : window.innerHeight) || DEFAULT_VIEWPORT;
-  const [startRow, endRow] = visibleRange(Math.max(0, -top), viewport, pitch, Math.ceil(count / columns));
+  const [startRow, endRow] = visibleRange(-top, viewport, pitch, Math.ceil(count / columns));
   return { columns, pitch, gap, startRow, endRow };
 }
 
