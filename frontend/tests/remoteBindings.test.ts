@@ -1,10 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_REMOTE_BINDINGS, gamepadBindings, keyBinding, parseRemoteBindings, pickHandler } from "../src/lib/remoteBindings.ts";
+import { DEFAULT_REMOTE_BINDINGS, gamepadBindings, keyBinding, parseRemoteBindings, pickAction } from "../src/lib/remoteBindings.ts";
 
 const handler = (name: string) => Object.assign(() => {}, { label: name });
-const pick = (key: string, keyCode: number, handlers: Record<string, () => void>) =>
-  pickHandler(handlers, keyBinding(DEFAULT_REMOTE_BINDINGS, key, keyCode));
+const pick = (key: string, keyCode: number, handlers: Record<string, () => void>) => {
+  const action = pickAction(handlers, keyBinding(DEFAULT_REMOTE_BINDINGS, key, keyCode));
+  return action === undefined ? undefined : handlers[action];
+};
 
 test("le nom de touche prime sur le code Android", () => {
   assert.deepEqual(keyBinding(DEFAULT_REMOTE_BINDINGS, "ArrowLeft", 22), ["left"]);

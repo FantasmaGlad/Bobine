@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { loadRemoteBindings } from "../remoteBindingsStore.ts";
-import { actionHandlers, type RemoteHandlers } from "./dispatch.ts";
+import { currentRemoteBindings, loadRemoteBindings } from "../remoteBindingsStore.ts";
+import { actionHandlers, createFire, type RemoteHandlers } from "./dispatch.ts";
 import { listenGamepads } from "./gamepad.ts";
 import { listenKeyboard } from "./keyboard.ts";
+import { listenNative } from "./native.ts";
 
 export function useKioskRemote(getHandlers: () => RemoteHandlers, enabled = true) {
   const handlersRef = useRef(getHandlers);
@@ -15,12 +16,8 @@ export function useKioskRemote(getHandlers: () => RemoteHandlers, enabled = true
   useEffect(() => {
     if (!enabled) return;
     void loadRemoteBindings();
-    const handlers = () => actionHandlers(handlersRef.current());
-    const stopKeyboard = listenKeyboard(handlers);
-    const stopGamepads = listenGamepads(handlers);
-    return () => {
-      stopKeyboard();
-      stopGamepads();
-    };
+    const fire = createFire(() => actionHandlers(handlersRef.current()));
+    const stops = [listenKeyboard(fire), listenGamepads(fire), listenNative(fire, currentRemoteBindings)];
+    return () => stops.forEach((stop) => stop());
   }, [enabled]);
 }

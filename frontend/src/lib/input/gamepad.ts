@@ -1,5 +1,6 @@
-import { ANALOG_TRIGGERS, GAMEPAD_DIRECTIONS, gamepadBindings, pickHandler, type RemoteActionHandlers } from "../remoteBindings.ts";
+import { ANALOG_TRIGGERS, GAMEPAD_DIRECTIONS, gamepadBindings } from "../remoteBindings.ts";
 import { currentRemoteBindings } from "../remoteBindingsStore.ts";
+import type { Fire } from "./dispatch.ts";
 import { ButtonRepeat } from "./repeat.ts";
 
 const AXIS_THRESHOLD = 0.5;
@@ -18,7 +19,7 @@ function isPressed(gp: Gamepad, button: number, axes: Record<number, boolean>): 
   return (gp.buttons[button]?.pressed ?? false) || analog || (axes[button] ?? false);
 }
 
-export function listenGamepads(handlers: () => RemoteActionHandlers): () => void {
+export function listenGamepads(fire: Fire): () => void {
   let rafId: number | null = null;
   const repeat = new ButtonRepeat();
 
@@ -27,16 +28,13 @@ export function listenGamepads(handlers: () => RemoteActionHandlers): () => void
     if (typeof navigator !== "undefined" && typeof navigator.getGamepads === "function") {
       const gamepads = navigator.getGamepads();
       const now = Date.now();
-      const h = handlers();
       for (let i = 0; i < gamepads.length; i++) {
         const gp = gamepads[i];
         if (!gp || !gp.connected) continue;
         polling = true;
         const axes = axisButtons(gp.axes);
         for (const [button, actions] of gamepadBindings(currentRemoteBindings())) {
-          const action = pickHandler(h, actions);
-          if (!action) continue;
-          if (repeat.fires(`gp_${i}_${button}`, isPressed(gp, button, axes), button in GAMEPAD_DIRECTIONS, now)) action();
+          if (repeat.fires(`gp_${i}_${button}`, isPressed(gp, button, axes), button in GAMEPAD_DIRECTIONS, now)) fire(actions, "browser");
         }
       }
     }

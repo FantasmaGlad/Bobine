@@ -18,12 +18,8 @@ export function gamepadBindings(bindings: RemoteBindings): [number, readonly Rem
     .map(([input, actions]) => [Number(input.slice(4)), actions]);
 }
 
-export function pickHandler(handlers: RemoteActionHandlers, actions: readonly RemoteAction[] | undefined): (() => void) | undefined {
-  for (const action of actions ?? []) {
-    const handler = handlers[action];
-    if (handler) return handler;
-  }
-  return undefined;
+export function pickAction(handlers: RemoteActionHandlers, actions: readonly RemoteAction[] | undefined): RemoteAction | undefined {
+  return (actions ?? []).find((action) => handlers[action] !== undefined);
 }
 
 export function parseRemoteBindings(raw: unknown): RemoteBindings | null {
