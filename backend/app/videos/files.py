@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
 import shutil
+import tempfile
 import uuid
 from pathlib import Path
 from typing import BinaryIO
@@ -15,7 +17,7 @@ from app.config import settings
 from app.models import ScheduleTargetType, Video
 from app.scheduling.targets import drop_schedules_targeting, remove_jobs
 from app.utils import chapters as chapter_utils
-from app.utils.image_decode.pillow import open_image
+from app.utils import images
 from app.utils.web_rendition import remove_web_file
 from app.videos.storyboard import remove_storyboard
 
@@ -45,19 +47,19 @@ def rename_video_file(video: Video, title: str) -> None:
 
 def write_manual_thumbnail(source: BinaryIO) -> Path:
     """Image envoyée par l'utilisateur, vérifiée puis réduite en JPEG ; ValueError si ce n'est pas une image."""
-    from PIL import Image, UnidentifiedImageError
-
-    try:
-        open_image(source).verify()
-        source.seek(0)
-        img = open_image(source).convert("RGB")
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
-        raise ValueError(str(exc)) from exc
     thumbnails_dir = Path(settings.thumbnails_dir)
     thumbnails_dir.mkdir(parents=True, exist_ok=True)
-    img.thumbnail((1920, 1080), Image.Resampling.LANCZOS)
+    handle, staged_name = tempfile.mkstemp(dir=thumbnails_dir, suffix=".upload")
+    staged = Path(staged_name)
+    try:
+        with os.fdopen(handle, "wb") as staged_file:
+            shutil.copyfileobj(source, staged_file)
+        images.verify(staged)
+        jpeg = images.fit_jpeg(staged, (1920, 1080), 92)
+    finally:
+        staged.unlink(missing_ok=True)
     path = thumbnails_dir / f"thumb_{uuid.uuid4().hex}.jpg"
-    img.save(path, "JPEG", quality=92, optimize=True)
+    path.write_bytes(jpeg)
     return path
 
 

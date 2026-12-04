@@ -6,23 +6,17 @@ from sqlalchemy.orm import Session
 
 from app.config import settings as runtime_settings
 from app.database.settings_store import get_setting, put_setting
-from app.utils.image_decode.pillow import open_image
+from app.utils import images
 
 from .model import _logo_path
 
 
 def _write_logo(raw: bytes) -> None:
-    import io
-
-    from PIL import Image, UnidentifiedImageError
-
+    png = images.fit_png(raw, (800, 800))
     try:
-        with open_image(io.BytesIO(raw)) as img:
-            img = img.convert("RGBA")
-            img.thumbnail((800, 800), Image.Resampling.LANCZOS)
-            Path(runtime_settings.branding_dir).mkdir(parents=True, exist_ok=True)
-            img.save(_logo_path(), "PNG")
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+        Path(runtime_settings.branding_dir).mkdir(parents=True, exist_ok=True)
+        _logo_path().write_bytes(png)
+    except OSError as exc:
         raise ValueError(str(exc)) from exc
 
 

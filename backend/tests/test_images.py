@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from app.utils import image_decode
-from app.utils.image_decode import android, ffmpeg_still, registry
+from app.utils import images
+from app.utils.images import android, ffmpeg_still, registry
 from app.media_assets import importer as background
 
 
@@ -37,11 +37,11 @@ def test_heic_is_refused_with_an_old_ffmpeg(monkeypatch, tmp_path):
 
 
 def test_a_decoder_without_output_is_an_error(monkeypatch, tmp_path):
-    monkeypatch.setattr(image_decode, "platform_decoder", lambda: lambda source, dest, ext: None)
+    monkeypatch.setattr(images, "platform_decoder", lambda: lambda source, dest, ext: None)
     source = tmp_path / "x.avif"
     source.write_bytes(b"not an image")
     with pytest.raises(ValueError, match="aucune image"):
-        image_decode.decode_to_png(source, "x.avif")
+        images.decode_to_png(source, "x.avif")
 
 
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg absent")
@@ -89,7 +89,7 @@ def test_pillow_never_tries_a_decoder_outside_the_accepted_formats(tmp_path):
 
     from PIL import Image, UnidentifiedImageError
 
-    from app.utils.image_decode.pillow import open_image
+    from app.utils.images.pillow import open_image
 
     disguised = tmp_path / "logo.png"
     disguised.write_bytes(_encoded("MSP", "1"))

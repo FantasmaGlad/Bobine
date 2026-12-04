@@ -9,7 +9,7 @@ from pathlib import Path
 
 from app.utils.ffmpeg_binaries import FFMPEG_BIN, FFPROBE_BIN, run_ffmpeg, run_ffprobe
 from app.utils import media_formats
-from app.utils.image_decode.pillow import open_image
+from app.utils import images
 from app.utils.video_utils.limits import FFMPEG_NORMALIZE_TIMEOUT_SECONDS, FFMPEG_THUMBNAIL_TIMEOUT_SECONDS, FFPROBE_TIMEOUT_SECONDS
 
 logger = logging.getLogger(__name__)
@@ -114,8 +114,6 @@ def extract_radio_metadata(file_path: str) -> dict:
 
 def extract_embedded_cover(file_path: str, covers_dir: str, file_id: str) -> str | None:
     """Extrait la pochette embarquée (APIC / cover art) vers un JPEG redimensionné dans `covers_dir`."""
-    from PIL import Image
-
     Path(covers_dir).mkdir(parents=True, exist_ok=True)
     tmp = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
     tmp.close()
@@ -125,10 +123,7 @@ def extract_embedded_cover(file_path: str, covers_dir: str, file_id: str) -> str
         if res.returncode != 0 or not os.path.exists(tmp.name) or os.path.getsize(tmp.name) == 0:
             return None
         dest = Path(covers_dir) / f"cover_{file_id}.jpg"
-        with open_image(tmp.name) as img:
-            img = img.convert("RGB")
-            img.thumbnail((600, 600), Image.Resampling.LANCZOS)
-            img.save(dest, "JPEG", quality=85, optimize=True)
+        dest.write_bytes(images.fit_jpeg(Path(tmp.name), (600, 600), 85))
         return str(dest)
     except Exception as e:
         logger.warning(f"Extraction de pochette échouée pour {file_path}: {e}")
@@ -142,14 +137,9 @@ def extract_embedded_cover(file_path: str, covers_dir: str, file_id: str) -> str
 
 def save_cover_image(src_image_path: str, covers_dir: str, file_id: str) -> str:
     """Enregistre une pochette fournie manuellement (upload) : redimensionnée et normalisée en JPEG, comme les pochettes extraites."""
-    from PIL import Image
-
     Path(covers_dir).mkdir(parents=True, exist_ok=True)
     dest = Path(covers_dir) / f"cover_{file_id}.jpg"
-    with open_image(src_image_path) as img:
-        img = img.convert("RGB")
-        img.thumbnail((600, 600), Image.Resampling.LANCZOS)
-        img.save(dest, "JPEG", quality=85, optimize=True)
+    dest.write_bytes(images.fit_jpeg(Path(src_image_path), (600, 600), 85))
     return str(dest)
 
 

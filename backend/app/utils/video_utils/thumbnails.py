@@ -78,22 +78,10 @@ def generate_thumbnail(video_path: str, thumbnail_dir: str, duration: float | No
 
 def generate_placeholder_thumbnail(thumbnail_dir: str, title: str = "") -> str:
     """Miniature de secours (dégradé sobre + initiale) quand ffmpeg ne parvient pas à en extraire une : une carte de fond animé ou de cours audio n'apparaît ainsi jamais « cassée » (vide) dans l'interface."""
-    from PIL import Image, ImageDraw, ImageFont
+    from app.utils import images
 
-    width, height = 640, 360
-    image = Image.new("RGB", (width, height), (30, 34, 48))
-    draw = ImageDraw.Draw(image)
-    for y in range(height):
-        shade = int(30 + 40 * y / height)
-        draw.line([(0, y), (width, y)], fill=(shade, shade + 4, shade + 22))
     letter = next((c for c in (title or "") if c.isalnum()), "M").upper()
-    try:
-        font = ImageFont.load_default(size=160)
-    except TypeError:
-        font = ImageFont.load_default()
-    box = draw.textbbox((0, 0), letter, font=font)
-    draw.text(((width - (box[2] - box[0])) / 2 - box[0], (height - (box[3] - box[1])) / 2 - box[1]), letter, fill=(205, 210, 235), font=font)
     out = Path(thumbnail_dir) / f"thumb_{uuid.uuid4().hex}.jpg"
     out.parent.mkdir(parents=True, exist_ok=True)
-    image.save(out, "JPEG", quality=88)
+    out.write_bytes(images.placeholder_jpeg(letter, (640, 360)))
     return str(out)

@@ -1,12 +1,19 @@
-"""Choix du décodeur d'images selon le profil de déploiement."""
+"""Choix des implémentations d'image selon le profil de déploiement."""
 from __future__ import annotations
 
 from pathlib import Path
+from types import ModuleType
 from typing import Callable
 
 from app.utils.deployment import get_deployment_profile
 
 Decoder = Callable[[Path, Path, str], None]
+
+
+def platform_codec(profile: str | None = None) -> ModuleType:
+    from . import pillow
+
+    return pillow
 
 
 def platform_decoder(profile: str | None = None) -> Decoder:
