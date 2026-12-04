@@ -1,14 +1,12 @@
 """Native inspection for new audio imports only (opt-in, with strict fallback)."""
 from __future__ import annotations
 
-import io
 import logging
 import os
 from pathlib import Path
 import tempfile
 
-from app.utils import audio_utils, media_native
-from app.utils.image_decode.pillow import open_image
+from app.utils import audio_utils, images, media_native
 from app.radio import track_files
 from app.utils.media_sidecar import get_media_client
 
@@ -44,15 +42,8 @@ def extract_audio_duration(file_path: str) -> float | None:
 
 
 def render_cover(data: bytes) -> bytes:
-    """The Pillow step of the cover pipeline, from the raw bytes of an embedded picture."""
-    from PIL import Image
-
-    with open_image(io.BytesIO(data)) as image:
-        image = image.convert("RGB")
-        image.thumbnail(COVER_MAX_SIZE, Image.Resampling.LANCZOS)
-        output = io.BytesIO()
-        image.save(output, "JPEG", quality=COVER_JPEG_QUALITY, optimize=True)
-    return output.getvalue()
+    """The image step of the cover pipeline, from the raw bytes of an embedded picture."""
+    return images.fit_jpeg(data, COVER_MAX_SIZE, COVER_JPEG_QUALITY)
 
 
 def _write_native_cover(data: bytes, covers_dir: str, file_id: str) -> str | None:
