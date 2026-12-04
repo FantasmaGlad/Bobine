@@ -28,7 +28,7 @@ from app.settings.model import stored_language
 from app.api.network_guard import LocalNetworkGuard
 from app.api.origin_guard import SameOriginGuard, dev_origins
 from app.api.security_headers import SecurityHeaders
-from app.utils.deployment import get_profile_handler
+from app.utils.deployment import get_deployment_profile, get_profile_handler
 from app.utils.port import active_port
 from app import config_mirror
 from app.api.routes import config_files as config_files_router
@@ -53,6 +53,7 @@ from app.devices.routing import load_routes_into_managers
 from app.utils.watcher import start_watcher, stop_watcher
 from app.utils.ws_manager import manager as ws_manager
 from app.devices.service import service as devices_service
+from app.inputs import native_watch as native_inputs
 from app.storage.service import service as storage_service
 
 
@@ -109,7 +110,9 @@ async def lifespan(app: FastAPI):
     start_radio_announcement_scheduler()
     request_storyboards()
     await devices_service.start()
+    native_inputs.start(get_deployment_profile(), ws_manager.broadcast_local_threadsafe)
     yield
+    native_inputs.stop()
     cancel_pending_resume()
     stop_scheduler()
     stop_watcher()

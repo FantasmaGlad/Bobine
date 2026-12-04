@@ -1,0 +1,61 @@
+"""Relais des entrées natives : lance `bobine-devices inputs` et diffuse chaque appui aux écrans de cette machine."""
+
+from __future__ import annotations
+
+import logging
+import subprocess
+import threading
+from typing import Callable
+
+from app.devices.sidecar import find_binary
+from app.inputs.native import MAX_LINE_CHARS, message_for
+from app.process.spawn import hidden_console_kwargs
+
+logger = logging.getLogger(__name__)
+
+STOP_TIMEOUT_SECONDS = 2.0
+
+_process: subprocess.Popen | None = None
+
+
+def _relay(process: subprocess.Popen, send: Callable[[dict], None]) -> None:
+    assert process.stdout is not None
+    for line in process.stdout:
+        message = message_for(line[: MAX_LINE_CHARS + 1].strip())
+        if message is not None:
+            send(message)
+    code = process.wait()
+    if code == 0:
+        logger.info("Lecture native des entrées arrêtée")
+    else:
+        logger.info("Lecture native des entrées indisponible sur ce système (code %s) : navigateur seul", code)
+
+
+def start(profile: str, send: Callable[[dict], None]) -> bool:
+    """Démarre le relais si le composant natif est présent ; False sinon (le navigateur reste la seule voie)."""
+    global _process
+    command = find_binary(profile)
+    if not command or _process is not None:
+        return False
+    try:
+        _process = subprocess.Popen([*command, "inputs"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, text=True, **hidden_console_kwargs())
+    except OSError as exc:
+        logger.warning("Lecture native des entrées impossible : %s", exc)
+        return False
+    threading.Thread(target=_relay, args=(_process, send), daemon=True, name="bobine-native-inputs").start()
+    return True
+
+
+def stop() -> None:
+    """Ferme l'entrée standard du composant, qui s'arrête ; attente bornée puis arrêt forcé."""
+    global _process
+    process, _process = _process, None
+    if process is None:
+        return
+    try:
+        if process.stdin:
+            process.stdin.close()
+        process.wait(timeout=STOP_TIMEOUT_SECONDS)
+    except (OSError, subprocess.TimeoutExpired):
+        process.kill()

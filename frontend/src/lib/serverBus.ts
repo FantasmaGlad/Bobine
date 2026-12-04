@@ -4,7 +4,7 @@ import { readSocketMessage } from "./socketMessage.ts";
 export type ServerMessage = Record<string, unknown>;
 export type ServerListener = (message: ServerMessage) => void;
 
-interface Timers {
+export interface Timers {
   set: (run: () => void, ms: number) => ReturnType<typeof setTimeout>;
   clear: (timer: ReturnType<typeof setTimeout>) => void;
 }
@@ -12,7 +12,7 @@ interface Timers {
 const FIRST_RETRY_MS = 1000;
 const MAX_RETRY_MS = 3000;
 const IDLE_CLOSE_MS = 1000;
-const BROWSER_TIMERS: Timers = { set: (run, ms) => setTimeout(run, ms), clear: (timer) => clearTimeout(timer) };
+export const BROWSER_TIMERS: Timers = { set: (run, ms) => setTimeout(run, ms), clear: (timer) => clearTimeout(timer) };
 
 export function createServerBus(open: () => WebSocket, timers: Timers = BROWSER_TIMERS) {
   const listeners = new Set<ServerListener>();

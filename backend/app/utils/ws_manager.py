@@ -39,11 +39,18 @@ class ConnectionManager:
 
     def broadcast_threadsafe(self, message: dict) -> None:
         """Version thread-safe de `broadcast()`."""
+        self._schedule(lambda: self.broadcast(message))
+
+    def broadcast_local_threadsafe(self, message: dict) -> None:
+        """Version thread-safe de `broadcast_local()`."""
+        self._schedule(lambda: self.broadcast_local(message))
+
+    def _schedule(self, make) -> None:
         loop = self._loop
         if loop is None or loop.is_closed() or not loop.is_running():
             return
         def send_on_loop() -> None:
-            loop.create_task(self.broadcast(message))
+            loop.create_task(make())
 
         try:
             loop.call_soon_threadsafe(send_on_loop)
@@ -199,7 +206,16 @@ class ConnectionManager:
 
     async def broadcast(self, message: dict):
         """Envoie à tous les clients WebSocket locaux, EN PARALLÈLE."""
-        connections = [c for c in self.active_connections.keys() if self._wants(c, message)]
+        await self._send_all([c for c in self.active_connections.keys() if self._wants(c, message)], message)
+
+    async def broadcast_local(self, message: dict):
+        """Envoie aux seuls navigateurs de cette machine (écran physique), pas aux appareils du réseau."""
+        from app.devices.locality import is_local_client
+
+        await self._send_all([c for c in self.active_connections.keys()
+                              if is_local_client(c.client.host if c.client else None)], message)
+
+    async def _send_all(self, connections: list[WebSocket], message: dict):
         if not connections:
             return
 
