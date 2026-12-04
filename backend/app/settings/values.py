@@ -101,7 +101,7 @@ def _channel_and_display_settings(db: Session) -> dict[str, Any]:
         "auto_update_enabled": get_setting(db, "auto_update_enabled") or _DEFAULTS["auto_update_enabled"],
         "auto_update_time": get_setting(db, "auto_update_time") or _DEFAULTS["auto_update_time"],
         "auto_web_rendition": get_setting(db, "auto_web_rendition") or _DEFAULTS["auto_web_rendition"],
-        "media_native": "true" if media_native.parse_setting(get_setting(db, "media_native")) else "false",
+        "media_native": "true" if media_native.stored_enabled(get_setting(db, "media_native")) else "false",
     }
 
 

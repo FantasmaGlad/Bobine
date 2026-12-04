@@ -10,10 +10,11 @@ logger = logging.getLogger(__name__)
 
 ENV_VARIABLE = "BOBINE_MEDIA_NATIVE"
 SETTING_KEY = "media_native"
-DEFAULT_VALUE = "false"
+DEFAULT_VALUE = "true"
 
 _lock = threading.Lock()
-_setting_enabled = False
+_setting_enabled = True
+_explicit = False
 
 
 def parse_setting(value: Any) -> bool:
@@ -21,12 +22,17 @@ def parse_setting(value: Any) -> bool:
     return isinstance(value, str) and value.strip().lower() == "true"
 
 
-def configure(value: Any) -> None:
+def stored_enabled(value: Any) -> bool:
+    """Valeur stockée, ou valeur par défaut si la clé n'a jamais été écrite."""
+    return parse_setting(DEFAULT_VALUE if value is None else value)
+
+
+def configure(value: Any, explicit: bool = True) -> None:
     """Reflète le réglage persisté (appelé au démarrage et à chaque écriture)."""
-    global _setting_enabled
+    global _setting_enabled, _explicit
     enabled = value if isinstance(value, bool) else parse_setting(value)
     with _lock:
-        previous, _setting_enabled = _setting_enabled, enabled
+        previous, _setting_enabled, _explicit = _setting_enabled, enabled, explicit
     if previous and not enabled:
         from app.utils.media_sidecar import close_current_media_client
 
@@ -38,7 +44,12 @@ def load_from_database(db) -> None:
     from app.database.settings_store import get_setting
 
     value = get_setting(db, SETTING_KEY)
-    configure(value if value is not None else DEFAULT_VALUE)
+    configure(stored_enabled(value), explicit=value is not None)
+
+
+def reset() -> None:
+    """Retour à la valeur par défaut, comme une base où la clé n'a jamais été écrite."""
+    configure(DEFAULT_VALUE, explicit=False)
 
 
 def env_override() -> bool | None:
@@ -62,10 +73,11 @@ def is_enabled() -> bool:
 
 
 def source() -> str:
-    """`env` (forçage), `setting` (réglage explicitement activé) ou `default`."""
+    """`env` (forçage), `setting` (réglage enregistré) ou `default` (clé jamais écrite)."""
     if env_override() is not None:
         return "env"
-    return "setting" if setting_enabled() else "default"
+    with _lock:
+        return "setting" if _explicit else "default"
 
 
 def status() -> dict[str, Any]:

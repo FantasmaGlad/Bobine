@@ -1,9 +1,9 @@
 import type { Dict } from "../core.ts";
 
 export const mediaNative: Dict = {
-  section: "Native audio component (experimental)",
-  hint: "Reads the tags, duration and cover art of new tracks with a small built-in program instead of starting ffmpeg for every file: audio library imports are faster and lighter. Off by default. Tracks already imported do not change, and if the component is missing, fails or does not recognise a file, Bobine uses the usual method: no track is ever lost.",
-  label: "Enable the native audio component (experimental)",
+  section: "Native audio component",
+  hint: "Reads the tags, duration and cover art of new tracks with a small built-in program instead of starting ffmpeg for every file: audio library imports are faster and lighter. On by default. Tracks already imported do not change, and if the component is missing, fails or does not recognise a file, Bobine uses the usual method: no track is ever lost.",
+  label: "Enable the native audio component",
   state_disabled: "Status: off. Bobine uses the usual method.",
   state_active: "Status: active, supported formats are read natively.",
   state_fallback: "Status: fallback. The component is present but does not answer; the usual method is used.",
