@@ -186,6 +186,25 @@ tasks.named("preBuild") {
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("PythonSources") }
     .configureEach { dependsOn(stagePythonSources) }
 
+val pureWheelDir = layout.buildDirectory.dir("pureWheels")
+val pureWheelSdistSha256 = mapOf(
+    "zeroconf" to "830315497af9bbd75924c2218cd3b64f0bde0e808ee316aabb5d9288836c0c43",
+)
+val pythonRequirements = file("requirements.txt").readText()
+val buildPureWheels = pureWheelSdistSha256.map { (name, sha256) ->
+    val version = Regex("(?m)^" + Regex.escape(name) + "==(\\S+)$").find(pythonRequirements)?.groupValues?.get(1)
+        ?: error("$name is not pinned in requirements.txt")
+    tasks.register<Exec>("buildPureWheel${name.replaceFirstChar { it.uppercase() }}") {
+        inputs.file(rootProject.file("scripts/pure_wheel.py"))
+        inputs.property("version", version)
+        inputs.property("sha256", sha256)
+        outputs.file(pureWheelDir.map { it.file("$name-$version-py3-none-any.whl") })
+        commandLine("python3", rootProject.file("scripts/pure_wheel.py").path, name, version, sha256, pureWheelDir.get().asFile.path)
+    }
+}
+tasks.matching { it.name.startsWith("install") && it.name.endsWith("PythonRequirements") }
+    .configureEach { dependsOn(buildPureWheels) }
+
 chaquopy {
     sourceSets {
         getByName("main") {
@@ -199,6 +218,7 @@ chaquopy {
         version = "3.13"
 
         pip {
+            options("--find-links", pureWheelDir.get().asFile.path)
             install("-r", "requirements.txt")
         }
     }
