@@ -61,7 +61,7 @@ pub fn follow() -> i32 {
     0
 }
 
-fn exit_with_parent() {
+pub(crate) fn exit_with_parent() {
     std::thread::spawn(|| {
         let mut sink = Vec::new();
         let _ = std::io::Read::read_to_end(&mut std::io::stdin(), &mut sink);
