@@ -5,7 +5,7 @@ import { join, relative } from "node:path";
 
 const SRC = join(import.meta.dirname, "..", "src");
 const SOCKET_OWNERS = /\buse(?:Radio|Playback)Socket\s*\(/;
-const TICKING = /\buseInterpolatedPosition\s*\(/;
+const TICKING = /\buse(?:InterpolatedPosition|TrackPosition)\s*\(/;
 
 const sources = (readdirSync(SRC, { recursive: true }) as string[])
   .filter((name) => name.endsWith(".tsx") || name.endsWith(".ts"))
@@ -19,5 +19,5 @@ test("the interpolated position ticks only in the leaves that display it", () =>
 });
 
 test("the interpolated position is still displayed somewhere", () => {
-  assert.ok(sources.some(({ name, text }) => TICKING.test(text) && !name.endsWith("useInterpolatedPosition.ts")));
+  assert.ok(sources.some(({ name, text }) => TICKING.test(text) && !/(useInterpolatedPosition|trackPosition)\.ts$/.test(name)));
 });

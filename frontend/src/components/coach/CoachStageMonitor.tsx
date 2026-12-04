@@ -3,6 +3,7 @@ import React from "react";
 import Icon from "@/components/Icon";
 import { getApiUrl } from "@/lib/apiUrl";
 import { formatTime } from "@/lib/format";
+import { progressPercent, useTrackPosition, type TrackClock } from "./trackPosition";
 
 interface CoachStageMonitorProps {
   t: (key: string, vars?: Record<string, string | number>) => string;
@@ -11,14 +12,29 @@ interface CoachStageMonitorProps {
   activeBgTitle: string | null | undefined;
   title: string | undefined;
   trackLabel: string;
-  localPos: number;
-  duration: number | null | undefined;
-  audioProgress: number;
+  clock: TrackClock;
   accent: string;
 }
 
+function MonitorProgress({ trackLabel, clock, accent }: { trackLabel: string; clock: TrackClock; accent: string }) {
+  const position = useTrackPosition(clock);
+  return (
+    <>
+      <div className="coach-monitor-meta">
+        <span>{trackLabel}</span>
+        <span>
+          {formatTime(position)} / {formatTime(clock.duration)}
+        </span>
+      </div>
+      <div style={{ width: "100%", height: "4px", background: "color-mix(in srgb, var(--specular) 20%, transparent)", borderRadius: "2px", overflow: "hidden" }}>
+        <div style={{ width: `${progressPercent(position, clock.duration)}%`, height: "100%", background: accent, transition: "width 0.25s linear" }} />
+      </div>
+    </>
+  );
+}
+
 export default function CoachStageMonitor({
-  t, activeBgId, activeBgIsImage, activeBgTitle, title, trackLabel, localPos, duration, audioProgress, accent,
+  t, activeBgId, activeBgIsImage, activeBgTitle, title, trackLabel, clock, accent,
 }: CoachStageMonitorProps) {
   return (
           <div className="coach-stage-monitor">
@@ -77,15 +93,7 @@ export default function CoachStageMonitor({
               <h2 className="coach-monitor-track-title">
                 {title}
               </h2>
-              <div className="coach-monitor-meta">
-                <span>{trackLabel}</span>
-                <span>
-                  {formatTime(localPos)} / {formatTime(duration)}
-                </span>
-              </div>
-              <div style={{ width: "100%", height: "4px", background: "color-mix(in srgb, var(--specular) 20%, transparent)", borderRadius: "2px", overflow: "hidden" }}>
-                <div style={{ width: `${audioProgress}%`, height: "100%", background: accent, transition: "width 0.25s linear" }} />
-              </div>
+              <MonitorProgress trackLabel={trackLabel} clock={clock} accent={accent} />
             </div>
           </div>
   );
