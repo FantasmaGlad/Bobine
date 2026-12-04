@@ -12,7 +12,7 @@ Corriger la cause racine, pas le symptôme : aucun `try`/`except` silencieux, no
 
 Vous répondez de chaque ligne soumise : la comprendre, l'exécuter, vérifier la compatibilité AGPL-3.0, sans envoi automatisé ou non relu.
 
-Profils cibles : Android ARM64, Linux bureau, Windows et macOS ; indiquer exactement ce qui a été testé et ce qui ne l'a pas été.
+Profils cibles : Android et Android TV (ARM), Linux bureau, Windows et macOS ; indiquer exactement ce qui a été testé et ce qui ne l'a pas été.
 
 Tout changement de schéma passe par une migration idempotente dans `backend/app/database/` couverte par un test sur base existante. Toute correction de bug inclut un test qui échoue sans elle ; tout nouveau comportement teste le cas nominal et les échecs.
 
