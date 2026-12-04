@@ -46,6 +46,10 @@
   overflow-x: auto;
 }
 
+.metrics-ranking-more {
+  margin-top: 12px;
+}
+
 .metrics-table {
   width: 100%;
   border-collapse: collapse;
