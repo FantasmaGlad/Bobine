@@ -62,11 +62,31 @@ def import_through_ui(paths: list[Path], timeout: float = 120) -> bool:
     wd.execute(MONITOR_JS)
     wd.send_keys(wd.find("input[type=file]"), "\n".join(str(p) for p in paths))
     time.sleep(1)
-    wd.execute("Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim().startsWith('Lancer')).click()")
-    return bool(wait_for(
+    wd.execute("window.__mon.mark('click');"
+               "Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim().startsWith('Lancer')).click()")
+    done = wait_for(
         lambda: wd.execute("return /terminé/.test(document.body.innerText) && !/en cours/.test(document.body.innerText)"),
         timeout,
-    ))
+    )
+    wd.execute("window.__mon.mark('done')")
+    return bool(done)
+
+
+def lag_report() -> tuple[int | None, str]:
+    mon = wd.execute("const m=window.__mon;return m&&{max:m.lagMax,longest:m.longest,marks:m.marks}")
+    if not mon:
+        return None, "moniteur absent"
+    click, done = mon["marks"].get("click"), mon["marks"].get("done")
+
+    def when(at: float) -> str:
+        parts = [f"clic {(at - click) / 1000:+.1f} s" if click else "", f"fin {(at - done) / 1000:+.1f} s" if done else ""]
+        return ", ".join(p for p in parts if p)
+
+    worst = "; ".join(
+        f"{entry['lag']} ms ({when(entry['at'])}{', après ' + ' '.join(entry['fetched']) if entry['fetched'] else ''})"
+        for entry in mon["longest"]
+    )
+    return mon["max"], f"max {mon['max']} ms ; plus longs : {worst}"
 
 
 def resume_after_network_cut(workdir: Path) -> None:
@@ -128,10 +148,10 @@ def check_chunked_import(workdir: Path) -> None:
     ffmpeg_clip(mkv, "libx264", extra=["-pix_fmt", "yuv420p"])
     before = len(api("/videos"))
     ok = import_through_ui([small, mkv])
-    lag = wd.execute("return window.__mon && window.__mon.lagMax")
+    lag, lag_detail = lag_report()
     check("import MP4 + MKV via le sélecteur (transfert par morceaux)", ok and len(api("/videos")) == before + 2,
           f"{len(api('/videos')) - before} vidéo(s) ajoutée(s)")
-    check("réactivité pendant l'import (retard boucle < 200 ms)", lag is not None and lag < 200, f"max {lag} ms")
+    check("réactivité pendant l'import (retard boucle < 200 ms)", lag is not None and lag < 200, lag_detail)
     chunked = wd.execute(
         "return performance.getEntriesByType('resource').filter(e=>e.name.includes('/api/uploads')).length")
     check("le transfert par morceaux (/api/uploads) a bien été utilisé", chunked and chunked >= 2, f"{chunked} requête(s)")
