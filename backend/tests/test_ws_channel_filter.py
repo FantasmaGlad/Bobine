@@ -1,4 +1,5 @@
 import asyncio
+import json
 
 from app.utils.ws_manager import ConnectionManager
 
@@ -7,11 +8,18 @@ class FakeWS:
     def __init__(self):
         self.received = []
 
-    async def send_json(self, message):
-        self.received.append(message)
+    async def send_text(self, text):
+        self.received.append(json.loads(text))
 
     async def close(self):
         pass
+
+
+class TextWS:
+    text = None
+
+    async def send_text(self, text):
+        self.text = text
 
 
 def _tick(channel):
@@ -82,3 +90,12 @@ def test_le_desabonnement_est_nettoye_a_la_deconnexion():
 
     _run(_go())
     assert ws not in m._subscriptions
+
+
+def test_a_broadcast_is_serialized_once_for_every_client():
+    m = ConnectionManager()
+    clients = [TextWS() for _ in range(3)]
+    m.active_connections.update({ws: None for ws in clients})
+    _run(m.broadcast({"event": "settings_change", "name": "été"}))
+    assert clients[0].text == '{"event":"settings_change","name":"été"}'
+    assert all(ws.text is clients[0].text for ws in clients)

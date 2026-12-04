@@ -65,8 +65,8 @@ class FakeSocket:
         self.client = types.SimpleNamespace(host=host)
         self.sent = []
 
-    async def send_json(self, message):
-        self.sent.append(message)
+    async def send_text(self, text):
+        self.sent.append(json.loads(text))
 
 
 def test_native_inputs_reach_only_the_screens_of_this_machine():

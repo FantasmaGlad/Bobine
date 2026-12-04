@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 import time
 
@@ -218,11 +219,12 @@ class ConnectionManager:
     async def _send_all(self, connections: list[WebSocket], message: dict):
         if not connections:
             return
+        text = json.dumps(message, separators=(",", ":"), ensure_ascii=False)
 
         async def _send_one(connection: WebSocket) -> WebSocket | None:
             try:
                 await asyncio.wait_for(
-                    connection.send_json(message), timeout=BROADCAST_SEND_TIMEOUT_SECONDS
+                    connection.send_text(text), timeout=BROADCAST_SEND_TIMEOUT_SECONDS
                 )
                 return None
             except Exception:

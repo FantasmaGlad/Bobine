@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 
 os.environ["BOBINE_DATABASE_URL"] = "sqlite:///data/test_database.db"
@@ -25,8 +26,8 @@ class FakeWS:
     def __init__(self):
         self.received = []
 
-    async def send_json(self, message):
-        self.received.append(message)
+    async def send_text(self, text):
+        self.received.append(json.loads(text))
 
     async def close(self):
         pass
