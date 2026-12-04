@@ -1,9 +1,10 @@
-use super::ffi::{
-    GetDisplayConfigBufferSizes, ModeInfo, PathInfo, QueryDisplayConfig, ERROR_INSUFFICIENT_BUFFER,
-    ERROR_SUCCESS, MODE_INFO_TYPE_SOURCE, QDC_ONLY_ACTIVE_PATHS,
-};
 use crate::displays::technology::is_builtin_technology;
 use crate::displays::Display;
+use windows_sys::Win32::Devices::Display::{
+    GetDisplayConfigBufferSizes, QueryDisplayConfig, DISPLAYCONFIG_MODE_INFO,
+    DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE, DISPLAYCONFIG_PATH_INFO, QDC_ONLY_ACTIVE_PATHS,
+};
+use windows_sys::Win32::Foundation::{ERROR_INSUFFICIENT_BUFFER, ERROR_SUCCESS};
 
 pub fn list() -> Result<Vec<Display>, String> {
     for _ in 0..3 {
@@ -15,8 +16,8 @@ pub fn list() -> Result<Vec<Display>, String> {
         if status != ERROR_SUCCESS {
             return Err(format!("GetDisplayConfigBufferSizes failed ({status})"));
         }
-        let mut paths = vec![PathInfo::default(); path_count as usize];
-        let mut modes = vec![ModeInfo::default(); mode_count as usize];
+        let mut paths = vec![DISPLAYCONFIG_PATH_INFO::default(); path_count as usize];
+        let mut modes = vec![DISPLAYCONFIG_MODE_INFO::default(); mode_count as usize];
         // SAFETY: the buffers hold path_count and mode_count elements, which the counters announce; the topology pointer may be null without QDC_DATABASE_CURRENT.
         let status = unsafe {
             QueryDisplayConfig(
@@ -41,26 +42,30 @@ pub fn list() -> Result<Vec<Display>, String> {
     Err("display configuration kept changing".into())
 }
 
-fn display(path: &PathInfo, modes: &[ModeInfo]) -> Display {
+fn display(path: &DISPLAYCONFIG_PATH_INFO, modes: &[DISPLAYCONFIG_MODE_INFO]) -> Display {
+    // SAFETY: QDC_ONLY_ACTIVE_PATHS without QDC_VIRTUAL_MODE_AWARE fills the modeInfoIdx member of the union.
+    let index = unsafe { path.sourceInfo.Anonymous.modeInfoIdx };
     let source = modes
-        .get(path.source_info.mode_info_idx as usize)
-        .filter(|mode| mode.info_type == MODE_INFO_TYPE_SOURCE);
+        .get(index as usize)
+        .filter(|mode| mode.infoType == DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE);
     let (width, height, x, y) = source.map_or((0, 0, 0, 0), |mode| {
+        // SAFETY: infoType is DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE, so the union holds sourceMode.
+        let source_mode = unsafe { mode.Anonymous.sourceMode };
         (
-            mode.data[0],
-            mode.data[1],
-            mode.data[3] as i32,
-            mode.data[4] as i32,
+            source_mode.width,
+            source_mode.height,
+            source_mode.position.x,
+            source_mode.position.y,
         )
     });
     Display {
-        name: format!("display-{}", path.target_info.id),
+        name: format!("display-{}", path.targetInfo.id),
         model: None,
         x,
         y,
         width,
         height,
         primary: source.is_some() && x == 0 && y == 0,
-        builtin: is_builtin_technology(path.target_info.output_technology),
+        builtin: is_builtin_technology(path.targetInfo.outputTechnology as u32),
     }
 }
