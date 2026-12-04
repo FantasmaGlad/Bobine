@@ -69,6 +69,7 @@ exit 0
 %post
 /usr/lib/bobine/configure-storage-access auto
 /usr/lib/bobine/configure-firewall open || true
+/usr/lib/bobine/configure-input-access || true
 /usr/lib/bobine/refresh-release-keyring || true
 if [ -n "$SUDO_USER" ] && [ "$SUDO_USER" != "root" ]; then
     USER_HOME=$(getent passwd "$SUDO_USER" | cut -d: -f6)
@@ -138,6 +139,7 @@ exit 0
 /usr/share/bobine
 /usr/bin/bobine
 /usr/lib/systemd/user/bobine.service
+/usr/lib/udev/rules.d/70-bobine-remotes.rules
 %config(noreplace) /etc/xdg/autostart/com.bobine.app.desktop
 /usr/share/applications/com.bobine.app.desktop
 /usr/share/metainfo/com.bobine.app.metainfo.xml

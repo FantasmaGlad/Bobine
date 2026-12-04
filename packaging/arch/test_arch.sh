@@ -36,6 +36,7 @@ test -f /usr/share/metainfo/com.bobine.app.metainfo.xml
 test -f /usr/lib/systemd/user/bobine.service
 test -f /usr/share/icons/hicolor/256x256/apps/bobine.png
 test -f /usr/share/pixmaps/bobine.png
+test -f /usr/lib/udev/rules.d/70-bobine-remotes.rules
 if [ -e /usr/lib/bobine/bobine-media ]; then test -x /usr/lib/bobine/bobine-media; fi
 if ! pacman -Qkk bobine 2>&1 | tee /tmp/qkk.out | tail -n 3; then
     grep -E 'warning: bobine: ' /tmp/qkk.out | grep -v '/usr/share/doc' && { echo "fichiers manquants/altérés"; exit 1; }

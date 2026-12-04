@@ -1,0 +1,8 @@
+ACTION=="remove", GOTO="bobine_remotes_end"
+SUBSYSTEM!="input", GOTO="bobine_remotes_end"
+KERNEL!="event*", GOTO="bobine_remotes_end"
+ENV{ID_INPUT_KEY}!="1", GOTO="bobine_remotes_end"
+ENV{ID_INPUT_KEYBOARD}=="?*", GOTO="bobine_remotes_end"
+ENV{ID_BUS}=="usb|bluetooth", TAG+="uaccess"
+SUBSYSTEMS=="rc", TAG+="uaccess"
+LABEL="bobine_remotes_end"
