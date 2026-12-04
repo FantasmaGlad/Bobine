@@ -14,6 +14,7 @@ SPECS: tuple[Spec, ...] = (
     route("settings", "lid", "GET", "/api/settings/laptop-lid", "comportement à la fermeture du capot"),
     route("settings", "lid-set", "POST", "/api/settings/laptop-lid", "rester allumé capot fermé (on/off)",
           body=("prevent_sleep:bool",), pos=("prevent_sleep",)),
+    route("settings", "screen-sleep", "GET", "/api/settings/screen-sleep", "délai système qui éteint l'écran"),
     route("settings", "storage", "GET", "/api/settings/storage", "occupation du stockage"),
     route("interrupted", "get", "GET", "/api/playback/interrupted", "lecture interrompue par un redémarrage", query=(_CHANNEL,)),
     route("interrupted", "resume", "POST", "/api/playback/interrupted/resume", "reprendre la lecture interrompue", query=(_CHANNEL,)),

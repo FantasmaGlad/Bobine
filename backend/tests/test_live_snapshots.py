@@ -12,7 +12,7 @@ from app.main import app
 LIVE = (
     "/api/outputs", "/api/outputs/cable", "/api/outputs/network", "/api/outputs/network_2",
     "/api/radio/sound?channel=radio_network", "/api/radio/default-playlist", "/api/health", "/api/time",
-    "/api/radio/artists", "/api/radio/albums", "/api/radio/tags", "/api/settings/laptop-lid", "/api/metrics/ratings",
+    "/api/radio/artists", "/api/radio/albums", "/api/radio/tags", "/api/settings/laptop-lid", "/api/settings/screen-sleep", "/api/metrics/ratings",
 )
 
 

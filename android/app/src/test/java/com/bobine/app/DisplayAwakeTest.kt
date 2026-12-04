@@ -15,4 +15,15 @@ class DisplayAwakeTest {
     fun administrationPagesFollowTheSystemTimeout() {
         for (path in listOf(null, "/", "/grid/", "/settings/", "/radios/", "/kioskish")) assertFalse(path.toString(), DisplayAwake.isScreenPath(path))
     }
+
+    @Test
+    fun unsetInactivityTimeoutFollowsTheManufacturerDefault() {
+        assertTrue(DisplayAwake.inactivitySleepActive(null))
+        assertTrue(DisplayAwake.inactivitySleepActive("14400000"))
+    }
+
+    @Test
+    fun disabledInactivityTimeoutIsLeftAlone() {
+        for (stored in listOf("-1", "0")) assertFalse(stored, DisplayAwake.inactivitySleepActive(stored))
+    }
 }

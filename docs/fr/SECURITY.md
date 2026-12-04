@@ -37,7 +37,7 @@ Objectifs, sans engagement contractuel :
 
 ## Périmètre
 
-**Dans le périmètre** : application Bobine et installateurs, `bobine.fit`, `packages.bobine.fit` et chaîne de signature.
+**Dans le périmètre** : application Bobine et installateurs, `bobine.fit`, `packages.bobine.fit`, `security.bobine.fit`, tap Homebrew et chaîne de signature.
 
 **Modèle de confiance** : réseau local seul, sans compte. Toute IP publique (pair TCP, `X-Forwarded-For`, `Forwarded`) est refusée sauf autorisation par `BOBINE_ALLOWED_NETWORKS`. Une requête relayée n'a jamais les droits de l'écran local ; les requêtes modifiantes et WebSockets d'une autre origine sont refusés ; les installateurs limitent le pare-feu aux réseaux privés. Contourner ces contrôles est dans le périmètre.
 

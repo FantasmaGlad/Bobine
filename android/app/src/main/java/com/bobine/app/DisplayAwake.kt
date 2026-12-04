@@ -21,9 +21,11 @@ object DisplayAwake {
             return
         }
         val resolver = context.contentResolver
-        val current = Settings.Secure.getInt(resolver, ATTENTIVE_TIMEOUT, NEVER)
-        if (current == NEVER) return
+        val stored = Settings.Secure.getString(resolver, ATTENTIVE_TIMEOUT)
+        if (!inactivitySleepActive(stored)) return
         Settings.Secure.putInt(resolver, ATTENTIVE_TIMEOUT, NEVER)
-        Log.i(TAG, "Mise en veille pour inactivite desactivee (etait ${current / 60000} min)")
+        Log.i(TAG, "Mise en veille pour inactivite desactivee (etait ${stored ?: "valeur du constructeur"})")
     }
+
+    fun inactivitySleepActive(stored: String?): Boolean = stored?.trim()?.toIntOrNull()?.let { it > 0 } ?: true
 }
