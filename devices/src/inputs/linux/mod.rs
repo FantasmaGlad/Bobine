@@ -1,11 +1,11 @@
 use super::capabilities::{bitmap, classify};
 use super::event::{decode, Hat, EVENT_BYTES};
-use super::{line, Input, Support};
+use super::{Input, Support};
 use std::collections::HashSet;
 use std::fs::File;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{channel, Sender};
+use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -14,8 +14,7 @@ const SYSFS_BYTES: u64 = 4096;
 
 type Open = Arc<Mutex<HashSet<PathBuf>>>;
 
-pub fn follow() -> i32 {
-    let (sender, receiver) = channel();
+pub fn start(sender: Sender<Input>) {
     let open = Open::default();
     std::thread::spawn(move || loop {
         scan(
@@ -26,17 +25,6 @@ pub fn follow() -> i32 {
         );
         std::thread::sleep(RESCAN);
     });
-    crate::displays::exit_with_parent();
-    let mut out = std::io::stdout();
-    for input in receiver {
-        if writeln!(out, "{}", line(&input))
-            .and_then(|()| out.flush())
-            .is_err()
-        {
-            break;
-        }
-    }
-    0
 }
 
 fn sysfs_text(path: &Path) -> Option<String> {

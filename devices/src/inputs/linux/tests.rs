@@ -1,6 +1,7 @@
 use super::*;
 use crate::inputs::event::raw;
 use crate::inputs::State;
+use std::sync::mpsc::channel;
 use std::time::Duration;
 
 fn device(sys: &Path, name: &str, label: &str, ev: &str, keys: &str) {
