@@ -4,6 +4,7 @@ import React, { useState } from "react";
 
 import Icon from "@/components/Icon";
 import SearchBox from "@/components/SearchBox";
+import WindowedCards from "@/components/WindowedCards";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { formatMinutes } from "@/lib/format";
 import { matchesQuery } from "@/lib/searchText";
@@ -51,13 +52,18 @@ function RadioCards({ catalog, drag, isMobile, onPick, query }: Omit<Props, "onC
   );
 }
 
+type Entry = { kind: "video"; item: ScheduleCatalog["videos"][number] } | { kind: "playlist"; item: ScheduleCatalog["playlists"][number] };
+
 function VideoCards({ catalog, drag, isMobile, query }: Omit<Props, "onClose" | "onPick"> & { query: string }) {
   const { t } = useAppSettings();
-  const videos = catalog.videos.filter((v) => matchesQuery(v.title, query));
-  const playlists = catalog.playlists.filter((p) => matchesQuery(p.name, query));
-  return (
-    <>
-      {videos.map((v) => (
+  const entries: Entry[] = [
+    ...catalog.videos.filter((v) => matchesQuery(v.title, query)).map((item) => ({ kind: "video" as const, item })),
+    ...catalog.playlists.filter((p) => matchesQuery(p.name, query)).map((item) => ({ kind: "playlist" as const, item })),
+  ];
+  const render = (entry: Entry) => {
+    if (entry.kind === "video") {
+      const v = entry.item;
+      return (
         <PickerCard
           key={`v-${v.id}`}
           payload={{ type: "video", id: v.id, durationMinutes: blockMinutes(v.duration_seconds), label: v.title }}
@@ -65,27 +71,29 @@ function VideoCards({ catalog, drag, isMobile, query }: Omit<Props, "onClose" | 
           fallbackIcon="movie"
           duration={formatMinutes(v.duration_seconds)}
           title={v.title}
-          meta={v.program ? <span className="program-badge autre" style={BADGE}>{v.program}</span> : undefined}
+          meta={<span className="program-badge autre" style={BADGE}>{v.program || t("library.noProgram")}</span>}
           isMobile={isMobile}
           drag={drag}
         />
-      ))}
-      {playlists.map((p) => (
-        <PickerCard
-          key={`p-${p.id}`}
-          payload={{ type: "playlist", id: p.id, durationMinutes: blockMinutes(p.total_duration_seconds), label: p.name }}
-          thumb={thumbnailUrl(p.thumbnail_path)}
-          fallbackIcon="playlist_play"
-          duration={formatMinutes(p.total_duration_seconds)}
-          title={<><Icon name="playlist_play" size={12} /> {p.name}</>}
-          meta={<span className="release-badge" style={BADGE}>{t("schedule.coursesCount", { count: p.item_count })}</span>}
-          isMobile={isMobile}
-          drag={drag}
-        />
-      ))}
-      {videos.length === 0 && playlists.length === 0 && <div style={EMPTY}>{t("schedule.noResults")}</div>}
-    </>
-  );
+      );
+    }
+    const p = entry.item;
+    return (
+      <PickerCard
+        key={`p-${p.id}`}
+        payload={{ type: "playlist", id: p.id, durationMinutes: blockMinutes(p.total_duration_seconds), label: p.name }}
+        thumb={thumbnailUrl(p.thumbnail_path)}
+        fallbackIcon="playlist_play"
+        duration={formatMinutes(p.total_duration_seconds)}
+        title={<><Icon name="playlist_play" size={12} /> {p.name}</>}
+        meta={<span className="release-badge" style={BADGE}>{t("schedule.coursesCount", { count: p.item_count })}</span>}
+        isMobile={isMobile}
+        drag={drag}
+      />
+    );
+  };
+  if (entries.length === 0) return <div style={EMPTY}>{t("schedule.noResults")}</div>;
+  return <WindowedCards items={entries} itemSelector=".picker-card" className="library-picker-cards" render={render} />;
 }
 
 export default function QuickLibrary(props: Props) {
