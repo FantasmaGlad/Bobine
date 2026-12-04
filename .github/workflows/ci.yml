@@ -247,6 +247,24 @@ jobs:
         run: python -m pip install -r backend/requirements-test.txt
       - name: Code mort et noms indéfinis (ruff)
         run: python -m ruff check .
+      - name: Installer la toolchain Rust
+        run: |
+          bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
+          rustup toolchain install
+      - name: Cache cargo du composant média
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            media/target
+          key: cargo-media-release-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'media/Cargo.toml', 'media/Cargo.lock') }}
+      - name: Construire le composant média pour les tests qui l'appellent
+        working-directory: media
+        env:
+          CARGO_NET_RETRY: "10"
+          CARGO_HTTP_TIMEOUT: "60"
+        run: cargo build --release --locked
       - name: Run test suite (pytest)
         run: python -m pytest backend/tests -q -W error::RuntimeWarning -W error::pytest.PytestUnraisableExceptionWarning
         env:
