@@ -55,10 +55,10 @@ export function UpcomingList({ channel, upcoming }: { channel: string; upcoming:
           <Icon name="schedule" size={18} />
           {t("dashboard.upcomingTitle")}
         </h3>
-        <a href={`/schedule/?channel=${channel}`} className="status-pill" style={{ textDecoration: "none" }}>
+        <Link href={`/schedule/?channel=${channel}`} className="status-pill" style={{ textDecoration: "none" }}>
           <Icon name="calendar_month" size={14} />
           {t("dashboard.viewSchedule")}
-        </a>
+        </Link>
       </div>
       {upcoming.length === 0 ? (
         <p className="live-empty">{t("dashboard.noUpcoming")}</p>

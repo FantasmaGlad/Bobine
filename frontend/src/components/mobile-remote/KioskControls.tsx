@@ -104,10 +104,10 @@ export default function KioskControls({ state, isActive, channel, sendCommand, o
         )}
       </div>
 
-      <a href={`/schedule/?channel=${channel ?? DEFAULT_OUTPUT}`} className="btn btn-secondary" style={{ textDecoration: "none", width: "100%", minHeight: "50px", flexShrink: 0, marginTop: "4px" }}>
+      <Link href={`/schedule/?channel=${channel ?? DEFAULT_OUTPUT}`} className="btn btn-secondary" style={{ textDecoration: "none", width: "100%", minHeight: "50px", flexShrink: 0, marginTop: "4px" }}>
         <Icon name="calendar_month" size={18} />
         {t("dashboard.viewSchedule")}
-      </a>
+      </Link>
     </>
   );
 }
