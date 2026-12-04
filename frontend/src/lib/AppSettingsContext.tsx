@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { translate, translateList, UI_LANGUAGE, type Language } from "@/lib/i18n";
+import { readLocal } from "@/lib/localStore";
 import { pushUpdateChannelToNative, pushWiredDisplayModeToNative } from "@/lib/nativeBridge";
 import { DEFAULT_RELEASE_CHANNEL, type UpdateChannel } from "@/lib/releaseChannel";
 import { logoNeedsReload, sameNetwork } from "@/lib/settings/apply";
@@ -110,14 +111,10 @@ function useSettingsSync(apply: (patch: SettingsPatch) => void) {
   }, [apply]);
 
   useEffect(() => {
-    try {
-      const cachedTheme = localStorage.getItem("olc-theme");
-      if (cachedTheme) {
-        const stored = resolveStored(cachedTheme, localStorage.getItem("olc-theme-mode"));
-        apply({ theme: stored.theme, themeMode: stored.mode });
-      }
-    } catch (err) {
-      console.warn("Thème mémorisé illisible", err);
+    const cachedTheme = readLocal("olc-theme");
+    if (cachedTheme) {
+      const stored = resolveStored(cachedTheme, readLocal("olc-theme-mode"));
+      apply({ theme: stored.theme, themeMode: stored.mode });
     }
     refetch();
   }, [apply, refetch]);

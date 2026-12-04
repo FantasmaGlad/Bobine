@@ -1,3 +1,5 @@
+import { readLocal, writeLocal } from "./localStore.ts";
+
 export type GlassMode = "auto" | "full" | "reduced" | "off";
 
 export const GLASS_STEPS = [1, 0.5, 0] as const;
@@ -43,28 +45,21 @@ export function applyScale(scale: number): void {
   document.documentElement.style.setProperty("--blur-scale", String(scale));
 }
 
-function read(key: string): string | null {
-  try { return window.localStorage.getItem(key); } catch { return null; }
-}
-function write(key: string, value: string): void {
-  try { window.localStorage.setItem(key, value); } catch { }
-}
-
 export function loadMode(): GlassMode {
-  const saved = read(MODE_KEY);
+  const saved = readLocal(MODE_KEY);
   return isGlassMode(saved) ? saved : "auto";
 }
 export function saveMode(mode: GlassMode): void {
-  write(MODE_KEY, mode);
+  writeLocal(MODE_KEY, mode);
   window.dispatchEvent(new Event(MODE_EVENT));
 }
 export function loadStep(): number {
-  const saved = read(STEP_KEY);
+  const saved = readLocal(STEP_KEY);
   const n = Number(saved);
   if (saved !== null && Number.isInteger(n) && n >= 0 && n < GLASS_STEPS.length) return n;
   const nav = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { deviceMemory?: number });
   return initialStepForDevice(nav?.deviceMemory, nav?.hardwareConcurrency);
 }
 export function saveStep(step: number): void {
-  write(STEP_KEY, String(step));
+  writeLocal(STEP_KEY, String(step));
 }

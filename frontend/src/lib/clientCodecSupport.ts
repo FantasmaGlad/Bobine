@@ -1,3 +1,5 @@
+import { readLocal, writeLocal } from "./localStore.ts";
+
 export type VideoProfilePreference = "auto" | "web" | "original";
 
 const PROFILE_STORAGE_KEY = "bobine.videoProfile";
@@ -25,20 +27,12 @@ export function getAcceptedCodecs(): string {
 }
 
 export function getVideoProfilePreference(): VideoProfilePreference {
-  try {
-    const value = window.localStorage.getItem(PROFILE_STORAGE_KEY);
-    return value === "web" || value === "original" ? value : "auto";
-  } catch {
-    return "auto";
-  }
+  const value = readLocal(PROFILE_STORAGE_KEY);
+  return value === "web" || value === "original" ? value : "auto";
 }
 
 export function setVideoProfilePreference(value: VideoProfilePreference): void {
-  try {
-    if (value === "auto") window.localStorage.removeItem(PROFILE_STORAGE_KEY);
-    else window.localStorage.setItem(PROFILE_STORAGE_KEY, value);
-  } catch {
-  }
+  writeLocal(PROFILE_STORAGE_KEY, value === "auto" ? null : value);
 }
 
 export function videoStreamQuery(): string {

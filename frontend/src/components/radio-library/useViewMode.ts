@@ -1,18 +1,15 @@
 "use client";
 
 import { useClientChoice } from "@/lib/useClientSnapshot";
+import { readLocal, writeLocal } from "@/lib/localStore";
 
 import type { ViewMode } from "./types";
 
 const STORAGE_KEY = "bobine.radioLibrary.view";
 
 function readStoredMode(): ViewMode | null {
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "grid" || stored === "list") return stored;
-  } catch {
-  }
-  return null;
+  const stored = readLocal(STORAGE_KEY);
+  return stored === "grid" || stored === "list" ? stored : null;
 }
 
 export function useViewMode() {
@@ -20,10 +17,7 @@ export function useViewMode() {
 
   const choose = (next: ViewMode) => {
     setMode(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-    }
+    writeLocal(STORAGE_KEY, next);
   };
 
   return [mode, choose] as const;
