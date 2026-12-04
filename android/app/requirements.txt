@@ -8,7 +8,5 @@ apscheduler==3.11.3
 tzlocal==5.4.5
 tzdata==2026.6
 aiofiles==25.1.0
-pillow==11.0.0
 psutil==7.1.3
-pystray==0.19.5
 zeroconf==0.154.0

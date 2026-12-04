@@ -11,6 +11,10 @@ Decoder = Callable[[Path, Path, str], None]
 
 
 def platform_codec(profile: str | None = None) -> ModuleType:
+    if (profile or get_deployment_profile()) == "android":
+        from . import android
+
+        return android
     from . import pillow
 
     return pillow
