@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { thumbnailUrl, type CinemaVideo } from "@/lib/cinemaCatalog";
 import { formatMinutes } from "@/lib/format";
 import Icon from "@/components/Icon";
 import MarqueeText from "@/components/MarqueeText";
 import { entryDelayMs } from "@/lib/entryDelay";
+import { useGridWindow } from "@/lib/useGridWindow";
 
 const CinemaAllList = React.memo(function CinemaAllList({
   videos,
@@ -16,9 +17,13 @@ const CinemaAllList = React.memo(function CinemaAllList({
   onSelect: (video: CinemaVideo) => void;
   onHover: () => void;
 }) {
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const view = useGridWindow(gridRef, videos.length, ".cinema-all-item");
   return (
-    <div className="cinema-all-grid">
-      {videos.map((v, i) => {
+    <div className="cinema-all-grid" ref={gridRef}>
+      {view.before > 0 && <div aria-hidden="true" style={{ gridColumn: "1 / -1", height: view.before }} />}
+      {videos.slice(view.start, view.end).map((v, offset) => {
+        const i = view.start + offset;
         const thumb = thumbnailUrl(v);
         const accent = "var(--accent-text)";
         return (
@@ -46,6 +51,7 @@ const CinemaAllList = React.memo(function CinemaAllList({
           </button>
         );
       })}
+      {view.after > 0 && <div aria-hidden="true" style={{ gridColumn: "1 / -1", height: view.after }} />}
     </div>
   );
 });
