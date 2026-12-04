@@ -12,6 +12,11 @@ test("la fenêtre couvre la vue et une marge de chaque côté", () => {
   assert.deepEqual(visibleRange(0, 420, 72, 0, 8), [0, 0]);
 });
 
+test("une liste qui commence sous la vue ne monte que les lignes qui y entrent", () => {
+  assert.deepEqual(visibleRange(-100, 420, 72, 3000, 8), [0, 13]);
+  assert.deepEqual(visibleRange(-5000, 420, 72, 3000, 8), [0, 0]);
+});
+
 test("l'emplacement de dépôt suit l'ancien calcul par bas de ligne", () => {
   const pitch = 72;
   const rowHeight = 64;

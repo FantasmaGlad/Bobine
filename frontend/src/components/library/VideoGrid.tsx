@@ -1,7 +1,10 @@
 "use client";
 
+import { useRef } from "react";
+
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useGridWindow } from "@/lib/useGridWindow";
 
 import { thumbnailUrl } from "@/lib/thumbnail";
 import { formatDuration, programGroups } from "./media";
@@ -41,42 +44,50 @@ function VideoCard({ video, selected, onToggle, onOpen }: { video: Video; select
   );
 }
 
-export default function VideoGrid({ videos, selection, onOpen }: Props) {
+function ProgramGroup({ program, items, selection, onOpen }: { program: string; items: Video[] } & Omit<Props, "videos">) {
   const { t } = useAppSettings();
+  const gridRef = useRef<HTMLDivElement>(null);
+  const view = useGridWindow(gridRef, items.length, ".video-card");
+  const ids = items.map((v) => v.id);
+  return (
+    <div>
+      <h3 style={{ fontSize: "0.85rem", marginBottom: "16px", color: "var(--accent-text)" }}>
+        <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", cursor: "pointer" }} title={t("library.selectGroupTitle")}>
+          <input
+            type="checkbox"
+            checked={selection.allSelected(ids)}
+            onChange={(e) => selection.setMany(ids, e.target.checked)}
+            style={{ width: "16px", height: "16px", cursor: "pointer" }}
+          />
+          <span>
+            {program === "" ? t("library.noProgram") : program}{" "}
+            <span style={{ color: "var(--text-dim)" }}>({items.length})</span>
+          </span>
+        </label>
+      </h3>
+      <div className="videos-grid" ref={gridRef}>
+        {view.before > 0 && <div aria-hidden="true" style={{ gridColumn: "1 / -1", height: view.before }} />}
+        {items.slice(view.start, view.end).map((video) => (
+          <VideoCard
+            key={video.id}
+            video={video}
+            selected={selection.selectedIds.has(video.id)}
+            onToggle={() => selection.toggle(video.id)}
+            onOpen={() => onOpen(video)}
+          />
+        ))}
+        {view.after > 0 && <div aria-hidden="true" style={{ gridColumn: "1 / -1", height: view.after }} />}
+      </div>
+    </div>
+  );
+}
+
+export default function VideoGrid({ videos, selection, onOpen }: Props) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
-      {programGroups(videos).map((group) => {
-        const ids = group.items.map((v) => v.id);
-        return (
-          <div key={group.program}>
-            <h3 style={{ fontSize: "0.85rem", marginBottom: "16px", color: "var(--accent-text)" }}>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", cursor: "pointer" }} title={t("library.selectGroupTitle")}>
-                <input
-                  type="checkbox"
-                  checked={selection.allSelected(ids)}
-                  onChange={(e) => selection.setMany(ids, e.target.checked)}
-                  style={{ width: "16px", height: "16px", cursor: "pointer" }}
-                />
-                <span>
-                  {group.program === "" ? t("library.noProgram") : group.program}{" "}
-                  <span style={{ color: "var(--text-dim)" }}>({group.items.length})</span>
-                </span>
-              </label>
-            </h3>
-            <div className="videos-grid">
-              {group.items.map((video) => (
-                <VideoCard
-                  key={video.id}
-                  video={video}
-                  selected={selection.selectedIds.has(video.id)}
-                  onToggle={() => selection.toggle(video.id)}
-                  onOpen={() => onOpen(video)}
-                />
-              ))}
-            </div>
-          </div>
-        );
-      })}
+      {programGroups(videos).map((group) => (
+        <ProgramGroup key={group.program} program={group.program} items={group.items} selection={selection} onOpen={onOpen} />
+      ))}
     </div>
   );
 }
