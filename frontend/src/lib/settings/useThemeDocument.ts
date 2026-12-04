@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Language } from "@/lib/i18n";
+import { writeLocal } from "@/lib/localStore";
 import { pushThemeToNative } from "@/lib/nativeBridge";
 import { applyChannelFavicon, applyChannelManifest, type UpdateChannel } from "@/lib/releaseChannel";
 import { resolveMode, type ResolvedMode, type ThemeId, type ThemeMode } from "@/lib/themePalettes";
@@ -22,11 +23,8 @@ export function useThemeDocument(theme: ThemeId, themeMode: ThemeMode, language:
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    try {
-      localStorage.setItem("olc-theme", theme);
-      localStorage.setItem("olc-theme-mode", themeMode);
-    } catch {
-    }
+    writeLocal("olc-theme", theme);
+    writeLocal("olc-theme-mode", themeMode);
     const frame = requestAnimationFrame(() => requestAnimationFrame(pushThemeToNative));
     return () => cancelAnimationFrame(frame);
   }, [theme, themeMode, resolvedMode]);
