@@ -1,7 +1,10 @@
 "use client";
 
+import { useRef } from "react";
+
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useGridWindow } from "@/lib/useGridWindow";
 
 import SelectionBar from "./SelectionBar";
 import { TrackCard, TrackRow } from "./TrackItems";
@@ -20,6 +23,21 @@ interface Props {
   onImport: () => void;
 }
 
+function Tracks({ catalog, filter, selection, onOpen, grid }: Omit<Props, "onImport"> & { grid: boolean }) {
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const view = useGridWindow(listRef, filter.sorted.length, grid ? ".rl-card" : ".rl-list-row");
+  const Item = grid ? TrackCard : TrackRow;
+  return (
+    <div ref={listRef} className={grid ? "videos-grid rl-grid" : "rl-list"}>
+      {view.before > 0 && <div aria-hidden="true" style={{ gridColumn: "1 / -1", height: view.before, flexShrink: 0 }} />}
+      {filter.sorted.slice(view.start, view.end).map((track) => (
+        <Item key={track.id} track={track} selected={selection.selected.has(track.id)} coverUrl={catalog.coverUrl} onOpen={() => onOpen(track)} onToggle={() => selection.toggle(track.id)} />
+      ))}
+      {view.after > 0 && <div aria-hidden="true" style={{ gridColumn: "1 / -1", height: view.after, flexShrink: 0 }} />}
+    </div>
+  );
+}
+
 function Listing({ catalog, filter, selection, onOpen, onImport, grid }: Props & { grid: boolean }) {
   const { t } = useAppSettings();
   if (catalog.loading) return <div className="rl-center-note">{t("radioLibrary.loading")}</div>;
@@ -33,14 +51,7 @@ function Listing({ catalog, filter, selection, onOpen, onImport, grid }: Props &
     );
   }
   if (filter.sorted.length === 0) return <div className="rl-center-note">{t("radioLibrary.noResults")}</div>;
-  const Item = grid ? TrackCard : TrackRow;
-  return (
-    <div className={grid ? "videos-grid rl-grid" : "rl-list"}>
-      {filter.sorted.map((track) => (
-        <Item key={track.id} track={track} selected={selection.selected.has(track.id)} coverUrl={catalog.coverUrl} onOpen={() => onOpen(track)} onToggle={() => selection.toggle(track.id)} />
-      ))}
-    </div>
-  );
+  return <Tracks catalog={catalog} filter={filter} selection={selection} onOpen={onOpen} grid={grid} />;
 }
 
 export default function TracksSection(props: Props) {
