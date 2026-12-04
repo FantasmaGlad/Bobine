@@ -151,7 +151,7 @@ def test_status_active_with_the_real_component_and_environment_forcing(client, m
     monkeypatch.setenv("BOBINE_MEDIA_BIN", str(BINARY))
     monkeypatch.setenv("BOBINE_MEDIA_NATIVE", "1")
     body = client.get("/api/settings/media-native").json()
-    assert body["state"] == "active" and body["source"] == "env" and body["setting"] is False
+    assert body["state"] == "active" and body["source"] == "env" and body["setting"] is True
     assert body["forced_by_env"] is True and "m4a" in body["formats"] and body["binary_version"]
     monkeypatch.setenv("BOBINE_MEDIA_NATIVE", "0")
     assert client.get("/api/settings/media-native").json()["state"] == "disabled"
