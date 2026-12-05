@@ -1,19 +1,16 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
-import { recallCatalog, rememberCatalog } from "@/lib/sessionCatalog";
 import { singleFlight } from "@/lib/singleFlight";
+import { NO_EVENTS, useApiList } from "@/lib/useApiResource";
 import { useUploadManager } from "@/lib/UploadManager";
 import { usePlaybackSocket } from "@/lib/usePlaybackSocket";
 import type { ShowToast } from "@/lib/useToast";
 
 import type { LibraryFilters } from "./LibraryToolbar";
 import type { Video } from "./types";
-
-const CACHE_KEY = "library.videos";
 
 function videosQuery(filters: LibraryFilters): string {
   const query = new URLSearchParams();
@@ -31,61 +28,23 @@ function sortedPrograms(programs: string[], videos: Video[]): string[] {
   return Array.from(set).sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
 }
 
-function useSerialized(load: () => Promise<unknown>): () => Promise<void> {
-  const [flight] = useState(singleFlight);
-  return useCallback(() => flight(load), [flight, load]);
-}
-
-function useVideoFetch(query: string, cacheable: boolean, showToast: ShowToast) {
+function useVideoFetch(query: string, showToast: ShowToast) {
   const { t } = useAppSettings();
-  const [videos, setVideos] = useState<Video[]>(() => recallCatalog<Video>(CACHE_KEY) ?? []);
-  const [loading, setLoading] = useState<boolean>(() => recallCatalog<Video>(CACHE_KEY) === undefined);
-
-  const loadVideos = useCallback(() => Promise.resolve()
-    .then(() => {
-      if (recallCatalog<Video>(CACHE_KEY) === undefined) setLoading(true);
-      return fetch(getApiUrl(`/videos?${query}`), { cache: "no-store" });
-    })
-    .then(async (res) => {
-      if (!res.ok) {
-        showToast(t("library.fetchError"), "error");
-        return;
-      }
-      const data = await res.json();
-      setVideos(data);
-      if (cacheable) rememberCatalog(CACHE_KEY, data as Video[]);
-    })
-    .catch(() => showToast(t("library.connectionError"), "error"))
-    .finally(() => setLoading(false)), [query, cacheable, showToast, t]);
-  const fetchVideos = useSerialized(loadVideos);
-
-  return { videos, setVideos, loading, fetchVideos };
-}
-
-function usePlaylistNames() {
-  const [playlists, setPlaylists] = useState<{ id: number; name: string }[]>([]);
+  const [searches] = useState(singleFlight);
+  const { items: videos, setItems: setVideos, loaded, failure, reload: fetchVideos } = useApiList<Video>(`/videos?${query}`, NO_EVENTS, searches);
   useEffect(() => {
-    fetch(getApiUrl("/playlists"), { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : []))
-      .then(setPlaylists)
-      .catch(() => setPlaylists([]));
-  }, []);
-  return playlists;
+    if (failure) showToast(t(failure === "http" ? "library.fetchError" : "library.connectionError"), "error");
+  }, [failure, showToast, t]);
+  return { videos, setVideos, loading: !loaded, fetchVideos };
 }
 
 export function useLibraryData(filters: LibraryFilters, showToast: ShowToast) {
-  const query = videosQuery(filters);
-  const cacheable = !filters.search && !filters.program && !filters.release;
-  const { videos, setVideos, loading, fetchVideos } = useVideoFetch(query, cacheable, showToast);
-  const [programs, setPrograms] = useState<string[]>([]);
+  const { videos, setVideos, loading, fetchVideos } = useVideoFetch(videosQuery(filters), showToast);
+  const { items: programs, reload: fetchPrograms } = useApiList<string>("/videos/programs");
+  const { items: playlists } = useApiList<{ id: number; name: string }>("/playlists");
   const { uploads } = useUploadManager();
   const { libraryVersion } = usePlaybackSocket();
   const seenDoneIds = useRef<Set<string>>(new Set());
-
-  const fetchPrograms = useSerialized(useCallback(() => fetch(getApiUrl("/videos/programs"), { cache: "no-store" })
-    .then((res) => (res.ok ? res.json() : []))
-    .then((data: string[]) => setPrograms(Array.isArray(data) ? data : []))
-    .catch(() => {}), []));
 
   useEffect(() => {
     const newlyDone = uploads.filter(
@@ -95,16 +54,6 @@ export function useLibraryData(filters: LibraryFilters, showToast: ShowToast) {
     newlyDone.forEach((u) => seenDoneIds.current.add(u.id));
     void fetchVideos();
   }, [uploads, fetchVideos]);
-
-  useEffect(() => {
-    void fetchVideos();
-  }, [fetchVideos]);
-
-  const playlists = usePlaylistNames();
-
-  useEffect(() => {
-    void fetchPrograms();
-  }, [fetchPrograms]);
 
   useEffect(() => {
     if (libraryVersion === 0) return;
