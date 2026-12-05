@@ -30,7 +30,7 @@ def clean_state(monkeypatch):
     media_native.configure(False)
     close_current_media_client()
     yield
-    media_native.configure(False)
+    media_native.reset()
     close_current_media_client()
 
 
