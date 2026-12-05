@@ -34,6 +34,7 @@ class Generation:
     shutdown_lock: threading.Lock = field(default_factory=threading.Lock)
     threads: list[threading.Thread] = field(default_factory=list)
     formats: frozenset[str] = field(default_factory=frozenset)
+    video_formats: frozenset[str] = field(default_factory=frozenset)
     version: str = ""
 
 

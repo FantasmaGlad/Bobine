@@ -2,7 +2,9 @@
 import subprocess
 import json
 import logging
+from app.utils import media_native
 from app.utils.ffmpeg_binaries import FFPROBE_BIN, is_missing_tool_error, missing_tool_error, run_ffprobe
+from app.utils.media_sidecar import get_media_client
 from app.utils.video_utils.limits import FFPROBE_TIMEOUT_SECONDS
 
 
@@ -81,7 +83,8 @@ def _is_drm(streams: list[dict]) -> bool:
 
 def extract_metadata(file_path: str) -> dict:
     """Extrait les métadonnées pertinentes (durée, résolution, codecs, DRM) du fichier vidéo."""
-    return metadata_from_probe(get_video_info(file_path))
+    native = get_media_client().probe_video(file_path) if media_native.is_enabled() else None
+    return metadata_from_probe(native if native is not None else get_video_info(file_path))
 
 
 def metadata_from_probe(info: dict) -> dict:

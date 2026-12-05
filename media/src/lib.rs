@@ -7,6 +7,7 @@ mod image;
 mod mp3;
 mod mp4;
 mod ogg;
+mod video;
 mod vorbis;
 mod wav;
 
@@ -42,6 +43,12 @@ struct Empty {}
 struct AudioParams {
     path: String,
     profile: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VideoParams {
+    path: String,
 }
 
 #[derive(Debug)]
@@ -102,7 +109,8 @@ fn hello(id: &Value, params: &str) -> std::result::Result<Value, Value> {
         "binary_version":env!("CARGO_PKG_VERSION"),
         "profiles":["radio-v1","course-duration-v1"],
         "formats":audio::FORMATS,
-        "capabilities":{"probe_audio":true,"extract_cover":true,"experimental":true},
+        "video_formats":video::FORMATS,
+        "capabilities":{"probe_audio":true,"extract_cover":true,"probe_video":true,"experimental":true},
         "limits":{"request_bytes":REQUEST_BYTES,"response_bytes":RESPONSE_BYTES,"cover_bytes":COVER_BYTES}
     }))
 }
@@ -128,6 +136,19 @@ fn audio_call(id: &Value, params: &str, cover_only: bool) -> std::result::Result
         .map_err(|failure| error(id.clone(), -32001, failure.reason, failure.message))
 }
 
+fn video_call(id: &Value, params: &str) -> std::result::Result<Value, Value> {
+    let params: VideoParams = serde_json::from_str(params).map_err(|_| {
+        error(
+            id.clone(),
+            -32602,
+            "invalid_params",
+            "Invalid video parameters",
+        )
+    })?;
+    video::inspect(&params.path)
+        .map_err(|failure| error(id.clone(), -32001, failure.reason, failure.message))
+}
+
 pub fn dispatch(raw: &[u8]) -> Value {
     let request = match parse_request(raw) {
         Ok(request) => request,
@@ -139,6 +160,7 @@ pub fn dispatch(raw: &[u8]) -> Value {
         "hello" => hello(&id, params),
         "probe_audio" => audio_call(&id, params, false),
         "extract_cover" => audio_call(&id, params, true),
+        "probe_video" => video_call(&id, params),
         _ => Err(error(
             id.clone(),
             -32601,

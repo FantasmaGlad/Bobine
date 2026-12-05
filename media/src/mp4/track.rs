@@ -1,6 +1,6 @@
 use super::*;
 
-pub(super) fn header_times(body: &[u8]) -> Result<(u64, u64, u64)> {
+pub(crate) fn header_times(body: &[u8]) -> Result<(u64, u64, u64)> {
     match body.first() {
         Some(0) => Ok((be32(body, 4)?, be32(body, 12)?, be32(body, 16)?)),
         Some(1) => Ok((be64(body, 4)?, be32(body, 20)?, be64(body, 24)?)),

@@ -9,6 +9,7 @@ import logging
 import math
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import threading
@@ -36,6 +37,38 @@ PROTOCOL_VERSION = 1
 MAX_COVER_BYTES = 4 * 1024 * 1024
 PROFILES = frozenset(("radio-v1", "course-duration-v1"))
 _METADATA_KEYS = frozenset(("title", "artist", "album", "album_artist", "track_number", "disc_number", "year", "genre", "duration_seconds"))
+VIDEO_FORMATS = frozenset(("mp4", "m4v", "mov"))
+_VIDEO_KEYS = frozenset(("codec_type", "codec_name", "width", "height", "pix_fmt", "r_frame_rate", "avg_frame_rate", "bit_rate"))
+_AUDIO_KEYS = frozenset(("codec_type", "codec_name", "channels"))
+_PIX_FMTS = frozenset(("yuv420p", "yuvj420p", "yuv420p10le"))
+_RATE = re.compile(r"[1-9][0-9]{0,11}/[1-9][0-9]{0,11}")
+_SECONDS = re.compile(r"[0-9]{1,12}\.[0-9]{6}")
+_BITS = re.compile(r"[0-9]{1,19}")
+
+
+def _bounded_int(value, low: int, high: int) -> bool:
+    return type(value) is int and low <= value <= high
+
+
+def _video_stream(stream) -> bool:
+    return (isinstance(stream, dict) and set(stream) == _VIDEO_KEYS and stream["codec_type"] == "video" and stream["codec_name"] == "h264"
+            and _bounded_int(stream["width"], 1, 16384) and _bounded_int(stream["height"], 1, 16384) and stream["pix_fmt"] in _PIX_FMTS
+            and all(isinstance(stream[key], str) and _RATE.fullmatch(stream[key]) for key in ("r_frame_rate", "avg_frame_rate"))
+            and isinstance(stream["bit_rate"], str) and _BITS.fullmatch(stream["bit_rate"]) is not None)
+
+
+def _audio_stream(stream) -> bool:
+    return (isinstance(stream, dict) and set(stream) == _AUDIO_KEYS and stream["codec_type"] == "audio" and stream["codec_name"] == "aac"
+            and _bounded_int(stream["channels"], 1, 8))
+
+
+def _video_probe(probe) -> bool:
+    if not isinstance(probe, dict) or set(probe) != {"format", "streams"}:
+        return False
+    fmt, streams = probe["format"], probe["streams"]
+    return (isinstance(fmt, dict) and set(fmt) == {"duration"} and isinstance(fmt["duration"], str) and _SECONDS.fullmatch(fmt["duration"]) is not None
+            and isinstance(streams, list) and 1 <= len(streams) <= 2 and _video_stream(streams[0])
+            and all(_audio_stream(stream) for stream in streams[1:]))
 
 
 @dataclass(frozen=True)
@@ -169,6 +202,7 @@ class MediaClient:
         try:
             hello = self._exchange(generation, "hello", {}, deadline)
             generation.formats = self._hello(hello)
+            generation.video_formats = self._video_formats(hello)
             generation.version = hello["binary_version"]
         except NativeFailure as exc:
             raise Failure("handshake") from exc
@@ -185,7 +219,19 @@ class MediaClient:
         result = decode_reply(reply, request_id)
         if method == "probe_audio" and (not isinstance(result.get("format"), str) or result["format"] not in generation.formats):
             raise Failure("protocol")
+        if method == "probe_video" and (not isinstance(result.get("format"), str) or result["format"] not in generation.video_formats):
+            raise Failure("protocol")
         return result
+
+    @staticmethod
+    def _video_formats(result: dict) -> frozenset[str]:
+        capabilities = result.get("capabilities")
+        if not isinstance(capabilities, dict) or "probe_video" not in capabilities:
+            return frozenset()
+        formats = result.get("video_formats")
+        if capabilities["probe_video"] is not True or not isinstance(formats, list) or not formats or any(item not in VIDEO_FORMATS for item in formats):
+            raise Failure("handshake")
+        return frozenset(formats)
 
     @staticmethod
     def _hello(result: dict) -> frozenset[str]:
@@ -227,12 +273,12 @@ class MediaClient:
             return result
         except NativeFailure as exc:
             self.last_failure = exc.reason
-            logger.info("Audio metadata fallback: %s", exc.reason)
+            logger.info("Native media fallback: %s", exc.reason)
             return None
         except (OSError, ValueError, Failure) as exc:
             reason = exc.reason if isinstance(exc, Failure) else "io"
             self.last_failure = reason
-            logger.info("Audio metadata fallback: %s", reason)
+            logger.info("Native media fallback: %s", reason)
             if generation is None:
                 with self._state:
                     generation = self._generation
@@ -252,6 +298,8 @@ class MediaClient:
             return None
 
         def action(generation: Generation, deadline: float):
+            if method == "probe_video" and Path(valid).suffix.lower().removeprefix(".") not in generation.video_formats:
+                raise NativeFailure("unsupported")
             params = {"path": valid}
             if profile is not None:
                 params["profile"] = profile
@@ -287,6 +335,15 @@ class MediaClient:
             return dict(metadata)
 
         return self._call("probe_audio", path, profile, validate)
+
+    def probe_video(self, path: os.PathLike | str) -> dict | None:
+        """Document au format de ffprobe (`format.duration`, flux H.264 puis AAC) pour le sous-ensemble natif, sinon None."""
+        def validate(result: dict) -> dict:
+            if result.get("status") != "ok" or not _video_probe(result.get("probe")):
+                raise Failure("protocol")
+            return result["probe"]
+
+        return self._call("probe_video", path, None, validate)
 
     def extract_cover(self, path: os.PathLike | str) -> CoverResult:
         def validate(result: dict) -> CoverResult:

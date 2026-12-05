@@ -35,6 +35,30 @@ FAKE_WORKER = textwrap.dedent('''
                 if mode == 'hello_version': result['protocol_version'] = 2
                 if mode == 'hello_bool': result['protocol_version'] = True
                 if mode == 'hello_limits': result['limits']['cover_bytes'] = True
+                if mode.startswith('video'):
+                    result['capabilities']['probe_video'] = True
+                    result['video_formats'] = ['mp4','m4v','mov']
+                if mode == 'video_formats_bad': result['video_formats'] = ['avi']
+                if mode == 'video_formats_empty': result['video_formats'] = []
+                if mode == 'video_capability_false': result['capabilities']['probe_video'] = False
+            elif method == 'probe_video':
+                if path == 'refused.mp4':
+                    print(json.dumps({'jsonrpc':'2.0','id':request['id'],'error':{'code':-32001,'message':'private','data':{'reason':'unsupported'}}}), flush=True)
+                    continue
+                video = {'codec_type':'video','codec_name':'h264','width':1280,'height':720,'pix_fmt':'yuv420p',
+                    'r_frame_rate':'25/1','avg_frame_rate':'25/1','bit_rate':'200000'}
+                audio = {'codec_type':'audio','codec_name':'aac','channels':2}
+                probe = {'format':{'duration':'5.000000'},'streams':[video, audio]}
+                if path == 'pix_fmt.mp4': video['pix_fmt'] = 'yuv444p'
+                if path == 'extra_key.mp4': video['profile'] = 'High'
+                if path == 'audio_first.mp4': probe['streams'] = [audio, video]
+                if path == 'three_streams.mp4': probe['streams'] = [video, audio, audio]
+                if path == 'zero_rate.mp4': video['r_frame_rate'] = '0/1'
+                if path == 'width_bool.mp4': video['width'] = True
+                if path == 'duration_number.mp4': probe['format']['duration'] = 5.0
+                if path == 'channels_huge.mp4': audio['channels'] = 9
+                result = {'status':'ok','format':'mp4','probe':probe}
+                if path == 'unadvertised.mp4': result['format'] = 'avi'
             elif method == 'probe_audio':
                 if path == 'timeout': time.sleep(5)
                 if path == 'slow': time.sleep(.30)
@@ -284,3 +308,88 @@ def test_real_native_wave_probe_and_cover_contract(tmp_path):
         assert client.extract_cover(source) == media.CoverResult(available=True)
     finally:
         client.close()
+
+
+VIDEO_PROBE = {
+    "format": {"duration": "5.000000"},
+    "streams": [
+        {"codec_type": "video", "codec_name": "h264", "width": 1280, "height": 720, "pix_fmt": "yuv420p",
+         "r_frame_rate": "25/1", "avg_frame_rate": "25/1", "bit_rate": "200000"},
+        {"codec_type": "audio", "codec_name": "aac", "channels": 2},
+    ],
+}
+
+
+def test_video_probe_returns_the_ffprobe_document(child_factory):
+    create, children = child_factory
+    client = create("video")
+    assert client.probe_video("cours.mp4") == VIDEO_PROBE
+    assert client.probe_video(Path("Séance été.MOV")) == VIDEO_PROBE
+    assert len(children) == 1
+
+
+@pytest.mark.parametrize("path", ["pix_fmt.mp4", "extra_key.mp4", "audio_first.mp4", "three_streams.mp4", "zero_rate.mp4",
+                                  "width_bool.mp4", "duration_number.mp4", "channels_huge.mp4", "unadvertised.mp4"])
+def test_invalid_video_document_reaps_and_restarts(child_factory, path):
+    create, children = child_factory
+    client = create("video", timeout=.30)
+    assert client.probe_video(path) is None
+    assert children[0].returncode is not None
+    assert client.probe_video("cours.mp4") == VIDEO_PROBE
+    assert len(children) == 2
+
+
+@pytest.mark.parametrize("path", ["refused.mp4", "cours.mkv", "cours"])
+def test_video_outside_native_subset_keeps_the_child(child_factory, path):
+    create, children = child_factory
+    client = create("video")
+    assert client.probe_video(path) is None
+    assert client.last_failure == "unsupported"
+    assert client.probe_video("cours.mp4") == VIDEO_PROBE
+    assert len(children) == 1 and children[0].poll() is None
+
+
+def test_binary_without_video_capability_is_never_asked(child_factory):
+    create, children = child_factory
+    client = create()
+    assert client.probe_video("cours.mp4") is None
+    assert client.last_failure == "unsupported"
+    assert client.probe_audio("still served")["title"] == "still served"
+    assert len(children) == 1
+
+
+@pytest.mark.parametrize("mode", ["video_formats_bad", "video_formats_empty", "video_capability_false"])
+def test_malformed_video_capability_fails_the_handshake(child_factory, mode):
+    create, children = child_factory
+    client = create(mode)
+    assert client.probe_video("cours.mp4") is None
+    assert client.probe_audio("valid") is None or len(children) == 2
+    assert children[0].returncode is not None
+
+
+def _native_binary() -> Path:
+    return Path(__file__).resolve().parents[2] / "media" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
+
+
+@pytest.mark.parametrize("encoding", [
+    ["-pix_fmt", "yuv420p", "-c:a", "aac", "-ac", "2"],
+    ["-pix_fmt", "yuv420p", "-color_range", "pc", "-an"],
+    ["-pix_fmt", "yuv420p10le", "-c:a", "aac", "-ac", "6"],
+])
+def test_real_native_video_probe_matches_ffprobe(tmp_path, encoding):
+    import shutil
+    from app.utils.video_utils.probe import get_video_info, metadata_from_probe
+    if not _native_binary().is_file():
+        pytest.skip("native release binary has not been built")
+    if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:
+        pytest.skip("ffmpeg absent")
+    source = tmp_path / "séance été.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=320x240:rate=25", "-f", "lavfi", "-i", "sine",
+                    "-t", "2", "-c:v", "libx264", *encoding, str(source)], check=True, timeout=60)
+    client = media.MediaClient([str(_native_binary())], enabled=True)
+    try:
+        native = client.probe_video(source)
+    finally:
+        client.close()
+    assert native is not None
+    assert metadata_from_probe(native) == metadata_from_probe(get_video_info(str(source)))

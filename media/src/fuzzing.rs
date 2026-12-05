@@ -22,6 +22,10 @@ pub fn scan(format: Format, data: &[u8], cover_only: bool) {
     };
 }
 
+pub fn video(data: &[u8]) {
+    let _ = crate::video::scan(&mut Cursor::new(data), data.len() as u64);
+}
+
 pub fn image(data: &[u8]) {
     let _ = crate::image::classify(data, None);
     let _ = crate::image::base64_decode(data);
