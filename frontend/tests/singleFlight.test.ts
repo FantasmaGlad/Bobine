@@ -67,6 +67,9 @@ test("the reload after a load uses the newest request", async () => {
 test("the library list and programs load through a single flight", async () => {
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("../src/components/library/useLibraryData.ts", import.meta.url), "utf8");
-  assert.match(source, /const fetchVideos = useSerialized\(/);
-  assert.match(source, /const fetchPrograms = useSerialized\(/);
+  const store = readFileSync(new URL("../src/lib/apiStore.ts", import.meta.url), "utf8");
+  assert.match(source, /const \[searches\] = useState\(singleFlight\);/);
+  assert.match(source, /useApiList<Video>\(`\/videos\?\$\{query\}`, NO_EVENTS, searches\)/);
+  assert.match(source, /useApiList<string>\("\/videos\/programs"\)/);
+  assert.match(store, /flight = singleFlight\(\);/);
 });

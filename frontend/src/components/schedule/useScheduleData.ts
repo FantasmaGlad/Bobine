@@ -1,75 +1,39 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
 import { addDays, isSameLocalDay, type ChannelValue, type Occurrence, type PlaylistSummary, type RadioPlaylistSummary, type VideoSummary } from "@/lib/scheduleTime";
+import { useApiList, useApiResource } from "@/lib/useApiResource";
 import type { ShowToast } from "@/lib/useToast";
 
 const byRunAt = (a: Occurrence, b: Occurrence) => new Date(a.run_at).getTime() - new Date(b.run_at).getTime();
 
-function loadList<T>(path: string, set: (items: T[]) => void) {
-  fetch(getApiUrl(path), { cache: "no-store" })
-    .then((res) => (res.ok ? res.json() : []))
-    .then(set)
-    .catch(() => set([]));
-}
-
 export function useScheduleCatalog() {
-  const [videos, setVideos] = useState<VideoSummary[]>([]);
-  const [playlists, setPlaylists] = useState<PlaylistSummary[]>([]);
-  const [radioPlaylists, setRadioPlaylists] = useState<RadioPlaylistSummary[]>([]);
-  useEffect(() => {
-    loadList("/videos?sort_by=imported_at&order=desc", setVideos);
-    loadList("/playlists", setPlaylists);
-    loadList("/radio/playlists", setRadioPlaylists);
-  }, []);
+  const { items: videos } = useApiList<VideoSummary>("/videos?sort_by=imported_at&order=desc");
+  const { items: playlists } = useApiList<PlaylistSummary>("/playlists");
+  const { items: radioPlaylists } = useApiList<RadioPlaylistSummary>("/radio/playlists");
   return { videos, playlists, radioPlaylists };
 }
 
 export type ScheduleCatalog = ReturnType<typeof useScheduleCatalog>;
 
 export function useOutputMode(channel: ChannelValue) {
-  const [read, setRead] = useState<{ channel: ChannelValue; mode: string } | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    fetch(getApiUrl(`/outputs/${channel}`), { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && data && typeof data.mode === "string") setRead({ channel, mode: data.mode });
-      })
-      .catch((error) => console.warn("Mode de la sortie illisible", error));
-    return () => {
-      cancelled = true;
-    };
-  }, [channel]);
-  return read?.channel === channel ? read.mode : null;
+  const { data } = useApiResource<{ mode?: unknown }>(`/outputs/${channel}`);
+  return typeof data?.mode === "string" ? data.mode : null;
 }
 
 export function useOccurrences(weekStart: Date, channel: ChannelValue, showToast: ShowToast) {
   const { t } = useAppSettings();
-  const [occurrences, setOccurrences] = useState<Occurrence[]>([]);
-  const [loading, setLoading] = useState(true);
   const weekEnd = useMemo(() => addDays(weekStart, 7), [weekStart]);
   const weekDays = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart]);
-
-  const refresh = useCallback(() => Promise.resolve()
-    .then(() => {
-      setLoading(true);
-      const params = new URLSearchParams({ start: weekStart.toISOString(), end: weekEnd.toISOString(), channel });
-      return fetch(getApiUrl(`/schedule/occurrences?${params.toString()}`), { cache: "no-store" });
-    })
-    .then(async (res) => {
-      if (res.ok) setOccurrences(await res.json());
-      else showToast(t("schedule.fetchError"), "error");
-    })
-    .catch(() => showToast(t("schedule.fetchNetworkError"), "error"))
-    .finally(() => setLoading(false)), [weekStart, weekEnd, channel, showToast, t]);
+  const params = new URLSearchParams({ start: weekStart.toISOString(), end: weekEnd.toISOString(), channel });
+  const { items: occurrences, loaded, failure, reload: refresh } = useApiList<Occurrence>(`/schedule/occurrences?${params.toString()}`);
+  const loading = !loaded;
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    if (failure) showToast(t(failure === "http" ? "schedule.fetchError" : "schedule.fetchNetworkError"), "error");
+  }, [failure, showToast, t]);
 
   const byDay = useMemo(
     () => weekDays.map((day) => occurrences.filter((o) => isSameLocalDay(new Date(o.run_at), day)).sort(byRunAt)),

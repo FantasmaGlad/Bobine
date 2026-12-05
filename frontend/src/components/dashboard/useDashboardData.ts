@@ -1,53 +1,38 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { getApiUrl } from "@/lib/apiUrl";
 import type { OutputId } from "@/lib/outputs";
-import { useServerEvent } from "@/lib/useServerEvent";
+import { useApiList, useApiResource } from "@/lib/useApiResource";
 
 import { occurrencesPath, upcomingOnly } from "@/lib/upcoming";
 import type { BackgroundSummary, InterruptedState, OccurrenceSummary, PlaylistSummary, VideoSummary } from "./types";
 
+const INTERRUPTED_EVENTS = ["interrupted_change"];
 
-function loadList<T>(path: string, set: (items: T[]) => void) {
-  fetch(getApiUrl(path), { cache: "no-store" })
-    .then((res) => (res.ok ? res.json() : []))
-    .then(set)
-    .catch((err) => {
-      console.warn(`Lecture de ${path} impossible`, err);
-      set([]);
-    });
+function useUpcoming(channel: OutputId) {
+  const [upcoming, setUpcoming] = useState<OccurrenceSummary[]>([]);
+  useEffect(() => {
+    fetch(getApiUrl(occurrencesPath(channel, new Date())), { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: OccurrenceSummary[]) => setUpcoming(upcomingOnly(data, 3)))
+      .catch((err) => {
+        console.warn("Lecture des prochains cours impossible", err);
+        setUpcoming([]);
+      });
+  }, [channel]);
+  return upcoming;
 }
 
 export function useDashboardData(channel: OutputId) {
-  const [videos, setVideos] = useState<VideoSummary[]>([]);
-  const [playlists, setPlaylists] = useState<PlaylistSummary[]>([]);
-  const [upcoming, setUpcoming] = useState<OccurrenceSummary[]>([]);
-  const [backgrounds, setBackgrounds] = useState<BackgroundSummary[]>([]);
-  const [interrupted, setInterrupted] = useState<InterruptedState | null>(null);
+  const { items: videos } = useApiList<VideoSummary>("/videos?sort_by=imported_at&order=desc");
+  const { items: playlists } = useApiList<PlaylistSummary>("/playlists");
+  const { items: backgrounds } = useApiList<BackgroundSummary>("/backgrounds");
+  const upcoming = useUpcoming(channel);
+  const { data, set: setInterrupted } = useApiResource<InterruptedState | null>(`/playback/interrupted?channel=${channel}`, INTERRUPTED_EVENTS);
+  const interrupted = data ?? null;
   const [resuming, setResuming] = useState(false);
-
-  const fetchInterrupted = useCallback(() => {
-    fetch(getApiUrl(`/playback/interrupted?channel=${channel}`), { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then(setInterrupted)
-      .catch((err) => {
-        console.warn("Lecture du cours interrompu impossible", err);
-        setInterrupted(null);
-      });
-  }, [channel]);
-
-  useEffect(() => {
-    loadList<OccurrenceSummary>(occurrencesPath(channel, new Date()), (data) => setUpcoming(upcomingOnly(data, 3)));
-    loadList("/backgrounds", setBackgrounds);
-    loadList("/videos?sort_by=imported_at&order=desc", setVideos);
-    loadList("/playlists", setPlaylists);
-    fetchInterrupted();
-  }, [channel, fetchInterrupted]);
-  useServerEvent("interrupted_change", (message) => {
-    if (message.channel === channel) fetchInterrupted();
-  });
 
   const resume = async () => {
     setResuming(true);
