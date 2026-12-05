@@ -3,7 +3,7 @@ from __future__ import annotations
 from sqlalchemy import Float, String, cast, column, func, literal, literal_column, select, table, union_all
 
 from app.catalog import index
-from app.catalog.fold import fold
+from app.catalog.fold import words as query_words
 from app.models import AudioCourse, AudioPlaylist, Background, Playlist, RadioPlaylist, RadioTrack, Video
 
 SOURCES = {
@@ -43,7 +43,7 @@ def _source(rank: int, kind: str, words: list[str]):
 
 
 def matching(kinds: tuple[str, ...], query: str | None):
-    words = fold(query).split()
+    words = query_words(query)
     return union_all(*(_source(rank, kind, words) for rank, kind in enumerate(kinds))).subquery()
 
 
@@ -58,3 +58,8 @@ def page(kinds: tuple[str, ...], query: str | None, limit: int, offset: int):
 
 def total(kinds: tuple[str, ...], query: str | None):
     return select(func.count()).select_from(matching(kinds, query))
+
+
+def counts(query: str | None):
+    rows = matching(tuple(SOURCES), query)
+    return select(rows.c.kind, func.count()).group_by(rows.c.kind)

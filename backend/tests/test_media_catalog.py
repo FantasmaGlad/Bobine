@@ -71,7 +71,8 @@ def test_pages_follow_one_another_in_order():
         assert full["total"] == len(keys) and len(set(keys)) == len(keys)
         second = client.get("/api/media", params={"limit": 1, "offset": 1}).json()["items"]
         assert [(e["kind"], e["id"]) for e in second] == keys[1:2]
-        assert client.get("/api/media", params={"q": "introuvable zzz"}).json() == {"items": [], "total": 0, "limit": 100, "offset": 0}
+        assert client.get("/api/media", params={"q": "introuvable zzz"}).json() == {"items": [], "total": 0, "kinds": dict.fromkeys(contract.MEDIA_KINDS, 0),
+                                                                                   "limit": 100, "offset": 0}
     finally:
         _cleanup(video_id, playlist_id)
 

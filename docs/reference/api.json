@@ -1390,7 +1390,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Médias de toutes les bibliothèques avec leur identifiant de lecture, filtrés et paginés."
+     "summary": "Médias de toutes les bibliothèques avec leur identifiant de lecture, filtrés et paginés, le nombre par type et le surlignage de la recherche."
     },
     {
      "body": {
