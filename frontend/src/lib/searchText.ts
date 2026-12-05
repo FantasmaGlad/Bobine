@@ -1,5 +1,13 @@
+const CASE_FOLDS: Record<string, string> = {
+  ß: "ss", ẞ: "ss", ς: "σ", ſ: "s", µ: "μ", ﬀ: "ff", ﬁ: "fi", ﬂ: "fl", ﬃ: "ffi", ﬄ: "ffl", ﬅ: "st", ﬆ: "st",
+};
+
+function foldCharacters(text: string): string {
+  return text.normalize("NFD").toLowerCase().replace(/[ßẞςſµﬀ-ﬆ]/g, (char) => CASE_FOLDS[char]).replace(/\p{Mn}/gu, "");
+}
+
 export function normalizeText(text: string): string {
-  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  return foldCharacters(text).replace(/\s+/g, " ").trim();
 }
 
 export function queryTokens(query: string): string[] {
@@ -65,9 +73,11 @@ export function highlightSegments(text: string, query: string): TextSegment[] {
   if (tokens.length === 0 || !text) return [{ text, match: false }];
   let normalized = "";
   const origin: number[] = [];
+  const owner: number[] = [];
   for (let i = 0; i < text.length; i++) {
-    const piece = text[i].normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const piece = foldCharacters(text[i]);
     for (let k = 0; k < piece.length; k++) origin.push(i);
+    owner.push(piece || i === 0 ? i : owner[i - 1]);
     normalized += piece;
   }
   const marked = new Array<boolean>(text.length).fill(false);
@@ -82,9 +92,10 @@ export function highlightSegments(text: string, query: string): TextSegment[] {
   }
   const segments: TextSegment[] = [];
   for (let i = 0; i < text.length; i++) {
+    const match = marked[owner[i]];
     const last = segments[segments.length - 1];
-    if (last && last.match === marked[i]) last.text += text[i];
-    else segments.push({ text: text[i], match: marked[i] });
+    if (last && last.match === match) last.text += text[i];
+    else segments.push({ text: text[i], match });
   }
   return segments;
 }

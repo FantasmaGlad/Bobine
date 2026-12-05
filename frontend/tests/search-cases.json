@@ -1,0 +1,41 @@
+{
+ "words": [
+  ["  Été   À  Suivre ", ["ete", "a", "suivre"]],
+  ["Bass  bass BOOST", ["bass", "boost"]],
+  ["Straße", ["strasse"]],
+  ["ΣΟΦΟΣ", ["σοφοσ"]],
+  ["ﬁtness", ["fitness"]],
+  ["Cœur", ["cœur"]],
+  ["e\u0301te\u0301", ["ete"]],
+  ["Tiếng Việt", ["tieng", "viet"]],
+  ["Ёлка", ["елка"]],
+  ["µs", ["μs"]],
+  ["", []]
+ ],
+ "match": [
+  ["Échauffement doux", "echauf DOUX", true],
+  ["Straße", "strasse", true],
+  ["Rpm 101 — Cycling", "cycling rpm", true],
+  ["Rpm 101 — Cycling", "rpm yoga", false],
+  ["ﬁtness", "fit", true],
+  ["e\u0301te\u0301 indien", "ete", true],
+  ["Contrebasse", "bass", true],
+  ["Abdos", "", true],
+  ["Cœur", "coeur", false],
+  ["ΣΟΦΟΣ", "σοφοσ", true],
+  ["Tiếng Việt", "tieng viet", true],
+  ["שָׁלוֹם", "שלום", true]
+ ],
+ "highlight": [
+  ["Échauffement doux", "echauf DOUX", [{"text": "Échauf", "match": true}, {"text": "fement ", "match": false}, {"text": "doux", "match": true}]],
+  ["Straße", "strasse", [{"text": "Straße", "match": true}]],
+  ["e\u0301te\u0301 doux", "ete", [{"text": "e\u0301te\u0301", "match": true}, {"text": " doux", "match": false}]],
+  ["pump pump", "pu", [{"text": "pu", "match": true}, {"text": "mp ", "match": false}, {"text": "pu", "match": true}, {"text": "mp", "match": false}]],
+  ["Bass Boost bass", "bass", [{"text": "Bass", "match": true}, {"text": " Boost ", "match": false}, {"text": "bass", "match": true}]],
+  ["Rien", "zzz", [{"text": "Rien", "match": false}]],
+  ["Rien", "", [{"text": "Rien", "match": false}]],
+  ["", "a", [{"text": "", "match": false}]],
+  ["ﬁtness club", "fit", [{"text": "ﬁt", "match": true}, {"text": "ness club", "match": false}]],
+  ["Tiếng Việt", "viet", [{"text": "Tiếng ", "match": false}, {"text": "Việt", "match": true}]]
+ ]
+}
