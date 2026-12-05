@@ -174,41 +174,6 @@ pub fn dispatch(raw: &[u8]) -> Value {
     }
 }
 
-fn read_request<R: BufRead>(reader: &mut R) -> io::Result<Option<(Vec<u8>, bool)>> {
-    let mut line = Vec::with_capacity(1024);
-    let mut oversized = false;
-    let mut received = false;
-    loop {
-        let chunk = reader.fill_buf()?;
-        if chunk.is_empty() {
-            break;
-        }
-        received = true;
-        let newline = chunk.iter().position(|&byte| byte == b'\n');
-        let used = newline.map_or(chunk.len(), |pos| pos + 1);
-        let payload = if newline.is_some() { used - 1 } else { used };
-        if !oversized {
-            if line.len().saturating_add(payload) <= REQUEST_BYTES + 1 {
-                line.extend_from_slice(&chunk[..payload]);
-            } else {
-                oversized = true;
-                line.clear();
-            }
-        }
-        reader.consume(used);
-        if newline.is_some() {
-            break;
-        }
-    }
-    if !received {
-        return Ok(None);
-    }
-    if line.last() == Some(&b'\r') {
-        line.pop();
-    }
-    Ok(Some((line, oversized)))
-}
-
 fn encode_response(line: &[u8], oversized: bool) -> io::Result<Vec<u8>> {
     let response = if oversized || line.len() > REQUEST_BYTES {
         error(
@@ -233,7 +198,7 @@ fn encode_response(line: &[u8], oversized: bool) -> io::Result<Vec<u8>> {
 }
 
 pub fn serve<R: BufRead, W: Write>(mut reader: R, mut writer: W) -> io::Result<()> {
-    while let Some((line, oversized)) = read_request(&mut reader)? {
+    while let Some((line, oversized)) = bobine_protocol::read_line(&mut reader, REQUEST_BYTES)? {
         writer.write_all(&encode_response(&line, oversized)?)?;
         writer.write_all(b"\n")?;
         writer.flush()?;

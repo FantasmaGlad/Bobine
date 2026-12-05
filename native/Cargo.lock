@@ -102,6 +102,7 @@ dependencies = [
 name = "bobine-media"
 version = "0.1.0"
 dependencies = [
+ "bobine-protocol",
  "lofty",
  "serde",
  "serde_json",
@@ -114,6 +115,10 @@ dependencies = [
  "tao",
  "wry",
 ]
+
+[[package]]
+name = "bobine-protocol"
+version = "0.1.0"
 
 [[package]]
 name = "byteorder"
