@@ -38,9 +38,9 @@ def _marked(text: str, found: list[str]) -> list[bool]:
 
 def segments(text: str | None, found: list[str]) -> list[dict]:
     """Splits a text into matched and unmatched runs for the folded query words."""
-    if not text:
+    if text is None:
         return []
-    if not any(word in fold(text) for word in found):
+    if not text or not any(word in fold(text) for word in found):
         return [{"text": text, "match": False}]
     runs, at = [], 0
     for match, group in groupby(_marked(text, found)):
