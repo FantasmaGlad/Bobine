@@ -93,11 +93,25 @@ def encoder(model: type[BaseModel]) -> Convert:
     return encode
 
 
-def encoded(model: type[BaseModel], content: Any, sub_response: Response | None = None) -> JSONResponse:
+@lru_cache(maxsize=None)
+def _adapter(shape: Any) -> Any:
+    from pydantic import TypeAdapter
+
+    return TypeAdapter(shape)
+
+
+def _json(model: type[BaseModel], content: Any) -> bytes:
+    many = isinstance(content, list)
+    if _V1:
+        encode = encoder(model)
+        return JSONResponse([encode(item) for item in content] if many else encode(content)).body
+    adapter = _adapter(typing.List[model] if many else model)
+    return adapter.dump_json(adapter.validate_python(content, from_attributes=True))
+
+
+def encoded(model: type[BaseModel], content: Any, sub_response: Response | None = None) -> Response:
     """JSON response of an object or a list of objects shaped by `model`, keeping the headers of `sub_response`."""
-    encode = encoder(model)
-    body = [encode(item) for item in content] if isinstance(content, list) else encode(content)
-    response = JSONResponse(body)
+    response = Response(_json(model, content), media_type="application/json")
     if sub_response is not None:
         response.headers.raw.extend(sub_response.headers.raw)
     return response
