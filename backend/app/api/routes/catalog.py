@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.contract import MEDIA_KINDS, SEARCH_MAX_LENGTH, regex
+from app.api.encoded import encoded
 from app.api.paging import MAX_OFFSET
 from app.catalog.programs import audio_programs, video_programs
 from app.catalog.search import catalog, kind_counts
@@ -55,7 +56,7 @@ async def list_media(
     """Médias de toutes les bibliothèques avec leur identifiant de lecture, filtrés et paginés, le nombre par type et le surlignage de la recherche."""
     entries, total = await run_in_threadpool(catalog, db, (kind,) if kind else MEDIA_KINDS, q, limit, offset)
     kinds = await run_in_threadpool(kind_counts, db, q)
-    return MediaPage(items=[MediaEntry(**entry) for entry in entries], total=total, kinds=kinds, limit=limit, offset=offset)
+    return encoded(MediaPage, {"items": entries, "total": total, "kinds": kinds, "limit": limit, "offset": offset})
 
 
 NAMED_KINDS = {"video": video_programs, "audio": audio_programs}

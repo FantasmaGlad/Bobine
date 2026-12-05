@@ -9,6 +9,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.contract import SEARCH_MAX_LENGTH, SORT_ORDERS, VIDEO_SORT_FIELDS, regex
+from app.api.encoded import encoded
 from app.api.paging import Window, window
 from app.api.responses import Message
 from app.database import get_db
@@ -46,7 +47,7 @@ def list_videos(
     page: Window = Depends(window),
 ):
     """Récupère la liste des vidéos de la bibliothèque avec filtres et tris."""
-    return page.rows(video_query(db, search, program, release, sort_by, order))
+    return encoded(VideoResponse, page.rows(video_query(db, search, program, release, sort_by, order)), page.response)
 
 
 @router.get("/programs", response_model=List[str])
