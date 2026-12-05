@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import Callable
 
 from sqlalchemy.orm import Session, selectinload
@@ -18,7 +18,7 @@ class Entry:
     available: bool
 
     def as_dict(self) -> dict:
-        return asdict(self)
+        return dict(vars(self))
 
 
 def _sum(values) -> float | None:

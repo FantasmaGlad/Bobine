@@ -12,6 +12,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.contract import SEARCH_MAX_LENGTH
+from app.api.encoded import encoded
 from app.api.paging import Window, window
 from app.catalog.query import ids as catalog_ids
 from app.api.responses import Message
@@ -59,7 +60,7 @@ def list_tracks(
         RadioTrack.title.asc(),
         RadioTrack.id.asc(),
     )
-    return [track_response(t) for t in page.rows(query)]
+    return encoded(RadioTrackResponse, [track_response(t) for t in page.rows(query)], page.response)
 
 
 @router.get("/tracks/{track_id}", response_model=RadioTrackResponse)

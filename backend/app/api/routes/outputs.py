@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.contract import PLAYBACK_ACTIONS, RADIO_ACTIONS
+from app.api.encoded import encoded
 from app.api.responses import OutputState
 from app.api.routes.playback.commands import execute_command
 from app.api.routes.playback.core import CommandRejected
@@ -58,12 +59,12 @@ async def _state_off_loop(db: Session, output: Output) -> dict[str, Any]:
 def list_outputs(db: Session = Depends(get_db)):
     """Chaque sortie avec son mode affiché, l'état de sa lecture et celui de sa radio."""
     with settings_batch(db):
-        return [_state(db, output) for output in OUTPUTS]
+        return encoded(OutputState, [_state(db, output) for output in OUTPUTS])
 
 
 @router.get("/{output_id}", response_model=OutputState)
 def get_output_state(output_id: str, db: Session = Depends(get_db)):
-    return _state(db, _output(output_id))
+    return encoded(OutputState, _state(db, _output(output_id)))
 
 
 @router.put("/{output_id}/mode", response_model=OutputState)
