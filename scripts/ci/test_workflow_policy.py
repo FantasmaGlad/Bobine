@@ -101,12 +101,28 @@ class DocumentationSeuleTests(unittest.TestCase):
             self.assertIn(f'echo "{cle}=$(touche ', version)
 
     def test_chaque_artefact_a_une_retention_courte(self):
-        for texte, duree in ((CI, r"\$\{\{ github\.event_name == 'pull_request' && 1 \|\| 3 \}\}"), (PLAY, "3")):
+        for texte, duree in ((CI, "1"), (PLAY, "3")):
             envois = re.findall(
                 r"uses: actions/upload-artifact@[^\n]*\n(?:[^\n]*\n){0,2}? +with:\n +retention-days: " + duree + r"\n",
                 texte,
             )
             self.assertEqual(len(envois), texte.count("actions/upload-artifact@"))
+
+    def test_une_execution_reussie_supprime_ses_artefacts(self):
+        prune = jobs(CI)["prune-artifacts"]
+        needs = re.search(r"needs: \[(.*)\]", prune).group(1).split(", ")
+        terminal = {"ci-ok", "linux-package-signing", "release-stable", "release-gitlab", "release-beta", "release-canary", "publish-linux-packages"}
+        self.assertEqual(set(needs), terminal)
+        self.assertIn("!contains(needs.*.result, 'failure')", prune)
+        self.assertIn("actions/runs/$GITHUB_RUN_ID/artifacts", prune)
+        self.assertIn("gh api -X DELETE \"repos/$GITHUB_REPOSITORY/actions/artifacts/$id\"", prune)
+        self.assertIn("      actions: write\n", prune)
+
+    def test_une_pull_request_fermee_supprime_ses_caches(self):
+        caches = (ROOT / ".github/workflows/pr-caches.yml").read_text(encoding="utf-8")
+        self.assertIn("    types: [closed]\n", caches)
+        self.assertIn("refs/pull/${{ github.event.pull_request.number }}/merge", caches)
+        self.assertIn("gh api -X DELETE \"repos/$GITHUB_REPOSITORY/actions/caches/$id\"", caches)
 
     def test_tag_et_declenchement_manuel_construisent_tout(self):
         version = jobs(CI)["version"]
