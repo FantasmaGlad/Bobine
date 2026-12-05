@@ -5,7 +5,7 @@ use crate::audio::{
 use crate::COVER_BYTES;
 use std::io::{Read, Seek, SeekFrom};
 
-mod boxes;
+pub(crate) mod boxes;
 mod meta;
 #[cfg(test)]
 mod tests;
@@ -14,6 +14,8 @@ mod track;
 use boxes::*;
 use meta::*;
 use track::*;
+
+pub(crate) use track::header_times;
 
 const MAX_MOOV_BYTES: u64 = 12 * 1024 * 1024;
 
@@ -59,7 +61,7 @@ fn read_moov(moov: &[u8], layout: &mut Layout, want_cover: bool) -> Result<()> {
     Ok(())
 }
 
-fn box_header<R: Read>(
+pub(crate) fn box_header<R: Read>(
     reader: &mut R,
     position: u64,
     file_len: u64,

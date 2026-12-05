@@ -153,11 +153,11 @@ impl Kind {
 
 pub(crate) const FORMATS: [&str; 8] = ["mp3", "flac", "wav", "m4a", "ogg", "opus", "aiff", "aif"];
 
-fn changed() -> MediaError {
+pub(crate) fn changed() -> MediaError {
     MediaError::new("unreadable", "Media changed during inspection")
 }
 
-fn checked_metadata(path: &Path) -> Result<std::fs::Metadata> {
+pub(crate) fn checked_metadata(path: &Path, max_bytes: u64) -> Result<std::fs::Metadata> {
     if !path.is_absolute()
         || path.as_os_str().to_str().is_none()
         || path.to_string_lossy().contains('\0')
@@ -174,13 +174,16 @@ fn checked_metadata(path: &Path) -> Result<std::fs::Metadata> {
     if !info.file_type().is_file() {
         return Err(unsupported());
     }
-    if info.len() > MAX_FILE_BYTES {
+    if info.len() > max_bytes {
         return Err(limit());
     }
     Ok(info)
 }
 
-fn open_unchanged(path: &Path, info: &std::fs::Metadata) -> Result<(File, std::fs::Metadata)> {
+pub(crate) fn open_unchanged(
+    path: &Path,
+    info: &std::fs::Metadata,
+) -> Result<(File, std::fs::Metadata)> {
     let file =
         File::open(path).map_err(|_| MediaError::new("unreadable", "Media file cannot be read"))?;
     let opened = file.metadata().map_err(|_| corrupt())?;
@@ -233,7 +236,7 @@ fn resolve_duration(
 
 pub(crate) fn inspect(path: &str, profile: &str, cover_only: bool) -> Result<Value> {
     let path = Path::new(path);
-    let info = checked_metadata(path)?;
+    let info = checked_metadata(path, MAX_FILE_BYTES)?;
     let format = path
         .extension()
         .and_then(|extension| extension.to_str())

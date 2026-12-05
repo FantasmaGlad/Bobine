@@ -1,4 +1,4 @@
-"""Activation du composant audio natif (`bobine-media`)."""
+"""Activation du composant média natif (`bobine-media`)."""
 from __future__ import annotations
 
 import logging
