@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["devices", "media", "projector"]
+members = ["devices", "media", "projector", "protocol"]
 exclude = ["media/fuzz"]
 
 [profile.release]
