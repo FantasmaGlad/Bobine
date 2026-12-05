@@ -107,7 +107,7 @@ def find_binary() -> list[str] | None:
         executable_dir = Path(sys.executable).resolve().parent
         candidates.extend((executable_dir / binary, executable_dir.parent / "Resources" / binary))
     else:
-        candidates.append(Path(__file__).resolve().parents[3] / "media" / "target" / "release" / binary)
+        candidates.append(Path(__file__).resolve().parents[3] / "native" / "target" / "release" / binary)
     for candidate in candidates:
         if candidate.is_file() and os.access(candidate, os.X_OK):
             return [str(candidate)]

@@ -44,13 +44,11 @@ android/app/src/main/jniLibs/
 .DS_Store
 Thumbs.db
 
-projector/target/
-devices/target/
+native/target/
 
 scripts/browser-bench/.wd_session
 
-media/target/
-media/fuzz/target/
-media/fuzz/corpus/
-media/fuzz/artifacts/
-media/fuzz/coverage/
+native/media/fuzz/target/
+native/media/fuzz/corpus/
+native/media/fuzz/artifacts/
+native/media/fuzz/coverage/

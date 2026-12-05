@@ -91,10 +91,10 @@ jobs:
             echo "code=true"
             echo "frontend=$(touche "$ci|^frontend/|^VERSION$|^scripts/ci/test-storage-policy")"
             echo "install=$(touche "$ci|^packaging/windows/install\.ps1$")"
-            echo "packaging=$(touche "$ci|^packaging/|^projector/|^scripts/ci/|^backend/(requirements|constraints)|^backend/run_|^rust-toolchain\.toml$|^VERSION$|^frontend/(package(-lock)?\.json|next\.config|scripts/)")"
-            echo "android=$(touche "$ci|^android/|^backend/(requirements|constraints)|^scripts/ci/[^/]*(android|apk|media)|^media/")"
-            echo "media=$(touche "$ci|^media/|^rust-toolchain\.toml$|^scripts/ci/[^/]*media")"
-            echo "devices=$(touche "$ci|^devices/|^rust-toolchain\.toml$")"
+            echo "packaging=$(touche "$ci|^packaging/|^native/(projector/|Cargo\.(toml|lock)$)|^scripts/ci/|^backend/(requirements|constraints)|^backend/run_|^rust-toolchain\.toml$|^VERSION$|^frontend/(package(-lock)?\.json|next\.config|scripts/)")"
+            echo "android=$(touche "$ci|^android/|^backend/(requirements|constraints)|^scripts/ci/[^/]*(android|apk|media)|^native/(media/|Cargo\.(toml|lock)$)")"
+            echo "media=$(touche "$ci|^native/(media/|Cargo\.(toml|lock)$)|^rust-toolchain\.toml$|^scripts/ci/[^/]*media")"
+            echo "devices=$(touche "$ci|^native/(devices/|Cargo\.(toml|lock)$)|^rust-toolchain\.toml$")"
           } >> "$GITHUB_OUTPUT"
       - name: Vérifier les outils de publication sans réseau
         run: |
@@ -257,10 +257,10 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            media/target
-          key: cargo-media-release-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'media/Cargo.toml', 'media/Cargo.lock') }}
+            native/target
+          key: cargo-media-release-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'native/Cargo.toml', 'native/media/Cargo.toml', 'native/Cargo.lock') }}
       - name: Construire le composant média pour les tests qui l'appellent
-        working-directory: media
+        working-directory: native/media
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
@@ -345,7 +345,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: devices
+        working-directory: native/devices
     env:
       CARGO_NET_RETRY: "10"
       CARGO_HTTP_TIMEOUT: "60"
@@ -363,8 +363,8 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            devices/target
-          key: cargo-devices-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'devices/Cargo.toml', 'devices/Cargo.lock') }}
+            native/target
+          key: cargo-devices-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'native/Cargo.toml', 'native/devices/Cargo.toml', 'native/Cargo.lock') }}
       - name: Clippy
         run: |
           rustup component add clippy
@@ -390,7 +390,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: media
+        working-directory: native/media
     env:
       CARGO_NET_RETRY: "10"
       CARGO_HTTP_TIMEOUT: "60"
@@ -408,8 +408,8 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            media/target
-          key: cargo-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'media/Cargo.toml', 'media/Cargo.lock') }}
+            native/target
+          key: cargo-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'native/Cargo.toml', 'native/media/Cargo.toml', 'native/Cargo.lock') }}
       - name: Format et Clippy
         run: |
           rustup component add clippy rustfmt
@@ -424,7 +424,7 @@ jobs:
       - name: Compiler et relever la taille
         run: |
           cargo build --release --locked
-          ls target/release/bobine-media* | grep -v '\.d$' | xargs wc -c
+          ls ../target/release/bobine-media* | grep -v '\.d$' | xargs wc -c
 
   dependency-audit:
     name: Dependency audit
@@ -464,9 +464,7 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           command -v cargo-audit >/dev/null || cargo install cargo-audit --version "$CARGO_AUDIT_VERSION" --locked
-          for component in devices media projector; do
-            (cd "$component" && cargo audit)
-          done
+          (cd native && cargo audit)
 
   media-fuzz:
     name: Media fuzzing
@@ -477,7 +475,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: media/fuzz
+        working-directory: native/media/fuzz
     env:
       CARGO_NET_RETRY: "10"
       FUZZ_TOOLCHAIN: nightly-2026-10-15
@@ -494,8 +492,8 @@ jobs:
         with:
           path: |
             ~/.cargo/registry
-            media/fuzz/target
-          key: cargo-media-fuzz-${{ hashFiles('media/Cargo.lock', 'media/fuzz/Cargo.lock') }}
+            native/media/fuzz/target
+          key: cargo-media-fuzz-${{ hashFiles('native/Cargo.lock', 'native/media/fuzz/Cargo.lock') }}
       - name: Lancer chaque cible
         run: |
           cargo +"$FUZZ_TOOLCHAIN" fuzz build
@@ -509,7 +507,7 @@ jobs:
         with:
           retention-days: 1
           name: media-fuzz-artifacts
-          path: media/fuzz/artifacts
+          path: native/media/fuzz/artifacts
 
   android-build:
     name: Android (Chaquopy) — build & sign
@@ -805,15 +803,15 @@ jobs:
         working-directory: backend
         run: pyinstaller ../packaging/windows/bobine.spec
       - name: Compiler le sidecar des périphériques (bobine-devices.exe)
-        working-directory: devices
+        working-directory: native/devices
         shell: pwsh
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: |
           cargo test --locked
-          cargo build --release --locked
-          Copy-Item "target\release\bobine-devices.exe" ..\backend\dist\Bobine\
+          cargo build --profile release-size --locked
+          Copy-Item "..\target\release-size\bobine-devices.exe" ..\..\backend\dist\Bobine\
       - name: Compiler et embarquer le composant audio natif (bobine-media.exe)
         shell: pwsh
         env:
@@ -904,15 +902,15 @@ jobs:
         working-directory: backend
         run: pyinstaller ../packaging/windows/bobine.spec
       - name: Compiler le sidecar des périphériques (ARM64)
-        working-directory: devices
+        working-directory: native/devices
         shell: pwsh
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: |
           cargo test --locked
-          cargo build --release --locked
-          Copy-Item "target\release\bobine-devices.exe" ..\backend\dist\Bobine\
+          cargo build --profile release-size --locked
+          Copy-Item "..\target\release-size\bobine-devices.exe" ..\..\backend\dist\Bobine\
       - name: Compiler et embarquer le composant audio natif (ARM64)
         shell: pwsh
         env:
@@ -1022,11 +1020,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/media-stage"
           python3 scripts/ci/stage-media.py --dest "$RUNNER_TEMP/media-stage"
       - name: Compiler le composant des écrans (bobine-devices)
-        working-directory: devices
+        working-directory: native/devices
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
-        run: cargo build --release --locked
+        run: cargo build --profile release-size --locked
       - name: Construire le paquet Debian (.deb)
         env:
           VERSION: ${{ needs.version.outputs.deb_version }}
@@ -1135,23 +1133,23 @@ jobs:
         working-directory: backend
         run: pyinstaller ../packaging/macos/bobine.spec
       - name: Tester et construire la fenêtre native du projecteur
-        working-directory: projector
+        working-directory: native/projector
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: |
           cargo test --locked
-          cargo build --release --locked
-          cp target/release/bobine-projector ../backend/dist/Bobine.app/Contents/MacOS/bobine-projector
+          cargo build --profile release-size --locked
+          cp ../target/release-size/bobine-projector ../../backend/dist/Bobine.app/Contents/MacOS/bobine-projector
       - name: Tester et construire le sidecar des périphériques
-        working-directory: devices
+        working-directory: native/devices
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: |
           cargo test --locked
-          cargo build --release --locked
-          cp target/release/bobine-devices ../backend/dist/Bobine.app/Contents/MacOS/bobine-devices
+          cargo build --profile release-size --locked
+          cp ../target/release-size/bobine-devices ../../backend/dist/Bobine.app/Contents/MacOS/bobine-devices
       - name: Compiler et embarquer le composant audio natif
         env:
           CARGO_NET_RETRY: "10"

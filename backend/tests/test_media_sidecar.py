@@ -299,7 +299,7 @@ def test_explicit_shutdown_closes_stdin_for_clean_eof(child_factory):
 
 def test_real_native_wave_probe_and_cover_contract(tmp_path):
     import wave
-    binary = Path(__file__).resolve().parents[2] / "media" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
+    binary = Path(__file__).resolve().parents[2] / "native" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
     if not binary.is_file():
         pytest.skip("native release binary has not been built")
     source = tmp_path / "cours été.wav"
@@ -375,7 +375,7 @@ def test_malformed_video_capability_fails_the_handshake(child_factory, mode):
 
 
 def _native_binary() -> Path:
-    return Path(__file__).resolve().parents[2] / "media" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
+    return Path(__file__).resolve().parents[2] / "native" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
 
 
 @pytest.mark.parametrize("encoding", [

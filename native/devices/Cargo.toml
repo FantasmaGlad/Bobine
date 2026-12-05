@@ -29,8 +29,3 @@ windows-sys = { version = "=0.101.0", features = [
 
 [target.'cfg(target_os = "macos")'.dependencies]
 core-foundation = "=0.10.1"
-
-[profile.release]
-opt-level = "s"
-lto = true
-strip = true

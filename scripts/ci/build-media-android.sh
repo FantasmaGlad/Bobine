@@ -37,7 +37,7 @@ TOOLS="${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/${HOST_TAG}/bin"
 for tool in llvm-strip llvm-readelf; do
     [[ -x "${TOOLS}/${tool}" ]] || { echo "Missing NDK tool: ${tool}" >&2; exit 1; }
 done
-TARGET_DIR="${REPO_DIR}/media/target/android"
+TARGET_DIR="${REPO_DIR}/native/target/android"
 for target in aarch64-linux-android armv7-linux-androideabi; do
     rustup target add "${target}"
 done
@@ -53,7 +53,7 @@ build_target() {
     env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS "CARGO_TARGET_${cargo_key}_LINKER=${linker}" \
         "CARGO_TARGET_${cargo_key}_RUSTFLAGS=${flags}" \
         CARGO_TARGET_DIR="${TARGET_DIR}" \
-        cargo build --manifest-path "${REPO_DIR}/media/Cargo.toml" --release --locked --target "${target}"
+        cargo build --manifest-path "${REPO_DIR}/native/media/Cargo.toml" --release --locked --target "${target}"
     local output="${REPO_DIR}/android/app/src/main/jniLibs/${abi}/libbobine_media.so"
     mkdir -p "$(dirname "${output}")"
     "${TOOLS}/llvm-strip" --strip-unneeded -o "${output}" "${TARGET_DIR}/${target}/release/bobine-media"

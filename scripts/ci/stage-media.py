@@ -57,13 +57,13 @@ def main():
         return
     if args.dest is None or not args.dest.is_dir():
         parser.error("--dest must be an existing directory (or use --check)")
-    manifest = ROOT / "media" / "Cargo.toml"
+    manifest = ROOT / "native" / "media" / "Cargo.toml"
     if not args.skip_build:
         command = ["cargo", "build", "--release", "--locked", "--manifest-path", str(manifest)]
         if args.target:
             command += ["--target", args.target]
         subprocess.run(command, check=True)
-    release = ROOT / "media" / "target" / (args.target or "") / "release"
+    release = ROOT / "native" / "target" / (args.target or "") / "release"
     built = release / ("bobine-media.exe" if (args.target or "").endswith("windows-msvc") or (not args.target and os.name == "nt") else "bobine-media")
     if not built.is_file():
         sys.exit(f"Executable not found: {built}")
