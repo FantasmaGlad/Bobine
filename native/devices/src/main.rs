@@ -7,7 +7,10 @@ mod protocol;
 #[cfg(windows)]
 mod win32;
 
-use std::io::{BufRead, Read, Write};
+use std::io::{BufRead, Write};
+
+const TOO_LONG: &str =
+    r#"{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Requête trop longue"}}"#;
 
 #[derive(Debug, PartialEq)]
 enum Line {
@@ -16,25 +19,25 @@ enum Line {
     Text(String),
 }
 
-fn read_bounded_line<R: BufRead>(reader: &mut R, max: usize) -> Line {
-    let mut bytes = Vec::new();
-    match reader
-        .by_ref()
-        .take(max as u64 + 1)
-        .read_until(b'\n', &mut bytes)
-    {
-        Ok(0) | Err(_) => return Line::End,
-        Ok(_) => {}
+fn next_line<R: BufRead>(reader: &mut R, max: usize) -> Line {
+    match bobine_protocol::read_line(reader, max) {
+        Ok(Some((bytes, oversized))) if oversized || bytes.len() > max => Line::TooLong,
+        Ok(Some((bytes, _))) => String::from_utf8(bytes).map_or(Line::End, Line::Text),
+        Ok(None) | Err(_) => Line::End,
     }
-    if bytes.len() > max {
-        if !bytes.ends_with(b"\n") && reader.skip_until(b'\n').is_err() {
-            return Line::End;
+}
+
+fn serve<R: BufRead, W: Write>(platform: &dyn protocol::Platform, mut reader: R, mut out: W) {
+    loop {
+        let reply = match next_line(&mut reader, protocol::MAX_LINE_BYTES) {
+            Line::End => break,
+            Line::TooLong => TOO_LONG.to_owned(),
+            Line::Text(text) if text.trim().is_empty() => continue,
+            Line::Text(text) => protocol::handle_line(platform, text.trim()),
+        };
+        if writeln!(out, "{reply}").is_err() || out.flush().is_err() {
+            break;
         }
-        return Line::TooLong;
-    }
-    match String::from_utf8(bytes) {
-        Ok(text) => Line::Text(text),
-        Err(_) => Line::End,
     }
 }
 
@@ -52,30 +55,11 @@ fn main() {
         std::process::exit(inputs::follow());
     }
     let platform = platform::current();
-    let stdin = std::io::stdin();
-    let stdout = std::io::stdout();
-    let mut out = stdout.lock();
-    let mut reader = stdin.lock();
-    loop {
-        let line = match read_bounded_line(&mut reader, protocol::MAX_LINE_BYTES) {
-            Line::End => break,
-            Line::TooLong => {
-                let reply = r#"{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Requête trop longue"}}"#;
-                let _ = writeln!(out, "{reply}");
-                let _ = out.flush();
-                continue;
-            }
-            Line::Text(text) => text,
-        };
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
-            continue;
-        }
-        let reply = protocol::handle_line(platform.as_ref(), trimmed);
-        if writeln!(out, "{reply}").is_err() || out.flush().is_err() {
-            break;
-        }
-    }
+    serve(
+        platform.as_ref(),
+        std::io::stdin().lock(),
+        std::io::stdout().lock(),
+    );
 }
 
 #[cfg(test)]
@@ -83,31 +67,66 @@ mod tests {
     use super::*;
     use std::io::{BufReader, Cursor};
 
-    #[test]
-    fn long_line_is_refused_without_buffering_it() {
-        let mut input = vec![b'x'; 1024 * 1024];
-        input.extend_from_slice(b"\n{\"ok\":1}\n");
-        let mut reader = BufReader::with_capacity(64, Cursor::new(input));
-        assert_eq!(read_bounded_line(&mut reader, 16), Line::TooLong);
-        assert_eq!(
-            read_bounded_line(&mut reader, 16),
-            Line::Text("{\"ok\":1}\n".into())
+    fn replies(input: Vec<u8>) -> Vec<String> {
+        let platform = platform::current();
+        let mut output = Vec::new();
+        serve(
+            platform.as_ref(),
+            BufReader::with_capacity(64, Cursor::new(input)),
+            &mut output,
         );
-        assert_eq!(read_bounded_line(&mut reader, 16), Line::End);
+        String::from_utf8(output)
+            .unwrap()
+            .lines()
+            .map(str::to_owned)
+            .collect()
+    }
+
+    fn hello() -> Vec<u8> {
+        br#"{"jsonrpc":"2.0","id":1,"method":"hello"}"#.to_vec()
     }
 
     #[test]
-    fn line_at_the_limit_is_kept() {
-        let mut reader = Cursor::new(b"0123456789abcde\n".to_vec());
-        assert_eq!(
-            read_bounded_line(&mut reader, 16),
-            Line::Text("0123456789abcde\n".into())
-        );
+    fn long_line_is_refused_without_buffering_it_then_the_next_is_served() {
+        let mut input = vec![b'x'; 1024 * 1024];
+        input.push(b'\n');
+        input.extend(hello());
+        input.push(b'\n');
+        let replies = replies(input);
+        assert_eq!(replies.len(), 2);
+        assert_eq!(replies[0], TOO_LONG);
+        assert!(replies[1].contains("\"protocol_version\":1"));
+    }
+
+    #[test]
+    fn request_at_the_limit_is_served_and_one_byte_more_is_refused() {
+        for (size, refused) in [
+            (protocol::MAX_LINE_BYTES, false),
+            (protocol::MAX_LINE_BYTES + 1, true),
+        ] {
+            for ending in [b"\n".as_slice(), b"\r\n".as_slice()] {
+                let mut input = hello();
+                input.resize(size, b' ');
+                input.extend_from_slice(ending);
+                let replies = replies(input);
+                assert_eq!(replies.len(), 1);
+                assert_eq!(replies[0] == TOO_LONG, refused, "{size} {ending:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn blank_lines_are_skipped() {
+        let mut input = b"\n  \r\n".to_vec();
+        input.extend(hello());
+        assert_eq!(replies(input).len(), 1);
     }
 
     #[test]
     fn invalid_utf8_ends_the_channel_as_before() {
-        let mut reader = Cursor::new(vec![0xff, b'\n']);
-        assert_eq!(read_bounded_line(&mut reader, 16), Line::End);
+        let mut input = vec![0xff, b'\n'];
+        input.extend(hello());
+        input.push(b'\n');
+        assert!(replies(input).is_empty());
     }
 }

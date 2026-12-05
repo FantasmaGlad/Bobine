@@ -92,6 +92,7 @@ dependencies = [
 name = "bobine-devices"
 version = "0.1.0"
 dependencies = [
+ "bobine-protocol",
  "core-foundation",
  "serde",
  "serde_json",
