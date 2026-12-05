@@ -23,7 +23,8 @@
   ["Abdos", "", true],
   ["Cœur", "coeur", false],
   ["ΣΟΦΟΣ", "σοφοσ", true],
-  ["Tiếng Việt", "tieng viet", true]
+  ["Tiếng Việt", "tieng viet", true],
+  ["שָׁלוֹם", "שלום", true]
  ],
  "highlight": [
   ["Échauffement doux", "echauf DOUX", [{"text": "Échauf", "match": true}, {"text": "fement ", "match": false}, {"text": "doux", "match": true}]],
