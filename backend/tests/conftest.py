@@ -5,11 +5,12 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("BOBINE_MDNS", "0")
+SYSTEM_TEMP = Path(tempfile.gettempdir())
 
 
 def pytest_configure(config):
     if getattr(config.option, "basetemp", None) is None:
-        config.option.basetemp = Path(tempfile.gettempdir()) / "pytest-bobine"
+        config.option.basetemp = SYSTEM_TEMP / "pytest-bobine"
     config.addinivalue_line("markers", "recent_stack: banc qui exige le client de test de Starlette recent")
 
 
