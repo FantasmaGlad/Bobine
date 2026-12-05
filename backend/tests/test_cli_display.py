@@ -79,3 +79,18 @@ def test_a_missing_bluetooth_permission_is_named(recorder, capsys):
     assert cli.main(["devices", "bluetooth"]) == cli.EXIT_OK
     out = capsys.readouterr().out
     assert out == "autorisation requise : Autorisez « Appareils à proximité » pour Bobine.\n"
+
+
+def test_reference_lists_the_routes_and_commands_of_the_target(recorder, capsys):
+    recorder.responses[("GET", "/api/reference")] = {
+        "version": "6.1.0",
+        "api": {"groups": [{"name": "health", "routes": [{"method": "GET", "path": "/api/health", "summary": "santé"}]}]},
+        "cli": {"commands": [{"name": "status", "help": "état", "actions": []},
+                             {"name": "settings", "help": "réglages", "actions": [{"name": "storage", "help": "stockage"}]}]},
+    }
+    assert cli.main(["reference"]) == cli.EXIT_OK
+    assert capsys.readouterr().out == (
+        "Bobine 6.1.0\n\nGET /api/health  santé\n\nbobine settings storage  stockage\nbobine status  état\n"
+    )
+    assert cli.main(["--json", "reference"]) == cli.EXIT_OK
+    assert json.loads(capsys.readouterr().out)["version"] == "6.1.0"

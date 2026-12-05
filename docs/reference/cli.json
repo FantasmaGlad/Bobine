@@ -3452,6 +3452,12 @@
    "name": "radio-tags"
   },
   {
+   "actions": [],
+   "arguments": [],
+   "help": "routes et commandes du serveur visé, pour sa version",
+   "name": "reference"
+  },
+  {
    "actions": [
     {
      "arguments": [

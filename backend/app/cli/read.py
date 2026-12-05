@@ -223,3 +223,16 @@ def cmd_version(client: Client, out: Output, args: argparse.Namespace) -> int:
         server = None
     out.result({"version": local, "server": server}, f"{local}\nserveur {server or 'injoignable'}")
     return EXIT_OK
+
+
+def _reference_lines(payload: dict) -> list[str]:
+    routes = [f"{r['method']} {r['path']}  {r['summary']}" for g in payload["api"]["groups"] for r in g["routes"]]
+    commands = [f"bobine {c['name']} {a['name']}  {a['help']}" for c in payload["cli"]["commands"] for a in c["actions"]]
+    commands += [f"bobine {c['name']}  {c['help']}" for c in payload["cli"]["commands"] if not c["actions"]]
+    return [f"Bobine {payload.get('version') or '?'}", "", *routes, "", *sorted(commands)]
+
+
+def cmd_reference(client: Client, out: Output, args: argparse.Namespace) -> int:
+    payload = client.request("GET", "/api/reference")
+    out.result(payload, "\n".join(_reference_lines(payload)))
+    return EXIT_OK

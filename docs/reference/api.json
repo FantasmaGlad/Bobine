@@ -2749,6 +2749,19 @@
    ]
   },
   {
+   "name": "reference",
+   "routes": [
+    {
+     "body": null,
+     "method": "GET",
+     "path": "/api/reference",
+     "path_parameters": [],
+     "query": [],
+     "summary": "Routes de l'API et commandes bobine de la version installée."
+    }
+   ]
+  },
+  {
    "name": "schedule",
    "routes": [
     {
