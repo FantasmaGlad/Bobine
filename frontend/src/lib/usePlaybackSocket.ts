@@ -8,6 +8,7 @@ import type { RadioSoundSettings } from "@/lib/radioSound";
 import { ServerClockSync } from "@/lib/serverClockSync";
 import { loadDisplayOutputs, sendOrQueue, type PendingCommand } from "@/lib/playbackLink";
 import { bindPlaybackResync, connectPlayback, type CinemaCommandHandler } from "@/lib/playbackConnection";
+import type { PlaybackCommand } from "@/lib/playbackCommands.generated";
 
 export type PlaybackStateValue =
   | "waiting"
@@ -192,7 +193,7 @@ export function usePlaybackSocket(
 
   const serverNow = useCallback(() => clockSyncRef.current.serverNow(), []);
 
-  const sendCommand = useCallback((command: string, params: Record<string, unknown> = {}) => {
+  const sendCommand = useCallback((command: PlaybackCommand, params: Record<string, unknown> = {}) => {
     sendOrQueue(wsRef.current, pendingCommandsRef, command, channel, params);
   }, [channel]);
 

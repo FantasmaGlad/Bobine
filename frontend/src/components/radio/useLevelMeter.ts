@@ -1,12 +1,13 @@
 import { useEffect, type RefObject } from "react";
 import type { MixStage } from "@/lib/radioMixGraph";
+import type { SendRadio } from "@/lib/sendCommand";
 
 export function useLevelMeter(
   mixStageRef: RefObject<MixStage | null>,
   graphReady: boolean,
   metering: boolean,
   isPrimary: boolean,
-  sendCommand: (command: string, params?: Record<string, unknown>) => void,
+  sendCommand: SendRadio,
 ) {
   useEffect(() => {
     const stage = mixStageRef.current;

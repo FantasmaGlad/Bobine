@@ -49,6 +49,8 @@ RADIO_ACTIONS = (
     "radio_set_repeat", "radio_add_to_queue", "radio_play_next", "radio_move_in_queue", "radio_remove_from_queue",
     "radio_play_announcement",
 )
+PLAYBACK_REPORTS = ("report_position", "video_ended", "audio_report_position", "audio_track_ended", "cinema_report")
+RADIO_REPORTS = ("report_position", "radio_track_ended", "radio_report_levels", "radio_report_route", "announcement_ended")
 ANNOUNCEMENT_RULE_TYPES = ("every_n_tracks", "every_x_minutes", "fixed_times")
 ANNOUNCEMENT_TARGETS = RADIO_CHANNELS
 STORAGE_IMPORT_KINDS = ("video", "radio", "audio_course")

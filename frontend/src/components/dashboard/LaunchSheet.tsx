@@ -5,6 +5,8 @@ import { matchesQuery } from "@/lib/searchText";
 import LaunchHeader from "./launch/LaunchHeader";
 import LaunchLists, { type LaunchTab } from "./launch/LaunchLists";
 import { LaunchPreview, PreviewFooter } from "./launch/LaunchPreview";
+import type { SendPlayback } from "@/lib/sendCommand";
+import type { PlaybackCommand } from "@/lib/playbackCommands.generated";
 
 export interface VideoSummary {
   id: number;
@@ -39,7 +41,7 @@ interface LaunchSheetProps {
   videos: VideoSummary[];
   playlists: PlaylistSummary[];
   backgrounds: BackgroundSummary[];
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendPlayback;
 }
 
 export default function LaunchSheet({ t, open, onClose, videos, playlists, backgrounds, sendCommand }: LaunchSheetProps) {
@@ -51,7 +53,7 @@ export default function LaunchSheet({ t, open, onClose, videos, playlists, backg
     setPreviewVideoId(null);
     setLaunchSearch("");
   };
-  const launch = (command: string, params: Record<string, unknown>) => {
+  const launch = (command: PlaybackCommand, params: Record<string, unknown>) => {
     sendCommand(command, params);
     closeLaunchSheet();
   };

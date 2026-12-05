@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { clampSound, matchingPreset, type RadioSoundSettings } from "@/lib/radioSound";
+import type { SendRadio } from "@/lib/sendCommand";
 
 const SEND_DELAY_MS = 120;
 const DRAFT_HOLD_MS = 600;
 
-export function useSoundDraft(sound: RadioSoundSettings, sendCommand: (command: string, params?: Record<string, unknown>) => void) {
+export function useSoundDraft(sound: RadioSoundSettings, sendCommand: SendRadio) {
   const [draft, setDraft] = useState<RadioSoundSettings | null>(null);
   const sendTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

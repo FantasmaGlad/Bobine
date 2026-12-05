@@ -3,14 +3,14 @@
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
+import type { SendPlayback } from "@/lib/sendCommand";
 
-import type { Send } from "./types";
 
 type Item = { title: string } | null | undefined;
 
 const SMALL_BUTTON = { height: "28px", padding: "0 10px", fontSize: "0.75rem", display: "flex", alignItems: "center", gap: "4px" } as const;
 
-export function PlaylistBar({ state, sendCommand }: { state: PlaybackState; sendCommand: Send }) {
+export function PlaylistBar({ state, sendCommand }: { state: PlaybackState; sendCommand: SendPlayback }) {
   const { t } = useAppSettings();
   const items = state.playlist_items;
   const index = state.playlist_index;
@@ -35,7 +35,7 @@ export function PlaylistBar({ state, sendCommand }: { state: PlaybackState; send
   );
 }
 
-export function PlaylistWaiting({ state, next, sendCommand }: { state: PlaybackState; next: Item; sendCommand: Send }) {
+export function PlaylistWaiting({ state, next, sendCommand }: { state: PlaybackState; next: Item; sendCommand: SendPlayback }) {
   const { t } = useAppSettings();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "center", justifyContent: "center", padding: "20px", background: "var(--bg-surface-hover)", borderRadius: "var(--radius-md)", border: "1px solid var(--border-color)" }}>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, type MutableRefObject } from "react";
 import { applyRoute, type OutputDevice, type RadioRoute, type RouteStatus, type SinkContext } from "@/lib/audioRoute";
 import type { MixStage } from "@/lib/radioMixGraph";
+import type { SendRadio } from "@/lib/sendCommand";
 
 async function listBrowserOutputs(): Promise<OutputDevice[]> {
   const devices = await navigator.mediaDevices.enumerateDevices();
@@ -15,7 +16,7 @@ interface UseAudioRouteOptions {
   route: RadioRoute | null;
   ready: boolean;
   connected: boolean;
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendRadio;
 }
 
 export function useAudioRoute({ ctxRef, stageRef, route, ready, connected, sendCommand }: UseAudioRouteOptions): void {

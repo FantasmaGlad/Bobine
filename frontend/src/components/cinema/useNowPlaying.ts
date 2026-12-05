@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { displayedPosition, seekSettled, type RemoteCinema, type Seek } from "./nowPlayingClock";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 const TICK_MS = 250;
 const STALE_MS = 8000;
@@ -9,13 +10,12 @@ const SEEK_HOLD_MS = 2000;
 
 type Live<T> = T & { playing: boolean; position_seconds: number };
 
-type Send = (command: string, params?: Record<string, unknown>) => void;
 
 interface CommandRefs<V> {
   viewRef: { current: V | null };
   seekRef: { current: Seek | null };
   pendingRef: { current: boolean | null };
-  sendCommand: Send;
+  sendCommand: SendPlayback;
   tick: () => void;
 }
 
@@ -61,7 +61,7 @@ function useNowPlayingCommands<V extends { playing: boolean; position_seconds: n
   return { holdSeek, playPause, seekDelta, stop };
 }
 
-export function useNowPlaying<T extends RemoteCinema>(cinemaState: T | null | undefined, sendCommand: Send, smooth = false) {
+export function useNowPlaying<T extends RemoteCinema>(cinemaState: T | null | undefined, sendCommand: SendPlayback, smooth = false) {
   const [nowPlaying, setNowPlaying] = useState<Live<T> | null>(null);
   const stateRef = useRef(cinemaState);
   const receivedAtRef = useRef(0);

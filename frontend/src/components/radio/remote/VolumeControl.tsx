@@ -3,10 +3,10 @@
 import React, { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { VOLUME_PRESETS } from "@/lib/volumeHud";
-import type { SendRadioCommand } from "./types";
+import type { SendRadio } from "@/lib/sendCommand";
 
 
-export default function VolumeControl({ volume, sendCommand }: { volume: number; sendCommand: SendRadioCommand }) {
+export default function VolumeControl({ volume, sendCommand }: { volume: number; sendCommand: SendRadio }) {
   const { t } = useAppSettings();
   const [dragValue, setDragValue] = useState<number | null>(null);
   const displayVolume = dragValue ?? volume;

@@ -2,12 +2,12 @@
 
 import Icon from "@/components/Icon";
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
-type Send = (command: string, params?: Record<string, unknown>) => unknown;
 
 export default function CoachTransport({ t, state, sendCommand, trackIndex, trackCount, accent, accentFg }: {
-  t: Translate; state: PlaybackState; sendCommand: Send; trackIndex: number; trackCount: number; accent: string; accentFg: string;
+  t: Translate; state: PlaybackState; sendCommand: SendPlayback; trackIndex: number; trackCount: number; accent: string; accentFg: string;
 }) {
   return (
     <>

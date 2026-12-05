@@ -11,7 +11,8 @@ import { PlaylistBar, PlaylistWaiting } from "./KioskPlaylist";
 import KioskPlayer from "./KioskPlayer";
 import LiveCinema from "./LiveCinema";
 import { thumbnailUrl } from "@/lib/thumbnail";
-import type { BackgroundSummary, Send, VideoSummary } from "./types";
+import type { BackgroundSummary, VideoSummary } from "./types";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 interface Props {
   channel: OutputId;
@@ -21,7 +22,7 @@ interface Props {
   remote: NowPlaying<CinemaRemoteState>;
   videos: VideoSummary[];
   backgrounds: BackgroundSummary[];
-  sendCommand: Send;
+  sendCommand: SendPlayback;
 }
 
 function Kiosk({ state, position, backgroundThumb, sendCommand }: Pick<Props, "state" | "position" | "sendCommand"> & { backgroundThumb: string | null }) {

@@ -3,9 +3,9 @@
 import React, { useEffect, useRef } from "react";
 
 import type { CinemaVideo } from "@/lib/cinemaCatalog";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 type MediaRef = React.RefObject<HTMLVideoElement | null>;
-type Send = (type: string, payload: Record<string, unknown>) => void;
 
 export function useStallWatchdog(videoRef: MediaRef, lastSeekRef: React.RefObject<number>) {
   useEffect(() => {
@@ -36,7 +36,7 @@ export function useStallWatchdog(videoRef: MediaRef, lastSeekRef: React.RefObjec
   }, [videoRef, lastSeekRef]);
 }
 
-export function useCinemaReport(playing: boolean, selected: CinemaVideo | null, videoRef: MediaRef, sendCommand: Send) {
+export function useCinemaReport(playing: boolean, selected: CinemaVideo | null, videoRef: MediaRef, sendCommand: SendPlayback) {
   const reportNow = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (!playing) {

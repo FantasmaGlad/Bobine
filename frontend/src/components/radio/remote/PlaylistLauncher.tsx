@@ -6,9 +6,10 @@ import ResponsiveSelect from "@/components/ResponsiveSelect";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import { formatMinutes } from "@/lib/format";
-import type { RadioPlaylistSummary, SendRadioCommand } from "./types";
+import type { RadioPlaylistSummary } from "./types";
+import type { SendRadio } from "@/lib/sendCommand";
 
-export default function PlaylistLauncher({ sendCommand }: { sendCommand: SendRadioCommand }) {
+export default function PlaylistLauncher({ sendCommand }: { sendCommand: SendRadio }) {
   const { t } = useAppSettings();
   const [playlists, setPlaylists] = useState<RadioPlaylistSummary[]>([]);
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<string>("");

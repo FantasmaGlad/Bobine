@@ -11,6 +11,7 @@ import type { DisplayOutput, DisplayOutputs } from "@/lib/displayChannel";
 import type { PositionFeed } from "@/lib/useInterpolatedPosition";
 import type { CinemaRemoteState, PlaybackState } from "@/lib/usePlaybackSocket";
 import { OUTPUTS, type OutputId, type RadioChannelId } from "@/lib/outputs";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
 type Chapters = ReturnType<typeof useVideoChapters>;
@@ -27,7 +28,7 @@ interface MainProps {
   position: PositionFeed;
   videos: VideoSummary[];
   getApiUrl: (path: string) => string;
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendPlayback;
   onCinemaPlayPause: () => void;
   onLaunch: () => void;
   t: T;

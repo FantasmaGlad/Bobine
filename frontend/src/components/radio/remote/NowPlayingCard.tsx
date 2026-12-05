@@ -9,14 +9,15 @@ import type { RadioState } from "@/lib/useRadioSocket";
 import SeekBar from "./SeekBar";
 import TrackSummary from "./TrackSummary";
 import TransportControls from "./TransportControls";
-import type { SendRadioCommand } from "./types";
+
 import VolumeControl from "./VolumeControl";
+import type { SendRadio } from "@/lib/sendCommand";
 
 interface NowPlayingCardProps {
   state: RadioState;
   connected: boolean;
   position: PositionFeed;
-  sendCommand: SendRadioCommand;
+  sendCommand: SendRadio;
 }
 
 const PLAYLIST_BADGE: React.CSSProperties = {
@@ -30,7 +31,7 @@ const PLAYLIST_BADGE: React.CSSProperties = {
   width: "fit-content",
 };
 
-function LiveSeekBar({ position, duration, sendCommand }: { position: PositionFeed; duration: number; sendCommand: SendRadioCommand }) {
+function LiveSeekBar({ position, duration, sendCommand }: { position: PositionFeed; duration: number; sendCommand: SendRadio }) {
   return <SeekBar position={useInterpolatedPosition(position)} duration={duration} sendCommand={sendCommand} />;
 }
 

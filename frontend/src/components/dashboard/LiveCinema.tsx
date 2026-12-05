@@ -12,13 +12,14 @@ import { getApiUrl } from "@/lib/apiUrl";
 import { useVideoChapters } from "@/lib/chapters";
 import { formatTime } from "@/lib/format";
 
-import { THUMB_STYLE, type Send, type VideoSummary } from "./types";
+import { THUMB_STYLE, type VideoSummary } from "./types";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 interface Props {
   remote: NowPlaying<CinemaRemoteState>;
   video: VideoSummary | null;
   thumb: string | null;
-  sendCommand: Send;
+  sendCommand: SendPlayback;
 }
 
 export default function LiveCinema({ remote, video, thumb, sendCommand }: Props) {

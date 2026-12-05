@@ -2,11 +2,11 @@
 
 import Icon from "@/components/Icon";
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
-type Send = (command: string, params?: Record<string, unknown>) => unknown;
 
-export default function CoachSettingsRows({ t, state, sendCommand }: { t: Translate; state: PlaybackState; sendCommand: Send }) {
+export default function CoachSettingsRows({ t, state, sendCommand }: { t: Translate; state: PlaybackState; sendCommand: SendPlayback }) {
   const CHAIN_MODE_LABELS: Record<string, string> = {
     auto: t("coach.chainModeLabels.auto"),
     manual: t("coach.chainModeLabels.manual"),

@@ -14,8 +14,9 @@ import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolate
 import { VOLUME_PRESETS } from "@/lib/volumeHud";
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
 
-import { THUMB_STYLE, type Send } from "./types";
+import { THUMB_STYLE } from "./types";
 import { thumbnailUrl } from "@/lib/thumbnail";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 const SPEED_OPTIONS = [0.5, 1, 1.25, 1.5, 2];
 
@@ -23,7 +24,7 @@ interface Props {
   state: PlaybackState;
   position: PositionFeed;
   backgroundThumb: string | null;
-  sendCommand: Send;
+  sendCommand: SendPlayback;
 }
 
 function NowPlaying({ state, backgroundThumb }: Pick<Props, "state" | "backgroundThumb">) {

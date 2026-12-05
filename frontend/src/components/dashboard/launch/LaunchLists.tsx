@@ -2,6 +2,7 @@ import CourseCard from "@/components/CourseCard";
 import Icon from "@/components/Icon";
 import { courseThumbSrc } from "@/lib/courseMeta";
 import type { BackgroundSummary, PlaylistSummary, VideoSummary } from "../LaunchSheet";
+import type { PlaybackCommand } from "@/lib/playbackCommands.generated";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -13,7 +14,7 @@ interface ListsProps {
   playlists: PlaylistSummary[];
   backgrounds: BackgroundSummary[];
   onPreview: (id: number) => void;
-  onLaunch: (command: string, params: Record<string, unknown>) => void;
+  onLaunch: (command: PlaybackCommand, params: Record<string, unknown>) => void;
   t: T;
 }
 
