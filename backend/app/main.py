@@ -128,7 +128,7 @@ async def lifespan(app: FastAPI):
     close_current_media_client()
 
 
-app = FastAPI(title="Bobine", version=get_app_version(), lifespan=lifespan)
+app = FastAPI(title="Bobine", version=get_app_version(), lifespan=lifespan, openapi_url=None)
 install_error_handlers(app)
 
 app.add_middleware(

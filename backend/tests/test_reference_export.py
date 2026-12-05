@@ -24,3 +24,9 @@ def test_instance_serves_the_published_reference_of_its_version():
     assert payload["api"] == json.loads((REPO / "docs" / "reference" / "api.json").read_text())
     assert payload["cli"] == json.loads((REPO / "docs" / "reference" / "cli.json").read_text())
     assert str(REPO) not in response.text
+
+
+def test_the_reference_route_is_the_only_api_description():
+    client = TestClient(app)
+    for path in ("/openapi.json", "/docs", "/redoc"):
+        assert client.get(path).status_code == 404, path
