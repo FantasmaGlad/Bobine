@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Query, Session
 
+from app.catalog.query import ids as catalog_ids
 from app.models import Video
 
 _SORT_COLUMNS = {"title": Video.title, "duration": Video.duration_seconds}
@@ -12,7 +13,7 @@ _SORT_COLUMNS = {"title": Video.title, "duration": Video.duration_seconds}
 def video_query(db: Session, search: str | None, program: str | None, release: str | None, sort_by: str, order: str) -> Query:
     query = db.query(Video)
     if search:
-        query = query.filter(Video.title.ilike(f"%{search}%"))
+        query = query.filter(Video.id.in_(catalog_ids("video", search)))
     if program:
         query = query.filter(Video.program == program)
     if release:

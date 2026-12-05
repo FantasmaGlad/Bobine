@@ -19,7 +19,7 @@ radio_track_tags = Table(
 
 class RadioTrack(UidMixin, CatalogKeysMixin, ExternalMediaMixin, Base):
     __uid_prefix__ = "rtk"
-    __catalog_fields__ = ("title", "artist")
+    __catalog_fields__ = ("title", "artist", "album")
     """Un morceau de musique de la bibliothèque radio. Les
     champs de navigation (artiste/album/album_artist/genre) alimentent les vues
     « artiste/album » et « tags/genres » par regroupement dérivé — pas de tables

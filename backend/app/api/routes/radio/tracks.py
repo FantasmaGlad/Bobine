@@ -7,11 +7,13 @@ import tempfile
 from pathlib import Path
 from typing import List
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, selectinload
 
+from app.api.contract import SEARCH_MAX_LENGTH
 from app.api.paging import Window, window
+from app.catalog.query import ids as catalog_ids
 from app.api.responses import Message
 from app.config import settings
 from app.database import get_db
@@ -28,7 +30,7 @@ router = APIRouter()
 
 @router.get("/tracks", response_model=List[RadioTrackResponse])
 def list_tracks(
-    q: str | None = None,
+    q: str | None = Query(None, max_length=SEARCH_MAX_LENGTH),
     artist: str | None = None,
     album: str | None = None,
     genre: str | None = None,
@@ -39,10 +41,7 @@ def list_tracks(
     """Liste filtrable des morceaux (vue « Morceaux » + filtres artiste/album/ genre/tag des autres vues)."""
     query = db.query(RadioTrack).options(selectinload(RadioTrack.tags))
     if q:
-        like = f"%{q.strip()}%"
-        query = query.filter(
-            or_(RadioTrack.title.ilike(like), RadioTrack.artist.ilike(like), RadioTrack.album.ilike(like))
-        )
+        query = query.filter(RadioTrack.id.in_(catalog_ids("radio-track", q)))
     if artist:
         query = query.filter(or_(RadioTrack.artist == artist, RadioTrack.album_artist == artist))
     if album:

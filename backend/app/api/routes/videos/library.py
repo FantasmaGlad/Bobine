@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
-from app.api.contract import SORT_ORDERS, VIDEO_SORT_FIELDS, regex
+from app.api.contract import SEARCH_MAX_LENGTH, SORT_ORDERS, VIDEO_SORT_FIELDS, regex
 from app.api.paging import Window, window
 from app.api.responses import Message
 from app.database import get_db
@@ -37,7 +37,7 @@ _EXTERNAL_READ_ONLY = {
 
 @router.get("", response_model=List[VideoResponse])
 def list_videos(
-    search: str | None = None,
+    search: str | None = Query(None, max_length=SEARCH_MAX_LENGTH),
     program: str | None = None,
     release: str | None = None,
     sort_by: str = Query("imported_at", **pattern_arg(regex(VIDEO_SORT_FIELDS))),
