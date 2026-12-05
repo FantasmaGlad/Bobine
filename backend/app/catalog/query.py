@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from sqlalchemy import String, cast, func, literal, select, union_all
+from sqlalchemy import Float, String, cast, column, func, literal, literal_column, select, table, union_all
 
+from app.catalog import index
 from app.catalog.fold import fold
 from app.models import AudioCourse, AudioPlaylist, Background, Playlist, RadioPlaylist, RadioTrack, Video
 
@@ -15,12 +16,30 @@ SOURCES = {
     "radio-playlist": RadioPlaylist,
 }
 
+TRIGRAM = 3
+
+
+def indexed(word: str) -> bool:
+    return len(word) >= TRIGRAM and not word.isdigit()
+
+
+def phrase(words: list[str]) -> str:
+    return " AND ".join('"' + word.replace('"', '""') + '"' for word in words)
+
 
 def _source(rank: int, kind: str, words: list[str]):
     model = SOURCES[kind]
     haystack = func.coalesce(model.search_key, "") + " " + cast(model.id, String)
+    long_words = [word for word in words if indexed(word)]
+    score = literal(0.0, Float)
     statement = select(literal(rank).label("rank"), literal(kind).label("kind"), model.id.label("id"), model.sort_key.label("sort"))
-    return statement.where(*(func.instr(haystack, word) > 0 for word in words))
+    if long_words:
+        name = index.name(model.__tablename__)
+        search = table(name, column("rowid"), column("rank"))
+        score = search.c.rank
+        statement = statement.join(search, search.c.rowid == model.id).where(literal_column(name).op("MATCH")(phrase(long_words)))
+    statement = statement.add_columns(score.label("score"))
+    return statement.where(*(func.instr(haystack, word) > 0 for word in words if not indexed(word)))
 
 
 def matching(kinds: tuple[str, ...], query: str | None):
@@ -30,7 +49,7 @@ def matching(kinds: tuple[str, ...], query: str | None):
 
 def page(kinds: tuple[str, ...], query: str | None, limit: int, offset: int):
     rows = matching(kinds, query)
-    return select(rows.c.kind, rows.c.id).order_by(rows.c.rank, rows.c.sort, rows.c.id).limit(limit).offset(offset)
+    return select(rows.c.kind, rows.c.id).order_by(rows.c.score, rows.c.rank, rows.c.sort, rows.c.id).limit(limit).offset(offset)
 
 
 def total(kinds: tuple[str, ...], query: str | None):

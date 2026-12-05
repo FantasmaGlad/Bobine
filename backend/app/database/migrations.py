@@ -7,6 +7,7 @@ from pathlib import Path
 from sqlalchemy.exc import OperationalError
 
 from app import database
+from app.catalog import index as catalog_index
 from app.models import Base
 
 logger = logging.getLogger(__name__)
@@ -81,9 +82,6 @@ def migrate_audio_playlist_items_to_tracks():
         logger.info("Migration : table audio_playlist_items recréée avec le schéma piste par piste")
 
 
-_CATALOG_TABLES = ("videos", "playlists", "audio_courses", "audio_playlists", "backgrounds", "radio_tracks", "radio_playlists")
-
-
 def migrate_add_missing_columns():
     from sqlalchemy import text
     from sqlalchemy.exc import OperationalError
@@ -116,7 +114,7 @@ def migrate_add_missing_columns():
         ("audio_tracks", "rel_path", "VARCHAR"),
         ("radio_tracks", "storage_id", "INTEGER REFERENCES external_volumes(id)"),
         ("radio_tracks", "rel_path", "VARCHAR"),
-        *((table, column, "VARCHAR") for table in _CATALOG_TABLES for column in ("search_key", "sort_key")),
+        *((table, column, "VARCHAR") for table in catalog_index.tables() for column in ("search_key", "sort_key")),
     ]
     with database.engine.connect() as conn:
         for table, column, ddl in wanted:

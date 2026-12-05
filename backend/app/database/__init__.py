@@ -126,12 +126,14 @@ def init_db():
         db_path = Path(settings.database_url[len("sqlite:///"):])
         db_path.parent.mkdir(parents=True, exist_ok=True)
 
+    from app.catalog import index as catalog_index
     from app.database import migrations
 
     migrations.migrate_audio_playlist_items_to_tracks()
     Base.metadata.create_all(bind=engine)
     migrations.migrate_add_missing_columns()
     migrations.migrate_backfill_catalog_keys()
+    catalog_index.ensure(engine)
     migrations.migrate_backfill_video_metadata()
     migrations.migrate_backfill_audio_duration()
     migrations.migrate_update_channel_beta_to_canary()
