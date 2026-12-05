@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from app.utils import media_protocol
+from app.utils import media_native, media_protocol
 from app.utils import media_sidecar as media
 
 
@@ -132,7 +132,14 @@ def child_factory(tmp_path, monkeypatch):
     assert all(proc.poll() is not None for proc in children), "disposable child was not reaped"
 
 
-def test_disabled_and_unrepresentable_paths_do_not_spawn(child_factory, monkeypatch):
+@pytest.fixture
+def native_setting_off():
+    media_native.configure(False)
+    yield
+    media_native.reset()
+
+
+def test_disabled_and_unrepresentable_paths_do_not_spawn(child_factory, monkeypatch, native_setting_off):
     create, children = child_factory
     monkeypatch.delenv("BOBINE_MEDIA_NATIVE", raising=False)
     client = create(enabled=None)
