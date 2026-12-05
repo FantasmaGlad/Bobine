@@ -8,12 +8,13 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { Chapter } from "@/lib/chapters";
 import type { CinemaRemoteState } from "@/lib/usePlaybackSocket";
 import RemoteSeek from "./RemoteSeek";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 interface CinemaNowCardProps {
   cinemaLive: CinemaRemoteState;
   videos: VideoSummary[];
   chapters: Chapter[];
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendPlayback;
   onPlayPause: () => void;
 }
 

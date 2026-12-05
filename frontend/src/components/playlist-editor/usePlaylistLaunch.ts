@@ -1,8 +1,9 @@
 import { usePlaybackSocket } from "@/lib/usePlaybackSocket";
 import type { ShowToast } from "@/lib/useToast";
 import type { Translate } from "./types";
+import type { PlaybackCommand } from "@/lib/playbackCommands.generated";
 
-export function usePlaylistLaunch(prefix: string, t: Translate, showToast: ShowToast, command: string, param: string) {
+export function usePlaylistLaunch(prefix: string, t: Translate, showToast: ShowToast, command: PlaybackCommand, param: string) {
   const { connected, sendCommand } = usePlaybackSocket();
   return (e: React.MouseEvent, id: number) => {
     e.stopPropagation();

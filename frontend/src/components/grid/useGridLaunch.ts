@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CinemaVideo } from "@/lib/cinemaCatalog";
 import type { DisplayOutput } from "@/lib/displayChannel";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 const LAUNCH_DEBOUNCE_MS = 1500;
 const WARNING_MS = 6000;
 
-type Send = (command: string, params?: Record<string, unknown>) => void;
 
-export function useGridLaunch(sendCommand: Send, displayOutputCable: DisplayOutput | null, noScreenLabel: string) {
+export function useGridLaunch(sendCommand: SendPlayback, displayOutputCable: DisplayOutput | null, noScreenLabel: string) {
   const [launchWarning, setLaunchWarning] = useState<string | null>(null);
   const launchWarningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastLaunchRef = useRef<number>(0);

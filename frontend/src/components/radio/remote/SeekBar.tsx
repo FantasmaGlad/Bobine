@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import { formatTime } from "@/lib/format";
-import type { SendRadioCommand } from "./types";
+import type { SendRadio } from "@/lib/sendCommand";
 
-export default function SeekBar({ position, duration, sendCommand }: { position: number; duration: number; sendCommand: SendRadioCommand }) {
+export default function SeekBar({ position, duration, sendCommand }: { position: number; duration: number; sendCommand: SendRadio }) {
   const [dragValue, setDragValue] = useState<number | null>(null);
   const displayPosition = dragValue ?? position;
   return (

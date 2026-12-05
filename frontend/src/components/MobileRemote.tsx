@@ -11,12 +11,13 @@ import { OutputSwitches, RemoteMain } from "@/components/mobile-remote/RemoteMai
 import SignagePanel from "@/components/dashboard/SignagePanel";
 import LaunchSheet, { type BackgroundSummary, type PlaylistSummary, type VideoSummary } from "@/components/dashboard/LaunchSheet";
 import { DEFAULT_OUTPUT, hasMode, outputById, type OutputId } from "@/lib/outputs";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 interface MobileRemoteProps {
   state: PlaybackState;
   position: PositionFeed;
   connected: boolean;
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendPlayback;
   videos: VideoSummary[];
   playlists: PlaylistSummary[];
   backgrounds: BackgroundSummary[];

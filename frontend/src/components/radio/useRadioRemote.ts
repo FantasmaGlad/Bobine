@@ -1,4 +1,5 @@
 import { useKioskRemote } from "@/lib/input/useKioskRemote";
+import type { SendRadio } from "@/lib/sendCommand";
 
 interface RadioRemoteOptions {
   unlocked: boolean;
@@ -6,7 +7,7 @@ interface RadioRemoteOptions {
   volume: number;
   handleUnlock: () => void;
   handlePlayPause: () => void;
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendRadio;
 }
 
 export function useRadioRemote({ unlocked, hasTrack, volume, handleUnlock, handlePlayPause, sendCommand }: RadioRemoteOptions) {

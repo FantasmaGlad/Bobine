@@ -10,7 +10,8 @@ import { outputById, type OutputId } from "@/lib/outputs";
 import { courseThumbSrc, formatClock } from "@/lib/courseMeta";
 import { formatMinutes } from "@/lib/format";
 
-import type { PlaylistSummary, Send, VideoSummary } from "./types";
+import type { PlaylistSummary, VideoSummary } from "./types";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 interface Props {
   channel: OutputId;
@@ -18,7 +19,7 @@ interface Props {
   playlists: PlaylistSummary[];
   locked: boolean;
   lockedReason: LockedOutput | null | undefined;
-  sendCommand: Send;
+  sendCommand: SendPlayback;
 }
 
 function Launcher({ value, onChange, placeholder, options, disabled, title, icon, onLaunch }: {

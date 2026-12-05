@@ -5,10 +5,11 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { knownPresetId, matchingPreset, type RadioSoundSettings } from "@/lib/radioSound";
 import { BandSliders, BassSlider, PresetChips, SoundToggles } from "./radio-sound/SoundControls";
 import { useSoundDraft } from "./radio-sound/useSoundDraft";
+import type { SendRadio } from "@/lib/sendCommand";
 
 interface RadioSoundPanelProps {
   sound: RadioSoundSettings;
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendRadio;
 }
 
 export default function RadioSoundPanel({ sound, sendCommand }: RadioSoundPanelProps) {

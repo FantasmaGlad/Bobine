@@ -1,4 +1,3 @@
-
 export interface VideoSummary {
   id: number;
   title: string;
@@ -43,7 +42,6 @@ export interface InterruptedState {
   target_id?: number | null;
 }
 
-export type Send = (command: string, params?: Record<string, unknown>) => void;
 
 
 

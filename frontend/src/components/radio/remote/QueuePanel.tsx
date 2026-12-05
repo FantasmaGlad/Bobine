@@ -9,7 +9,8 @@ import { formatMinutes } from "@/lib/format";
 import { rankByQuery } from "@/lib/searchText";
 import type { RadioState } from "@/lib/useRadioSocket";
 import QueueSearchResult from "./QueueSearchResult";
-import type { RadioTrackSearchResult, SendRadioCommand } from "./types";
+import type { RadioTrackSearchResult } from "./types";
+import type { SendRadio } from "@/lib/sendCommand";
 
 function useTrackSearch() {
   const [allTracks, setAllTracks] = useState<RadioTrackSearchResult[]>([]);
@@ -34,7 +35,7 @@ function useTrackSearch() {
   return { query, setQuery, results, suggestions };
 }
 
-export default function QueuePanel({ state, sendCommand }: { state: RadioState; sendCommand: SendRadioCommand }) {
+export default function QueuePanel({ state, sendCommand }: { state: RadioState; sendCommand: SendRadio }) {
   const { t } = useAppSettings();
   const { query, setQuery, results, suggestions } = useTrackSearch();
   const queue = useMemo(() => (state.index !== null ? state.order.slice(state.index + 1) : []), [state.order, state.index]);

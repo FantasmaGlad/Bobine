@@ -1,5 +1,3 @@
-export type SendRadioCommand = (command: string, params?: Record<string, unknown>) => void;
-
 export interface RadioPlaylistSummary {
   id: number;
   name: string;

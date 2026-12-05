@@ -6,6 +6,7 @@ import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
 import { DEFAULT_OUTPUT, outputById, type OutputId } from "@/lib/outputs";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 const STOP_HOLD_MS = 650;
 
@@ -13,7 +14,7 @@ interface KioskControlsProps {
   state: PlaybackState;
   isActive: boolean;
   channel?: OutputId;
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendPlayback;
   onLaunch: () => void;
 }
 

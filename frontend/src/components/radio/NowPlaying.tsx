@@ -7,6 +7,7 @@ import { formatTime, formatWallClock } from "@/lib/format";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
 import type { RadioState } from "@/lib/useRadioSocket";
 import { useServerClock } from "./useServerClock";
+import type { SendRadio } from "@/lib/sendCommand";
 
 function RadioClock() {
   return <span className="radio-screen-clock">{formatWallClock(useServerClock())}</span>;
@@ -37,7 +38,7 @@ interface NowPlayingProps {
   state: RadioState;
   connected: boolean;
   position: PositionFeed;
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendRadio;
   handlePlayPause: () => void;
 }
 

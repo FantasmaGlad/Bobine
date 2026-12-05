@@ -6,10 +6,10 @@ import { planAnnouncement, type ActiveAnnouncement, type DuckSettings } from "./
 import { crossfadeDurationMs, crossfadeSeconds, crossfadeTarget } from "./crossfade";
 import { RECOVERY_POLL_MS, recoveryOutcome, stalled } from "./recovery";
 import { decideTrack, otherSlot, shouldSyncSameTrackGain, targetGain, transportAction, type Slot } from "./trackSync";
+import type { SendRadio } from "@/lib/sendCommand";
 
 const REPORT_INTERVAL_MS = 900;
 
-type Send = (command: string, params?: Record<string, unknown>) => void;
 
 type Ref<T> = { readonly current: T };
 
@@ -186,7 +186,7 @@ export function applyRadioEvent(s: DeckState, evt: RadioEvent): void {
   loadDirect(s, track, data.position_seconds || 0, data.playing, gain);
 }
 
-export function slotProgress(s: DeckState, slot: Slot, state: RadioState, sendCommand: Send): void {
+export function slotProgress(s: DeckState, slot: Slot, state: RadioState, sendCommand: SendRadio): void {
   const el = s.wiring.slots[slot].current;
   if (!el || slot !== s.activeSlot) return;
   s.lastProgress[slot] = Date.now();
@@ -202,11 +202,11 @@ export function slotProgress(s: DeckState, slot: Slot, state: RadioState, sendCo
   if (nextTrack) startCrossfade(s, nextTrack, state.volume, crossfadeSeconds(state));
 }
 
-export function slotEnded(s: DeckState, slot: Slot, sendCommand: Send): void {
+export function slotEnded(s: DeckState, slot: Slot, sendCommand: SendRadio): void {
   if (slot === s.activeSlot) sendCommand("radio_track_ended", { track_id: s.slotTrackId[slot] });
 }
 
-export function attemptRecovery(s: DeckState, slot: Slot, sendCommand: Send): void {
+export function attemptRecovery(s: DeckState, slot: Slot, sendCommand: SendRadio): void {
   if (s.recovering || slot !== s.activeSlot) return;
   s.recovering = true;
   const el = s.wiring.slots[slot].current;
@@ -238,7 +238,7 @@ export function attemptRecovery(s: DeckState, slot: Slot, sendCommand: Send): vo
   s.recoveryPoll = pollId;
 }
 
-export function slotError(s: DeckState, slot: Slot, volume: number, sendCommand: Send): void {
+export function slotError(s: DeckState, slot: Slot, volume: number, sendCommand: SendRadio): void {
   if (slot === s.activeSlot) {
     attemptRecovery(s, slot, sendCommand);
   } else if (s.crossfading) {
@@ -246,7 +246,7 @@ export function slotError(s: DeckState, slot: Slot, volume: number, sendCommand:
   }
 }
 
-export function checkStall(s: DeckState, sendCommand: Send): void {
+export function checkStall(s: DeckState, sendCommand: SendRadio): void {
   const slot = s.activeSlot;
   const sinceProgress = Date.now() - s.lastProgress[slot];
   if (stalled(s.wiring.playing.current, Boolean(s.activeAnnouncement), s.recovering, sinceProgress)) attemptRecovery(s, slot, sendCommand);

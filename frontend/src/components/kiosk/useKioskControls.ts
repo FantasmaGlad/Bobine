@@ -7,13 +7,14 @@ import { useScrubber } from "@/lib/useScrubber";
 import { adjustMediaVolume, VOLUME_STEP, type VolumeState } from "@/lib/volumeHud";
 import type { SeekHud } from "@/lib/kioskFeedback";
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 interface KioskControls {
   state: PlaybackState;
   chapters: Chapter[];
   videoRef: RefObject<HTMLVideoElement | null>;
   audioRef: RefObject<HTMLAudioElement | null>;
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendPlayback;
   showSeekHud: (hud: SeekHud) => void;
   showVolumeHud: (state: VolumeState) => void;
 }

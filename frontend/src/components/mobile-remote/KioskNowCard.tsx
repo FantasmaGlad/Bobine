@@ -8,13 +8,14 @@ import type { Chapter } from "@/lib/chapters";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
 import RemoteSeek from "./RemoteSeek";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 interface KioskNowCardProps {
   state: PlaybackState;
   position: PositionFeed;
   getApiUrl: (path: string) => string;
   chapters: Chapter[];
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendPlayback;
 }
 
 function LiveSeek({ position, ...props }: Omit<React.ComponentProps<typeof RemoteSeek>, "position"> & { position: PositionFeed }) {

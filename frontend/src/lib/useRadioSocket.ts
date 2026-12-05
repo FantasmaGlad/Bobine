@@ -12,6 +12,7 @@ import type { ClockTarget } from "@/lib/mediaClockFollower";
 import { getApiUrl, getPlaybackWsUrl } from "@/lib/apiUrl";
 import { flushPending, handleControlMessage, loadDisplayOutputs, openLink, sendOrQueue, type PendingCommand } from "@/lib/playbackLink";
 import { mergeRadioState, SILENT_LINK_MS, type RadioStatePatch } from "@/lib/radioEvent";
+import type { RadioCommand } from "@/lib/playbackCommands.generated";
 
 export interface RadioTrackInfo {
   id: number;
@@ -206,7 +207,7 @@ export function useRadioSocket(
 
   useEffect(() => loadDisplayOutputs((data) => setDisplayOutputs((prev) => parseDisplayOutputs(data, prev))), []);
 
-  const sendCommand = useCallback((command: string, params: Record<string, unknown> = {}) => {
+  const sendCommand = useCallback((command: RadioCommand, params: Record<string, unknown> = {}) => {
     sendOrQueue(wsRef.current, pendingCommandsRef, command, channel, params);
   }, [channel]);
 

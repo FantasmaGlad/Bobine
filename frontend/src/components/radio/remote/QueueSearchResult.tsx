@@ -6,11 +6,12 @@ import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import { formatTime } from "@/lib/format";
-import type { RadioTrackSearchResult, SendRadioCommand } from "./types";
+import type { RadioTrackSearchResult } from "./types";
+import type { SendRadio } from "@/lib/sendCommand";
 
 const SMALL_BUTTON: React.CSSProperties = { height: "30px", padding: "0 10px", fontSize: "0.75rem" };
 
-export default function QueueSearchResult({ track, query, sendCommand }: { track: RadioTrackSearchResult; query: string; sendCommand: SendRadioCommand }) {
+export default function QueueSearchResult({ track, query, sendCommand }: { track: RadioTrackSearchResult; query: string; sendCommand: SendRadio }) {
   const { t } = useAppSettings();
   return (
     <div className="rq-row">

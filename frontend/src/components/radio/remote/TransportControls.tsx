@@ -4,7 +4,7 @@ import React from "react";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { RadioRepeatMode } from "@/lib/useRadioSocket";
-import type { SendRadioCommand } from "./types";
+import type { SendRadio } from "@/lib/sendCommand";
 
 const REPEAT_CYCLE: RadioRepeatMode[] = ["off", "playlist", "track"];
 
@@ -12,7 +12,7 @@ interface TransportControlsProps {
   playing: boolean;
   shuffle: boolean;
   repeat: RadioRepeatMode;
-  sendCommand: SendRadioCommand;
+  sendCommand: SendRadio;
 }
 
 export default function TransportControls({ playing, shuffle, repeat, sendCommand }: TransportControlsProps) {

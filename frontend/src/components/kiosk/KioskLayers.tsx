@@ -4,6 +4,7 @@ import type { RefObject } from "react";
 import { getApiUrl } from "@/lib/apiUrl";
 import { subtitleSrc, type SubtitleTrack } from "@/lib/subtitles";
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
+import type { SendPlayback } from "@/lib/sendCommand";
 
 export function KioskVideoLayer({
   state,
@@ -18,7 +19,7 @@ export function KioskVideoLayer({
   subtitles: SubtitleTrack[];
   visible: boolean;
   onTimeUpdate: () => void;
-  sendCommand: (command: string, params?: Record<string, unknown>) => void;
+  sendCommand: SendPlayback;
 }) {
   const toggle = () => sendCommand(state.state === "playing" ? "pause" : "play");
   return (
