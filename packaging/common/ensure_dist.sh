@@ -25,12 +25,12 @@ if [ ! -f "${DIST_DIR}/BobineBackend" ] || [ ! -f "${DIST_DIR}/BobineTray" ]; th
     fi
     (cd "${REPO_DIR}/backend" && "${PYINSTALLER_CMD[@]}" --noconfirm "${REPO_DIR}/packaging/linux/bobine.spec") >&2
     DIST_DIR="${REPO_DIR}/backend/dist/Bobine"
-    MEDIA_BINARY="${BOBINE_MEDIA_BINARY:-${REPO_DIR}/media/target/release/bobine-media}"
+    MEDIA_BINARY="${BOBINE_MEDIA_BINARY:-${REPO_DIR}/native/target/release/bobine-media}"
     if [ -x "${MEDIA_BINARY}" ]; then
         cp "${MEDIA_BINARY}" "${DIST_DIR}/bobine-media"
         chmod 0755 "${DIST_DIR}/bobine-media"
     fi
-    DEVICES_BINARY="${BOBINE_DEVICES_BINARY:-${REPO_DIR}/devices/target/release/bobine-devices}"
+    DEVICES_BINARY="${BOBINE_DEVICES_BINARY:-${REPO_DIR}/native/target/release-size/bobine-devices}"
     if [ -x "${DEVICES_BINARY}" ]; then
         cp "${DEVICES_BINARY}" "${DIST_DIR}/bobine-devices"
         chmod 0755 "${DIST_DIR}/bobine-devices"

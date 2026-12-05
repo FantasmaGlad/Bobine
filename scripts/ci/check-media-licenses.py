@@ -80,7 +80,7 @@ def shipped_packages(manifest, offline):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", type=Path, default=ROOT / "media" / "Cargo.toml")
+    parser.add_argument("--manifest", type=Path, default=ROOT / "native" / "media" / "Cargo.toml")
     parser.add_argument("--offline", action="store_true", help="resolve from the local Cargo cache only")
     args = parser.parse_args()
     failures = []

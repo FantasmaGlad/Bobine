@@ -20,7 +20,7 @@ from app.utils import media_metadata, media_native
 from app.utils.media_sidecar import CoverResult, close_current_media_client
 
 ROOT = Path(__file__).resolve().parents[2]
-BINARY = ROOT / "media" / "target" / "release" / ("bobine-media.exe" if os.name == "nt" else "bobine-media")
+BINARY = ROOT / "native" / "target" / "release" / ("bobine-media.exe" if os.name == "nt" else "bobine-media")
 
 
 @pytest.fixture(autouse=True)

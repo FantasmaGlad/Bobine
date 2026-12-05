@@ -40,7 +40,7 @@ def find_binary(profile: str) -> list[str] | None:
     if getattr(sys, "frozen", False):
         candidates += [exe_dir / binary, exe_dir.parent / "Resources" / binary]
     repo_root = Path(__file__).resolve().parents[3]
-    candidates.append(repo_root / "devices" / "target" / "release" / binary)
+    candidates.append(repo_root / "native" / "target" / "release-size" / binary)
     for path in candidates:
         if path.is_file():
             return [str(path)]

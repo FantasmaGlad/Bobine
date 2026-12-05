@@ -4,7 +4,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 RUNTIME = [
-    "backend/app", "frontend/src", "android/app/src/main", "devices/src", "media/src", "projector/src",
+    "backend/app", "frontend/src", "android/app/src/main", "native/devices/src", "native/media/src", "native/projector/src",
     "packaging/firefox/policies.json",
 ]
 URL = re.compile(r"https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
@@ -45,3 +45,9 @@ def test_no_public_resolver_or_ip_literal():
         (REPO / n).read_text(encoding="utf-8", errors="ignore"))]
     assert offenders == []
 
+
+
+def test_every_scanned_path_still_holds_tracked_files():
+    empty = [path for path in RUNTIME if not subprocess.run(
+        ["git", "ls-files", "--", path], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()]
+    assert empty == []

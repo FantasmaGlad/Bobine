@@ -6,7 +6,7 @@ import sys
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-BINARY = ROOT / "media" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
+BINARY = ROOT / "native" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
 
 
 @pytest.fixture(scope="module")

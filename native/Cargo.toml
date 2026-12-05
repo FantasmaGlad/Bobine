@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["devices", "media", "projector"]
+exclude = ["media/fuzz"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.release-size]
+inherits = "release"
+opt-level = "s"
+codegen-units = 16

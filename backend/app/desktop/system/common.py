@@ -1,8 +1,8 @@
 def projector_candidates(exe_dir, bin_name: str) -> list:
     return [
         exe_dir / bin_name,
-        exe_dir / "projector" / "target" / "release" / bin_name,
-        exe_dir.parent / "projector" / "target" / "release" / bin_name,
+        exe_dir / "native" / "target" / "release-size" / bin_name,
+        exe_dir.parent / "native" / "target" / "release-size" / bin_name,
     ]
 
 
