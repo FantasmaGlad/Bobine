@@ -49,10 +49,13 @@ class CatalogKeysMixin:
     search_key: Mapped[str | None] = mapped_column(String, nullable=True)
     sort_key: Mapped[str | None] = mapped_column(String, nullable=True)
 
+    @staticmethod
+    def catalog_keys(fields) -> tuple[str, str]:
+        values = [fold(value) for value in fields]
+        return " ".join(values), values[0]
+
     def refresh_catalog_keys(self) -> None:
-        values = [fold(getattr(self, field)) for field in self.__catalog_fields__]
-        self.search_key = " ".join(values)
-        self.sort_key = values[0]
+        self.search_key, self.sort_key = self.catalog_keys(getattr(self, field) for field in self.__catalog_fields__)
 
 
 @event.listens_for(Base, "before_insert", propagate=True)

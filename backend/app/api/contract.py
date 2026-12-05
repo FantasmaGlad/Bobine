@@ -6,6 +6,7 @@ import re
 from app.outputs import DEFAULT_OUTPUT, OUTPUTS, display_modes
 
 DEFAULT_PORT = 1903
+SEARCH_MAX_LENGTH = 200
 GITHUB_REPO = "FantasmaGlad/Bobine"
 
 CHANNELS = tuple(output.id for output in OUTPUTS)

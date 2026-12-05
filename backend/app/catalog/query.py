@@ -47,6 +47,10 @@ def matching(kinds: tuple[str, ...], query: str | None):
     return union_all(*(_source(rank, kind, words) for rank, kind in enumerate(kinds))).subquery()
 
 
+def ids(kind: str, query: str | None):
+    return select(matching((kind,), query).c.id)
+
+
 def page(kinds: tuple[str, ...], query: str | None, limit: int, offset: int):
     rows = matching(kinds, query)
     return select(rows.c.kind, rows.c.id).order_by(rows.c.score, rows.c.rank, rows.c.sort, rows.c.id).limit(limit).offset(offset)

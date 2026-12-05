@@ -344,14 +344,22 @@ def migrate_backfill_audio_duration():
 
 
 def migrate_backfill_catalog_keys():
-    from app.models import AudioCourse, AudioPlaylist, Background, Playlist, RadioPlaylist, RadioTrack, Video
+    from sqlalchemy import select, update
+
+    from app.catalog.query import SOURCES
 
     with database.SessionLocal() as db:
-        filled = 0
-        for model in (Video, Playlist, AudioCourse, AudioPlaylist, Background, RadioTrack, RadioPlaylist):
-            for row in db.query(model).filter(model.search_key.is_(None) | model.sort_key.is_(None)):
-                row.refresh_catalog_keys()
-                filled += 1
-        if filled:
+        refreshed = 0
+        for model in SOURCES.values():
+            fields = [getattr(model, name) for name in model.__catalog_fields__]
+            changes = []
+            for ident, search_key, sort_key, *values in db.execute(select(model.id, model.search_key, model.sort_key, *fields)):
+                keys = model.catalog_keys(values)
+                if keys != (search_key, sort_key):
+                    changes.append({"id": ident, "search_key": keys[0], "sort_key": keys[1]})
+            if changes:
+                db.execute(update(model), changes)
+                refreshed += len(changes)
+        if refreshed:
             db.commit()
-            logger.info(f"Migration : clés de recherche du catalogue calculées pour {filled} élément(s)")
+            logger.info(f"Migration : clés de recherche du catalogue recalculées pour {refreshed} élément(s)")
