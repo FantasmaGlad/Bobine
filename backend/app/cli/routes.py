@@ -8,6 +8,7 @@ from app.cli.specs import SPECS
 
 COVERED: dict[str, str] = {
     "GET /api/health": "status",
+    "GET /api/reference": "reference",
     "GET /api/outputs": "output",
     "GET /api/outputs/{output_id}": "output",
     "PUT /api/outputs/{output_id}/mode": "output",

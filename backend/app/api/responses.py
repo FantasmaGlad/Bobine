@@ -132,6 +132,12 @@ class ServerTime(BaseModel):
     server_ts: int
 
 
+class Reference(BaseModel):
+    version: Optional[str] = None
+    api: Dict[str, Any]
+    cli: Dict[str, Any]
+
+
 class PlaybackSnapshot(OpenModel):
     state: str
     current_video: Any = None

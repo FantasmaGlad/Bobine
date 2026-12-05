@@ -23,7 +23,7 @@ from .core import DEFAULT_TIMEOUT, EXIT_OK, Output
 from .declared import add_import_commands, add_spec_commands
 from .paging import paged
 from .output import add_output_command
-from .read import cmd_devices, cmd_imports, cmd_library, cmd_logs, cmd_metrics, cmd_playlists, cmd_schedule, cmd_status, cmd_storage, cmd_version
+from .read import cmd_devices, cmd_imports, cmd_library, cmd_logs, cmd_metrics, cmd_playlists, cmd_reference, cmd_schedule, cmd_status, cmd_storage, cmd_version
 
 
 def _add_common_options(parser: argparse.ArgumentParser, *, suppress_defaults: bool = False) -> None:
@@ -218,6 +218,7 @@ def build_parser() -> argparse.ArgumentParser:
     open_page.set_defaults(run=cmd_open)
 
     sub.add_parser("version", parents=[sub_common], help="version de cette commande et du serveur visé").set_defaults(run=cmd_version)
+    sub.add_parser("reference", parents=[sub_common], help="routes et commandes du serveur visé, pour sa version").set_defaults(run=cmd_reference)
     return parser
 
 
