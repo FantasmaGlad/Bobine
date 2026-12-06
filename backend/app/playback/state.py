@@ -4,16 +4,14 @@ import logging
 from typing import Any
 from app.playback.constants import PlaybackStateEnum
 from app.playback.sessions import _db_close_session
+from app.playback.lead import lead_ms
 
 logger = logging.getLogger(__name__)
 
 
 class StateMixin:
     def _lead_ms(self, nominal_ms: float) -> float:
-        try:
-            return nominal_ms if self.display_counter(self.channel) >= 2 else 0.0
-        except Exception:
-            return 0.0
+        return lead_ms(self.display_counter, self.channel, nominal_ms)
 
     def _track_duration(self) -> float | None:
         tracks = self.state.get("audio_tracks") or []
