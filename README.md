@@ -30,23 +30,23 @@
 
 ## Download
 
-Stable 6.0.0 below. All channels and checksums: [releases](https://github.com/FantasmaGlad/Bobine/releases).
+Stable 6.0.0. Other versions: [releases](https://github.com/FantasmaGlad/Bobine/releases).
 
-| Platform | Download | Requirements |
+| Platform | Intel or AMD, 64-bit | ARM |
 | :--- | :--- | :--- |
-| <img src="Assets/Icons/os/windows.svg" width="20" height="20" valign="middle" alt="Windows">&nbsp;**Windows&nbsp;10+** | [x64](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0.exe),&nbsp;[ARM64](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0-arm64.exe) | `.exe` installer |
-| <img src="Assets/Icons/os/apple.svg" width="20" height="20" valign="middle" alt="macOS">&nbsp;**macOS** | [Apple&nbsp;Silicon](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-6.0.0.dmg) | M1+, `.dmg` |
-| <img src="Assets/Icons/distros/debian.svg" width="20" height="20" valign="middle" alt="Debian">&nbsp;**Debian,&nbsp;Ubuntu** | [APT](https://packages.bobine.fit/debian/),&nbsp;[amd64](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine_6.0.0_amd64.deb),&nbsp;[arm64](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine_6.0.0_arm64.deb) | glibc 2.38+ |
-| <img src="Assets/Icons/distros/fedora.svg" width="20" height="20" valign="middle" alt="Fedora">&nbsp;**Fedora,&nbsp;RHEL** | [DNF](https://packages.bobine.fit/fedora/),&nbsp;[x86_64](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1.x86_64.rpm),&nbsp;[aarch64](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1.aarch64.rpm) | glibc 2.38+ |
-| <img src="Assets/Icons/distros/arch.svg" width="20" height="20" valign="middle" alt="Arch Linux">&nbsp;**Arch&nbsp;Linux** | [pacman](https://packages.bobine.fit/arch/),&nbsp;[x86_64](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1-x86_64.pkg.tar.zst),&nbsp;[aarch64](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1-aarch64.pkg.tar.zst) | glibc 2.38+ |
-| <img src="Assets/Icons/os/android.svg" width="20" height="20" valign="middle" alt="Android">&nbsp;**Android** | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-6.0.0.apk) | Android 14+, ARM64 |
-| <img src="Assets/Icons/os/androidtv.svg" width="20" height="20" valign="middle" alt="Android TV">&nbsp;**Android&nbsp;TV** | [APK&nbsp;TV](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-TV-6.0.0.apk) | Android 14+, ARM 32/64-bit |
+| <img src="Assets/Icons/os/windows.svg" width="20" height="20" valign="middle" alt="Windows">&nbsp;**Windows&nbsp;10+** | [Installer](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0.exe) | [Installer](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0-arm64.exe) |
+| <img src="Assets/Icons/os/apple.svg" width="20" height="20" valign="middle" alt="macOS">&nbsp;**macOS** |  | [Apple&nbsp;Silicon](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-6.0.0.dmg) |
+| <img src="Assets/Icons/distros/debian.svg" width="20" height="20" valign="middle" alt="Debian">&nbsp;**Debian&nbsp;13+, Ubuntu&nbsp;24.04+** | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine_6.0.0_amd64.deb) | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine_6.0.0_arm64.deb) |
+| <img src="Assets/Icons/distros/fedora.svg" width="20" height="20" valign="middle" alt="Fedora">&nbsp;**Fedora&nbsp;39+, RHEL&nbsp;10+** | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1.x86_64.rpm) | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1.aarch64.rpm) |
+| <img src="Assets/Icons/distros/arch.svg" width="20" height="20" valign="middle" alt="Arch Linux">&nbsp;**Arch&nbsp;Linux** | [Package](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1-x86_64.pkg.tar.zst) | [Package](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1-aarch64.pkg.tar.zst) |
+| <img src="Assets/Icons/os/android.svg" width="20" height="20" valign="middle" alt="Android">&nbsp;**Android&nbsp;14+** |  | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-6.0.0.apk) |
+| <img src="Assets/Icons/os/androidtv.svg" width="20" height="20" valign="middle" alt="Android TV">&nbsp;**Android&nbsp;TV&nbsp;14+** |  | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-TV-6.0.0.apk) |
 
-Derivatives (glibc 2.38+): <img src="Assets/Icons/distros/linuxmint.svg" width="16" height="16" valign="middle" alt="Linux Mint"> Linux Mint, <img src="Assets/Icons/distros/popos.svg" width="16" height="16" valign="middle" alt="Pop!_OS"> Pop!_OS, <img src="Assets/Icons/distros/zorin.svg" width="16" height="16" valign="middle" alt="Zorin OS"> Zorin OS, <img src="Assets/Icons/distros/raspberrypi.svg" width="16" height="16" valign="middle" alt="Raspberry Pi OS"> Raspberry Pi OS, <img src="Assets/Icons/distros/nobara.svg" width="16" height="16" valign="middle" alt="Nobara"> Nobara, <img src="Assets/Icons/distros/rhel.svg" width="16" height="16" valign="middle" alt="RHEL"> RHEL 10+, <img src="Assets/Icons/distros/almalinux.svg" width="16" height="16" valign="middle" alt="AlmaLinux"> AlmaLinux 10+, <img src="Assets/Icons/distros/rockylinux.svg" width="16" height="16" valign="middle" alt="Rocky Linux"> Rocky Linux 10+, <img src="Assets/Icons/distros/endeavouros.svg" width="16" height="16" valign="middle" alt="EndeavourOS"> EndeavourOS, <img src="Assets/Icons/distros/cachyos.svg" width="16" height="16" valign="middle" alt="CachyOS"> CachyOS, <img src="Assets/Icons/distros/manjaro.svg" width="16" height="16" valign="middle" alt="Manjaro"> Manjaro.
+Also runs on recent versions of: <img src="Assets/Icons/distros/linuxmint.svg" width="16" height="16" valign="middle" alt="Linux Mint"> Linux Mint, <img src="Assets/Icons/distros/popos.svg" width="16" height="16" valign="middle" alt="Pop!_OS"> Pop!_OS, <img src="Assets/Icons/distros/zorin.svg" width="16" height="16" valign="middle" alt="Zorin OS"> Zorin OS, <img src="Assets/Icons/distros/raspberrypi.svg" width="16" height="16" valign="middle" alt="Raspberry Pi OS"> Raspberry Pi OS, <img src="Assets/Icons/distros/nobara.svg" width="16" height="16" valign="middle" alt="Nobara"> Nobara, <img src="Assets/Icons/distros/rhel.svg" width="16" height="16" valign="middle" alt="RHEL"> RHEL, <img src="Assets/Icons/distros/almalinux.svg" width="16" height="16" valign="middle" alt="AlmaLinux"> AlmaLinux, <img src="Assets/Icons/distros/rockylinux.svg" width="16" height="16" valign="middle" alt="Rocky Linux"> Rocky Linux, <img src="Assets/Icons/distros/endeavouros.svg" width="16" height="16" valign="middle" alt="EndeavourOS"> EndeavourOS, <img src="Assets/Icons/distros/cachyos.svg" width="16" height="16" valign="middle" alt="CachyOS"> CachyOS, <img src="Assets/Icons/distros/manjaro.svg" width="16" height="16" valign="middle" alt="Manjaro"> Manjaro.
 
 ## Install from a terminal
 
-Each command installs Stable. The Windows script checks the `SHA256SUMS` signature and SHA-256 digest; Linux repositories are signed ([packages.bobine.fit](https://packages.bobine.fit)).
+Each command installs Stable.
 
 | System | Command |
 | :--- | :--- |
@@ -70,13 +70,7 @@ On Windows PowerShell 5.1 with .NET older than 4.7, enable TLS 1.2 first:
 
 </details>
 
-### Checksums and provenance
-
-Release digests are published in `SHA256SUMS`, signed as `SHA256SUMS.asc` by [`bobine.gpg`](https://packages.bobine.fit/bobine.gpg) (`B77D 96D7 2F84 F36A CAA3 F872 9CBF 497D 829E E15A`). Verify provenance with:
-
-```bash
-gh attestation verify <file> --repo FantasmaGlad/Bobine
-```
+Verifying a download: [SECURITY.md](docs/SECURITY.md#verification).
 
 ## Update channels
 

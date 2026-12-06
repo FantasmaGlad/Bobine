@@ -114,11 +114,6 @@ class WiringTests(unittest.TestCase):
     def test_the_declared_floor_is_a_plain_version(self):
         self.assertRegex(DECLARED, r"^\d+\.\d+$")
 
-    def test_readmes_state_the_declared_floor(self):
-        for name in ("README.md", "docs/fr/README.md"):
-            with self.subTest(document=name):
-                self.assertIn(f"glibc {DECLARED}", (ROOT / name).read_text(encoding="utf-8"))
-
     @unittest.skipUnless(NOTES_SCRIPT.exists(), "the rolling release notes are not on this branch yet")
     def test_rolling_notes_state_the_declared_floor(self):
         spec = importlib.util.spec_from_file_location("render_rolling_notes_for_floor", NOTES_SCRIPT)
