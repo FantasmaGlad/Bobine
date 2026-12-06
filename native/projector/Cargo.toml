@@ -12,5 +12,5 @@ name = "bobine-projector"
 path = "src/main.rs"
 
 [dependencies]
-tao = "0.37"
-wry = "0.57"
+tao = "=0.37.3"
+wry = "=0.57.4"

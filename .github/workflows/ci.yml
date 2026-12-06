@@ -436,6 +436,7 @@ jobs:
       CARGO_NET_RETRY: "10"
       PIP_AUDIT_VERSION: "2.10.1"
       CARGO_AUDIT_VERSION: "0.22.2"
+      CARGO_DENY_VERSION: "0.20.2"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -465,6 +466,17 @@ jobs:
         run: |
           command -v cargo-audit >/dev/null || cargo install cargo-audit --version "$CARGO_AUDIT_VERSION" --locked
           (cd native && cargo audit)
+      - name: Cache cargo-deny
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-deny
+          key: cargo-deny-${{ runner.os }}-${{ env.CARGO_DENY_VERSION }}
+      - name: Licences, sources et avis des dépendances Cargo
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          command -v cargo-deny >/dev/null || cargo install cargo-deny --version "$CARGO_DENY_VERSION" --locked
+          (cd native && cargo deny --all-features check)
 
   media-fuzz:
     name: Media fuzzing
