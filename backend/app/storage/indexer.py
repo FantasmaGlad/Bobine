@@ -30,7 +30,7 @@ def run_index_job(job_id: str, lib_id: int, root: str, plan: Plan, on_finished=l
     from app.utils.import_jobs import JobCancelledError, is_job_cancelled, update_job
     from app.utils.ws_manager import manager as ws_manager
 
-    summary: dict[str, Any] = {"indexed": 0, "skipped": list(plan.skipped), "failed": [], "needs_conversion": 0}
+    summary: dict[str, Any] = {"indexed": 0, "skipped": list(plan.skipped), "failed": [], "needs_conversion": 0, "compatibility_unknown": 0}
     update_job(job_id, stage="probing", files_total=len(plan.units), files_done=0, bytes_total=plan.total_bytes, bytes_done=0)
     first_result: int | None = None
     try:
@@ -54,6 +54,8 @@ def run_index_job(job_id: str, lib_id: int, root: str, plan: Plan, on_finished=l
                     continue
                 if result.get("needs_conversion"):
                     summary["needs_conversion"] += 1
+                if result.get("compatibility_unknown"):
+                    summary["compatibility_unknown"] += 1
                 summary["indexed"] += result.get("count", 1)
                 if first_result is None:
                     first_result = result["id"]
@@ -73,13 +75,22 @@ def run_index_job(job_id: str, lib_id: int, root: str, plan: Plan, on_finished=l
     return summary
 
 
+def _needs_conversion(meta: dict[str, Any], path: str, name: str) -> bool | None:
+    from app.utils.video_utils import compatibility
+
+    try:
+        return bool(compatibility.check_compatibility(meta, path)["needs_normalization"])
+    except Exception as exc:
+        logger.warning("Compatibilité non évaluée pour %s : %s", name, exc)
+        return None
+
+
 def _index_video(db, lib_id: int, root: str, unit: Unit):
     from app.config import settings
     from app.models import ImportSource, Video
     from app.utils.importer.metadata import extract_metadata_or_unknown
     from app.catalog.programs import video_programs
     from app.utils.importer.naming import parse_media_name
-    from app.utils.video_utils.compatibility import check_compatibility
     from app.utils.video_utils.thumbnails import generate_thumbnail
 
     f = unit.files[0]
@@ -89,11 +100,7 @@ def _index_video(db, lib_id: int, root: str, unit: Unit):
     meta = extract_metadata_or_unknown(f.absolute, name)
     if meta.get("is_drm"):
         return {"reason": "drm"}
-    try:
-        compat = check_compatibility(meta, f.absolute)
-        needs_conversion = bool(compat["needs_normalization"])
-    except Exception:
-        needs_conversion = False
+    needs_conversion = _needs_conversion(meta, f.absolute, name)
     thumbnail = None
     try:
         os.makedirs(settings.thumbnails_dir, exist_ok=True)
@@ -112,7 +119,7 @@ def _index_video(db, lib_id: int, root: str, unit: Unit):
     db.add(video)
     db.commit()
     db.refresh(video)
-    return {"id": video.id, "needs_conversion": needs_conversion}
+    return {"id": video.id, "needs_conversion": bool(needs_conversion), "compatibility_unknown": needs_conversion is None}
 
 
 def _index_audio_course(db, lib_id: int, root: str, unit: Unit):

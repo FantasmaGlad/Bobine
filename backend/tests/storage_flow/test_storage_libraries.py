@@ -36,6 +36,22 @@ def _index_course(env, vol, first_mount):
     return video_id
 
 
+@needs_ffmpeg
+def test_a_failed_compatibility_check_is_reported_as_unknown(env, media, monkeypatch, caplog):
+    from app.utils.video_utils import compatibility
+
+    def broken(*_args, **_kwargs):
+        raise RuntimeError("probe failed")
+
+    monkeypatch.setattr(compatibility, "check_compatibility", broken)
+    vol, _first_mount = _register_mounted(env, media)
+    started = env.client.post(f"/api/storage/volumes/{vol.key}/index", json={"entries": [{"path": "Cours"}], "kind": "video"}).json()
+    details = wait_job(env.client, started["job_id"])["details"]
+    assert details["indexed"] == 1
+    assert details["compatibility_unknown"] == 1 and details["needs_conversion"] == 0
+    assert "Rpm 101 test.mp4" in caplog.text and "probe failed" in caplog.text
+
+
 def _assert_online(env, media, video_id):
     api = env.client.get(f"/api/videos/{video_id}").json()
     assert api["available"] is True and api["external"] is True
