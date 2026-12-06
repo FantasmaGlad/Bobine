@@ -570,7 +570,9 @@ jobs:
         run: python scripts/ci/setup-android-sdk.py
       - name: Décoder le keystore depuis le secret
         if: steps.check_secrets.outputs.configured == 'true'
-        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "${{ runner.temp }}/bobine-release.keystore"
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bobine-release.keystore"
       - name: Résoudre versionName/versionCode dynamiques
         if: steps.check_secrets.outputs.configured == 'true'
         id: android_version
