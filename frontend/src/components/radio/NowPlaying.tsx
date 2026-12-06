@@ -6,7 +6,7 @@ import { getApiUrl } from "@/lib/apiUrl";
 import { formatTime, formatWallClock } from "@/lib/format";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
 import type { RadioState } from "@/lib/useRadioSocket";
-import { useServerClock } from "./useServerClock";
+import { useServerClock } from "@/lib/useServerClock";
 import type { SendRadio } from "@/lib/sendCommand";
 
 function RadioClock() {
