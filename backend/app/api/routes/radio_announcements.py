@@ -20,7 +20,8 @@ from app.api.paging import Window, window
 from app.utils._pydantic_compat import fields_set
 from app.database import get_db
 from app.models import RadioAnnouncement, RadioAnnouncementRule, RadioAnnouncementRuleType
-from app.api.contract import RADIO_CHANNELS
+from app.api.bounded_copy import copy_bounded
+from app.api.contract import AUDIO_UPLOAD_MAX_BYTES, RADIO_CHANNELS
 from app.radio.channels import DEFAULT_RADIO_CHANNEL, normalize_radio_channel
 from app.utils.executors import io_executor
 from app.utils.import_jobs import create_job, run_import_job
@@ -132,9 +133,11 @@ def upload_announcement(
 
     tmp = tempfile.NamedTemporaryFile(delete=False, suffix=Path(file.filename or "").suffix)
     try:
-        shutil.copyfileobj(file.file, tmp)
-        tmp.close()
+        with tmp:
+            copy_bounded(file.file, tmp, AUDIO_UPLOAD_MAX_BYTES)
         announcement = import_radio_announcement(tmp.name, description, db)
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
