@@ -11,7 +11,8 @@ from fastapi.testclient import TestClient
 from pydantic import VERSION, BaseModel
 from sqlalchemy.orm import selectinload
 
-from app.api.encoded import encoder
+from app.api import encoded as encoded_module
+from app.api.encoded import encoded, encoder
 from app.api.responses import OutputState
 from app.api.routes.catalog import MediaPage
 from app.api.routes.outputs import _snapshot
@@ -36,6 +37,7 @@ def _reference(model, content):
 
 
 def _same_as_pydantic(model, content):
+    assert json.loads(encoded(model, content).body) == json.loads(json.dumps(_reference(model, content)))
     encode = encoder(model)
     assert json.loads(json.dumps([encode(item) for item in content])) == json.loads(json.dumps(_reference(model, content)))
 
@@ -96,3 +98,13 @@ def test_unsupported_annotations_and_missing_fields_fail_loudly():
     with pytest.raises(ValueError):
         encoder(Needed)({"note": "x"})
     assert encoder(Needed)({"name": "a"}) == {"name": "a", "note": None}
+
+
+@pytest.mark.skipif(VERSION.startswith("1."), reason="pydantic 1 has no compiled serializer")
+def test_pydantic_2_writes_responses_with_its_compiled_serializer(monkeypatch):
+    def refuse(model):
+        raise AssertionError("python encoder used with pydantic 2")
+
+    monkeypatch.setattr(encoded_module, "encoder", refuse)
+    state = [_snapshot(output, "kiosk") for output in OUTPUTS]
+    assert json.loads(encoded(OutputState, state).body) == json.loads(json.dumps(_reference(OutputState, state)))
