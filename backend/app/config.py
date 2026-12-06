@@ -10,6 +10,7 @@ except ImportError:
 
     SettingsConfigDict = None
 
+from app.api.contract import DEFAULT_PORT
 from app.paths import ROOT_DIR, data_root, global_config_path
 from app.utils.android_runtime import is_android
 
@@ -73,7 +74,7 @@ class Settings(BaseSettings):
     audio_chain_timer_seconds: int = 5
 
     host: str = "0.0.0.0"
-    port: int = 1903
+    port: int = DEFAULT_PORT
 
     wait_time_between_courses: int = 0
     volume_default: int = 100
