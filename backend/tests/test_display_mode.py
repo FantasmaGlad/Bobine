@@ -81,6 +81,19 @@ def test_un_ancien_client_qui_ecrit_wired_display_mode_force_le_mode(client):
     assert data["wired_display_mode"] == "dual_screen"
 
 
+def test_un_ancien_client_qui_ecrit_auto_rend_le_mode_au_materiel(client):
+    client.put("/api/settings", json={"display_mode_setting": "headless"})
+    client.put("/api/display/state", json={"external_count": 1, "source": "linux"})
+    assert client.put("/api/settings", json={"wired_display_mode": "auto"}).status_code == 200
+    data = client.get("/api/settings").json()
+    assert data["display_mode_setting"] == "auto"
+    assert data["wired_display_mode"] == "dual_screen"
+
+
+def test_un_mode_cable_inconnu_est_refuse(client):
+    assert client.put("/api/settings", json={"wired_display_mode": "nimporte"}).status_code == 422
+
+
 def test_validation_des_valeurs(client):
     assert client.put("/api/settings", json={"display_mode_setting": "nimporte"}).status_code == 422
     assert client.put("/api/display/state", json={"external_count": -1}).status_code == 422

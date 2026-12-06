@@ -27,7 +27,6 @@ from .model import (
     _VALID_ACTIVE_LOGOS,
     _VALID_THEME_MODES,
     _VALID_THEMES,
-    _VALID_WIRED_DISPLAY_MODES,
     _WRITABLE_NUMERIC_FIELDS,
     _WRITABLE_STRING_FIELDS,
     SettingsUpdate,
@@ -169,8 +168,8 @@ def _string_choices() -> dict[str, tuple[Any, str]]:
         "theme": (_VALID_THEMES, f"Thème invalide (attendu l'un de : {', '.join(sorted(_VALID_THEMES))})"),
         "active_logo": (_VALID_ACTIVE_LOGOS, "Logo actif invalide (attendu 'default' ou 'custom')"),
         "update_channel": (release_channel.CHANNEL_IDS, f"Canal de mise à jour invalide (attendu l'un de : {channels})"),
-        "display_mode_setting": (VALID_DISPLAY_MODE_SETTINGS, "Mode d'affichage invalide (attendu 'auto', 'dual_screen' ou 'headless')"),
-        "wired_display_mode": (_VALID_WIRED_DISPLAY_MODES, "Mode d'affichage câblé invalide (attendu 'dual_screen' ou 'headless')"),
+        **{key: (VALID_DISPLAY_MODE_SETTINGS, f"Mode d'affichage invalide (attendu l'un de : {', '.join(VALID_DISPLAY_MODE_SETTINGS)})")
+           for key in ("display_mode_setting", "wired_display_mode")},
         **{key: (_BOOLEAN_TEXT, f"{key} invalide (attendu 'true' ou 'false')")
            for key in ("auto_update_enabled", "auto_web_rendition", "media_native")},
     }
