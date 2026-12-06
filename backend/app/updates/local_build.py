@@ -1,4 +1,5 @@
 """Version, tag, commit et canal du build installé."""
+import logging
 import re
 import subprocess
 from pathlib import Path
@@ -17,6 +18,8 @@ from app.utils.version import (
 from app.updates.versions import STABLE_TAG_RE, parse_version
 from app.database.settings_store import get_setting
 
+logger = logging.getLogger(__name__)
+
 
 def get_update_channel(db: Session) -> str:
     return resolve_update_channel(get_setting(db, "update_channel")).effective
@@ -29,7 +32,8 @@ def git_lines(args: list[str], repo_dir: Path) -> list[str]:
             ["git", *args], cwd=repo_dir, capture_output=True, text=True, timeout=3, check=True,
         )
         return [line.strip() for line in res.stdout.splitlines() if line.strip()]
-    except Exception:
+    except (OSError, subprocess.SubprocessError) as exc:
+        logger.debug("git %s illisible dans %s : %s", args[0], repo_dir, exc)
         return []
 
 
