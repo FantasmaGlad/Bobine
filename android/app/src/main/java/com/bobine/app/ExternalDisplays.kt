@@ -3,6 +3,8 @@ package com.bobine.app
 import android.hardware.display.DisplayManager
 import android.view.Display
 
+const val WIRED_SCREEN_PATH = "/screen/?output=${BobineContract.WIRED_OUTPUT}"
+
 fun externalDisplays(displayManager: DisplayManager): List<Display> =
     displayManager.displays
         .filter { it.displayId != Display.DEFAULT_DISPLAY && (it.flags and Display.FLAG_PRIVATE) == 0 }
@@ -10,8 +12,8 @@ fun externalDisplays(displayManager: DisplayManager): List<Display> =
 
 fun builtInScreenPath(isTv: Boolean, externalCount: Int, wiredMode: String? = null): String = when {
     isTv -> "/kiosk"
-    wiredMode == WiredDisplayMode.HEADLESS -> "/screen/?output=cable"
-    wiredMode == WiredDisplayMode.DUAL_SCREEN -> "/grid/"
-    externalCount == 0 -> "/screen/?output=cable"
+    wiredMode == BobineContract.WIRED_MODE_HEADLESS -> WIRED_SCREEN_PATH
+    wiredMode == BobineContract.WIRED_MODE_DUAL_SCREEN -> "/grid/"
+    externalCount == 0 -> WIRED_SCREEN_PATH
     else -> "/grid/"
 }

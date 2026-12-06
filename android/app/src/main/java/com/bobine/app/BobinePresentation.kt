@@ -11,7 +11,6 @@ import android.view.MotionEvent
 import android.view.WindowManager
 import android.webkit.WebView
 
-private const val SCREEN_PATH = "/screen/?output=cable"
 private const val BACKEND_POLL_MS = 200L
 
 class BobinePresentation(context: Context, display: Display) : Presentation(context, display) {
@@ -63,7 +62,7 @@ class BobinePresentation(context: Context, display: Display) : Presentation(cont
 
     private fun loadWhenBackendReady() {
         handler.removeCallbacks(loadRetry)
-        val url = BackendEndpoint.url(context, SCREEN_PATH)
+        val url = BackendEndpoint.url(context, WIRED_SCREEN_PATH)
         if (url != null) {
             webView?.loadUrl(url)
         } else {
