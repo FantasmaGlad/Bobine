@@ -578,28 +578,22 @@ jobs:
       - name: Identifiants de build (COMMIT bundlé)
         if: steps.check_secrets.outputs.configured == 'true'
         run: echo "${{ needs.version.outputs.commit_short }}" > COMMIT
-      - name: Télécharger les binaires statiques ffmpeg/ffprobe ARM64 (Bionic NDK)
+      - name: Cache des binaires ffmpeg/ffprobe Android
         if: steps.check_secrets.outputs.configured == 'true'
-        run: |
-          mkdir -p android/app/src/main/jniLibs/arm64-v8a
-          BASE_URL="https://raw.githubusercontent.com/hzw1199/Android-FFmpeg-Prebuilt/90231cc0105aef4f76926b911535f5eb73511b86/ffmpeg-8.1.1/bin"
-          cd android/app/src/main/jniLibs/arm64-v8a
-          curl -fL --retry 5 --retry-delay 5 -o libffmpeg.so "$BASE_URL/ffmpeg"
-          curl -fL --retry 5 --retry-delay 5 -o libffprobe.so "$BASE_URL/ffprobe"
-          echo "480defd776199b5434008565974de5bf99822371c3cd9c1f130fda2c57de6439  libffmpeg.so" | sha256sum -c -
-          echo "e66d481eb55af07282ea4efcdba5d18b564f809e9e40441dede7cc6ee9f88224  libffprobe.so" | sha256sum -c -
-          chmod +x libffmpeg.so libffprobe.so
-      - name: Cache des binaires ffmpeg/ffprobe armeabi-v7a
-        if: steps.check_secrets.outputs.configured == 'true'
-        id: ffmpeg_armv7_cache
+        id: ffmpeg_android_cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: android/app/src/main/jniLibs/armeabi-v7a
-          key: ffmpeg-armv7-${{ hashFiles('android/scripts/build_ffmpeg_armv7.sh', 'android/toolchain.json') }}
-      - name: Compiler ffmpeg/ffprobe armeabi-v7a (NDK r28c)
-        if: steps.check_secrets.outputs.configured == 'true' && steps.ffmpeg_armv7_cache.outputs.cache-hit != 'true'
-        run: android/scripts/build_ffmpeg_armv7.sh
-      - name: Compiler le composant audio Android (Bionic ARM64 et ARM32)
+          path: |
+            android/app/src/main/jniLibs/*/libffmpeg.so
+            android/app/src/main/jniLibs/*/libffprobe.so
+          key: android-ffmpeg-shipped-${{ hashFiles('android/scripts/provision_ffmpeg.sh', 'android/toolchain.json') }}
+      - name: Installer nasm (assembleur de ffmpeg x86_64)
+        if: steps.check_secrets.outputs.configured == 'true' && steps.ffmpeg_android_cache.outputs.cache-hit != 'true'
+        run: sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
+      - name: Fournir ffmpeg/ffprobe aux ABI Android (NDK r28c)
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: android/scripts/provision_ffmpeg.sh
+      - name: Compiler le composant audio Android (Bionic, chaque ABI publiée)
         if: steps.check_secrets.outputs.configured == 'true'
         run: scripts/ci/build-media-android.sh
       - name: Build + signature (Gradle)
@@ -616,8 +610,8 @@ jobs:
       - name: Vérifier les ABI natives des APKs (garde-fou INSTALL_FAILED_NO_MATCHING_ABIS)
         if: steps.check_secrets.outputs.configured == 'true'
         run: |
-          scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/mobile/release/*.apk)" arm64-v8a
-          scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/tv/release/*.apk)" armeabi-v7a arm64-v8a
+          scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/mobile/release/*.apk)" mobile
+          scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/tv/release/*.apk)" tv
       - name: Construire les bundles Google Play (.aab)
         if: steps.check_secrets.outputs.configured == 'true'
         working-directory: android
@@ -702,7 +696,30 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: platform-tools
-      - run: python scripts/ci/setup-android-sdk.py --skip-ndk
+      - run: python scripts/ci/setup-android-sdk.py ${{ matrix.flavor != 'mobile' && '--skip-ndk' || '' }}
+      - name: Installer la toolchain Rust
+        if: matrix.flavor == 'mobile'
+        run: |
+          bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
+          rustup toolchain install
+      - name: Cache des binaires ffmpeg/ffprobe Android
+        if: matrix.flavor == 'mobile'
+        id: ffmpeg_android_cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            android/app/src/main/jniLibs/*/libffmpeg.so
+            android/app/src/main/jniLibs/*/libffprobe.so
+          key: android-ffmpeg-emulator-${{ hashFiles('android/scripts/provision_ffmpeg.sh', 'android/toolchain.json') }}
+      - name: Installer nasm (assembleur de ffmpeg x86_64)
+        if: matrix.flavor == 'mobile' && steps.ffmpeg_android_cache.outputs.cache-hit != 'true'
+        run: sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
+      - name: Fournir les binaires natifs de l'ABI de l'émulateur (publiée dans l'APK mobile)
+        if: matrix.flavor == 'mobile'
+        run: |
+          mapfile -t ABIS < <(python3 scripts/ci/android_abis.py emulator)
+          android/scripts/provision_ffmpeg.sh "${ABIS[@]}"
+          scripts/ci/build-media-android.sh "${ABIS[@]}"
       - name: Construire l'APK de test avec le backend embarqué
         working-directory: android
         env:

@@ -18,6 +18,22 @@ cleanup() {
 [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]] || {
   echo "Un émulateur Android jetable est requis." >&2; exit 2;
 }
+check_native_binaries() {
+  local abi native_dir hello
+  abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
+  if ! python3 "$(dirname "$0")/android_abis.py" "$flavor" | grep -qx "$abi"; then
+    echo "ABI $abi hors des ABI publiées de $flavor : binaires natifs non exigés."
+    return 0
+  fi
+  native_dir="$(dirname "$(adb shell pm path "$package" | tr -d '\r' | sed -n '1s/^package://p')")/lib/$abi"
+  adb shell run-as "$package" "$native_dir/libffmpeg.so" -hide_banner -version > "$logs/ffmpeg-$flavor.txt"
+  adb shell run-as "$package" "$native_dir/libffprobe.so" -hide_banner -version > "$logs/ffprobe-$flavor.txt"
+  grep -q '^ffmpeg version' "$logs/ffmpeg-$flavor.txt"
+  grep -q '^ffprobe version' "$logs/ffprobe-$flavor.txt"
+  hello=$(printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"hello","params":{}}' | adb shell run-as "$package" "$native_dir/libbobine_media.so" | tr -d '\r' | head -n 1)
+  python3 -c 'import json,sys; r=json.loads(sys.argv[1]); assert r["id"] == 1 and r["result"]["protocol_version"] == 1, r' "$hello"
+  echo "APK $flavor : ffmpeg, ffprobe et bobine-media $abi s'exécutent sur l'appareil."
+}
 trap cleanup EXIT
 adb shell am force-stop com.bobine.app
 adb shell am force-stop com.bobine.app.tv
@@ -44,6 +60,7 @@ except Exception:
     curl --max-time 10 -fsS "http://127.0.0.1:$port/" > "$logs/index-$flavor.html"
     grep -qi '<html' "$logs/index-$flavor.html"
     echo "APK $flavor : backend, SQLite, réglages et frontend disponibles."
+    check_native_binaries
     exit 0
   fi
   sleep 2

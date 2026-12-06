@@ -5,15 +5,16 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 : "${ANDROID_NDK_HOME:?Set ANDROID_NDK_HOME to the Android NDK r28 or newer directory}"
 API_LEVEL="${BOBINE_MEDIA_ANDROID_API:-34}"
-EMULATOR="${BOBINE_MEDIA_ANDROID_EMULATOR:-0}"
 if [[ ! "${API_LEVEL}" =~ ^[1-9][0-9]*$ ]] || (( API_LEVEL < 23 || API_LEVEL > 34 )); then
     echo "BOBINE_MEDIA_ANDROID_API must be 23..34 (application minSdk is 34)." >&2
     exit 2
 fi
-if [[ "${EMULATOR}" != 0 && "${EMULATOR}" != 1 ]]; then
-    echo "BOBINE_MEDIA_ANDROID_EMULATOR must be 0 or 1." >&2
-    exit 2
+if (( $# > 0 )); then
+    ABIS=("$@")
+else
+    mapfile -t ABIS < <(python3 "${SCRIPT_DIR}/android_abis.py")
 fi
+(( ${#ABIS[@]} > 0 )) || { echo "No Android ABI to build." >&2; exit 2; }
 for tool in cargo rustup python3; do
     command -v "${tool}" >/dev/null || { echo "Missing build tool: ${tool}" >&2; exit 1; }
 done
@@ -38,15 +39,10 @@ for tool in llvm-strip llvm-readelf; do
     [[ -x "${TOOLS}/${tool}" ]] || { echo "Missing NDK tool: ${tool}" >&2; exit 1; }
 done
 TARGET_DIR="${REPO_DIR}/native/target/android"
-for target in aarch64-linux-android armv7-linux-androideabi; do
-    rustup target add "${target}"
-done
-if [[ "${EMULATOR}" == 1 ]]; then
-    rustup target add x86_64-linux-android
-fi
 
 build_target() {
     local target="$1" abi="$2" clang_prefix="$3" cargo_key="$4"
+    rustup target add "${target}"
     local linker="${TOOLS}/${clang_prefix}${API_LEVEL}-clang"
     [[ -x "${linker}" ]] || { echo "Missing NDK linker for ${target}/API ${API_LEVEL}." >&2; exit 1; }
     local flags='-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384'
@@ -81,9 +77,12 @@ print(abi + ': Android PIE, 16 KiB ELF LOAD alignment, ' + str(__import__('os').
 PY
 }
 
-build_target aarch64-linux-android arm64-v8a aarch64-linux-android AARCH64_LINUX_ANDROID
-build_target armv7-linux-androideabi armeabi-v7a armv7a-linux-androideabi ARMV7_LINUX_ANDROIDEABI
-if [[ "${EMULATOR}" == 1 ]]; then
-    build_target x86_64-linux-android x86_64 x86_64-linux-android X86_64_LINUX_ANDROID
-fi
+for abi in "${ABIS[@]}"; do
+    case "${abi}" in
+        arm64-v8a) build_target aarch64-linux-android "${abi}" aarch64-linux-android AARCH64_LINUX_ANDROID ;;
+        armeabi-v7a) build_target armv7-linux-androideabi "${abi}" armv7a-linux-androideabi ARMV7_LINUX_ANDROIDEABI ;;
+        x86_64) build_target x86_64-linux-android "${abi}" x86_64-linux-android X86_64_LINUX_ANDROID ;;
+        *) echo "Unsupported Android ABI: ${abi}" >&2; exit 2 ;;
+    esac
+done
 python3 "${SCRIPT_DIR}/check-elf-alignment.py" --dir "${REPO_DIR}/android/app/src/main/jniLibs"

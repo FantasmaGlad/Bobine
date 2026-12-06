@@ -2,8 +2,9 @@
 set -euo pipefail
 
 APK="${1:?chemin de la cible APK}"
-shift
-(( $# > 0 )) || { echo "Au moins une ABI attendue" >&2; exit 2; }
+FLAVOR="${2:?saveur mobile ou tv}"
+mapfile -t ABIS < <(python3 "$(dirname "$0")/android_abis.py" "${FLAVOR}")
+(( ${#ABIS[@]} > 0 )) || { echo "Aucune ABI déclarée pour ${FLAVOR}" >&2; exit 2; }
 
 if [ -n "${BOBINE_ANDROID_BUILD_TOOLS:-}" ]; then
     AAPT2="${BOBINE_ANDROID_BUILD_TOOLS}/aapt2"
@@ -12,7 +13,7 @@ else
     AAPT2="${ANDROID_HOME:?ANDROID_HOME requis}/build-tools/${BUILD_TOOLS}/aapt2"
 fi
 declared="$("${AAPT2}" dump badging "${APK}" | sed -n "s/^native-code: //p" | tr -d "'" | tr ' ' '\n' | sort)"
-expected="$(printf '%s\n' "$@" | sort)"
+expected="$(printf '%s\n' "${ABIS[@]}" | sort)"
 
 if [[ "${declared}" != "${expected}" ]]; then
     echo "::error::ABI de ${APK} : déclarées [$(echo "${declared}" | xargs)] ≠ attendues [$(echo "${expected}" | xargs)]"
@@ -20,15 +21,17 @@ if [[ "${declared}" != "${expected}" ]]; then
 fi
 
 entries="$(unzip -Z1 "${APK}")"
-for abi in "$@"; do
-    libs=(libpython3)
-    [[ "${abi}" == x86_64 ]] || libs+=(libffmpeg.so libffprobe.so libbobine_media.so)
-    for lib in "${libs[@]}"; do
+for abi in "${ABIS[@]}"; do
+    for lib in libpython3 libffmpeg.so libffprobe.so libbobine_media.so; do
         if ! grep -q "^lib/${abi}/${lib}" <<<"${entries}"; then
             echo "::error::${APK} : lib/${abi}/${lib}* absent"
             exit 1
         fi
     done
 done
-python3 "$(dirname "$0")/check-elf-alignment.py" --apk "${APK}"
+enforced=()
+for abi in "${ABIS[@]}"; do
+    [[ "${abi}" == armeabi-v7a ]] || enforced+=(--enforce-abi "${abi}")
+done
+python3 "$(dirname "$0")/check-elf-alignment.py" --apk "${APK}" "${enforced[@]}"
 echo "${APK} : ABI [$(echo "${declared}" | xargs)] avec ses binaires embarqués."

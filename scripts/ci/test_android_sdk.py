@@ -34,7 +34,8 @@ def ndk_tree(root):
     (root / "source.properties").write_text("Pkg.Revision = 28.2.13676358\n")
     tools = root / "toolchains/llvm/prebuilt/linux-x86_64/bin"
     tools.mkdir(parents=True)
-    for tool in ("clang", "llvm-readelf", "llvm-strip", "aarch64-linux-android34-clang", "armv7a-linux-androideabi34-clang"):
+    for tool in ("clang", "llvm-readelf", "llvm-strip", "aarch64-linux-android34-clang", "armv7a-linux-androideabi34-clang",
+                 "x86_64-linux-android34-clang"):
         (tools / tool).write_text("tool")
         (tools / tool).chmod(0o755)
 
