@@ -10,6 +10,8 @@ TIME_OF_DAY = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 FINISHED_IMPORT_STAGES = ("done", "error", "cancelled")
 SEARCH_MAX_LENGTH = 200
 GITHUB_REPO = "FantasmaGlad/Bobine"
+MEBIBYTE = 1024 * 1024
+AUDIO_UPLOAD_MAX_BYTES = 500 * MEBIBYTE
 
 CHANNELS = tuple(output.id for output in OUTPUTS)
 DEFAULT_CHANNEL = DEFAULT_OUTPUT.id
