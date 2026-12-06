@@ -32,6 +32,7 @@ def render_kotlin() -> str:
         f"val DISPLAY_MODES = listOf({', '.join(json.dumps(mode) for mode in registry.display_modes())})",
         f"const val RUNTIME_FILE_NAME = {json.dumps(literal(APP_DIR / 'utils' / 'port.py', 'RUNTIME_FILE_NAME'))}",
         f"const val LAN_IP_ENV = {json.dumps(literal(APP_DIR / 'utils' / 'network.py', 'LAN_IP_ENV'))}",
+        f"const val DOWNGRADE_MESSAGE = {json.dumps(literal(APP_DIR / 'updates' / 'android.py', 'ANDROID_DOWNGRADE_MESSAGE'), ensure_ascii=False)}",
     ]
     body = "".join(f"    {line}\n" for line in lines)
     return (

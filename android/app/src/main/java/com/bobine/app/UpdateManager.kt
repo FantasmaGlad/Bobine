@@ -186,11 +186,7 @@ object UpdateManager {
         }
         val installed = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
         if (archive.longVersionCode < installed.longVersionCode) {
-            throw UpdateRejected(
-                "Cette version (${archive.versionName}) est plus ancienne que celle installée " +
-                    "(${installed.versionName}) : Android interdit tout retour en arrière sans désinstaller " +
-                    "l'application, ce qui effacerait ses données. Patientez jusqu'à la prochaine version Stable.",
-            )
+            throw UpdateRejected(BobineContract.DOWNGRADE_MESSAGE)
         }
         val newSigners = archive.signingInfo?.apkContentsSigners
         val currentSigners = installed.signingInfo?.apkContentsSigners
