@@ -19,10 +19,6 @@ export function isOutputId(value: unknown): value is OutputId {
   return OUTPUT_IDS.some((id) => id === value);
 }
 
-export function isRadioChannel(value: unknown): value is RadioChannelId {
-  return RADIO_CHANNELS.some((channel) => channel === value);
-}
-
 export function outputOfRadio(channel: RadioChannelId): OutputSpec {
   return OUTPUTS.find((output) => output.radioChannel === channel) ?? OUTPUTS[0];
 }
