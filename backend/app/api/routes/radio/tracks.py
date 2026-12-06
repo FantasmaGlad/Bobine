@@ -2,7 +2,6 @@
 
 import logging
 import os
-import shutil
 import tempfile
 from pathlib import Path
 from typing import List
@@ -11,7 +10,8 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, selectinload
 
-from app.api.contract import SEARCH_MAX_LENGTH
+from app.api.bounded_copy import copy_bounded
+from app.api.contract import IMAGE_UPLOAD_MAX_BYTES, SEARCH_MAX_LENGTH
 from app.api.encoded import encoded
 from app.api.paging import Window, window
 from app.catalog.query import ids as catalog_ids
@@ -124,8 +124,8 @@ def upload_track_cover(track_id: int, file: UploadFile = File(...), db: Session 
 
     tmp = tempfile.NamedTemporaryFile(delete=False, suffix=Path(file.filename or "").suffix)
     try:
-        shutil.copyfileobj(file.file, tmp)
-        tmp.close()
+        with tmp:
+            copy_bounded(file.file, tmp, IMAGE_UPLOAD_MAX_BYTES)
         import uuid
         file_id = uuid.uuid4().hex
         try:
