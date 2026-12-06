@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Process
 import org.json.JSONObject
 import java.io.File
+import java.net.URI
+import java.net.URISyntaxException
 
 object BackendEndpoint {
     private const val RUNTIME_FILE_NAME = "backend-runtime.json"
@@ -19,7 +21,16 @@ object BackendEndpoint {
 
     fun isBackendUrl(context: Context, url: String?): Boolean {
         val port = port(context) ?: return false
-        return url != null && url.startsWith("http://$HOST:$port")
+        return matches(url, port)
+    }
+
+    internal fun matches(url: String?, port: Int): Boolean {
+        val uri = try {
+            URI(url ?: return false)
+        } catch (e: URISyntaxException) {
+            return false
+        }
+        return uri.scheme == "http" && uri.userInfo == null && uri.host == HOST && uri.port == port
     }
 
     internal fun parsePort(json: String, expectedPid: Int): Int? {
