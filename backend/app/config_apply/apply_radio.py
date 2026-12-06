@@ -10,7 +10,8 @@ from app.config_apply.apply_playlists import _prune, _replace_playlist
 from app.database.settings_store import put_setting
 from app.config_apply.context import _Context, _by_uid, _claim_uid, _pick
 from app.config_apply.resolve import _radio_track, _unique_by_name
-from app.config_apply.values import _TIME_RE, _flag, _list, _names
+from app.api.contract import TIME_OF_DAY
+from app.config_apply.values import _flag, _list, _names
 
 
 def _apply_radio_outputs(ctx: _Context, file: str, document: dict) -> None:
@@ -166,7 +167,7 @@ def _apply_announcement_rules(ctx: _Context, file: str, document: dict) -> None:
             ctx.fail(file, "n_tracks (entier, au moins 1) requis pour every_n_tracks")
         if rule_type == RadioAnnouncementRuleType.every_x_minutes and not (isinstance(entry.get("interval_minutes"), int) and entry["interval_minutes"] >= 1):
             ctx.fail(file, "interval_minutes (entier, au moins 1) requis pour every_x_minutes")
-        if rule_type == RadioAnnouncementRuleType.fixed_times and (not times or not all(isinstance(t, str) and _TIME_RE.match(t) for t in times)):
+        if rule_type == RadioAnnouncementRuleType.fixed_times and (not times or not all(isinstance(t, str) and TIME_OF_DAY.match(t) for t in times)):
             ctx.fail(file, "times_of_day (liste d'horaires HH:MM) requis pour fixed_times")
         rule = RadioAnnouncementRule(
             rule_type=rule_type, target=target,

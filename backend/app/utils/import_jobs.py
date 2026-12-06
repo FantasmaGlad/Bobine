@@ -7,6 +7,8 @@ import uuid
 import logging
 from collections.abc import Callable
 
+from app.api.contract import FINISHED_IMPORT_STAGES
+
 logger = logging.getLogger(__name__)
 
 _lock = threading.Lock()
@@ -41,7 +43,7 @@ _STAGE_LABELS = {
 
 
 def _ttl_for(job: dict) -> int:
-    return DONE_TTL_SECONDS if job.get("stage") in ("done", "error", "cancelled") else ACTIVE_TTL_SECONDS
+    return DONE_TTL_SECONDS if job.get("stage") in FINISHED_IMPORT_STAGES else ACTIVE_TTL_SECONDS
 
 
 def _is_expired(job: dict) -> bool:
@@ -195,7 +197,7 @@ def list_jobs() -> list[dict]:
             _cancelled_jobs.discard(job_id)
         jobs = [dict(_jobs[job_id]) for job_id in _job_order]
 
-    pending = [j for j in jobs if j["stage"] not in ("done", "error", "cancelled")]
+    pending = [j for j in jobs if j["stage"] not in FINISHED_IMPORT_STAGES]
     cumulative = 0.0
     for idx, job in enumerate(pending):
         job["queue_position"] = idx

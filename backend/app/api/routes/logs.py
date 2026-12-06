@@ -12,7 +12,7 @@ from app.api.responses import binary, DeletedEntries, Message
 from app.utils._pydantic_compat import OrmModel
 from sqlalchemy.orm import Session
 
-from app.api.contract import LOG_LEVELS
+from app.api.contract import LOG_LEVELS, LOG_SOURCES
 from app.api.paging import MAX_OFFSET, Window
 from app.config import settings
 from app.database import get_db
@@ -144,7 +144,7 @@ def read_logs(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     """Journaux en JSON stable, du plus récent au plus ancien."""
-    if source not in ("technical", "activity"):
+    if source not in LOG_SOURCES:
         raise HTTPException(status_code=422, detail={"code": "invalid_source", "message": "source attend technical ou activity."})
     if level is not None and level not in LEVELS:
         raise HTTPException(status_code=422, detail={"code": "invalid_level", "message": f"level attend l'un de : {', '.join(LEVELS)}."})

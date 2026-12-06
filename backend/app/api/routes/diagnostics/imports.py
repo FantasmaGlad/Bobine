@@ -9,6 +9,7 @@ from typing import Any, Callable
 
 from fastapi import APIRouter
 
+from app.api.contract import FINISHED_IMPORT_STAGES
 from app.api.errors import redact_paths
 from app.paths.names import file_name
 from app.utils import ffmpeg_binaries
@@ -85,7 +86,7 @@ def jobs_state() -> dict:
     from app.utils.import_jobs import list_jobs
 
     now = time.time()
-    finished = ("done", "error", "cancelled")
+    finished = FINISHED_IMPORT_STAGES
     active = []
     counts: dict[str, int] = {}
     for job in list_jobs():

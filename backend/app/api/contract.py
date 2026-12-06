@@ -6,6 +6,8 @@ import re
 from app.outputs import DEFAULT_OUTPUT, OUTPUTS, display_modes
 
 DEFAULT_PORT = 1903
+TIME_OF_DAY = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+FINISHED_IMPORT_STAGES = ("done", "error", "cancelled")
 SEARCH_MAX_LENGTH = 200
 GITHUB_REPO = "FantasmaGlad/Bobine"
 

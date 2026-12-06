@@ -2,7 +2,6 @@
 from __future__ import annotations
 import difflib
 import json
-import re
 from typing import Any
 from app import config_files
 from app import config_builders
@@ -10,7 +9,6 @@ from app.utils.uid import is_uid
 from app.config_apply.context import _Context
 
 
-_TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
 def _names(ctx: _Context, file: str, entries: list) -> bool:
