@@ -14,6 +14,7 @@ from app.storage.availability import media_available
 from app.utils.playback_clock import PlaybackClock
 from app.radio.mix import default_mix
 from app.radio.sound import default_sound
+from app.playback.lead import lead_ms
 
 from .channels import DEFAULT_RADIO_CHANNEL, normalize_radio_channel
 from .constants import HEARTBEAT_SECONDS, PLAY_LEAD_MS, TRACK_END_GRACE_SECONDS, BroadcastFn
@@ -62,10 +63,7 @@ class RadioPlaybackManager(TransportMixin, OutputMixin, OrderMixin):
         self._upcoming: tuple[tuple[int, int | None], float] = ((0, None), 0.0)
 
     def _lead_ms(self, nominal_ms: float) -> float:
-        try:
-            return nominal_ms if self.display_counter(self.channel) >= 2 else 0.0
-        except Exception:
-            return 0.0
+        return lead_ms(self.display_counter, self.channel, nominal_ms)
 
     def _refresh_position(self) -> None:
         if self.state["current_track"] is None or self.state["state"] not in ("playing", "paused", "announcing"):
