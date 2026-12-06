@@ -284,6 +284,16 @@ def test_output_json_is_the_route_response(recorder, capsys):
     assert json.loads(capsys.readouterr().out) == NETWORK_2
 
 
+def test_output_queue_pages_the_queue_and_says_how_long_it_is(recorder, capsys):
+    recorder.responses[("GET", "/api/outputs/cable/radio/queue")] = [{"id": 7, "title": "Septième"}, {"id": 8, "title": None}]
+    recorder.responses[("GET", "/api/outputs/cable")] = {**CABLE, "radio": {"queue_length": 250}}
+    assert cli.main(["output", "queue", "cable", "--offset", "100", "--limit", "2"]) == cli.EXIT_OK
+    assert recorder.calls[0][:3] == ("GET", "/api/outputs/cable/radio/queue", {"limit": 2, "offset": 100})
+    assert capsys.readouterr().out.splitlines() == ["rangs 100 à 101 sur 250 piste(s)", "100 Septième", "101 -"]
+    assert cli.main(["output", "queue", "cable", "--json"]) == cli.EXIT_OK
+    assert len(recorder.calls) == 3 and json.loads(capsys.readouterr().out)[0]["id"] == 7
+
+
 def test_output_rejects_an_unknown_mode_or_output():
     assert cli.main(["output", "mode", "network", "zzz"]) == cli.EXIT_USAGE
     assert cli.main(["output", "get", "salle"]) == cli.EXIT_USAGE

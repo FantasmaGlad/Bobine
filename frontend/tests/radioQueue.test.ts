@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { keptTracks, missingPage } from "../src/lib/radioQueue.ts";
+import { keptTracks, missingPage, reachedEnd } from "../src/lib/radioQueue.ts";
 
-const loaded = { revision: 4, first: 3, tracks: ["c", "d", "e"] };
+const loaded = { revision: 4, first: 3, tracks: ["c", "d", "e"], ended: false };
 
 test("file : même révision, la piste suivante fait glisser la page sans la relire", () => {
   assert.equal(keptTracks(loaded, 4, 3), loaded.tracks);
@@ -23,4 +23,14 @@ test("file : la page manquante est bornée par le reste de la file et par le pla
   assert.equal(missingPage(240, 300, 250), 10);
   assert.equal(missingPage(0, 5000, 3000), 1000);
   assert.equal(missingPage(3, 100, 0), 0);
+});
+
+test("file : une page plus courte que demandée arrête la lecture tant que la révision tient", () => {
+  const short = { ...loaded, ended: true };
+  assert.equal(reachedEnd(loaded, 4, 3), false);
+  assert.equal(reachedEnd(short, 4, 3), true);
+  assert.equal(reachedEnd(short, 4, 5), true);
+  assert.equal(reachedEnd(short, 5, 3), false);
+  assert.equal(reachedEnd(short, 4, 2), false);
+  assert.equal(reachedEnd(short, 4, 7), false);
 });
