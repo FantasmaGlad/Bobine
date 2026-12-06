@@ -17,7 +17,7 @@ from app.api.responses import Message, binary
 from app.api.stream_response import range_stream_response
 from app.database import SessionLocal, get_db
 from app.models import ImportSource
-from app.utils._pydantic_compat import OrmModel, _ComputedFieldsCompatMixin, computed_field
+from app.utils._pydantic_compat import FileName, OrmModel, _ComputedFieldsCompatMixin, computed_field
 from app.utils.archive_import import import_media_archive
 from app.utils.executors import MediaPriority, media_executor
 from app.utils.import_jobs import JobCancelledError, create_job, register_job_future, update_job
@@ -41,7 +41,7 @@ class AssetResponse(_ComputedFieldsCompatMixin, OrmModel):
     file_path: str
     title: str
     duration_seconds: float | None
-    thumbnail_path: str | None
+    thumbnail_path: FileName | None
 
     @computed_field
     @property

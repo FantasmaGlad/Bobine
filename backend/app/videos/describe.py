@@ -1,14 +1,13 @@
 """Description d'une vidéo transmise aux moteurs de lecture."""
 
 
-def thumbnail_filename(thumbnail_path: str | None) -> str | None:
-    return thumbnail_path.split("/")[-1] if thumbnail_path else None
+from app.paths.names import file_name
 
 
 def video_details(video) -> dict:
     return {
         "release": video.release,
-        "thumbnail_url": thumbnail_filename(video.thumbnail_path),
+        "thumbnail_url": file_name(video.thumbnail_path),
         "description": video.description,
         "audio_channels": video.audio_channels,
         "audio_codec": video.audio_codec,

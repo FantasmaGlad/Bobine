@@ -10,6 +10,9 @@ from fastapi import Response
 from fastapi.responses import JSONResponse
 from pydantic import VERSION, BaseModel
 
+from app.paths.names import file_name
+from app.utils._pydantic_compat import FileName
+
 _V1 = VERSION.startswith("1.")
 _MISSING = object()
 Convert = Callable[[Any], Any]
@@ -35,7 +38,7 @@ def _values(convert: Convert) -> Convert:
     return _same if convert is _same else lambda mapping: {key: convert(value) for key, value in mapping.items()}
 
 
-SCALARS: dict[Any, Convert] = {Any: _same, str: _text, int: int, float: float, bool: bool}
+SCALARS: dict[Any, Convert] = {Any: _same, str: _text, int: int, float: float, bool: bool, FileName: file_name}
 
 
 def _converter(annotation: Any) -> Convert:

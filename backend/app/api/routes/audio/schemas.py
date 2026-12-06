@@ -5,7 +5,7 @@ from typing import List
 from pydantic import BaseModel
 
 from app.models import AudioCourse
-from app.utils._pydantic_compat import OrmModel
+from app.utils._pydantic_compat import FileName, OrmModel
 
 
 class AudioTrackResponse(OrmModel):
@@ -27,7 +27,7 @@ class AudioCourseResponse(OrmModel):
     program: str | None
     release: str | None
     background_id: int | None
-    background_thumbnail_path: str | None = None
+    background_thumbnail_path: FileName | None = None
     track_count: int
     total_duration_seconds: float
     available: bool = True

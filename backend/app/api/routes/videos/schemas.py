@@ -7,7 +7,7 @@ from typing import List
 from pydantic import BaseModel
 
 from app.models import VideoSubtitle
-from app.utils._pydantic_compat import OrmModel
+from app.utils._pydantic_compat import FileName, OrmModel
 
 
 class VideoUpdate(BaseModel):
@@ -27,7 +27,7 @@ class VideoResponse(OrmModel):
     width: int | None
     height: int | None
     codec: str | None
-    thumbnail_path: str | None
+    thumbnail_path: FileName | None
     source: str
     description: str | None = None
     audio_channels: int | None = None

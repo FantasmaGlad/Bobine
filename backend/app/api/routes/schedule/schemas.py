@@ -11,6 +11,7 @@ from app.models import (
     ScheduleTargetType,
     ScheduleType,
 )
+from app.utils._pydantic_compat import FileName
 
 
 class ScheduleInput(BaseModel):
@@ -34,7 +35,7 @@ class ScheduleResponse(BaseModel):
     target_title: str | None
     target_program: str | None
     target_duration_seconds: float | None = None
-    target_thumbnail_path: str | None = None
+    target_thumbnail_path: FileName | None = None
     target_cover_track_id: int | None = None
     schedule_type: ScheduleType
     run_at: datetime | None
@@ -72,7 +73,7 @@ class OccurrenceResponse(BaseModel):
     title: str | None
     program: str | None
     duration_seconds: float | None = None
-    thumbnail_path: str | None = None
+    thumbnail_path: FileName | None = None
     cover_track_id: int | None = None
     end_time: str | None = None
     is_24_7: bool = False
