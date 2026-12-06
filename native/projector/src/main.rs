@@ -75,15 +75,17 @@ fn parsed_or_exit() -> Args {
     }
 }
 
+#[cfg(target_os = "macos")]
 fn new_event_loop() -> EventLoop<()> {
-    #[allow(unused_mut)]
+    use tao::platform::macos::{ActivationPolicy, EventLoopExtMacOS};
     let mut event_loop = EventLoop::new();
-    #[cfg(target_os = "macos")]
-    {
-        use tao::platform::macos::{ActivationPolicy, EventLoopExtMacOS};
-        event_loop.set_activation_policy(ActivationPolicy::Accessory);
-    }
+    event_loop.set_activation_policy(ActivationPolicy::Accessory);
     event_loop
+}
+
+#[cfg(not(target_os = "macos"))]
+fn new_event_loop() -> EventLoop<()> {
+    EventLoop::new()
 }
 
 fn fullscreen_window(event_loop: &EventLoop<()>, choice: &MonitorChoice) -> Window {

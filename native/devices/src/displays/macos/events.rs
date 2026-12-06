@@ -5,6 +5,7 @@ use std::sync::{Mutex, OnceLock};
 
 static EVENTS: OnceLock<Mutex<Sender<()>>> = OnceLock::new();
 
+// SAFETY: called by Quartz on the run loop that registered it; no pointer argument is read.
 unsafe extern "C" fn reconfigured(
     _display: DisplayId,
     flags: u32,

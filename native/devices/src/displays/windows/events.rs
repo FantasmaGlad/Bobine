@@ -7,6 +7,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 static EVENTS: OnceLock<Mutex<Sender<()>>> = OnceLock::new();
 
+// SAFETY: window procedure, called by Windows with the arguments of one message.
 unsafe extern "system" fn procedure(
     window: HWND,
     message: u32,
