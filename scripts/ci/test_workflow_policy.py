@@ -135,5 +135,22 @@ class DocumentationSeuleTests(unittest.TestCase):
             self.assertIn(f'controle {name} "${{{{ needs.{name}.result }}}}" "${portee.upper()}"', ci_ok)
 
 
+class MacosArchitecturesTests(unittest.TestCase):
+    def test_chaque_architecture_macos_publie_le_dmg_que_la_release_attend(self):
+        job = jobs(CI)["macos-build"]
+        entries = re.findall(
+            r"- arch: (\S+)\n +runner: (\S+)\n +dmg_prefix: (\S+)\n +artifact: (\S+)\n", job)
+        self.assertEqual([entry[0] for entry in entries], ["arm64", "x86_64"])
+        self.assertEqual(len({entry[1] for entry in entries}), 2, "une architecture, un runner natif")
+        assemble = (ROOT / ".github/actions/assemble-release-assets/action.yml").read_text(encoding="utf-8")
+        expected = (ROOT / "scripts/ci/verify-release-assets.sh").read_text(encoding="utf-8")
+        for arch, _runner, prefix, artifact in entries:
+            self.assertIn(f"        name: {artifact}\n", assemble, arch)
+            self.assertIn(f'    "{prefix}-${{S}}.dmg"\n', expected, arch)
+        self.assertEqual(expected.count('.dmg"'), len(entries))
+        self.assertIn('test "$(uname -m)" = "${{ matrix.arch }}"', job)
+        self.assertIn('smoke-macos-dmg.sh "dist-dmg/$DMG_NAME" "$RUNNER_TEMP/bobine-dmg" "${{ matrix.arch }}"', job)
+
+
 if __name__ == "__main__":
     unittest.main()

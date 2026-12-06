@@ -3,6 +3,7 @@ set -euo pipefail
 
 dmg="${1:?chemin du .dmg requis}"
 work="${2:?dossier de travail requis}"
+arch="${3:?architecture attendue requise (arm64 ou x86_64)}"
 here="$(cd "$(dirname "$0")" && pwd)"
 [[ -f "$dmg" ]] || { echo "dmg introuvable : $dmg" >&2; exit 2; }
 
@@ -36,6 +37,7 @@ for required in BobineBackend bobine-projector bobine-devices bobine-media; do
 done
 [[ -f "$copy_dir/Bobine.app/Contents/Resources/bobine.icns" ]] || { echo "bobine.icns absent du bundle copié" >&2; exit 1; }
 codesign --verify --deep --strict --verbose=1 "$copy_dir/Bobine.app"
+"$here/check-macos-arch.sh" "$copy_dir/Bobine.app" "$arch"
 
 mkdir -p "$work/bin"
 ln -sf "$copy_dir/Bobine.app/Contents/MacOS/BobineTray" "$work/bin/bobine"

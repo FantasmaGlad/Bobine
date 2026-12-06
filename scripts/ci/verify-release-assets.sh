@@ -22,6 +22,7 @@ expected=(
     "bobine-${package_version}-x86_64.pkg.tar.zst.sig"
     "bobine-${package_version}-aarch64.pkg.tar.zst.sig"
     "Bobine-${S}.dmg"
+    "Bobine-Intel-${S}.dmg"
     "Bobine-${S}.apk"
     "Bobine-TV-${S}.apk"
     "install.ps1"
