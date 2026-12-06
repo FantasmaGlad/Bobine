@@ -49,6 +49,9 @@ val emulatorBuild = providers.gradleProperty("bobineEmulator").map { it.toBoolea
 @Suppress("UNCHECKED_CAST")
 val androidToolchain = groovy.json.JsonSlurper()
     .parse(rootProject.projectDir.resolve("toolchain.json")) as Map<String, Any?>
+@Suppress("UNCHECKED_CAST")
+val flavorAbis = androidToolchain["abis"] as Map<String, List<String>>
+val emulatorAbis: List<String> = if (emulatorBuild) flavorAbis.getValue("emulator") else emptyList()
 
 android {
     namespace = "com.bobine.app"
@@ -82,16 +85,14 @@ android {
         create("mobile") {
             dimension = "device"
             ndk {
-                abiFilters += listOf("arm64-v8a")
-                if (emulatorBuild) abiFilters += "x86_64"
+                abiFilters += flavorAbis.getValue("mobile") + emulatorAbis
             }
         }
         create("tv") {
             dimension = "device"
             applicationIdSuffix = ".tv"
             ndk {
-                abiFilters += listOf("armeabi-v7a", "arm64-v8a")
-                if (emulatorBuild) abiFilters += "x86_64"
+                abiFilters += flavorAbis.getValue("tv") + emulatorAbis
             }
         }
     }

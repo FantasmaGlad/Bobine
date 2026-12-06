@@ -112,34 +112,28 @@ jobs:
       - name: Identifiants de build (COMMIT bundlé)
         if: steps.check_secrets.outputs.configured == 'true'
         run: echo "${{ steps.ref.outputs.commit_short }}" > COMMIT
-      - name: Télécharger les binaires statiques ffmpeg/ffprobe ARM64 (Bionic NDK)
+      - name: Cache des binaires ffmpeg/ffprobe Android
         if: steps.check_secrets.outputs.configured == 'true'
-        run: |
-          mkdir -p android/app/src/main/jniLibs/arm64-v8a
-          BASE_URL="https://raw.githubusercontent.com/hzw1199/Android-FFmpeg-Prebuilt/90231cc0105aef4f76926b911535f5eb73511b86/ffmpeg-8.1.1/bin"
-          cd android/app/src/main/jniLibs/arm64-v8a
-          curl -fL --retry 5 --retry-delay 5 -o libffmpeg.so "$BASE_URL/ffmpeg"
-          curl -fL --retry 5 --retry-delay 5 -o libffprobe.so "$BASE_URL/ffprobe"
-          echo "480defd776199b5434008565974de5bf99822371c3cd9c1f130fda2c57de6439  libffmpeg.so" | sha256sum -c -
-          echo "e66d481eb55af07282ea4efcdba5d18b564f809e9e40441dede7cc6ee9f88224  libffprobe.so" | sha256sum -c -
-          chmod +x libffmpeg.so libffprobe.so
-      - name: Cache des binaires ffmpeg/ffprobe armeabi-v7a
-        if: steps.check_secrets.outputs.configured == 'true'
-        id: ffmpeg_armv7_cache
+        id: ffmpeg_android_cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: android/app/src/main/jniLibs/armeabi-v7a
-          key: ffmpeg-armv7-${{ hashFiles('android/scripts/build_ffmpeg_armv7.sh', 'android/toolchain.json') }}
-      - name: Compiler ffmpeg/ffprobe armeabi-v7a (NDK r28c)
-        if: steps.check_secrets.outputs.configured == 'true' && steps.ffmpeg_armv7_cache.outputs.cache-hit != 'true'
-        run: android/scripts/build_ffmpeg_armv7.sh
+          path: |
+            android/app/src/main/jniLibs/*/libffmpeg.so
+            android/app/src/main/jniLibs/*/libffprobe.so
+          key: android-ffmpeg-shipped-${{ hashFiles('android/scripts/provision_ffmpeg.sh', 'android/toolchain.json') }}
+      - name: Installer nasm (assembleur de ffmpeg x86_64)
+        if: steps.check_secrets.outputs.configured == 'true' && steps.ffmpeg_android_cache.outputs.cache-hit != 'true'
+        run: sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
+      - name: Fournir ffmpeg/ffprobe aux ABI Android (NDK r28c)
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: android/scripts/provision_ffmpeg.sh
       - name: Sélectionner le compilateur Rust du workflow
         if: steps.check_secrets.outputs.configured == 'true'
         run: |
           RUST_VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open(".workflow-tools/rust-toolchain.toml", "rb"))["toolchain"]["channel"])')"
           rustup toolchain install "$RUST_VERSION" --profile minimal
           echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
-      - name: Compiler le composant audio Android (Bionic ARM64 et ARM32)
+      - name: Compiler le composant audio Android (Bionic, chaque ABI publiée)
         if: steps.check_secrets.outputs.configured == 'true'
         run: scripts/ci/build-media-android.sh
       - name: Construire les bundles (.aab)
@@ -177,8 +171,8 @@ jobs:
             fi
             echo "$(sha256sum "$APK")"
           done
-          .workflow-tools/scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/mobile/play/*.apk)" arm64-v8a
-          .workflow-tools/scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/tv/play/*.apk)" armeabi-v7a arm64-v8a
+          .workflow-tools/scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/mobile/play/*.apk)" mobile
+          .workflow-tools/scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/tv/play/*.apk)" tv
           echo "versionName=${{ steps.ref.outputs.version_name }} versionCode=${{ steps.ref.outputs.version_code }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.check_secrets.outputs.configured == 'true'

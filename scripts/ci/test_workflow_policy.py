@@ -64,7 +64,7 @@ class PlayBundlesTests(unittest.TestCase):
 
 class ToolchainRustTests(unittest.TestCase):
     JOBS_RUST = (
-        "backend", "devices-sidecar", "media-component", "android-build",
+        "backend", "devices-sidecar", "media-component", "android-build", "android-startup",
         "windows-build", "windows-build-arm64", "macos-build",
     )
 

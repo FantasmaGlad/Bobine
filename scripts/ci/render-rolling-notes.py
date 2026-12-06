@@ -127,7 +127,7 @@ def render(channel: str, manifests: bool = True) -> str:
          f"[pacman]({PACKAGES}/arch/) · {short(f'bobine-{channel}-x86_64.pkg.tar.zst', 'x86_64')} ({short(f'bobine-{channel}-x86_64.pkg.tar.zst.sig', 'sig')})"
          f" · {short(f'bobine-{channel}-aarch64.pkg.tar.zst', 'aarch64')} ({short(f'bobine-{channel}-aarch64.pkg.tar.zst.sig', 'sig')})",
          "glibc @G@+"),
-        (logo("Icons/os/android.svg", "Android"), "**Android**", short(f"Bobine-{channel}.apk", "APK"), "Android 14+, ARM64"),
+        (logo("Icons/os/android.svg", "Android"), "**Android**", short(f"Bobine-{channel}.apk", "APK"), "Android 14+, ARM64 et x86_64 (Chromebook)"),
         (logo("Icons/os/androidtv.svg", "Android TV"), "**Android TV**", short(f"Bobine-TV-{channel}.apk", "APK TV"), "ARM 32 et 64 bits"),
     ]
     if manifests:

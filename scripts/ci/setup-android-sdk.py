@@ -49,7 +49,8 @@ def validate_ndk(root: Path, expected: str) -> None:
     if revision is None or revision[1] != expected:
         raise ValueError(f"NDK revision differs from {expected}")
     tools = root / "toolchains/llvm/prebuilt/linux-x86_64/bin"
-    for name in ("clang", "llvm-readelf", "llvm-strip", "aarch64-linux-android34-clang", "armv7a-linux-androideabi34-clang"):
+    for name in ("clang", "llvm-readelf", "llvm-strip", "aarch64-linux-android34-clang", "armv7a-linux-androideabi34-clang",
+                 "x86_64-linux-android34-clang"):
         tool = tools / name
         if not tool.is_file() or not os.access(tool, os.X_OK):
             raise ValueError(f"NDK tool missing or not executable: {name}")

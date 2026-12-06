@@ -26,8 +26,9 @@ class BundleSignatureTests(unittest.TestCase):
         cls.original = cls.root / "signed.aab"
         with zipfile.ZipFile(cls.original, "w") as archive:
             archive.writestr("base/manifest/AndroidManifest.xml", b"fixture")
-            for name in ("libpython3.13.so", "libffmpeg.so", "libffprobe.so", "libbobine_media.so"):
-                archive.writestr("base/lib/arm64-v8a/" + name, b"fixture")
+            for abi in bundles.abis_of(["mobile"]):
+                for name in ("libpython3.13.so", "libffmpeg.so", "libffprobe.so", "libbobine_media.so"):
+                    archive.writestr(f"base/lib/{abi}/{name}", b"fixture")
         subprocess.run(["jarsigner", "-keystore", str(cls.keystore), "-storepass", "fixture-only",
                         str(cls.original), "test"], check=True, capture_output=True)
 

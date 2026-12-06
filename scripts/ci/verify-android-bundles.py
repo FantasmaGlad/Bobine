@@ -5,9 +5,11 @@ from pathlib import Path
 import subprocess
 import zipfile
 
+from android_abis import abis_of
+
 
 def verify(path: Path, tv: bool):
-    expected = {"arm64-v8a", "armeabi-v7a"} if tv else {"arm64-v8a"}
+    expected = set(abis_of(["tv" if tv else "mobile"]))
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
         entries = set(names)
