@@ -56,7 +56,7 @@ class RadioPlaybackManager(TransportMixin, OutputMixin, OrderMixin):
             "meter": False,
         }
         self._meter_until = 0.0
-        self._sent_order: tuple | None = None
+        self._sent_order: list[dict] | None = None
 
     def _lead_ms(self, nominal_ms: float) -> float:
         try:
@@ -87,11 +87,10 @@ class RadioPlaybackManager(TransportMixin, OutputMixin, OrderMixin):
     def _event_data(self) -> dict:
         """Snapshot without the queue when every client already holds the same one."""
         data = self.snapshot()
-        sent = tuple(tuple(track.values()) for track in data["order"])
-        if sent == self._sent_order:
+        if data["order"] == self._sent_order:
             del data["order"]
         else:
-            self._sent_order = sent
+            self._sent_order = list(data["order"])
         return data
 
     async def _emit(self, cause: str, client_ts: float | None = None):
