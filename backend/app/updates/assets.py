@@ -36,6 +36,14 @@ def asset_matches_arch(name: str, arch: str) -> bool:
     return has_x86 or not has_arm
 
 
+MACOS_INTEL_MARKER = "-intel-"
+
+
+def asset_matches_macos_arch(name: str, arch: str) -> bool:
+    """macOS publie `Bobine-<v>.dmg` (Apple Silicon) et `Bobine-Intel-<v>.dmg` (x86_64)."""
+    return (MACOS_INTEL_MARKER in name) == (arch == "x86_64")
+
+
 def resolve_asset(
     profile: str,
     release_data: dict[str, Any] | None,
@@ -76,6 +84,12 @@ def resolve_asset(
                         break
                 if matched is None and arch is None and len(candidates) == 1:
                     matched = candidates[0]
+            elif profile == "macos":
+                effective_arch = arch or detect_cpu_arch()
+                matched = next(
+                    (cand for cand in candidates if asset_matches_macos_arch((cand.get("name") or "").lower(), effective_arch)),
+                    None,
+                )
             else:
                 matched = candidates[0]
 
