@@ -271,7 +271,6 @@ def test_library_links_chapters_and_subtitles_when_none_exist(single_names):
 
 
 def test_imported_chapter_file_is_linked_by_its_name(single_names, data_dirs):
-    from pathlib import Path
 
     from fastapi.testclient import TestClient
 
@@ -296,7 +295,6 @@ def test_imported_chapter_file_is_linked_by_its_name(single_names, data_dirs):
 
 
 def test_deleting_a_video_removes_the_chapter_copy(single_names, data_dirs):
-    from pathlib import Path
 
     from fastapi.testclient import TestClient
 
