@@ -19,6 +19,7 @@ from app.api.routes import (
 )
 from app.api.routes.videos.streams import reset_stale_web_rendition_status
 from app.api.static_files import mount_static_files
+from app.api.body_guard import RequestBodyGuard
 from app.api.errors import install_error_handlers
 from app.api.http_compression import (
     ApiCompressionMiddleware,
@@ -139,6 +140,7 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["*"],
 )
+app.add_middleware(RequestBodyGuard)
 app.add_middleware(SameOriginGuard, allowed_origins=dev_origins())
 app.add_middleware(config_mirror.ConfigMirrorTrigger)
 app.add_middleware(ApiCompressionMiddleware)
