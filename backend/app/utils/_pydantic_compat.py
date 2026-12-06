@@ -33,6 +33,8 @@ def list_max_items(limit: int, **kwargs):
 
 from pydantic import VERSION as _PYDANTIC_VERSION, BaseModel
 
+from app.paths.names import file_name
+
 
 def pattern_arg(pattern: str) -> dict[str, str]:
     """Argument de `Query` imposant un motif : `regex` avec FastAPI 0.99 (Android), `pattern` ensuite."""
@@ -65,6 +67,23 @@ else:
 
     class OpenModel(BaseModel):
         model_config = ConfigDict(extra="allow")
+
+
+if _PYDANTIC_VERSION.startswith("1."):
+
+    class FileName(str):
+        """Stored path answered as its file name only."""
+
+        @classmethod
+        def __get_validators__(cls):
+            yield file_name
+
+else:
+    from typing import Annotated
+
+    from pydantic import BeforeValidator
+
+    FileName = Annotated[str, BeforeValidator(file_name)]
 
 
 def fields_set(model: BaseModel) -> set[str]:

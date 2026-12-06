@@ -5,7 +5,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from app.api.responses import Message
 from app.api.paging import Window, window
-from app.utils._pydantic_compat import OrmModel
+from app.utils._pydantic_compat import FileName, OrmModel
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, selectinload
 
@@ -35,7 +35,7 @@ class VideoResponse(OrmModel):
     program: str | None = None
     release: str | None = None
     duration_seconds: float | None = None
-    thumbnail_path: str | None = None
+    thumbnail_path: FileName | None = None
 
 
 class PlaylistItemResponse(OrmModel):
@@ -58,7 +58,7 @@ class PlaylistSummaryResponse(OrmModel):
     created_at: datetime
     item_count: int
     total_duration_seconds: float
-    thumbnail_path: str | None = None
+    thumbnail_path: FileName | None = None
 
 
 @router.get("", response_model=List[PlaylistSummaryResponse])

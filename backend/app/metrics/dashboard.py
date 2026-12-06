@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.hardware.telemetry import get_system_telemetry_payload
 from app.models import CourseRating, PlaybackSession, Video
-from app.videos.describe import thumbnail_filename
+from app.paths.names import file_name
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +74,7 @@ def _hourly(sessions: list[PlaybackSession]) -> list[dict[str, int]]:
 
 def _course_entry(video: Video, sessions: list[PlaybackSession], ratings: list[CourseRating]) -> dict[str, Any]:
     completed = sum(1 for s in sessions if s.completed)
-    thumbnail = thumbnail_filename(video.thumbnail_path)
+    thumbnail = file_name(video.thumbnail_path)
     return {
         "video_id": video.id,
         "title": video.title,
