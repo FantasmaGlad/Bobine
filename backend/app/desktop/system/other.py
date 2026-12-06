@@ -16,8 +16,8 @@ def keep_awake_while(process) -> None:
     return None
 
 
-def launch_kiosk(target_url: str, kiosk_args: list[str]) -> bool:
-    return False
+def launch_kiosk(target_url: str, kiosk_args: list[str], profile_dir: str):
+    return None
 
 
 MONITOR_ORDER = ()

@@ -46,14 +46,14 @@ def _caffeinate_after_launch(process_name: str, timeout_seconds: float = 5.0) ->
     logger.warning(f"caffeinate non attaché : process '{process_name}' introuvable après {timeout_seconds}s")
 
 
-def launch_kiosk(target_url: str, kiosk_args: list[str]) -> bool:
+def launch_kiosk(target_url: str, kiosk_args: list[str], profile_dir: str):
     for app_name, process_name in _KIOSK_APPS:
         app_path = Path("/Applications") / f"{app_name}.app"
         if app_path.exists():
-            subprocess.Popen(["open", "-na", str(app_path), "--args", *kiosk_args])
+            process = subprocess.Popen(["open", "-na", str(app_path), "--args", *kiosk_args])
             threading.Thread(target=_caffeinate_after_launch, args=(process_name,), daemon=True).start()
-            return True
-    return False
+            return process
+    return None
 
 
 MONITOR_ORDER = ("native", "probe")
