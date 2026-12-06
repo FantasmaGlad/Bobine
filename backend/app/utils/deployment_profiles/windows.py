@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Callable
 
+from app.process.spawn.windows import system_directories
 from app.utils.deployment import ProfileHandler, UpdateUnsupported
 from app.updates.orchestrator import download_with_progress, status_file_path
 
@@ -25,17 +26,15 @@ def _detached_creationflags() -> int:
     return flags
 
 
-def _system32() -> Path:
-    return Path(os.environ.get("SystemRoot", "C:\\Windows")) / "System32"
-
-
 def uninstall_command(batch: Path) -> list[str]:
-    return [str(_system32() / "cmd.exe"), "/c", str(batch)]
+    system32, _ = system_directories()
+    return [str(Path(system32) / "cmd.exe"), "/c", str(batch)]
 
 
 def update_command(script: Path) -> list[str]:
+    _, powershell = system_directories()
     return [
-        str(_system32() / "WindowsPowerShell" / "v1.0" / "powershell.exe"),
+        str(Path(powershell) / "powershell.exe"),
         "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", str(script),
     ]
 
