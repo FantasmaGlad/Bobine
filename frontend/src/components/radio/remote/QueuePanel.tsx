@@ -40,11 +40,18 @@ function useTrackSearch() {
 export default function QueuePanel({ outputId, state, sendCommand }: { outputId: OutputId; state: RadioState; sendCommand: SendRadio }) {
   const { t } = useAppSettings();
   const { query, setQuery, results, suggestions } = useTrackSearch();
-  const { tracks, baseIndex, upcoming, loadMore } = useRadioQueue(outputId, state);
-  const removeAt = useCallback((index: number) => sendCommand("radio_remove_from_queue", { index }), [sendCommand]);
+  const { tracks, baseIndex, upcoming, reloading, loadMore } = useRadioQueue(outputId, state);
+  const removeAt = useCallback(
+    (index: number) => {
+      if (!reloading) sendCommand("radio_remove_from_queue", { index });
+    },
+    [sendCommand, reloading],
+  );
   const moveTo = useCallback(
-    (from: number, to: number) => sendCommand("radio_move_in_queue", { from_index: from, to_index: to }),
-    [sendCommand],
+    (from: number, to: number) => {
+      if (!reloading) sendCommand("radio_move_in_queue", { from_index: from, to_index: to });
+    },
+    [sendCommand, reloading],
   );
   return (
     <div className="live-block">

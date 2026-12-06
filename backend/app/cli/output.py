@@ -21,6 +21,13 @@ def output_line(output: dict) -> str:
             f"radio {radio.get('state')} {_title(radio)}")
 
 
+def queue_text(client: Client, args: argparse.Namespace, page: list) -> str:
+    first = getattr(args, "offset", None) or 0
+    total = (client.request("GET", f"/api/outputs/{segment(args.output)}").get("radio") or {}).get("queue_length")
+    shown = f"rangs {first} à {first + len(page) - 1}" if page else "aucune piste à ce rang"
+    return "\n".join([f"{shown} sur {total} piste(s)", *(f"{first + rank} {track.get('title') or '-'}" for rank, track in enumerate(page))])
+
+
 def cmd_output(client: Client, out: Output, args: argparse.Namespace) -> int:
     action = args.output_action
     if action == "list":
@@ -29,8 +36,7 @@ def cmd_output(client: Client, out: Output, args: argparse.Namespace) -> int:
         return EXIT_OK
     if action == "queue":
         payload = client.request("GET", f"/api/outputs/{segment(args.output)}/radio/queue", query=window(args))
-        first = getattr(args, "offset", None) or 0
-        out.result(payload, "\n".join(f"{first + rank} {track.get('title') or '-'}" for rank, track in enumerate(payload or [])))
+        out.result(payload, None if out.json else queue_text(client, args, payload or []))
         return EXIT_OK
     if action == "get":
         payload = client.request("GET", f"/api/outputs/{segment(args.output)}")
