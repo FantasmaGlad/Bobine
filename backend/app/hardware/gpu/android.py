@@ -2,6 +2,8 @@ import glob
 import os
 import re
 
+from app.process.spawn import system_command
+
 from ..probe import _get_android_prop, shutil_which
 from .common import output, probe, read_text
 
@@ -20,7 +22,7 @@ def _adreno_name() -> str | None:
 def _surfaceflinger_name() -> str | None:
     if not shutil_which("dumpsys"):
         return None
-    for line in output(["dumpsys", "SurfaceFlinger"]).splitlines():
+    for line in output(system_command("dumpsys", "SurfaceFlinger")).splitlines():
         if "GLES:" in line:
             parts = line.split("GLES:", 1)[1].split(",")
             if len(parts) >= 2:

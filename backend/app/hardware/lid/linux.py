@@ -2,6 +2,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from app.process.spawn import system_command
+
 from .common import COMMAND_TIMEOUT_SECONDS, has_battery, logger
 
 _GNOME_POWER = "org.gnome.settings-daemon.plugins.power"
@@ -23,7 +25,7 @@ def prevent_sleep() -> bool:
         return False
     try:
         res = subprocess.run(
-            ["gsettings", "get", _GNOME_POWER, "lid-close-ac-action"],
+            system_command("gsettings", "get", _GNOME_POWER, "lid-close-ac-action"),
             capture_output=True,
             text=True,
             check=False,
@@ -42,7 +44,7 @@ def set_prevent_sleep(prevent: bool) -> bool:
     try:
         action = "nothing" if prevent else "suspend"
         res = subprocess.run(
-            ["gsettings", "set", _GNOME_POWER, "lid-close-ac-action", action],
+            system_command("gsettings", "set", _GNOME_POWER, "lid-close-ac-action", action),
             capture_output=True,
             text=True,
             check=False,

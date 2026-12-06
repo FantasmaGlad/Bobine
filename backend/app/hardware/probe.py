@@ -2,13 +2,13 @@
 import logging
 
 import os
-import shutil
 import subprocess
 import sys
 import time
 from typing import Any
 
 from app.utils.android_runtime import is_android
+from app.process.spawn import system_binary, system_command
 
 logger = logging.getLogger(__name__)
 
@@ -23,11 +23,7 @@ _HARDWARE_CACHE: dict[str, Any] = {
 
 
 def shutil_which(cmd: str) -> bool:
-    """Vérifie si une commande existe dans PATH sans lever d'exception."""
-    try:
-        return shutil.which(cmd) is not None
-    except Exception:
-        return False
+    return system_binary(cmd) is not None
 
 
 def is_android_system() -> bool:
@@ -38,7 +34,7 @@ def is_android_system() -> bool:
 def _get_android_prop(prop_name: str) -> str:
     if shutil_which("getprop"):
         try:
-            out = subprocess.check_output(["getprop", prop_name], text=True, timeout=1).strip()
+            out = subprocess.check_output(system_command("getprop", prop_name), text=True, timeout=1).strip()
             if out:
                 return out
         except Exception as exc:

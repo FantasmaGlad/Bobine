@@ -1,6 +1,8 @@
 import glob
 import logging
 
+from app.process.spawn import system_command
+
 from ..probe import shutil_which
 from .command import first_line
 
@@ -19,5 +21,5 @@ def storage_model() -> str:
         except Exception as exc:
             logger.debug("get_storage_model : %s", exc)
     if shutil_which("lsblk"):
-        return first_line(["lsblk", "-d", "-n", "-o", "MODEL"], 1, str.strip)
+        return first_line(system_command("lsblk", "-d", "-n", "-o", "MODEL"), 1, str.strip)
     return ""
