@@ -8,6 +8,7 @@ import urllib.request
 from typing import Any
 from app.api.contract import GITHUB_REPO
 from app import release_channel
+from app.updates.bounded_read import read_bounded
 from app.updates.versions import SHA_RE
 
 
@@ -48,6 +49,9 @@ DEDUPE_WINDOW_SECONDS = 10.0
 GITHUB_TIMEOUT_SECONDS = 6.0
 
 
+GITHUB_RESPONSE_MAX_BYTES = 16 * 1024 * 1024
+
+
 def github_get(url: str, etag: str | None = None) -> tuple[int, dict[str, Any] | None, str | None]:
     """GET JSON synchrone vers l'API GitHub."""
     headers = {
@@ -59,7 +63,7 @@ def github_get(url: str, etag: str | None = None) -> tuple[int, dict[str, Any] |
     req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=GITHUB_TIMEOUT_SECONDS) as resp:
-            return resp.status, json.loads(resp.read().decode("utf-8")), resp.headers.get("ETag")
+            return resp.status, json.loads(read_bounded(resp, GITHUB_RESPONSE_MAX_BYTES).decode("utf-8")), resp.headers.get("ETag")
     except urllib.error.HTTPError as e:
         if e.code == 304:
             return 304, None, etag

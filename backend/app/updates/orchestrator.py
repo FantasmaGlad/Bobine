@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from app.api.errors import redact_paths
+from app.updates.bounded_read import ResponseTooLarge
 from app.utils.deployment import UpdateUnsupported, get_profile_handler
 from app.utils.version import get_build_fingerprint
 from app.utils.ws_manager import manager as ws_manager
@@ -200,6 +201,9 @@ def download_with_progress(
         try:
             hasher = _download_once(url, part, on_progress)
             break
+        except ResponseTooLarge:
+            part.unlink(missing_ok=True)
+            raise
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
             last_error = e
             part.unlink(missing_ok=True)
@@ -237,8 +241,8 @@ def _download_once(url: str, part: Path, on_progress: Callable[[int], None] | No
     last_percent = -1
     with urllib.request.urlopen(req, timeout=DOWNLOAD_TIMEOUT_SECONDS) as resp:
         total = int(resp.headers.get("Content-Length") or 0)
+        free = shutil.disk_usage(part.parent).free
         if total:
-            free = shutil.disk_usage(part.parent).free
             if free < total * 1.2:
                 raise RuntimeError(
                     f"Espace disque insuffisant pour la mise à jour "
@@ -250,9 +254,11 @@ def _download_once(url: str, part: Path, on_progress: Callable[[int], None] | No
                 chunk = resp.read(DOWNLOAD_CHUNK_SIZE)
                 if not chunk:
                     break
+                read += len(chunk)
+                if not total and read * 1.2 > free:
+                    raise ResponseTooLarge("Téléchargement interrompu : le fichier reçu dépasse l'espace disque disponible.")
                 f.write(chunk)
                 hasher.update(chunk)
-                read += len(chunk)
                 if total and on_progress:
                     percent = min(99, int(read * 100 / total))
                     if percent != last_percent:
