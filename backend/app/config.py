@@ -184,7 +184,7 @@ def _apply_db_overrides(settings: "Settings") -> None:
         try:
             setattr(settings, key, int(value))
         except (TypeError, ValueError):
-            pass
+            logger.warning("Stored setting %s ignored: %r is not a whole number", key, value)
 
 
 settings = load_settings()
