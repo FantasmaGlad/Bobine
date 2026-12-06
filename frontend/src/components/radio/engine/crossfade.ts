@@ -1,7 +1,7 @@
 import type { RadioRepeatMode } from "@/lib/useRadioSocket";
 
 export interface CrossfadeState<T> {
-  order: T[];
+  next_track: T | null;
   index: number | null;
   repeat: RadioRepeatMode;
   crossfade_seconds: number;
@@ -32,9 +32,5 @@ export function crossfadeTarget<T>(
   if (!isFinite(duration) || duration <= 0) return null;
   const seconds = crossfadeSeconds(state);
   if (seconds <= 0 || duration - currentTime > seconds) return null;
-  const { order, index } = state;
-  if (index === null) return null;
-  if (index + 1 < order.length) return order[index + 1];
-  if (state.repeat === "playlist" && order.length > 0) return order[0];
-  return null;
+  return state.index === null ? null : state.next_track;
 }

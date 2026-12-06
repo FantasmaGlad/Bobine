@@ -7,7 +7,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import NowPlayingCard from "@/components/radio/remote/NowPlayingCard";
 import PlaylistLauncher from "@/components/radio/remote/PlaylistLauncher";
 import QueuePanel from "@/components/radio/remote/QueuePanel";
-import type { RadioChannelId } from "@/lib/outputs";
+import { outputOfRadio, type RadioChannelId } from "@/lib/outputs";
 import { RadioEvent, useRadioSocket } from "@/lib/useRadioSocket";
 
 interface RadioRemotePanelProps {
@@ -35,7 +35,7 @@ export default function RadioRemotePanel({ channel, variant = "full" }: RadioRem
         </div>
         {variant === "full" && (
           <div className="bento-col-side">
-            <QueuePanel state={state} sendCommand={sendCommand} />
+            <QueuePanel outputId={outputOfRadio(channel).id} state={state} sendCommand={sendCommand} />
           </div>
         )}
       </div>

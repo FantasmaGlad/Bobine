@@ -19,6 +19,7 @@ from .channels import DEFAULT_RADIO_CHANNEL, normalize_radio_channel
 from .constants import HEARTBEAT_SECONDS, PLAY_LEAD_MS, TRACK_END_GRACE_SECONDS, BroadcastFn
 from .order import OrderMixin
 from .outputs import OutputMixin
+from .queue import next_position, upcoming_seconds
 from .transport import TransportMixin
 
 logger = logging.getLogger(__name__)
@@ -56,7 +57,9 @@ class RadioPlaybackManager(TransportMixin, OutputMixin, OrderMixin):
             "meter": False,
         }
         self._meter_until = 0.0
-        self._sent_order: list[dict] | None = None
+        self._seen_order: list[dict] = []
+        self._queue_revision = int(time.time() * 1000)
+        self._upcoming: tuple[tuple[int, int | None], float] = ((0, None), 0.0)
 
     def _lead_ms(self, nominal_ms: float) -> float:
         try:
@@ -79,26 +82,35 @@ class RadioPlaybackManager(TransportMixin, OutputMixin, OrderMixin):
 
     def snapshot(self) -> dict:
         self._refresh_position()
-        snap = dict(self.state)
+        snap = {key: value for key, value in self.state.items() if key != "order"}
         snap["channel"] = self.channel
         snap["clock"] = self._clock.to_dict()
+        snap.update(self._queue_summary())
         return snap
 
-    def _event_data(self) -> dict:
-        """Snapshot without the queue when every client already holds the same one."""
-        data = self.snapshot()
-        if data["order"] == self._sent_order:
-            del data["order"]
-        else:
-            self._sent_order = list(data["order"])
-        return data
+    def _queue_summary(self) -> dict:
+        order, index = self.state["order"], self.state["index"]
+        if order != self._seen_order:
+            self._seen_order = list(order)
+            self._queue_revision += 1
+        key = (self._queue_revision, index)
+        if self._upcoming[0] != key:
+            self._upcoming = (key, upcoming_seconds(order, index))
+        following = self._following() if index is not None else None
+        return {
+            "queue_length": len(order), "queue_revision": self._queue_revision, "upcoming_seconds": self._upcoming[1],
+            "next_track": None if following is None else order[following],
+        }
+
+    def _following(self) -> int | None:
+        return next_position(self.state["order"], self.state["index"] or 0, self.state["repeat"] == "playlist", media_available)
 
     async def _emit(self, cause: str, client_ts: float | None = None):
         payload: dict[str, Any] = {
             "event": "state_change",
             "cause": cause,
             "channel": self.channel,
-            "data": self._event_data(),
+            "data": self.snapshot(),
         }
         if client_ts is not None:
             payload["client_ts"] = client_ts
@@ -151,22 +163,15 @@ class RadioPlaybackManager(TransportMixin, OutputMixin, OrderMixin):
 
     def _advance_index(self) -> bool:
         order = self.state["order"]
-        if not order:
+        position = next_position(order, self.state["index"] or 0, False, media_available)
+        if position is None and order and self.state["repeat"] == "playlist":
+            if self.state["shuffle"]:
+                random.shuffle(order)
+            position = next_position(order, -1, False, media_available)
+        if position is None:
             return False
-        i = self.state["index"] or 0
-        for _ in range(len(order) + 1):
-            i += 1
-            if i >= len(order):
-                if self.state["repeat"] == "playlist":
-                    if self.state["shuffle"]:
-                        random.shuffle(order)
-                    i = 0
-                else:
-                    return False
-            if media_available(order[i].get("storage_id")):
-                self.state["index"] = i
-                return True
-        return False
+        self.state["index"] = position
+        return True
 
     async def load_playlist(self, playlist_id: int, name: str, tracks: list[dict],
                             shuffle: bool | None = None, client_ts: float | None = None,

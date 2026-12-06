@@ -7,6 +7,7 @@ from app.api.contract import CHANNELS, DISPLAY_OUTPUTS
 
 from .client import Client
 from .core import EXIT_OK, Output, parse_params, segment
+from .paging import paged, window
 
 
 def _title(state: dict) -> str:
@@ -26,6 +27,11 @@ def cmd_output(client: Client, out: Output, args: argparse.Namespace) -> int:
         payload = client.request("GET", "/api/outputs")
         out.result(payload, "\n".join(output_line(output) for output in payload or []))
         return EXIT_OK
+    if action == "queue":
+        payload = client.request("GET", f"/api/outputs/{segment(args.output)}/radio/queue", query=window(args))
+        first = getattr(args, "offset", None) or 0
+        out.result(payload, "\n".join(f"{first + rank} {track.get('title') or '-'}" for rank, track in enumerate(payload or [])))
+        return EXIT_OK
     if action == "get":
         payload = client.request("GET", f"/api/outputs/{segment(args.output)}")
     elif action == "mode":
@@ -42,6 +48,7 @@ def add_output_command(sub, common: argparse.ArgumentParser) -> None:
     actions = command.add_subparsers(dest="output_action", required=True)
     actions.add_parser("list", parents=[common], help="chaque sortie : mode, lecture et radio")
     actions.add_parser("get", parents=[common], help="état complet d'une sortie").add_argument("output", choices=CHANNELS)
+    paged(actions.add_parser("queue", parents=[common], help="file de la radio d'une sortie, par page")).add_argument("output", choices=CHANNELS)
     mode = actions.add_parser("mode", parents=[common], help="basculer le mode affiché d'une sortie")
     mode.add_argument("output", choices=CHANNELS)
     mode.add_argument("mode", choices=DISPLAY_OUTPUTS)

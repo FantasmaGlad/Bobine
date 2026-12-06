@@ -2128,6 +2128,40 @@
     {
      "arguments": [
       {
+       "choices": null,
+       "flag": false,
+       "help": "taille de page (total dans X-Total-Count)",
+       "name": "--limit",
+       "positional": false,
+       "repeat": false
+      },
+      {
+       "choices": null,
+       "flag": false,
+       "help": "rang du premier élément",
+       "name": "--offset",
+       "positional": false,
+       "repeat": false
+      },
+      {
+       "choices": [
+        "cable",
+        "network",
+        "network_2"
+       ],
+       "flag": false,
+       "help": "",
+       "name": "output",
+       "positional": true,
+       "repeat": false
+      }
+     ],
+     "help": "file de la radio d'une sortie, par page",
+     "name": "queue"
+    },
+    {
+     "arguments": [
+      {
        "choices": [
         "cable",
         "network",
