@@ -1,10 +1,12 @@
 import subprocess
 
+from app.process.spawn import system_command
+
 from ..cpu import get_cpu_percent
 
 
 def battery_power() -> float | None:
-    out = subprocess.check_output(["ioreg", "-rc", "AppleSmartBattery"], text=True, timeout=1)
+    out = subprocess.check_output(system_command("ioreg", "-rc", "AppleSmartBattery"), text=True, timeout=1)
     volt = None
     amp = None
     is_charging = False

@@ -20,10 +20,15 @@ def test_os_key_follows_sys_platform(desktop, monkeypatch, system, key):
     assert host.os_key() == key
 
 
-@pytest.mark.parametrize(("system", "expected"), [("linux", [["xdg-open", "/d"]]), ("darwin", [["open", "/d"]]), ("freebsd14", [])])
+@pytest.mark.parametrize(
+    ("system", "expected"),
+    [("linux", [["/usr/bin/xdg-open", "/d"]]), ("darwin", [["/usr/bin/open", "/d"]]), ("freebsd14", [])],
+)
 def test_open_folder_uses_the_desktop_opener(monkeypatch, system, expected):
     opened = []
     monkeypatch.setattr(sys, "platform", system)
+    for opener in ("app.host.linux.system_command", "app.host.macos.system_command"):
+        monkeypatch.setattr(opener, lambda name, *arguments: [f"/usr/bin/{name}", *arguments])
     monkeypatch.setattr("subprocess.Popen", lambda command, **kwargs: opened.append(command))
     host.open_folder("/d")
     assert opened == expected

@@ -3,6 +3,10 @@ import os
 SUFFIX = ""
 
 
+def system_directories() -> tuple[str, ...]:
+    return ("/usr/bin", "/bin", "/usr/sbin", "/sbin", "/system/bin")
+
+
 def hidden_console_kwargs() -> dict:
     return {}
 

@@ -1,5 +1,7 @@
 import subprocess
 
+from app.process.spawn import system_command
+
 from .common import COMMAND_TIMEOUT_SECONDS, has_battery, logger
 
 
@@ -26,11 +28,11 @@ def set_prevent_sleep(prevent: bool) -> bool:
     try:
         val = "0" if prevent else "1"
         subprocess.run(
-            ["powercfg", "/setacvalueindex", "SCHEME_CURRENT", "SUB_BUTTONS", "LIDACTION", val],
+            system_command("powercfg", "/setacvalueindex", "SCHEME_CURRENT", "SUB_BUTTONS", "LIDACTION", val),
             check=False,
             timeout=COMMAND_TIMEOUT_SECONDS,
         )
-        subprocess.run(["powercfg", "/setactive", "SCHEME_CURRENT"], check=False, timeout=COMMAND_TIMEOUT_SECONDS)
+        subprocess.run(system_command("powercfg", "/setactive", "SCHEME_CURRENT"), check=False, timeout=COMMAND_TIMEOUT_SECONDS)
         return True
     except Exception as e:
         logger.error(f"Erreur écriture powercfg capot Windows : {e}")

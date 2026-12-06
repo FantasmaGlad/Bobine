@@ -1,10 +1,12 @@
 import subprocess
 
+from app.process.spawn import system_command
+
 from .fields import Found, brand, keep, kind
 
 
 def read() -> Found:
-    res = subprocess.run(["udevadm", "info", "-p", "/devices/virtual/dmi/id"], capture_output=True, text=True, timeout=2)
+    res = subprocess.run(system_command("udevadm", "info", "-p", "/devices/virtual/dmi/id"), capture_output=True, text=True, timeout=2)
     found: Found = {}
     if res.returncode != 0:
         return found

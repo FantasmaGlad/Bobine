@@ -7,13 +7,14 @@ from pathlib import Path
 
 from app import host
 from app.utils.local_networks import FIREWALL_NETWORKS
+from app.process.spawn import system_command
 
 SOCKETFILTERFW = "/usr/libexec/ApplicationFirewall/socketfilterfw"
 LOCAL_NETWORKS = ",".join(FIREWALL_NETWORKS)
 
 
 def _run(command: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(command, capture_output=True, text=True, timeout=5)
+    return subprocess.run(system_command(*command), capture_output=True, text=True, timeout=5)
 
 
 def _windows_rule_is_usable(output: str, executable: str) -> bool:

@@ -1,3 +1,5 @@
+from app.process.spawn import system_command
+
 from ..cpu import get_cpu_model_name
 from ..probe import shutil_which
 from .common import output, probe
@@ -25,7 +27,7 @@ def _lspci_label(raw: str) -> str:
 def _lspci_name() -> str | None:
     if not shutil_which("lspci"):
         return None
-    for line in output(["lspci"]).splitlines():
+    for line in output(system_command("lspci")).splitlines():
         if any(kind in line.lower() for kind in _DISPLAY_CLASSES):
             return _lspci_label(line.split(":", 2)[-1].strip())
     return None

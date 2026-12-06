@@ -1,3 +1,5 @@
+from app.process.spawn import system_command
+
 from .command import first_line
 
 
@@ -6,4 +8,4 @@ def _media_name(line: str) -> str:
 
 
 def storage_model() -> str:
-    return first_line(["diskutil", "info", "/"], 2, _media_name)
+    return first_line(system_command("diskutil", "info", "/"), 2, _media_name)

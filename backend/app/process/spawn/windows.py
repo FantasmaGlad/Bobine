@@ -1,6 +1,13 @@
+import os
 import subprocess
+from pathlib import Path
 
 SUFFIX = ".exe"
+
+
+def system_directories() -> tuple[str, ...]:
+    system32 = Path(os.environ.get("SystemRoot", "C:\\Windows")) / "System32"
+    return (str(system32), str(system32 / "WindowsPowerShell" / "v1.0"))
 
 
 def hidden_console_kwargs() -> dict:
