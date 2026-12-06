@@ -91,6 +91,7 @@ fn criteria<const N: usize>(
     CFArray::from_CFTypes(&dictionaries)
 }
 
+// SAFETY: called by the HID manager on its run loop; value stays valid for the call.
 unsafe extern "C" fn received(
     _context: *mut c_void,
     _result: IOReturn,
@@ -120,6 +121,7 @@ unsafe extern "C" fn received(
     send(&label, changes);
 }
 
+// SAFETY: called by the HID manager on its run loop; device is only used as a key.
 unsafe extern "C" fn removed(
     _context: *mut c_void,
     _result: IOReturn,

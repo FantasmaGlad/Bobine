@@ -67,6 +67,7 @@ fn listen(sender: Sender<Input>) {
     crate::win32::pump();
 }
 
+// SAFETY: window procedure, called by Windows with the arguments of one message.
 unsafe extern "system" fn procedure(
     window: HWND,
     message: u32,
