@@ -7,7 +7,6 @@ import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
-import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
@@ -19,28 +18,12 @@ private const val TAG = "PlayUpdateProvider"
 
 class PlayUpdateProvider : StoreUpdateProvider {
     @Volatile private var manager: AppUpdateManager? = null
-    @Volatile private var installState: String = "none"
-    @Volatile private var listenerRegistered = false
-
-    private val listener = InstallStateUpdatedListener { state ->
-        installState = when (state.installStatus()) {
-            InstallStatus.DOWNLOADING, InstallStatus.PENDING -> "downloading"
-            InstallStatus.DOWNLOADED -> "downloaded"
-            InstallStatus.INSTALLING -> "installing"
-            InstallStatus.FAILED, InstallStatus.CANCELED -> "failed"
-            else -> installState
-        }
-    }
 
     private fun manager(context: Context): AppUpdateManager {
         val existing = manager
         if (existing != null) return existing
         val created = AppUpdateManagerFactory.create(context.applicationContext)
         manager = created
-        if (!listenerRegistered) {
-            created.registerListener(listener)
-            listenerRegistered = true
-        }
         return created
     }
 
@@ -81,7 +64,6 @@ class PlayUpdateProvider : StoreUpdateProvider {
             activity == null ->
                 JSONObject().put("error", "no_activity").put("message", "Ouvrez l'application au premier plan pour lancer la mise à jour.").toString()
             else -> {
-                installState = "downloading"
                 activity.runOnUiThread {
                     manager(context).startUpdateFlowForResult(info, activity, AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(), UPDATE_REQUEST_CODE)
                 }
