@@ -81,3 +81,13 @@ def test_cancel_queued_job_removes_its_temp_files(tmp_path):
     gate.set()
     pool.shutdown()
     assert not temp.exists()
+
+
+def test_stage_refuses_an_archive_over_the_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings_router.backup, "BACKUP_UPLOAD_MAX_BYTES", 1024 * 1024)
+    source = io.BytesIO(b"x" * (3 * 1024 * 1024))
+    with pytest.raises(HTTPException) as refused:
+        settings_router.backup._stage_backup_archive(source, tmp_path)
+    assert refused.value.status_code == 413
+    assert source.tell() == 1024 * 1024 + 1
+    assert (tmp_path / "backup.zip").stat().st_size <= 1024 * 1024
