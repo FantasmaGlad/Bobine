@@ -34,14 +34,14 @@ Frontend (Node 22, in `frontend/`):
 npm ci && npm test && npx tsc --noEmit && npm run lint && npm run build
 ```
 
-Rust (in `devices/`, `projector/` and `media/`):
+Rust (in `native/`, for the whole workspace):
 
 ```bash
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-Additional checks in `media/`:
+Additional checks in `native/media/`:
 
 ```bash
 cargo fmt --check
