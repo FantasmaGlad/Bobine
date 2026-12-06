@@ -10,6 +10,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from app.utils.audio_importer import import_audio_course_from_files, import_audio_course_from_zip
 from app.utils.executors import io_executor
 from app.utils.import_jobs import create_job, run_import_job
+from app.api.contract import AUDIO_UPLOAD_MAX_BYTES
 from app.utils.staged_uploads import receive_multiple_uploads, receive_single_upload
 
 from .schemas import ImportJobAccepted
@@ -45,7 +46,7 @@ def upload_audio_course(
     if not title.strip():
         raise HTTPException(status_code=422, detail="Le titre du cours est requis")
 
-    tmp_dir, temp_paths = receive_multiple_uploads(files, "olmc_audio_upload_")
+    tmp_dir, temp_paths = receive_multiple_uploads(files, "olmc_audio_upload_", AUDIO_UPLOAD_MAX_BYTES)
 
     job_id = create_job("audio", title.strip(), title.strip())
     io_executor.submit(_run_audio_files_import_job, job_id, tmp_dir, temp_paths, title.strip(), program, release)

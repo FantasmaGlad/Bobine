@@ -4,14 +4,19 @@ import json
 import logging
 import os
 import re
+import shutil
 import tempfile
 import threading
 import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from typing import BinaryIO
 
 from fastapi import HTTPException, UploadFile
+
+from app.api.bounded_copy import copy_bounded
+from app.api.contract import MEBIBYTE
 
 logger = logging.getLogger(__name__)
 
@@ -123,7 +128,6 @@ def create_session(filename: str, size: int, fingerprint: str | None) -> Session
 
 
 def _free_bytes() -> int:
-    import shutil
     return shutil.disk_usage(staging_dir()).free
 
 
@@ -194,10 +198,17 @@ def take_staged_upload(upload_id: str, forced_suffix: str | None = None) -> tupl
     return str(final), session.filename
 
 
+def _copy_within_free_space(source: BinaryIO, target: BinaryIO, directory: Path) -> None:
+    free = shutil.disk_usage(directory).free
+    try:
+        copy_bounded(source, target, int(free / FREE_SPACE_FACTOR))
+    except HTTPException:
+        logger.warning("Envoi direct refusé : espace disque insuffisant (%d Mo libres dans %s)", free // MEBIBYTE, directory)
+        raise HTTPException(status_code=507, detail="Espace disque insuffisant sur le serveur.") from None
+
+
 def receive_single_upload(file: UploadFile | None, upload_id: str | None, forced_suffix: str | None = None) -> tuple[str, str]:
     """Point d'entrée commun des handlers d'import à fichier unique."""
-    import shutil
-
     if upload_id:
         return take_staged_upload(upload_id, forced_suffix)
     if file is None or not file.filename:
@@ -207,7 +218,7 @@ def receive_single_upload(file: UploadFile | None, upload_id: str | None, forced
     try:
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
             temp_path = temp_file.name
-            shutil.copyfileobj(file.file, temp_file)
+            _copy_within_free_space(file.file, temp_file, Path(temp_path).parent)
             return temp_path, file.filename
     except Exception as e:
         if temp_path is not None:
@@ -215,24 +226,26 @@ def receive_single_upload(file: UploadFile | None, upload_id: str | None, forced
                 os.unlink(temp_path)
             except OSError:
                 pass
+        if isinstance(e, HTTPException):
+            raise
         logger.error(f"Erreur lors de la réception de l'upload : {e}", exc_info=True)
         raise HTTPException(status_code=422, detail=str(e))
 
 
-def receive_multiple_uploads(files: list[UploadFile], prefix: str) -> tuple[Path, list[str]]:
-    """Point d'entrée commun des handlers d'import multi-fichiers : chaque fichier, sous son seul nom, dans un dossier temporaire propre à l'envoi."""
-    import shutil
-
+def receive_multiple_uploads(files: list[UploadFile], prefix: str, limit: int) -> tuple[Path, list[str]]:
+    """Point d'entrée commun des handlers d'import multi-fichiers : chaque fichier, sous son seul nom et borné à `limit` octets, dans un dossier temporaire propre à l'envoi."""
     tmp_dir = Path(tempfile.mkdtemp(prefix=prefix))
     temp_paths = []
     try:
         for f in files:
             dest = tmp_dir / Path(f.filename).name
             with open(dest, "wb") as out:
-                shutil.copyfileobj(f.file, out)
+                copy_bounded(f.file, out, limit)
             temp_paths.append(str(dest))
     except Exception as e:
         shutil.rmtree(tmp_dir, ignore_errors=True)
+        if isinstance(e, HTTPException):
+            raise
         logger.error(f"Erreur lors de la réception de l'envoi multi-fichiers : {e}", exc_info=True)
         raise HTTPException(status_code=422, detail=str(e))
     return tmp_dir, temp_paths

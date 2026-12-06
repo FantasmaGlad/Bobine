@@ -162,7 +162,7 @@ def _run_announcements_import_job(job_id: str, tmp_dir: Path, temp_paths: list[s
 @router.post("/announcements/upload-batch", response_model=ImportJobAccepted, status_code=202)
 def upload_announcements_batch(files: List[UploadFile] = File(...)):
     """Import groupé (plusieurs fichiers ou dossier entier) : traité en arrière-plan comme les morceaux — voir GET /api/import-jobs."""
-    tmp_dir, temp_paths = receive_multiple_uploads(files, "olmc_announcement_upload_")
+    tmp_dir, temp_paths = receive_multiple_uploads(files, "olmc_announcement_upload_", AUDIO_UPLOAD_MAX_BYTES)
 
     label = Path(files[0].filename).name if files else "rappels"
     job_id = create_job("radio_announcement", label, label)
