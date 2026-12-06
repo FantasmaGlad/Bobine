@@ -6,7 +6,6 @@ import android.util.Log
 import java.net.Inet4Address
 
 private const val TAG = "LanAddress"
-private const val LAN_IP_ENV = "BOBINE_LAN_IP"
 
 object LanAddress {
 
@@ -34,9 +33,9 @@ object LanAddress {
             try {
                 val environ = PythonRuntime.get().getModule("os").get("environ") ?: return@Thread
                 if (ip == null) {
-                    environ.callAttr("pop", LAN_IP_ENV, null)
+                    environ.callAttr("pop", BobineContract.LAN_IP_ENV, null)
                 } else {
-                    environ.callAttr("__setitem__", LAN_IP_ENV, ip)
+                    environ.callAttr("__setitem__", BobineContract.LAN_IP_ENV, ip)
                 }
                 Log.i(TAG, "Adresse du reseau local : ${ip ?: "aucune"}")
             } catch (e: Exception) {
