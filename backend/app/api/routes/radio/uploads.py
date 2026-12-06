@@ -10,6 +10,7 @@ from fastapi import APIRouter, File, Form, UploadFile
 from app.utils.executors import io_executor
 from app.utils.import_jobs import create_job, run_import_job
 from app.radio.importer import import_radio_tracks_from_files, import_radio_tracks_from_zip
+from app.api.contract import AUDIO_UPLOAD_MAX_BYTES
 from app.utils.staged_uploads import receive_multiple_uploads, receive_single_upload
 
 from .schemas import ImportJobAccepted
@@ -35,7 +36,7 @@ def _run_zip_import_job(job_id: str, temp_path: str) -> None:
 @router.post("/tracks/upload", response_model=ImportJobAccepted, status_code=202)
 def upload_tracks(files: List[UploadFile] = File(...)):
     """Import multi-fichiers de morceaux (tous formats audio), traité en arrière-plan — voir GET /api/import-jobs."""
-    tmp_dir, temp_paths = receive_multiple_uploads(files, "olmc_radio_upload_")
+    tmp_dir, temp_paths = receive_multiple_uploads(files, "olmc_radio_upload_", AUDIO_UPLOAD_MAX_BYTES)
 
     label = Path(files[0].filename).name if files else "morceaux"
     job_id = create_job("radio", label, label)
