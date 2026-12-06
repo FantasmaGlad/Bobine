@@ -25,6 +25,34 @@ def _detached_creationflags() -> int:
     return flags
 
 
+def _system32() -> Path:
+    return Path(os.environ.get("SystemRoot", "C:\\Windows")) / "System32"
+
+
+def uninstall_command(batch: Path) -> list[str]:
+    return [str(_system32() / "cmd.exe"), "/c", str(batch)]
+
+
+def update_command(script: Path) -> list[str]:
+    return [
+        str(_system32() / "WindowsPowerShell" / "v1.0" / "powershell.exe"),
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", str(script),
+    ]
+
+
+def write_runner(suffix: str, content: str, encoding: str) -> Path:
+    handle, name = tempfile.mkstemp(prefix="bobine-runner-", suffix=suffix)
+    with os.fdopen(handle, "w", encoding=encoding) as runner:
+        runner.write(content)
+    return Path(name)
+
+
+def _reserve_installer() -> Path:
+    handle, name = tempfile.mkstemp(prefix="Bobine-Setup-", suffix=".exe")
+    os.close(handle)
+    return Path(name)
+
+
 def _app_dir() -> Path:
     return (
         Path(sys.executable).parent
@@ -92,8 +120,6 @@ class WindowsHandler(ProfileHandler):
     def start_uninstall(self) -> None:
         app_dir = _app_dir()
         uninstaller = app_dir / "unins000.exe"
-        temp_dir = Path(tempfile.gettempdir())
-        batch_path = temp_dir / "bobine_uninstall_runner.bat"
         batch_content = f"""@echo off
 timeout /t 2 /nobreak > NUL
 if exist "{uninstaller}" (
@@ -101,9 +127,8 @@ if exist "{uninstaller}" (
 )
 del "%~f0" > NUL 2>&1
 """
-        batch_path.write_text(batch_content, encoding="latin1")
         subprocess.Popen(
-            ["cmd.exe", "/c", str(batch_path)],
+            uninstall_command(write_runner(".bat", batch_content, "latin1")),
             creationflags=_detached_creationflags(), close_fds=True,
         )
         self.restart_services()
@@ -137,32 +162,28 @@ del "%~f0" > NUL 2>&1
                 "Aucun lien de téléchargement disponible pour mettre à jour l'application Windows (.exe)."
             )
 
-        temp_dir = Path(tempfile.gettempdir())
-        installer_path = temp_dir / "Bobine-Setup-update.exe"
+        installer_path = _reserve_installer()
         report("downloading", percent=0, message="Téléchargement de l'installeur…")
         logger.info(f"Téléchargement de l'installeur Windows depuis {download_url}...")
-        download_with_progress(
-            download_url, installer_path, asset_digest,
-            on_progress=lambda pct: report("downloading", percent=pct, message=f"Téléchargement : {pct}%"),
-            on_verifying=lambda: report("verifying", message="Vérification de l'intégrité de l'installeur…"),
-        )
+        try:
+            download_with_progress(
+                download_url, installer_path, asset_digest,
+                on_progress=lambda pct: report("downloading", percent=pct, message=f"Téléchargement : {pct}%"),
+                on_verifying=lambda: report("verifying", message="Vérification de l'intégrité de l'installeur…"),
+            )
+        except BaseException:
+            installer_path.unlink(missing_ok=True)
+            raise
 
         tray_exe = _app_dir() / "BobineTray.exe"
-        ps_script_path = temp_dir / "bobine_update_runner.ps1"
         status_path = status_file_path()
         status_path.parent.mkdir(parents=True, exist_ok=True)
         ps_script = _RUNNER_TEMPLATE.format(installer=installer_path, tray=tray_exe, status=status_path)
-        ps_script_path.write_text(ps_script, encoding="utf-8")
+        ps_script_path = write_runner(".ps1", ps_script, "utf-8")
 
         report("installing", message="Installation en cours (l'application va redémarrer)…")
         logger.info(f"Lancement du runner PowerShell de mise à jour {ps_script_path}...")
-        subprocess.Popen(
-            [
-                "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-                "-WindowStyle", "Hidden", "-File", str(ps_script_path),
-            ],
-            creationflags=_detached_creationflags(), close_fds=True,
-        )
+        subprocess.Popen(update_command(ps_script_path), creationflags=_detached_creationflags(), close_fds=True)
 
         report("restarting", message="Redémarrage…")
         self.restart_services()
