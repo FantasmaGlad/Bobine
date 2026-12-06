@@ -56,10 +56,6 @@ def page(kinds: tuple[str, ...], query: str | None, limit: int, offset: int):
     return select(rows.c.kind, rows.c.id).order_by(rows.c.score, rows.c.rank, rows.c.sort, rows.c.id).limit(limit).offset(offset)
 
 
-def total(kinds: tuple[str, ...], query: str | None):
-    return select(func.count()).select_from(matching(kinds, query))
-
-
 def counts(query: str | None):
     rows = matching(tuple(SOURCES), query)
     return select(rows.c.kind, func.count()).group_by(rows.c.kind)

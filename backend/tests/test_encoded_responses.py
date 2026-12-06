@@ -18,7 +18,7 @@ from app.api.routes.catalog import MediaPage
 from app.api.routes.outputs import _snapshot
 from app.api.routes.radio.schemas import RadioTrackResponse, track_response
 from app.api.routes.videos.schemas import VideoResponse
-from app.catalog.search import catalog, kind_counts
+from app.catalog.search import catalog
 from app.database import SessionLocal, init_db
 from app.main import app
 from app.models import ImportSource, RadioTag, RadioTrack, Video
@@ -72,8 +72,7 @@ def test_heavy_responses_match_the_pydantic_output(library):
         _same_as_pydantic(RadioTrackResponse, [track_response(track) for track in tracks])
         _same_as_pydantic(OutputState, [_snapshot(output, "kiosk") for output in OUTPUTS])
         for text in (None, "echauf zoe"):
-            entries, total = catalog(db, ("video", "radio-track"), text, 100, 0)
-            page = {"items": entries, "total": total, "kinds": kind_counts(db, text), "limit": 100, "offset": 0}
+            page = {**catalog(db, None, text, 100, 0), "limit": 100, "offset": 0}
             _same_as_pydantic(MediaPage, [page])
 
 

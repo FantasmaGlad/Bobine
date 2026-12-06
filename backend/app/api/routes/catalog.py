@@ -9,7 +9,7 @@ from app.api.contract import MEDIA_KINDS, SEARCH_MAX_LENGTH, regex
 from app.api.encoded import encoded
 from app.api.paging import MAX_OFFSET
 from app.catalog.programs import audio_programs, video_programs
-from app.catalog.search import catalog, kind_counts
+from app.catalog.search import catalog
 from app.database import get_db
 from app.utils._pydantic_compat import list_max_items, pattern_arg
 from app.utils.importer.naming import parse_media_name
@@ -54,9 +54,8 @@ async def list_media(
     db: Session = Depends(get_db),
 ) -> MediaPage:
     """Médias de toutes les bibliothèques avec leur identifiant de lecture, filtrés et paginés, le nombre par type et le surlignage de la recherche."""
-    entries, total = await run_in_threadpool(catalog, db, (kind,) if kind else MEDIA_KINDS, q, limit, offset)
-    kinds = await run_in_threadpool(kind_counts, db, q)
-    return encoded(MediaPage, {"items": entries, "total": total, "kinds": kinds, "limit": limit, "offset": offset})
+    page = await run_in_threadpool(catalog, db, kind, q, limit, offset)
+    return encoded(MediaPage, {**page, "limit": limit, "offset": offset})
 
 
 NAMED_KINDS = {"video": video_programs, "audio": audio_programs}
