@@ -1,3 +1,4 @@
+import ast
 import re
 import subprocess
 from pathlib import Path
@@ -15,6 +16,7 @@ RULES = {
     "eval, exec ou new Function": (re.compile(r"(?<![\w.])(eval|exec)\(|\bnew Function\("), PYTHON_JS),
     "désérialisation non sûre": (re.compile(r"\b(pickle|marshal)\.loads?\(|\byaml\.load\((?![^)]*Loader)|\byaml\.unsafe_load\("), CODE),
     "vérification TLS désactivée": (re.compile(r"verify\s*=\s*False|check_hostname\s*=\s*False|rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED|--insecure\b|curl\s+[^\n]*\s-k\b"), CODE),
+    "commande passée à un interpréteur": (re.compile(r"""["'](sh|bash|cmd(\.exe)?)["'],\s*["'](-c|/c)["']"""), re.compile(r"^backend/app/.*\.py$")),
     "fichier temporaire prévisible": (re.compile(r"\btempfile\.mktemp\("), CODE),
     "SQL construit par chaîne": (re.compile(r"\b(text|execute|executemany)\(\s*f[\"']"), CODE),
     "droits 777": (re.compile(r"\bchmod\s+(-R\s+)?0?777\b"), CODE),
@@ -30,6 +32,7 @@ EXCEPTIONS = {
     ("SQL construit par chaîne", "backend/app/database/foreign_keys.py"): "PRAGMA et DDL sur des identifiants du schéma passés par _quote",
     ("SQL construit par chaîne", "backend/app/database/migrations.py"): "DDL sur les noms de tables et de colonnes du modèle",
     ("SQL construit par chaîne", "backend/tests/test_foreign_keys.py"): "PRAGMA sur un nom de table du modèle",
+    ("commande passée à un interpréteur", "backend/app/utils/deployment_profiles/linux_desktop.py"): "pkexec lance un script constant dont la sentinelle distingue le refus d'authentification de l'échec de la commande",
     ("eval, exec ou new Function", "backend/tests/test_channel_icons_wiring.py"): "préambule d'un fichier .spec PyInstaller du dépôt",
     ("HTML injecté hors constante", "frontend/src/components/InlineScript.tsx"): "ne reçoit que des constantes, vérifié par test_inline_script_receives_constants",
 }
@@ -71,3 +74,30 @@ def test_inline_script_receives_constants():
     calls = subprocess.run(["git", "grep", "-h", "-o", r"<InlineScript [^>]*>", "--", "frontend/src"], cwd=REPO, capture_output=True, text=True, check=True)
     values = re.findall(r"html=\{([^}]*)\}", calls.stdout)
     assert values and all(re.fullmatch(r"[A-Z][A-Z0-9_]+", value) for value in values)
+
+
+def _untimed_calls(source: str) -> list[int]:
+    return [
+        node.lineno
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr in {"run", "check_output", "check_call", "call"}
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "subprocess"
+        and not any(keyword.arg in {"timeout", None} for keyword in node.keywords)
+    ]
+
+
+def test_untimed_call_is_detected():
+    assert _untimed_calls("import subprocess\nsubprocess.run(['true'])\nsubprocess.run(['true'], timeout=1)\n") == [2]
+
+
+def test_blocking_process_calls_have_a_timeout():
+    found = {
+        name: lines
+        for name in _tracked()
+        if name.startswith("backend/app/") and name.endswith(".py")
+        and (lines := _untimed_calls((REPO / name).read_text(encoding="utf-8")))
+    }
+    assert found == {}
