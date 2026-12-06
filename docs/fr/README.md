@@ -76,10 +76,10 @@ Signaler une vulnérabilité : [SECURITY.md](SECURITY.md). Contribuer : [CONTRIB
 
 | Site | Contenu |
 | :--- | :--- |
-| **[bobine.fit](https://bobine.fit/fr)** | site |
-| **[docs.bobine.fit](https://docs.bobine.fit)** | documentation (en anglais) |
-| **[packages.bobine.fit](https://packages.bobine.fit/fr/)** | paquets Linux |
-| **[security.bobine.fit](https://security.bobine.fit/fr/)** | contact sécurité |
+| <img src="../../Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="">&nbsp;**[bobine.fit](https://bobine.fit/fr)** | site |
+| <img src="https://raw.githubusercontent.com/FantasmaGlad/bobine-collaboration/main/docs/icons/bobine-collaboration.png" width="20" height="20" valign="middle" alt="">&nbsp;**[docs.bobine.fit](https://docs.bobine.fit)** | documentation (en anglais) |
+| <img src="../../Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="">&nbsp;**[packages.bobine.fit](https://packages.bobine.fit/fr/)** | paquets Linux |
+| <img src="../../Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="">&nbsp;**[security.bobine.fit](https://security.bobine.fit/fr/)** | contact sécurité |
 
 ## Dépôts liés
 
@@ -90,4 +90,4 @@ Signaler une vulnérabilité : [SECURITY.md](SECURITY.md). Contribuer : [CONTRIB
 | <img src="../../Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-packages">&nbsp;**[bobine-packages](https://github.com/FantasmaGlad/bobine-packages)** | dépôts de paquets Linux |
 | <img src="../../Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="homebrew-bobine">&nbsp;**[homebrew-bobine](https://github.com/FantasmaGlad/homebrew-bobine)** | tap Homebrew macOS |
 | <img src="../../Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-security">&nbsp;**[bobine-security](https://github.com/FantasmaGlad/bobine-security)** | page de contact sécurité |
-| <img src="../../Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-collaboration">&nbsp;**[bobine-collaboration](https://github.com/FantasmaGlad/bobine-collaboration)** | documentation et suivi du travail |
+| <img src="https://raw.githubusercontent.com/FantasmaGlad/bobine-collaboration/main/docs/icons/bobine-collaboration.png" width="20" height="20" valign="middle" alt="bobine-collaboration">&nbsp;**[bobine-collaboration](https://github.com/FantasmaGlad/bobine-collaboration)** | documentation et suivi du travail |
