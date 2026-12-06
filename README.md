@@ -54,22 +54,6 @@ Each command installs Stable.
 | <img src="Assets/Icons/tools/homebrew.svg" width="20" height="20" valign="middle" alt="Homebrew">&nbsp;**macOS** | `brew install --cask fantasmaglad/bobine/bobine` |
 | <img src="Assets/Icons/os/linux.svg" width="20" height="20" valign="middle" alt="Linux">&nbsp;**Linux** | [packages.bobine.fit](https://packages.bobine.fit) |
 
-<details>
-<summary>Other channel on Windows</summary>
-
-```powershell
-$script = irm https://bobine.fit/install.ps1
-& ([scriptblock]::Create($script)) -Channel beta
-```
-
-On Windows PowerShell 5.1 with .NET older than 4.7, enable TLS 1.2 first:
-
-```powershell
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-```
-
-</details>
-
 Verifying a download: [SECURITY.md](docs/SECURITY.md#verification).
 
 ## Update channels
@@ -88,11 +72,22 @@ Switchable at any time in **Settings, Software Updates**.
 
 Report a vulnerability as described in [SECURITY.md](docs/SECURITY.md). Contributions: [CONTRIBUTING.md](docs/CONTRIBUTING.md), [CODE_OF_CONDUCT.md](docs/CODE_OF_CONDUCT.md).
 
+## Related websites
+
+| Website | Content |
+| :--- | :--- |
+| **[bobine.fit](https://bobine.fit)** | website |
+| **[docs.bobine.fit](https://docs.bobine.fit)** | documentation |
+| **[packages.bobine.fit](https://packages.bobine.fit)** | Linux packages |
+| **[security.bobine.fit](https://security.bobine.fit)** | security contact |
+
 ## Related repositories
 
 | Repository | Content |
 | :--- | :--- |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="BobineWeb">&nbsp;**[BobineWeb](https://github.com/FantasmaGlad/BobineWeb)** | website, [bobine.fit](https://bobine.fit) |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-packages">&nbsp;**[bobine-packages](https://github.com/FantasmaGlad/bobine-packages)** | package repositories, [packages.bobine.fit](https://packages.bobine.fit) |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="Bobine">&nbsp;**[Bobine](https://github.com/FantasmaGlad/Bobine)** | application |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="BobineWeb">&nbsp;**[BobineWeb](https://github.com/FantasmaGlad/BobineWeb)** | website |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-packages">&nbsp;**[bobine-packages](https://github.com/FantasmaGlad/bobine-packages)** | Linux package repositories |
 | <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="homebrew-bobine">&nbsp;**[homebrew-bobine](https://github.com/FantasmaGlad/homebrew-bobine)** | macOS Homebrew tap |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-security">&nbsp;**[bobine-security](https://github.com/FantasmaGlad/bobine-security)** | security contact page, [security.bobine.fit](https://security.bobine.fit) |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-security">&nbsp;**[bobine-security](https://github.com/FantasmaGlad/bobine-security)** | security contact page |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-collaboration">&nbsp;**[bobine-collaboration](https://github.com/FantasmaGlad/bobine-collaboration)** | documentation and work tracking |

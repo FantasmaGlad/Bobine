@@ -115,7 +115,8 @@ def render(channel: str, manifests: bool = True) -> str:
         (logo("Icons/os/windows.svg", "Windows"), "**Windows** 10, 11",
          f"{short(f'Bobine-Setup-{channel}.exe', 'x64')} · {short(f'Bobine-Setup-{channel}-arm64.exe', 'ARM64')}"
          f" · {short('install.ps1', 'install.ps1')}", "installeur `.exe`, Snapdragon pris en charge"),
-        (logo("Icons/os/apple.svg", "macOS"), "**macOS**", short(f"Bobine-{channel}.dmg", "Apple Silicon"), "M1 ou plus récent"),
+        (logo("Icons/os/apple.svg", "macOS"), "**macOS** 11+",
+         f"{short(f'Bobine-{channel}.dmg', 'Apple Silicon')} · {short(f'Bobine-Intel-{channel}.dmg', 'Intel')}", "un `.dmg` par architecture"),
         (logo("Icons/distros/debian.svg", "Debian"), "**Debian, Ubuntu**",
          f"[APT]({PACKAGES}/debian/) · {short(f'bobine_{channel}_amd64.deb', 'amd64')} · {short(f'bobine_{channel}_arm64.deb', 'arm64')}",
          "glibc @G@+"),

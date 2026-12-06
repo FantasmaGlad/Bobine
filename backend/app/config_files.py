@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 
 from app.api.contract import SCHEDULE_CHANNELS
@@ -65,10 +64,6 @@ PORTABLE_SETTINGS = (
 
 def dumps(document: dict[str, Any]) -> str:
     return json.dumps(document, ensure_ascii=False, indent=2) + "\n"
-
-
-def file_name(path: str | None) -> str | None:
-    return Path(path).name if path else None
 
 
 def envelope(kind: str, body: dict[str, Any], warnings: list[str] | None = None) -> dict[str, Any]:

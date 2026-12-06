@@ -10,7 +10,8 @@ from typing import Any, Callable
 from sqlalchemy.orm import Session
 
 from app.api.contract import CHANNELS, SCHEDULE_CHANNELS
-from app.config_files import PORTABLE_SETTINGS, envelope, file_name, schedule_path
+from app.config_files import PORTABLE_SETTINGS, envelope, schedule_path
+from app.paths.names import file_name
 from app.settings.display_output import get_display_output_value
 from app.settings.values import read_settings
 from app.config_library import build_library_audio, build_library_backgrounds, build_library_radio, build_library_videos

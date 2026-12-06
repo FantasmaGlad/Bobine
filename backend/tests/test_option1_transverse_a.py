@@ -85,21 +85,24 @@ class TestOption1TransverseA(unittest.IsolatedAsyncioTestCase):
                 ("Bobine-Setup-9.9.9.exe", 65000000),
                 ("bobine_9.9.9_amd64.deb", 48000000),
                 ("Bobine-9.9.9.dmg", 55000000),
+                ("Bobine-Intel-9.9.9.dmg", 56000000),
             )
         ],
     }
     _PROFILE_CASES = (
-        ("windows", True, "Bobine-Setup-9.9.9.exe"),
-        ("linux-desktop", True, "bobine_9.9.9_amd64.deb"),
-        ("macos", False, "Bobine-9.9.9.dmg"),
+        ("windows", "x86_64", True, "Bobine-Setup-9.9.9.exe"),
+        ("linux-desktop", "x86_64", True, "bobine_9.9.9_amd64.deb"),
+        ("macos", "arm64", False, "Bobine-9.9.9.dmg"),
+        ("macos", "x86_64", False, "Bobine-Intel-9.9.9.dmg"),
     )
 
-    async def _check_updates_as(self, profile, auto_apply):
+    async def _check_updates_as(self, profile, arch, auto_apply):
         mock_resp = MagicMock()
         mock_resp.status = 200
         mock_resp.read.return_value = json.dumps(self._RELEASE).encode("utf-8")
         mock_resp.__enter__.return_value = mock_resp
         with patch("urllib.request.urlopen", return_value=mock_resp), \
+             patch.dict("os.environ", {"BOBINE_CPU_ARCH": arch}), \
              patch("app.api.routes.updates.get_deployment_profile", return_value=profile), \
              patch("app.api.routes.updates.get_profile_handler") as mock_handler:
             mock_handler.return_value.can_auto_apply.return_value = auto_apply
@@ -107,8 +110,8 @@ class TestOption1TransverseA(unittest.IsolatedAsyncioTestCase):
             return await check_updates(db=SessionLocal())
 
     async def test_check_updates_profile_asset_matching(self):
-        for profile, auto_apply, asset in self._PROFILE_CASES:
-            res = await self._check_updates_as(profile, auto_apply)
+        for profile, arch, auto_apply, asset in self._PROFILE_CASES:
+            res = await self._check_updates_as(profile, arch, auto_apply)
             self.assertTrue(res["online"], profile)
             self.assertTrue(res["has_update"], profile)
             self.assertEqual(bool(res["can_auto_apply"]), auto_apply, profile)

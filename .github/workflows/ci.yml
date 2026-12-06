@@ -91,7 +91,7 @@ jobs:
             echo "code=true"
             echo "frontend=$(touche "$ci|^frontend/|^VERSION$|^scripts/ci/test-storage-policy")"
             echo "install=$(touche "$ci|^packaging/windows/install\.ps1$")"
-            echo "packaging=$(touche "$ci|^packaging/|^native/(projector/|Cargo\.(toml|lock)$)|^scripts/ci/|^backend/(requirements|constraints)|^backend/run_|^rust-toolchain\.toml$|^VERSION$|^frontend/(package(-lock)?\.json|next\.config|scripts/)")"
+            echo "packaging=$(touche "$ci|^packaging/|^android/scripts/pure|^native/(projector/|Cargo\.(toml|lock)$)|^scripts/ci/|^backend/(requirements|constraints)|^backend/run_|^rust-toolchain\.toml$|^VERSION$|^frontend/(package(-lock)?\.json|next\.config|scripts/)")"
             echo "android=$(touche "$ci|^android/|^backend/(requirements|constraints)|^scripts/ci/[^/]*(android|apk|media)|^native/(media/|protocol/|Cargo\.(toml|lock)$)")"
             echo "media=$(touche "$ci|^native/(media/|protocol/|Cargo\.(toml|lock)$)|^rust-toolchain\.toml$|^scripts/ci/[^/]*media")"
             echo "devices=$(touche "$ci|^native/(devices/|protocol/|Cargo\.(toml|lock)$)|^rust-toolchain\.toml$")"
@@ -1104,15 +1104,34 @@ jobs:
           if-no-files-found: error
 
   macos-build:
-    name: macOS packaging (PyInstaller + dmg)
-    runs-on: macos-latest
-    timeout-minutes: 45
+    name: macOS packaging (${{ matrix.arch }}, PyInstaller + dmg)
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
     needs: [version]
     if: needs.version.outputs.packaging == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-latest
+            dmg_prefix: Bobine
+            artifact: bobine-macos-dmg
+            pure_wheels: false
+          - arch: x86_64
+            runner: macos-15-intel
+            dmg_prefix: Bobine-Intel
+            artifact: bobine-macos-dmg-intel
+            pure_wheels: true
+    env:
+      PIP_ONLY_BINARY: ":all:"
+      DMG_NAME: ${{ matrix.dmg_prefix }}-${{ needs.version.outputs.filename_version }}.dmg
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+      - name: Vérifier l'architecture du runner
+        run: test "$(uname -m)" = "${{ matrix.arch }}"
       - name: Installer la toolchain Rust (avant pip)
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
@@ -1134,6 +1153,14 @@ jobs:
           cache-dependency-path: |
             backend/requirements*.txt
             backend/constraints-desktop.txt
+      - name: Construire les roues pures des paquets sans roue macOS pour cette architecture
+        if: matrix.pure_wheels
+        run: |
+          while read -r name sha256; do
+            version="$(sed -n "s/^${name}==//p" backend/constraints-desktop.txt)"
+            python3 android/scripts/pure_wheel.py "$name" "$version" "$sha256" "$RUNNER_TEMP/pure-wheels"
+          done < android/scripts/pure-wheels.txt
+          echo "PIP_FIND_LINKS=$RUNNER_TEMP/pure-wheels" >> "$GITHUB_ENV"
       - name: Installer les dépendances Python + PyInstaller
         run: |
           python -m pip install pip==26.2.2
@@ -1176,26 +1203,24 @@ jobs:
         run: test -f backend/dist/Bobine.app/Contents/Resources/bobine.icns
       - name: Signature ad-hoc (requise par le noyau sur Apple Silicon)
         run: codesign --force --deep -s - backend/dist/Bobine.app
+      - name: Vérifier l'architecture de chaque binaire du bundle
+        run: scripts/ci/check-macos-arch.sh backend/dist/Bobine.app "${{ matrix.arch }}"
       - name: Vérifier que BobineBackend démarre et répond à /api/health
         run: scripts/ci/smoke-macos-backend.sh backend/dist/Bobine.app/Contents/MacOS/BobineBackend --home "$RUNNER_TEMP/bobine-dist-home" --log-dir "$RUNNER_TEMP/bobine-dist-logs"
       - name: Créer le .dmg (hdiutil)
-        env:
-          DMG_FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
         run: |
           mkdir -p dmg-root dist-dmg
           cp -R backend/dist/Bobine.app dmg-root/
           ln -s /Applications dmg-root/Applications
-          hdiutil create -volname "Bobine" -srcfolder dmg-root -ov -format UDZO "dist-dmg/Bobine-${DMG_FILENAME_VERSION}.dmg"
+          hdiutil create -volname "Bobine" -srcfolder dmg-root -ov -format UDZO "dist-dmg/$DMG_NAME"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           retention-days: 1
-          name: bobine-macos-dmg
+          name: ${{ matrix.artifact }}
           path: dist-dmg/*.dmg
           if-no-files-found: error
       - name: Monter le .dmg, copier Bobine.app et lancer son backend
-        env:
-          DMG_FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
-        run: scripts/ci/smoke-macos-dmg.sh "dist-dmg/Bobine-${DMG_FILENAME_VERSION}.dmg" "$RUNNER_TEMP/bobine-dmg"
+        run: scripts/ci/smoke-macos-dmg.sh "dist-dmg/$DMG_NAME" "$RUNNER_TEMP/bobine-dmg" "${{ matrix.arch }}"
 
   linux-packages:
     name: Paquets DNF et pacman (${{ matrix.arch }})

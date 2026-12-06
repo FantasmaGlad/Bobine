@@ -183,6 +183,41 @@ def test_multi_distro_and_multi_arch_asset_resolution():
     assert assets.resolve_asset("linux-desktop", full_release, arch="arm64", linux_ext=".pkg.tar.zst")["download_url"] == "u/arch-arm64.pkg.tar.zst"
 
 
+_MACOS_RELEASE = {
+    "assets": [
+        {"name": "Bobine-6.1.0.apk", "browser_download_url": "u/mobile.apk", "size": 1, "digest": "sha256:a"},
+        {"name": "Bobine-6.1.0.dmg", "browser_download_url": "u/arm64.dmg", "size": 2, "digest": "sha256:b"},
+        {"name": "Bobine-Intel-6.1.0.dmg", "browser_download_url": "u/intel.dmg", "size": 3, "digest": "sha256:c"},
+    ]
+}
+
+
+@pytest.mark.parametrize(("arch", "url"), [("arm64", "u/arm64.dmg"), ("x86_64", "u/intel.dmg")])
+def test_each_mac_gets_the_dmg_of_its_architecture(arch, url):
+    assert assets.resolve_asset("macos", _MACOS_RELEASE, arch=arch)["download_url"] == url
+    reverse = {"assets": _MACOS_RELEASE["assets"][::-1]}
+    assert assets.resolve_asset("macos", reverse, arch=arch)["download_url"] == url
+
+
+@pytest.mark.parametrize(("machine", "url"), [("arm64", "u/arm64.dmg"), ("x86_64", "u/intel.dmg")])
+def test_macos_architecture_comes_from_the_running_build(monkeypatch, machine, url):
+    monkeypatch.setenv("BOBINE_CPU_ARCH", machine)
+    assert assets.resolve_asset("macos", _MACOS_RELEASE)["download_url"] == url
+
+
+def test_intel_mac_gets_nothing_from_a_release_without_an_intel_dmg():
+    only_arm = {"assets": [_MACOS_RELEASE["assets"][1]]}
+    assert assets.resolve_asset("macos", only_arm, arch="x86_64")["download_url"] is None
+    assert assets.resolve_asset("macos", only_arm, arch="arm64")["download_url"] == "u/arm64.dmg"
+
+
+@pytest.mark.parametrize("suffix", ["6.1.0", "beta", "canary"])
+def test_apple_silicon_dmg_stays_the_first_dmg_of_a_release_listing(suffix):
+    names = sorted([f"Bobine-Intel-{suffix}.dmg", f"Bobine-{suffix}.dmg", f"Bobine-{suffix}.apk"], key=str.lower)
+    first_dmg = next(name for name in names if name.endswith(".dmg"))
+    assert not assets.asset_matches_macos_arch(first_dmg.lower(), "x86_64")
+
+
 @pytest.fixture
 def state_file(tmp_path, monkeypatch):
     path = tmp_path / "update_status.json"
