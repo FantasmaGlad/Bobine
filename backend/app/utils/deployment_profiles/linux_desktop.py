@@ -5,6 +5,8 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
+import time
 from pathlib import Path
 from typing import Callable
 
@@ -68,6 +70,49 @@ def _as_root(command: list[str]) -> list[str]:
     return ["pkexec", "sh", "-c", _SENTINEL_SCRIPT, "sh", *command]
 
 
+RESTART_COMMAND = ["systemctl", "--user", "--no-block", "restart", "bobine.service"]
+REPLY_DELAY_SECONDS = 1.0
+RESTART_TIMEOUT_SECONDS = 3
+UNINSTALL_TIMEOUT_SECONDS = 300
+
+
+def _run_logged(command: list[str], timeout: float) -> bool:
+    """Lance une commande système sans shell ; vrai si elle réussit, l'échec est journalisé."""
+    try:
+        result = subprocess.run(
+            command, env=clean_subprocess_env(), capture_output=True, text=True, timeout=timeout, start_new_session=True,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        logger.warning("Commande %s impossible : %s", command[:3], exc)
+        return False
+    if result.returncode != 0:
+        logger.warning("Commande %s en échec (code %s) : %s", command[:3], result.returncode, result.stderr.strip()[-300:])
+    return result.returncode == 0
+
+
+def _restart_then_exit() -> None:
+    time.sleep(REPLY_DELAY_SECONDS)
+    _run_logged(RESTART_COMMAND, RESTART_TIMEOUT_SECONDS)
+    os._exit(0)
+
+
+def uninstall_commands(pkg_fmt: str) -> list[list[str]]:
+    """Commandes de retrait du paquet, de la plus complète à la plus simple."""
+    if pkg_fmt == ".pkg.tar.zst":
+        return [["pkexec", "pacman", "-Rns", "--noconfirm", "bobine"], ["pkexec", "pacman", "-R", "--noconfirm", "bobine"]]
+    if pkg_fmt == ".rpm":
+        return [["pkexec", "dnf", "remove", "-y", "bobine"], ["pkexec", "rpm", "-e", "bobine"]]
+    return [["pkexec", "apt-get", "remove", "-y", "bobine"], ["pkexec", "dpkg", "-P", "bobine"], ["pkexec", "dpkg", "-r", "bobine"]]
+
+
+def _uninstall_after_reply(commands: list[list[str]]) -> None:
+    time.sleep(REPLY_DELAY_SECONDS)
+    for command in commands:
+        if _run_logged(command, UNINSTALL_TIMEOUT_SECONDS):
+            return
+    logger.error("Désinstallation Linux desktop : aucune commande de retrait n'a réussi.")
+
+
 class LinuxDesktopHandler(ProfileHandler):
     profile = "linux-desktop"
 
@@ -82,35 +127,14 @@ class LinuxDesktopHandler(ProfileHandler):
 
     def restart_services(self) -> None:
         logger.info("Déclenchement du redémarrage du service bureau Linux (BobineTray ou systemd --user)...")
-        cmd = "sleep 1 && (systemctl --user restart bobine.service || systemctl --user restart bobine || true)"
-        try:
-            subprocess.Popen(
-                ["sh", "-c", cmd], start_new_session=True, env=clean_subprocess_env(),
-            )
-        except Exception as e:
-            logger.debug(f"Relance systemctl --user non disponible : {e}")
-
-        import threading
-        import time
-
-        def _delayed_exit():
-            time.sleep(1.5)
-            os._exit(0)
-
-        threading.Thread(target=_delayed_exit, daemon=True).start()
+        threading.Thread(target=_restart_then_exit, daemon=True).start()
 
     def can_self_uninstall(self) -> bool:
         return not self._is_git_clone()
 
     def start_uninstall(self) -> None:
-        pkg_fmt = detect_linux_package_format()
-        if pkg_fmt == ".pkg.tar.zst":
-            cmd = "sleep 1 && (pkexec pacman -Rns --noconfirm bobine || pkexec pacman -R --noconfirm bobine)"
-        elif pkg_fmt == ".rpm":
-            cmd = "sleep 1 && (pkexec dnf remove -y bobine || pkexec rpm -e bobine)"
-        else:
-            cmd = "sleep 1 && (pkexec apt-get remove -y bobine || pkexec dpkg -P bobine || pkexec dpkg -r bobine)"
-        subprocess.Popen(["sh", "-c", cmd], start_new_session=True, env=clean_subprocess_env())
+        commands = uninstall_commands(detect_linux_package_format())
+        threading.Thread(target=_uninstall_after_reply, args=(commands,), daemon=True).start()
         logger.info("Désinstallation Linux desktop déclenchée en tâche de fond via pkexec.")
 
     def uninstall_instructions(self) -> str:
