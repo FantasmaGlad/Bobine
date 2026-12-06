@@ -9,7 +9,7 @@ import android.util.Log
 private const val TAG = "DisplayAwake"
 private const val ATTENTIVE_TIMEOUT = "attentive_timeout"
 private const val NEVER = -1
-private val SCREEN_PATHS = listOf("/kiosk", "/cinema", "/radio", "/signage", "/screen")
+private val SCREEN_PATHS = BobineContract.DISPLAY_MODES.map { "/$it" } + "/screen"
 
 object DisplayAwake {
     fun isScreenPath(path: String?): Boolean =

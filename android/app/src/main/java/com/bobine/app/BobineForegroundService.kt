@@ -146,7 +146,7 @@ class BobineForegroundService : Service() {
 
     private fun showPresentationIfNeeded() {
         if (MainActivity.isTvDevice(this)) return
-        if (WiredDisplayMode.effective == WiredDisplayMode.HEADLESS) return closePresentation()
+        if (WiredDisplayMode.effective == BobineContract.WIRED_MODE_HEADLESS) return closePresentation()
         if (presentation != null || presentationAttemptInFlight) return
         val external = externalDisplays().firstOrNull() ?: return
         val context = presentationContext()
