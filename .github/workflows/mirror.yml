@@ -25,8 +25,11 @@ jobs:
       - name: Copy branches and tags
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: credential.https://gitlab.com.helper
+          GIT_CONFIG_VALUE_0: '!f() { echo username=oauth2; echo "password=${GITLAB_TOKEN}"; }; f'
           REPOSITORY: ${{ github.event.repository.name }}
         run: |
           git clone --bare --quiet "https://github.com/${GITHUB_REPOSITORY}.git" repository.git
-          git -C repository.git push --prune "https://oauth2:${GITLAB_TOKEN}@gitlab.com/FantasmaGlad/${REPOSITORY}.git" \
+          git -C repository.git push --prune "https://gitlab.com/FantasmaGlad/${REPOSITORY}.git" \
             '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
