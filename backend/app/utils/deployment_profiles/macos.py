@@ -3,12 +3,14 @@
 import logging
 import os
 import shlex
+import shutil
 import stat
 import subprocess
 import tempfile
 from pathlib import Path
 from typing import Callable
 
+from app.desktop.system.macos import LAUNCH_AGENT_LABEL
 from app.utils.deployment import ProfileHandler, UpdateUnsupported
 from app.updates.orchestrator import download_with_progress, run_checked
 
@@ -42,6 +44,19 @@ def _is_bobine_tray(pid: int) -> bool:
     except Exception:
         return False
     return Path(res.stdout.strip()).name == "BobineTray"
+
+
+def remove_installation(launch_agent: Path, app_path: Path) -> bool:
+    """Retire l'agent de lancement puis le bundle ; s'arrête au premier échec, journalisé."""
+    try:
+        launch_agent.unlink(missing_ok=True)
+        if app_path.exists():
+            shutil.rmtree(app_path)
+    except OSError as exc:
+        logger.error("Désinstallation macOS incomplète : %s", exc)
+        return False
+    logger.info("Désinstallation macOS : agent de lancement et application retirés.")
+    return True
 
 
 class MacOSHandler(ProfileHandler):
@@ -82,12 +97,7 @@ class MacOSHandler(ProfileHandler):
         return True
 
     def start_uninstall(self) -> None:
-        cmd = (
-            "sleep 1 && "
-            "rm -f ~/Library/LaunchAgents/com.bobine.app.plist && "
-            "rm -rf /Applications/Bobine.app"
-        )
-        subprocess.Popen(["sh", "-c", cmd], start_new_session=True)
+        remove_installation(Path.home() / "Library" / "LaunchAgents" / f"{LAUNCH_AGENT_LABEL}.plist", _APP_PATH)
         os._exit(0)
 
     def uninstall_instructions(self) -> str:
