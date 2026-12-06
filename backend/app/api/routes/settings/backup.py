@@ -24,6 +24,8 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.api.bounded_copy import copy_bounded
+from app.api.contract import BACKUP_UPLOAD_MAX_BYTES
 from app.api.responses import binary
 from app.config import _global_config_path
 from app.config import settings as runtime_settings
@@ -143,7 +145,7 @@ _MAX_RESTORED_CONFIG_BYTES = 1024 * 1024
 def _stage_backup_archive(source, work_dir: Path) -> tuple[Path, bytes | None]:
     archive_path = work_dir / "backup.zip"
     with open(archive_path, "wb") as out:
-        shutil.copyfileobj(source, out, 1024 * 1024)
+        copy_bounded(source, out, BACKUP_UPLOAD_MAX_BYTES)
     if archive_path.stat().st_size == 0:
         raise HTTPException(status_code=422, detail="Fichier de sauvegarde vide.")
     if not zipfile.is_zipfile(archive_path):
