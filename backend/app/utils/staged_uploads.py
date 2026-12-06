@@ -24,6 +24,7 @@ CHUNK_SIZE = 8 * 1024 * 1024
 STALE_AFTER_SECONDS = 24 * 3600
 _ID_RE = re.compile(r"^[0-9a-f]{32}$")
 FREE_SPACE_FACTOR = 1.1
+RECEPTION_FAILED = "Réception du fichier impossible."
 
 _locks_guard = threading.Lock()
 _active: set[str] = set()
@@ -229,7 +230,7 @@ def receive_single_upload(file: UploadFile | None, upload_id: str | None, forced
         if isinstance(e, HTTPException):
             raise
         logger.error(f"Erreur lors de la réception de l'upload : {e}", exc_info=True)
-        raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=RECEPTION_FAILED)
 
 
 def receive_multiple_uploads(files: list[UploadFile], prefix: str, limit: int) -> tuple[Path, list[str]]:
@@ -247,5 +248,5 @@ def receive_multiple_uploads(files: list[UploadFile], prefix: str, limit: int) -
         if isinstance(e, HTTPException):
             raise
         logger.error(f"Erreur lors de la réception de l'envoi multi-fichiers : {e}", exc_info=True)
-        raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=RECEPTION_FAILED)
     return tmp_dir, temp_paths

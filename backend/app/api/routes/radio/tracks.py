@@ -131,7 +131,8 @@ def upload_track_cover(track_id: int, file: UploadFile = File(...), db: Session 
         try:
             new_cover = save_cover_image(tmp.name, settings.radio_covers_dir, file_id)
         except Exception as e:
-            raise HTTPException(status_code=422, detail=f"Image invalide : {e}")
+            logger.warning("Pochette du morceau %s refusée : %s", track_id, e)
+            raise HTTPException(status_code=422, detail="Image invalide.")
     finally:
         try:
             os.remove(tmp.name)
