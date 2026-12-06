@@ -9,6 +9,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.models import VideoSubtitle
+from app.utils.media_formats import SUBTITLE as SUBTITLE_EXTENSIONS
 from app.utils.subtitles import (
     LANGUAGE_MAP,
     MAX_SUBTITLE_BYTES,
@@ -59,7 +60,7 @@ def _decode(content: bytes) -> str:
 
 
 def save_uploaded_subtitle(db: Session, video_id: int, filename: str, content: bytes, language_code: str | None, language_label: str | None) -> VideoSubtitle:
-    if Path(filename).suffix.lower() not in (".srt", ".vtt"):
+    if Path(filename).suffix.lower() not in SUBTITLE_EXTENSIONS:
         raise SubtitleRejected(422, "Seuls les formats .srt et .vtt sont acceptés.")
     if len(content) > MAX_SUBTITLE_BYTES:
         raise SubtitleRejected(413, "Fichier de sous-titres trop volumineux (2 Mo maximum).")

@@ -1,13 +1,12 @@
 """Validation d'une programmation : canal, cible, horaires, et sa vue publique."""
 
 import json
-import re
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.api.contract import DEFAULT_CHANNEL, SCHEDULE_CHANNELS
+from app.api.contract import DEFAULT_CHANNEL, SCHEDULE_CHANNELS, TIME_OF_DAY
 from app.models import (
     Playlist,
     RadioPlaylist,
@@ -21,7 +20,6 @@ from app.scheduling.windows import overlapping, radio_window, window_of
 
 from .schemas import ScheduleInput
 
-_TIME_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
 
 _CHANNELS = SCHEDULE_CHANNELS
@@ -87,7 +85,7 @@ def validate_and_normalize(data: ScheduleInput) -> tuple[datetime | None, str | 
         )
     if any(d < 0 or d > 6 for d in data.days_of_week):
         raise HTTPException(status_code=422, detail="Jour de semaine invalide (attendu 0=lundi à 6=dimanche)")
-    if not data.time_of_day or not _TIME_RE.match(data.time_of_day):
+    if not data.time_of_day or not TIME_OF_DAY.match(data.time_of_day):
         raise HTTPException(status_code=422, detail="Heure invalide (attendu HH:MM)")
 
     rule_dict: dict = {"days_of_week": sorted(set(data.days_of_week)), "time": data.time_of_day}
@@ -96,7 +94,7 @@ def validate_and_normalize(data: ScheduleInput) -> tuple[datetime | None, str | 
         if data.is_24_7:
             rule_dict["mode"] = "24_7"
         elif data.end_time:
-            if not _TIME_RE.match(data.end_time):
+            if not TIME_OF_DAY.match(data.end_time):
                 raise HTTPException(status_code=422, detail="Heure de fin invalide (attendu HH:MM)")
             if data.end_time <= data.time_of_day:
                 raise HTTPException(

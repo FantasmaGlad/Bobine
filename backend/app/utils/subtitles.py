@@ -4,7 +4,6 @@ from pathlib import Path
 from app.config import settings
 
 MAX_SUBTITLE_BYTES = 2 * 1024 * 1024
-SUBTITLE_EXTENSIONS = (".srt", ".vtt")
 
 _LANGUAGE_CODE_RE = re.compile(r"^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$")
 

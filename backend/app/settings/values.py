@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app import release_channel
-from app.api.contract import SETTING_BOUNDS
+from app.api.contract import SETTING_BOUNDS, TIME_OF_DAY
 from app.config import settings as runtime_settings
 from app.database.settings_store import get_setting, put_setting, settings_batch
 from app.outputs import WIRED_OUTPUT
@@ -23,7 +23,6 @@ from app.utils.ws_manager import manager as ws_manager
 from .access import _access_links, _get_local_ip, _mdns_url, _port80_redirect
 from .display_mode import get_display_mode_setting, get_effective_wired_display_mode
 from .model import (
-    _AUTO_UPDATE_TIME_RE,
     _DEFAULTS,
     _VALID_ACTIVE_LOGOS,
     _VALID_THEME_MODES,
@@ -189,7 +188,7 @@ def _check_string(key: str, value: str) -> None:
         _refuse(422, message)
     if key == "active_logo" and value == "custom" and not _logo_path().exists():
         _refuse(409, "Aucun logo personnalisé n'a été importé")
-    if key == "auto_update_time" and not _AUTO_UPDATE_TIME_RE.match(value):
+    if key == "auto_update_time" and not TIME_OF_DAY.match(value):
         _refuse(422, "Heure de mise à jour automatique invalide (attendu 'HH:MM')")
 
 

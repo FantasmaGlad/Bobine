@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from app.api.contract import FINISHED_IMPORT_STAGES
 from app.cli.specs import COMMAND_HELP, SPECS, Spec, UsageError
 from app.utils.media_formats import ARCHIVE as ARCHIVE_EXTENSIONS
 
@@ -66,7 +67,6 @@ IMPORT_FAMILIES = {
     "backgrounds": ("/api/backgrounds/upload", "/api/backgrounds/upload-zip", "file", True, ("title",)),
     "visuals": ("/api/visuals/upload", "/api/visuals/upload-zip", "file", True, ("title",)),
 }
-FINISHED_STAGES = ("done", "error", "cancelled")
 
 
 def cmd_import(client: Client, out: Output, args: argparse.Namespace) -> int:
@@ -113,7 +113,7 @@ def _wait_for_jobs(client: Client, out: Output, accepted: list[dict], timeout: f
             job = jobs.get(job_id)
             if job is None:
                 pending.pop(job_id).setdefault("stage", "done")
-            elif job.get("stage") in FINISHED_STAGES:
+            elif job.get("stage") in FINISHED_IMPORT_STAGES:
                 finished = pending.pop(job_id)
                 finished["stage"], finished["message"] = job["stage"], job.get("error") or job.get("message")
             else:

@@ -1,6 +1,5 @@
 """Réglages modifiables : champs, valeurs par défaut, choix admis, modèle de requête, langue enregistrée."""
 
-import re
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -34,7 +33,6 @@ _DEFAULTS = {
     "auto_web_rendition": "false",
     "media_native": media_native.DEFAULT_VALUE,
 }
-_AUTO_UPDATE_TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _LOGO_FILENAME = "logo.png"
 _VALID_THEMES = set(themes.THEMES)
 _VALID_THEME_MODES = set(themes.MODES)

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Video, VideoChapter
+from app.api.routes.videos.lookup import video_or_404
 from app.utils import chapters as chapter_utils
 from app.videos.events import notify_library
 
@@ -34,13 +35,6 @@ class ChapterResponse(BaseModel):
     start_seconds: float
     end_seconds: float | None = None
     title: str
-
-
-def _get_video(db: Session, video_id: int) -> Video:
-    video = db.query(Video).filter(Video.id == video_id).first()
-    if not video:
-        raise HTTPException(status_code=404, detail="Vidéo non trouvée")
-    return video
 
 
 def _serialize(video: Video) -> list[ChapterResponse]:
@@ -80,13 +74,13 @@ def _replace(
 
 @router.get("/{video_id}/chapters", response_model=List[ChapterResponse])
 def list_chapters(video_id: int, db: Session = Depends(get_db)):
-    return _serialize(_get_video(db, video_id))
+    return _serialize(video_or_404(db, video_id))
 
 
 @router.put("/{video_id}/chapters", response_model=List[ChapterResponse])
 def replace_chapters(video_id: int, payload: ChaptersPayload, db: Session = Depends(get_db)):
     """Remplace tous les chapitres du cours (liste vide = les supprimer)."""
-    video = _get_video(db, video_id)
+    video = video_or_404(db, video_id)
     raw = [{"start_seconds": c.start_seconds, "end_seconds": c.end_seconds, "title": c.title} for c in payload.chapters]
     result = _replace(db, video, raw, source="manual")
     notify_library("chapters_changed")
@@ -96,7 +90,7 @@ def replace_chapters(video_id: int, payload: ChaptersPayload, db: Session = Depe
 @router.post("/{video_id}/chapters/import", response_model=List[ChapterResponse])
 def import_chapters(video_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
     """Importe un fichier de chapitres (.json, .vtt ou texte « 05:00 Titre ») et remplace ceux du cours."""
-    video = _get_video(db, video_id)
+    video = video_or_404(db, video_id)
     content = file.file.read(chapter_utils.MAX_CHAPTER_BYTES + 1)
     if len(content) > chapter_utils.MAX_CHAPTER_BYTES:
         raise HTTPException(status_code=413, detail="Fichier de chapitres trop volumineux (256 Ko maximum).")
@@ -116,7 +110,7 @@ def import_chapters(video_id: int, file: UploadFile = File(...), db: Session = D
 @router.post("/{video_id}/chapters/from-file", response_model=List[ChapterResponse])
 def import_embedded_chapters(video_id: int, db: Session = Depends(get_db)):
     """Lit les chapitres incorporés à la vidéo (MKV, MP4) et remplace ceux du cours."""
-    video = _get_video(db, video_id)
+    video = video_or_404(db, video_id)
     raw = chapter_utils.read_embedded(video.file_path)
     if not raw:
         raise HTTPException(status_code=404, detail="Aucun chapitre incorporé dans ce fichier vidéo.")
@@ -128,7 +122,7 @@ def import_embedded_chapters(video_id: int, db: Session = Depends(get_db)):
 @router.get("/{video_id}/chapters/export")
 def export_chapters(video_id: int, db: Session = Depends(get_db)):
     """Chapitres au format d'import JSON (téléchargeable)."""
-    video = _get_video(db, video_id)
+    video = video_or_404(db, video_id)
     body = {
         "version": 1,
         "chapters": [

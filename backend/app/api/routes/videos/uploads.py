@@ -12,7 +12,7 @@ from fastapi import APIRouter, File, Form, UploadFile
 from app.utils.executors import MediaPriority, media_executor
 from app.utils.import_jobs import create_job, register_job_future
 from app.utils.staged_uploads import receive_single_upload
-from app.utils.subtitles import SUBTITLE_EXTENSIONS
+from app.utils.media_formats import SUBTITLE as SUBTITLE_EXTENSIONS
 from app.videos.import_jobs import run_video_archive_job, run_video_import_job
 
 from .schemas import ImportJobAccepted
