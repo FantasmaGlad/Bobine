@@ -67,6 +67,3 @@ class LinuxDriver(AudioMixin, AudioRoutingMixin, BluetoothMixin, PairingMixin, D
         caps["system_settings"] = _support("Non applicable sur ce système : utilisez cet écran.")
         self._probe_cache = (now, caps)
         return caps
-
-    def _invalidate_probe(self) -> None:
-        self._probe_cache = None
