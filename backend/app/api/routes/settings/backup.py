@@ -188,7 +188,8 @@ def _stage_backup_archive(source, work_dir: Path) -> tuple[Path, bytes | None]:
         finally:
             con.close()
     except Exception as e:
-        raise HTTPException(status_code=422, detail=f"Échec de validation de la base de données : {e}")
+        logger.warning("Base de la sauvegarde illisible : %s", e)
+        raise HTTPException(status_code=422, detail="Échec de validation de la base de données.")
     if "videos" not in tables and "settings" not in tables:
         raise HTTPException(status_code=422, detail="La base dans l'archive ne contient pas les tables Bobine.")
     return db_tmp, config_bytes

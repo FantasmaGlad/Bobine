@@ -142,7 +142,7 @@ def upload_announcement(
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         logger.error(f"Import de rappel échoué : {e}", exc_info=True)
-        raise HTTPException(status_code=422, detail=f"Import impossible : {e}")
+        raise HTTPException(status_code=422, detail="Import impossible.")
     finally:
         try:
             os.remove(tmp.name)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import List
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
@@ -27,6 +28,8 @@ from app.videos.query import video_query
 
 from .lookup import video_or_404
 from .schemas import ImportJobAccepted, VideoResponse, VideoUpdate
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -139,7 +142,8 @@ def manual_normalize(video_id: int, db: Session = Depends(get_db)):
     try:
         meta = extract_metadata(video.file_path)
     except Exception as e:
-        raise HTTPException(status_code=422, detail=f"Impossible d'analyser la vidéo : {e}")
+        logger.warning("Analyse de la vidéo %s impossible : %s", video_id, e)
+        raise HTTPException(status_code=422, detail="Impossible d'analyser la vidéo.")
     compat = check_compatibility(meta, video.file_path)
     if not compat["needs_normalization"]:
         return {"message": "La vidéo est déjà compatible Direct Play, aucune action requise."}

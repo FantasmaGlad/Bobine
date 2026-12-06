@@ -64,7 +64,8 @@ def get_storage() -> dict[str, Any]:
     try:
         usage = shutil.disk_usage(probe)
     except OSError as e:
-        raise HTTPException(status_code=500, detail=f"Impossible de lire l'espace disque : {e}")
+        logger.warning("Espace disque de %s illisible : %s", probe, e)
+        raise HTTPException(status_code=500, detail="Impossible de lire l'espace disque.")
 
     app_bytes = 0
     seen: set[str] = set()
@@ -214,4 +215,4 @@ def open_path(payload: OpenPathRequest):
         return {"status": "ok"}
     except Exception as e:
         logger.warning("Échec de l'ouverture du dossier %s : %s", target, e)
-        raise HTTPException(status_code=500, detail=f"Impossible d'ouvrir le gestionnaire de fichiers : {e}")
+        raise HTTPException(status_code=500, detail="Impossible d'ouvrir le gestionnaire de fichiers.")
