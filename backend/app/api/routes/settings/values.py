@@ -1,5 +1,6 @@
 """Routes des réglages : lecture, écriture, logo personnalisé, état du composant audio natif."""
 
+import io
 import logging
 from typing import Any
 
@@ -12,6 +13,8 @@ from fastapi import (
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.api.bounded_copy import copy_bounded
+from app.api.contract import IMAGE_UPLOAD_MAX_BYTES
 from app.database import get_db
 from app.settings.logo import _activate_custom_logo, _remove_custom_logo, _write_logo
 from app.settings.model import SettingsUpdate
@@ -45,15 +48,16 @@ async def update_settings(payload: SettingsUpdate, db: Session = Depends(get_db)
     return await publish_settings_change(updates, result)
 
 
-_LOGO_MAX_BYTES = 10 * 1024 * 1024
+def _logo_bytes(file: UploadFile) -> bytes:
+    buffer = io.BytesIO()
+    copy_bounded(file.file, buffer, IMAGE_UPLOAD_MAX_BYTES)
+    return buffer.getvalue()
 
 
 @router.post("/logo")
 async def upload_logo(file: UploadFile = File(...), db: Session = Depends(get_db)) -> dict[str, Any]:
     """Upload d'un logo personnalisé : normalisé en PNG sous un nom fixe (`_LOGO_FILENAME`) pour une URL stable (/api/branding/logo.png), remplace tout logo custom précédent."""
-    raw = await file.read()
-    if len(raw) > _LOGO_MAX_BYTES:
-        raise HTTPException(status_code=422, detail=f"Fichier trop volumineux ({_LOGO_MAX_BYTES // 1024**2} Mo max)")
+    raw = await run_in_threadpool(_logo_bytes, file)
     try:
         await run_in_threadpool(_write_logo, raw)
     except ValueError as e:
