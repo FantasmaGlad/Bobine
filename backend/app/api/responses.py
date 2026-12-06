@@ -164,6 +164,10 @@ class RadioSnapshot(OpenModel):
     playlist_name: Any = None
     index: Any = None
     current_track: Any = None
+    next_track: Any = None
+    queue_length: int = 0
+    queue_revision: int = 0
+    upcoming_seconds: float = 0.0
     position_seconds: Any = None
     duration_seconds: Any = None
     volume: Any = None
@@ -173,6 +177,17 @@ class RadioSnapshot(OpenModel):
     current_announcement: Any = None
     sound: Any = None
     clock: Any = None
+
+
+class RadioQueueTrack(BaseModel):
+    id: int
+    title: Optional[str] = None
+    artist: Optional[str] = None
+    album: Optional[str] = None
+    genre: Optional[str] = None
+    duration_seconds: Optional[float] = None
+    cover_url: Optional[str] = None
+    storage_id: Optional[int] = None
 
 
 

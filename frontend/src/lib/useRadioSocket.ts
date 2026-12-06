@@ -11,7 +11,6 @@ import type { RadioRoute } from "@/lib/audioRoute";
 import type { ClockTarget } from "@/lib/mediaClockFollower";
 import { getApiUrl, getPlaybackWsUrl } from "@/lib/apiUrl";
 import { flushPending, handleControlMessage, loadDisplayOutputs, openLink, sendOrQueue, type PendingCommand } from "@/lib/playbackLink";
-import { mergeRadioState, SILENT_LINK_MS, type RadioStatePatch } from "@/lib/radioEvent";
 import type { RadioCommand } from "@/lib/playbackCommands.generated";
 
 export interface RadioTrackInfo {
@@ -36,9 +35,12 @@ export interface RadioState {
   state: "idle" | "playing" | "paused" | "announcing";
   playlist_id: number | null;
   playlist_name: string | null;
-  order: RadioTrackInfo[];
   index: number | null;
   current_track: RadioTrackInfo | null;
+  next_track: RadioTrackInfo | null;
+  queue_length: number;
+  queue_revision: number;
+  upcoming_seconds: number;
   position_seconds: number;
   duration_seconds: number | null;
   clock?: ClockAnchor | null;
@@ -55,13 +57,18 @@ export interface RadioState {
   meter: boolean;
 }
 
+const SILENT_LINK_MS = 75_000;
+
 const DEFAULT_STATE: RadioState = {
   state: "idle",
   playlist_id: null,
   playlist_name: null,
-  order: [],
   index: null,
   current_track: null,
+  next_track: null,
+  queue_length: 0,
+  queue_revision: 0,
+  upcoming_seconds: 0,
   position_seconds: 0,
   duration_seconds: null,
   volume: 100,
@@ -104,7 +111,7 @@ interface RadioLink {
   setIsPrimary: (primary: boolean) => void;
   setIsMirror: (mirror: boolean) => void;
   setDisplayOutputs: Dispatch<SetStateAction<DisplayOutputs>>;
-  applyState: (data: RadioStatePatch, evt: Omit<RadioEvent, "data">) => void;
+  applyState: (data: RadioState, evt: Omit<RadioEvent, "data">) => void;
 }
 
 function connectRadio(link: RadioLink): () => void {
@@ -139,7 +146,7 @@ function connectRadio(link: RadioLink): () => void {
         setDisplayOutput: (screen: OutputId, output: DisplayOutput) => link.setDisplayOutputs((prev) => ({ ...prev, [screen]: output })),
       };
       if (handleControlMessage(parsed, control)) return;
-      if (parsed.event === "state_change" && parsed.channel === channel) link.applyState(parsed.data as RadioStatePatch, parsed as unknown as RadioEvent);
+      if (parsed.event === "state_change" && parsed.channel === channel) link.applyState(parsed.data as RadioState, parsed as unknown as RadioEvent);
     },
     onClosing: () => {
       clearTimeout(silenceTimer);
@@ -167,7 +174,6 @@ export function useRadioSocket(
   const wsRef = useRef<WebSocket | null>(null);
   const pendingCommandsRef = useRef<PendingCommand[]>([]);
   const onEventRef = useRef(onEvent);
-  const stateRef = useRef<RadioState>(DEFAULT_STATE);
   const bootIdRef = useRef<string | null>(null);
   const clockSyncRef = useRef(new ServerClockSync());
 
@@ -175,11 +181,9 @@ export function useRadioSocket(
     onEventRef.current = onEvent;
   }, [onEvent]);
 
-  const applyState = useCallback((data: RadioStatePatch, evt: Omit<RadioEvent, "data">) => {
-    const next = mergeRadioState(stateRef.current, data);
-    stateRef.current = next;
-    setState(next);
-    onEventRef.current?.({ ...evt, data: next });
+  const applyState = useCallback((data: RadioState, evt: Omit<RadioEvent, "data">) => {
+    setState(data);
+    onEventRef.current?.({ ...evt, data });
   }, []);
 
   useEffect(() => connectRadio({

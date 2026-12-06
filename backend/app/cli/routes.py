@@ -14,6 +14,7 @@ COVERED: dict[str, str] = {
     "PUT /api/outputs/{output_id}/mode": "output",
     "POST /api/outputs/{output_id}/playback/{action}": "output",
     "POST /api/outputs/{output_id}/radio/{action}": "output",
+    "GET /api/outputs/{output_id}/radio/queue": "output",
     "GET /api/videos": "library",
     "GET /api/videos/{video_id}": "library",
     "GET /api/playlists": "playlists",

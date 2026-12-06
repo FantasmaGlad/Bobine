@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.api.contract import PLAYBACK_ACTIONS, RADIO_ACTIONS
 from app.api.encoded import encoded
-from app.api.responses import OutputState
+from app.api.paging import TOTAL_HEADER, Window, window
+from app.api.responses import OutputState, RadioQueueTrack
 from app.api.routes.playback.commands import execute_command
 from app.api.routes.playback.core import CommandRejected
 from app.settings.display_output import get_display_output_value
@@ -19,6 +20,7 @@ from app.database.settings_store import settings_batch
 from app.outputs import OUTPUTS, Output, get_output
 from app.playback.manager import get_playback_manager
 from app.radio.manager import get_radio_manager
+from app.radio.queue import queue_page
 
 router = APIRouter(prefix="/api/outputs", tags=["outputs"])
 
@@ -65,6 +67,14 @@ def list_outputs(db: Session = Depends(get_db)):
 @router.get("/{output_id}", response_model=OutputState)
 def get_output_state(output_id: str, db: Session = Depends(get_db)):
     return encoded(OutputState, _state(db, _output(output_id)))
+
+
+@router.get("/{output_id}/radio/queue", response_model=list[RadioQueueTrack])
+def radio_queue(output_id: str, page: Window = Depends(window)):
+    """File de la radio d'une sortie, par page ; le rang d'une piste est `offset` plus sa place dans la page."""
+    order = get_radio_manager(_output(output_id).radio_channel).state["order"]
+    page.response.headers[TOTAL_HEADER] = str(len(order))
+    return encoded(RadioQueueTrack, queue_page(order, page.offset, page.limit), page.response)
 
 
 @router.put("/{output_id}/mode", response_model=OutputState)

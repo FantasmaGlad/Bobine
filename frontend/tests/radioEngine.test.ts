@@ -45,48 +45,48 @@ test("durée de fondu : 200 ms au minimum", () => {
   assert.equal(crossfadeDurationMs(0.1), 200);
 });
 
-test("fondu : piste suivante dans la liste", () => {
-  const state = { order: tracks, index: 0, repeat: "off" as Repeat, crossfade_seconds: 5 };
+test("fondu : vers la piste suivante annoncée par le serveur", () => {
+  const state = { next_track: tracks[1], index: 0, repeat: "off" as Repeat, crossfade_seconds: 5 };
   assert.deepEqual(crossfadeTarget(state, nearEnd, ready), { id: 11 });
 });
 
-test("fondu : fin de liste sans répétition, aucune cible", () => {
-  const state = { order: tracks, index: 2, repeat: "off" as Repeat, crossfade_seconds: 5 };
+test("fondu : sans piste suivante, aucune cible", () => {
+  const state = { next_track: null, index: 2, repeat: "off" as Repeat, crossfade_seconds: 5 };
   assert.equal(crossfadeTarget(state, nearEnd, ready), null);
 });
 
 test("fondu : fin de liste en répétition de liste, retour au début", () => {
-  const state = { order: tracks, index: 2, repeat: "playlist" as Repeat, crossfade_seconds: 5 };
+  const state = { next_track: tracks[0], index: 2, repeat: "playlist" as Repeat, crossfade_seconds: 5 };
   assert.deepEqual(crossfadeTarget(state, nearEnd, ready), { id: 10 });
 });
 
 test("fondu : répétition de piste, jamais de fondu", () => {
-  const state = { order: tracks, index: 0, repeat: "track" as Repeat, crossfade_seconds: 5 };
+  const state = { next_track: tracks[1], index: 0, repeat: "track" as Repeat, crossfade_seconds: 5 };
   assert.equal(crossfadeTarget(state, nearEnd, ready), null);
 });
 
 test("fondu : durée nulle ou négative, aucun fondu", () => {
   for (const crossfade_seconds of [0, -3]) {
-    const state = { order: tracks, index: 0, repeat: "off" as Repeat, crossfade_seconds };
+    const state = { next_track: tracks[1], index: 0, repeat: "off" as Repeat, crossfade_seconds };
     assert.equal(crossfadeTarget(state, { duration: 200, currentTime: 199.9 }, ready), null);
   }
 });
 
 test("fondu : trop tôt dans la piste, aucun fondu ; pile à la fenêtre, fondu", () => {
-  const state = { order: tracks, index: 0, repeat: "off" as Repeat, crossfade_seconds: 5 };
+  const state = { next_track: tracks[1], index: 0, repeat: "off" as Repeat, crossfade_seconds: 5 };
   assert.equal(crossfadeTarget(state, { duration: 200, currentTime: 194.9 }, ready), null);
   assert.deepEqual(crossfadeTarget(state, { duration: 200, currentTime: 195 }, ready), { id: 11 });
 });
 
 test("fondu : durée inconnue, infinie ou nulle, aucun fondu", () => {
-  const state = { order: tracks, index: 0, repeat: "off" as Repeat, crossfade_seconds: 5 };
+  const state = { next_track: tracks[1], index: 0, repeat: "off" as Repeat, crossfade_seconds: 5 };
   for (const duration of [NaN, Infinity, 0]) {
     assert.equal(crossfadeTarget(state, { duration, currentTime: 0 }, ready), null);
   }
 });
 
 test("fondu : bloqué pendant un fondu, sans graphe, pendant un rappel, sans index", () => {
-  const state = { order: tracks, index: 0, repeat: "off" as Repeat, crossfade_seconds: 5 };
+  const state = { next_track: tracks[1], index: 0, repeat: "off" as Repeat, crossfade_seconds: 5 };
   assert.equal(crossfadeTarget(state, nearEnd, { ...ready, crossfading: true }), null);
   assert.equal(crossfadeTarget(state, nearEnd, { ...ready, graphReady: false }), null);
   assert.equal(crossfadeTarget(state, nearEnd, { ...ready, announcing: true }), null);

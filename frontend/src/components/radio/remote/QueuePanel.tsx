@@ -7,6 +7,8 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import { formatMinutes } from "@/lib/format";
 import { rankByQuery } from "@/lib/searchText";
+import type { OutputId } from "@/lib/outputs";
+import { useRadioQueue } from "@/lib/useRadioQueue";
 import type { RadioState } from "@/lib/useRadioSocket";
 import QueueSearchResult from "./QueueSearchResult";
 import type { RadioTrackSearchResult } from "./types";
@@ -35,11 +37,10 @@ function useTrackSearch() {
   return { query, setQuery, results, suggestions };
 }
 
-export default function QueuePanel({ state, sendCommand }: { state: RadioState; sendCommand: SendRadio }) {
+export default function QueuePanel({ outputId, state, sendCommand }: { outputId: OutputId; state: RadioState; sendCommand: SendRadio }) {
   const { t } = useAppSettings();
   const { query, setQuery, results, suggestions } = useTrackSearch();
-  const queue = useMemo(() => (state.index !== null ? state.order.slice(state.index + 1) : []), [state.order, state.index]);
-  const queueSeconds = useMemo(() => queue.reduce((total, track) => total + (track.duration_seconds ?? 0), 0), [queue]);
+  const { tracks, baseIndex, upcoming, loadMore } = useRadioQueue(outputId, state);
   const removeAt = useCallback((index: number) => sendCommand("radio_remove_from_queue", { index }), [sendCommand]);
   const moveTo = useCallback(
     (from: number, to: number) => sendCommand("radio_move_in_queue", { from_index: from, to_index: to }),
@@ -49,19 +50,20 @@ export default function QueuePanel({ state, sendCommand }: { state: RadioState; 
     <div className="live-block">
       <div className="live-header">
         <h3>{t("radioRemote.queueTitle")}</h3>
-        {queue.length > 0 && <span className="status-pill neutral">{queue.length}</span>}
+        {upcoming > 0 && <span className="status-pill neutral">{upcoming}</span>}
       </div>
-      {queue.length === 0 ? (
+      {upcoming === 0 ? (
         <p className="live-empty">{t("radioRemote.queueEmpty")}</p>
       ) : (
         <>
-          <p className="rq-summary">{t("radioRemote.queueSummary", { count: queue.length, duration: formatMinutes(queueSeconds, "0 min") })}</p>
+          <p className="rq-summary">{t("radioRemote.queueSummary", { count: upcoming, duration: formatMinutes(state.upcoming_seconds, "0 min") })}</p>
           <RadioQueueList
-            tracks={queue}
-            baseIndex={(state.index ?? -1) + 1}
+            tracks={tracks}
+            baseIndex={baseIndex}
             getApiUrl={getApiUrl}
             onRemove={removeAt}
             onMove={moveTo}
+            onNearEnd={loadMore}
           />
         </>
       )}

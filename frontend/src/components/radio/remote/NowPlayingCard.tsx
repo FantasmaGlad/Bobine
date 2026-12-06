@@ -55,7 +55,7 @@ export default function NowPlayingCard({ state, connected, position, sendCommand
         </div>
         {state.playlist_name && (
           <div style={PLAYLIST_BADGE}>
-            {t("radioRemote.playlistLabel", { name: state.playlist_name, index: (state.index ?? 0) + 1, total: state.order.length })}
+            {t("radioRemote.playlistLabel", { name: state.playlist_name, index: (state.index ?? 0) + 1, total: state.queue_length })}
           </div>
         )}
         {currentTrack ? (

@@ -1688,6 +1688,34 @@
      "summary": "Commande de lecture d'une sortie ; corps JSON : les paramètres de la commande WebSocket."
     },
     {
+     "body": null,
+     "method": "GET",
+     "path": "/api/outputs/{output_id}/radio/queue",
+     "path_parameters": [
+      {
+       "choices": null,
+       "name": "output_id",
+       "required": true,
+       "type": "string"
+      }
+     ],
+     "query": [
+      {
+       "choices": null,
+       "name": "limit",
+       "required": false,
+       "type": "integer"
+      },
+      {
+       "choices": null,
+       "name": "offset",
+       "required": false,
+       "type": "integer"
+      }
+     ],
+     "summary": "File de la radio d'une sortie, par page ; le rang d'une piste est `offset` plus sa place dans la page."
+    },
+    {
      "body": {
       "fields": [],
       "format": "json"

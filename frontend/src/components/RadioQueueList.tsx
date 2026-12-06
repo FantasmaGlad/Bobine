@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useRef } from "react";
+import React, { memo, useEffect, useRef } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { useListWindow } from "@/lib/useListWindow";
 import type { RadioTrackInfo } from "@/lib/useRadioSocket";
@@ -14,9 +14,10 @@ interface RadioQueueListProps {
   getApiUrl: (path: string) => string;
   onRemove: (absoluteIndex: number) => void;
   onMove: (fromAbsoluteIndex: number, toAbsoluteIndex: number) => void;
+  onNearEnd?: () => void;
 }
 
-function RadioQueueList({ tracks, baseIndex, getApiUrl, onRemove, onMove }: RadioQueueListProps) {
+function RadioQueueList({ tracks, baseIndex, getApiUrl, onRemove, onMove, onNearEnd }: RadioQueueListProps) {
   const { t } = useAppSettings();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -25,6 +26,11 @@ function RadioQueueList({ tracks, baseIndex, getApiUrl, onRemove, onMove }: Radi
   const { drag, startDrag, moveDrag, endDrag } = useQueueDrag(containerRef, rowRefs, shown.length, view.pitch, applyLocalMove);
   const start = drag ? Math.min(view.start, drag.from) : view.start;
   const end = drag ? Math.max(view.end, drag.from + 1) : view.end;
+  const nearEnd = view.end >= shown.length;
+
+  useEffect(() => {
+    if (nearEnd) onNearEnd?.();
+  }, [nearEnd, shown.length, onNearEnd]);
 
   return (
     <div
