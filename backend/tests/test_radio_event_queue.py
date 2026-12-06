@@ -53,3 +53,40 @@ def test_snapshot_always_carries_the_full_queue():
         return manager.snapshot()
 
     assert len(asyncio.run(run())["order"]) == 4
+
+
+class _Counted(dict):
+    reads = 0
+
+    def values(self):
+        _Counted.reads += 1
+        return super().values()
+
+    def __eq__(self, other):
+        _Counted.reads += 1
+        return super().__eq__(other)
+
+
+def test_position_tick_does_not_read_the_tracks_of_an_unchanged_queue():
+    async def run():
+        events, manager = _recorder()
+        await manager.load_playlist(1, "P", [_Counted(track) for track in TRACKS], shuffle=False)
+        _Counted.reads = 0
+        await manager._emit("radio_position_tick")
+        await manager.add_to_queue(_Counted(id=9, title="T9", duration_seconds=60.0))
+        return events
+
+    _, tick, added = asyncio.run(run())
+    assert "order" not in tick["data"] and _Counted.reads == 0
+    assert [t["id"] for t in added["data"]["order"]] == [1, 2, 3, 4, 9]
+
+
+def test_a_reload_with_the_same_tracks_does_not_send_the_queue_again():
+    async def run():
+        events, manager = _recorder()
+        await manager.load_playlist(1, "P", TRACKS, shuffle=False)
+        await manager.load_playlist(1, "P", [dict(track) for track in TRACKS], shuffle=False)
+        return events
+
+    first, again = asyncio.run(run())
+    assert "order" in first["data"] and "order" not in again["data"]
