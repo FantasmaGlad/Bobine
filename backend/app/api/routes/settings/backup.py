@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app.api.bounded_copy import copy_bounded
-from app.api.contract import BACKUP_UPLOAD_MAX_BYTES
+from app.api.contract import BACKUP_UPLOAD_MAX_BYTES, CONFIG_FILE_MAX_BYTES
 from app.api.responses import binary
 from app.config import _global_config_path
 from app.config import settings as runtime_settings
@@ -139,9 +139,6 @@ async def restore_backup(
     }
 
 
-_MAX_RESTORED_CONFIG_BYTES = 1024 * 1024
-
-
 def _stage_backup_archive(source, work_dir: Path) -> tuple[Path, bytes | None]:
     archive_path = work_dir / "backup.zip"
     with open(archive_path, "wb") as out:
@@ -172,10 +169,10 @@ def _stage_backup_archive(source, work_dir: Path) -> tuple[Path, bytes | None]:
                 dst.write(block)
         if "config.toml" in names:
             cfg_info = zf.getinfo("config.toml")
-            if cfg_info.file_size <= _MAX_RESTORED_CONFIG_BYTES:
+            if cfg_info.file_size <= CONFIG_FILE_MAX_BYTES:
                 with zf.open(cfg_info) as src:
-                    config_bytes = src.read(_MAX_RESTORED_CONFIG_BYTES + 1)
-                if len(config_bytes) > _MAX_RESTORED_CONFIG_BYTES:
+                    config_bytes = src.read(CONFIG_FILE_MAX_BYTES + 1)
+                if len(config_bytes) > CONFIG_FILE_MAX_BYTES:
                     config_bytes = None
 
     with open(db_tmp, "rb") as f:
