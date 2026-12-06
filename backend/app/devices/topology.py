@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import ipaddress
+import logging
 import re
 import socket
 from typing import Any
+
+from app.utils import log_once
+
+logger = logging.getLogger(__name__)
 
 _VIRTUAL_IFACE = re.compile(r"^(lo|docker|veth|br-|virbr|lxc|lxd|tun|tap|wg|proton|ipv6leak|tailscale|zt|vmnet|vboxnet|utun|awdl|llw|bridge|anpi|ap\d)", re.I)
 _WIRELESS_IFACE = re.compile(r"^(wl|wlan|wifi|wi-fi)", re.I)
@@ -21,8 +26,10 @@ def ethernet_interfaces() -> list[dict[str, Any]]:
 
         stats = psutil.net_if_stats()
         addrs = psutil.net_if_addrs()
-    except Exception:
+    except Exception as exc:
+        log_once.failure(logger, "topology:interfaces", "Interfaces réseau illisibles, carte sans liaison filaire : %s", exc)
         return []
+    log_once.recovered(logger, "topology:interfaces", "Interfaces réseau de nouveau lisibles")
     found: list[dict[str, Any]] = []
     for name, stat in sorted(stats.items()):
         if not stat.isup or _VIRTUAL_IFACE.match(name) or _WIRELESS_IFACE.match(name):
