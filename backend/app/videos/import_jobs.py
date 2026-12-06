@@ -39,7 +39,7 @@ def _record(video_id: int, fields: dict[str, str | None], subtitle_temps: list[t
         return db_video.id
 
 
-def _remove(paths: list[str]) -> None:
+def remove_import_temps(paths: list[str]) -> None:
     for path in paths:
         if os.path.exists(path):
             try:
@@ -61,7 +61,7 @@ def run_video_import_job(job_id: str, temp_path: str, filename: str, fields: dic
         logger.error("Erreur lors de l'upload et de l'import de la vidéo (job %s): %s", job_id, exc, exc_info=True)
         update_job(job_id, stage="error", error=str(exc))
     finally:
-        _remove([temp_path, *(path for path, _ in subtitle_temps)])
+        remove_import_temps([temp_path, *(path for path, _ in subtitle_temps)])
 
 
 def run_video_archive_job(job_id: str, archive_path: str) -> None:
