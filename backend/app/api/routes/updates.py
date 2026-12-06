@@ -1,5 +1,6 @@
 """Routes de mise à jour : recherche, statut, application, boutique Android."""
 import asyncio
+import logging
 from datetime import datetime, timezone
 from typing import Any
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -27,7 +28,10 @@ from app.updates.assets import resolve_asset
 from app.updates.github import LOOKUP_ERROR_MESSAGES, fetch_release_for_channel
 from app.updates.local_build import get_local_version_info, get_update_channel
 from app.updates.versions import evaluate_update
+from app.utils import log_once
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/updates", tags=["updates"])
 
@@ -51,8 +55,11 @@ def _no_release(can_auto_apply: bool) -> dict[str, Any]:
 async def _store_report(handler, base: dict[str, Any]) -> dict[str, Any]:
     try:
         store = await asyncio.wait_for(asyncio.to_thread(handler.store_update_status), timeout=25)
-    except Exception:
+    except Exception as exc:
+        log_once.failure(logger, "updates:store", "État de mise à jour du magasin illisible : %s", exc)
         store = {"state": "unavailable"}
+    else:
+        log_once.recovered(logger, "updates:store", "État de mise à jour du magasin de nouveau lisible")
     return {"store": {"provider": "google_play", **store}, **base, "store_managed": True, "online": True,
             "error_code": None, **_no_release(False)}
 

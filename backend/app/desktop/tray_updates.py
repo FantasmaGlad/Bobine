@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 import pystray
 
 from app.desktop import system, tray_actions
+from app.utils import log_once
 from app.utils.port import DEFAULT_PORT, read_runtime
 
 from .tray_icon import _detect_current_channel, _load_icon_image
@@ -95,8 +96,10 @@ def _update_status_poll_loop(icon: "pystray.Icon") -> None:
             req = urllib.request.Request(_updates_status_url(), headers={"User-Agent": "BobineTray"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 status = json.loads(resp.read().decode("utf-8"))
-        except Exception:
+        except Exception as exc:
+            log_once.failure(logger, "tray:updates", "État des mises à jour illisible depuis le plateau : %s", exc)
             continue
+        log_once.recovered(logger, "tray:updates", "État des mises à jour de nouveau lisible depuis le plateau")
 
         step = status.get("step")
         started_at = status.get("started_at")
