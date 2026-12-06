@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 
 from app import config_files
 from app import config_builders
-from app import config_mirror
 from app.config_apply.context import ConfigErrors
 from app.config_apply.runner import apply as apply_configuration
 from app.database import get_db
@@ -19,8 +18,8 @@ router = APIRouter(prefix="/api/config", tags=["config"])
 
 @router.get("")
 def list_config_files() -> dict[str, Any]:
-    """Fichiers disponibles et dossier de la copie à jour (lecture seule, jamais relue par Bobine)."""
-    return {"schema": config_files.SCHEMA, "files": ["manifest.json", *config_builders.BUILDERS], "mirror_dir": str(config_mirror.mirror_dir())}
+    """Fichiers de configuration disponibles."""
+    return {"schema": config_files.SCHEMA, "files": ["manifest.json", *config_builders.BUILDERS]}
 
 
 @router.get("/export")

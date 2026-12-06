@@ -38,7 +38,7 @@ class AssetUpdate(BaseModel):
 
 class AssetResponse(_ComputedFieldsCompatMixin, OrmModel):
     id: int
-    file_path: str
+    file_name: str
     title: str
     duration_seconds: float | None
     thumbnail_path: FileName | None
@@ -46,7 +46,7 @@ class AssetResponse(_ComputedFieldsCompatMixin, OrmModel):
     @computed_field
     @property
     def is_image(self) -> bool:
-        return is_image_background(self.file_path)
+        return is_image_background(self.file_name)
 
 
 class ImportJobAccepted(BaseModel):

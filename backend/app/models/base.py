@@ -10,6 +10,7 @@ from sqlalchemy import String, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.catalog.fold import fold
+from app.paths.names import file_name
 from app.storage.availability import media_available
 from app.utils.media_formats import BACKGROUND_IMAGE
 
@@ -40,6 +41,12 @@ class ExternalMediaMixin:
     @property
     def external(self) -> bool:
         return self.storage_id is not None
+
+
+class StoredFileMixin:
+    @property
+    def file_name(self) -> str | None:
+        return file_name(self.file_path)
 
 
 class CatalogKeysMixin:
@@ -108,7 +115,7 @@ class RadioAnnouncementRuleType(str, enum.Enum):
     fixed_times = "fixed_times"
 
 
-class VisualAssetMixin:
+class VisualAssetMixin(StoredFileMixin):
     """Colonnes d'un média visuel (image, GIF ou vidéo courte), communes aux fonds animés et aux visuels diffusés."""
 
     id: Mapped[int] = mapped_column(primary_key=True)

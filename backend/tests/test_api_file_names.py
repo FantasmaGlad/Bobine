@@ -74,3 +74,33 @@ def test_every_answer_gives_thumbnails_by_file_name(library):
         names = _thumbnails(answer.json(), [])
         assert {"names_a.jpg", "names_b.jpg"} & set(names), (path, names)
         assert not [name for name in names if "/" in name or "\\" in name], (path, names)
+
+
+def _strings(value, key, found):
+    if isinstance(value, dict):
+        for name, inner in value.items():
+            _strings(inner, name, found)
+    elif isinstance(value, list):
+        for inner in value:
+            _strings(inner, key, found)
+    elif isinstance(value, str):
+        found.append((key, value))
+    return found
+
+
+def test_no_answer_gives_a_stored_or_data_folder_path(library):
+    import tempfile
+
+    client = TestClient(app)
+    folders = ("data/test_videos/", str(Path("data").resolve()), tempfile.gettempdir())
+    paths = ["/api/videos", f"/api/videos/{library['video']}", "/api/backgrounds", "/api/visuals", "/api/config", "/api/config/export",
+             "/api/diagnostics/import", "/api/diagnostics/system", "/api/settings/storage"]
+    for path in paths:
+        answer = client.get(path)
+        assert answer.status_code == 200, path
+        strings = _strings(answer.json(), None, [])
+        assert not [key for key, _ in strings if key in ("file_path", "path", "mirror_dir")], path
+        assert not [(key, text) for key, text in strings if any(folder in text for folder in folders)], path
+    names = {row["file_name"] for row in client.get("/api/videos").json()}
+    assert {"names_posix.mp4", "names_windows.mp4"} <= names
+    assert client.get("/api/diagnostics/import").json()["ffmpeg"]["name"]

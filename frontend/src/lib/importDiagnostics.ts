@@ -1,7 +1,7 @@
 export interface BlockError { error: string }
 
 export interface ToolState {
-  path: string;
+  name: string | null;
   found: boolean;
   executable: boolean;
   version: string | null;
@@ -9,7 +9,6 @@ export interface ToolState {
 }
 
 export interface DirectoryState {
-  path: string;
   exists: boolean;
   writable: boolean;
   free_bytes: number | null;
@@ -52,7 +51,7 @@ export interface ImportDiagnostics {
 }
 
 export function isBlockError(block: unknown): block is BlockError {
-  return typeof block === "object" && block !== null && typeof (block as BlockError).error === "string" && !("path" in block);
+  return typeof block === "object" && block !== null && typeof (block as BlockError).error === "string" && !("found" in block) && !("exists" in block);
 }
 
 const PROBLEM_KEYS: Record<string, string> = {
@@ -96,12 +95,12 @@ export function reportAsText(report: ImportDiagnostics): string {
   for (const [label, tool] of [["ffmpeg", report.ffmpeg], ["ffprobe", report.ffprobe]] as const) {
     lines.push(isBlockError(tool)
       ? `${label} : indisponible (${tool.error})`
-      : `${label} : ${tool.found ? tool.path : "introuvable"}${tool.version ? ` — ${tool.version}` : ""}${tool.error ? ` [${tool.error}]` : ""}`);
+      : `${label} : ${tool.found ? tool.name : "introuvable"}${tool.version ? ` — ${tool.version}` : ""}${tool.error ? ` [${tool.error}]` : ""}`);
   }
   for (const [label, dir] of [["Dossier temporaire", report.temp_dir], ["Transferts en cours", report.staging_dir], ["Dossier des médias", report.media_dir]] as const) {
     lines.push(isBlockError(dir)
       ? `${label} : indisponible (${dir.error})`
-      : `${label} : ${dir.path} — ${dir.writable ? "inscriptible" : "NON inscriptible"}, ${formatBytes(dir.free_bytes)} libres${dir.error ? ` [${dir.error}]` : ""}`);
+      : `${label} : ${dir.writable ? "inscriptible" : "NON inscriptible"}, ${formatBytes(dir.free_bytes)} libres${dir.error ? ` [${dir.error}]` : ""}`);
   }
   if (!isBlockError(report.executors)) {
     const e = report.executors.ffmpeg;

@@ -84,7 +84,6 @@ def get_storage() -> dict[str, Any]:
         "free_bytes": usage.free,
         "used_percent": round(usage.used / usage.total * 100, 1) if usage.total else 0.0,
         "app_bytes": app_bytes,
-        "path": str(probe),
         "storage_model": get_storage_model(),
     }
 
@@ -207,13 +206,12 @@ def open_path(payload: OpenPathRequest):
     if is_android():
         return {
             "status": "android",
-            "path": str(target),
             "message": "Chemin système Android copié. Accessible via une application de gestion de fichiers ou connexion USB (MTP).",
         }
 
     try:
         host.open_folder(str(target))
-        return {"status": "ok", "path": str(target)}
+        return {"status": "ok"}
     except Exception as e:
         logger.warning("Échec de l'ouverture du dossier %s : %s", target, e)
         raise HTTPException(status_code=500, detail=f"Impossible d'ouvrir le gestionnaire de fichiers : {e}")

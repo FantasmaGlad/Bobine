@@ -11,7 +11,7 @@ export const importDiag: Dict = {
   allGood: "No problem detected.",
   ffmpeg: "ffmpeg",
   ffprobe: "ffprobe",
-  found: "{{path}}",
+  found: "{{name}}",
   missing: "not found",
   notExecutable: "present but not executable",
   tempDir: "Temporary folder",

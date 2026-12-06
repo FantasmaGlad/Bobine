@@ -3,16 +3,16 @@ import assert from "node:assert/strict";
 import { formatAge, formatBytes, installHintKey, isBlockError, problemKeys, reportAsText, type ImportDiagnostics } from "../src/lib/importDiagnostics.ts";
 import { dictionaries } from "../src/lib/i18n/all.ts";
 
-const dir = (path: string, free: number) => ({ path, exists: true, writable: true, free_bytes: free, total_bytes: free * 2 });
+const dir = (free: number) => ({ exists: true, writable: true, free_bytes: free, total_bytes: free * 2 });
 const sample: ImportDiagnostics = {
   generated_at: 1_700_000_000,
   os: "macos",
   frozen: true,
-  ffmpeg: { path: "ffmpeg", found: false, executable: false, version: null, error: "introuvable" },
+  ffmpeg: { name: "ffmpeg", found: false, executable: false, version: null, error: "introuvable" },
   ffprobe: { error: "RuntimeError: panne" },
-  temp_dir: dir("/tmp/bobine", 5 * 1024 ** 3),
-  staging_dir: { ...dir("/tmp/bobine/bobine-uploads", 1024 ** 3), partial_uploads: 2, partial_bytes: 3 * 1024 ** 2 },
-  media_dir: { path: "/m", exists: true, writable: false, free_bytes: 800 * 1024 ** 2, total_bytes: null, error: "écriture impossible" },
+  temp_dir: dir(5 * 1024 ** 3),
+  staging_dir: { ...dir(1024 ** 3), partial_uploads: 2, partial_bytes: 3 * 1024 ** 2 },
+  media_dir: { exists: true, writable: false, free_bytes: 800 * 1024 ** 2, total_bytes: null, error: "écriture impossible" },
   executors: { ffmpeg: { max_workers: 1, threads_started: 1, threads_alive: 1, queued: 3, shutdown: false }, io: { max_workers: 2, threads_started: 0, threads_alive: 0, queued: 0, shutdown: false } },
   jobs: { active: [{ id: "abcd1234", kind: "video", source: "upload", stage: "normalizing", age_seconds: 4000, idle_seconds: 700, queue_position: 0 }], counts: { normalizing: 1 } },
   problems: ["ffmpeg_unavailable", "job_stuck", "code_futur_inconnu"],
@@ -22,6 +22,7 @@ test("un bloc en échec se distingue d'un bloc valide", () => {
   assert.equal(isBlockError({ error: "boom" }), true);
   assert.equal(isBlockError(sample.ffmpeg), false);
   assert.equal(isBlockError(sample.temp_dir), false);
+  assert.equal(isBlockError(sample.media_dir), false);
   assert.equal(isBlockError(sample.ffprobe), true);
 });
 
@@ -56,7 +57,7 @@ test("le rapport texte garde chaque bloc lisible même quand l'un d'eux a échou
   assert.match(text, /Système : macos \(application empaquetée\)/);
   assert.match(text, /ffmpeg : introuvable \[introuvable\]/);
   assert.match(text, /ffprobe : indisponible \(RuntimeError: panne\)/);
-  assert.match(text, /Dossier des médias : \/m — NON inscriptible, 800 Mo libres/);
+  assert.match(text, /Dossier des médias : NON inscriptible, 800 Mo libres/);
   assert.match(text, /Exécuteur ffmpeg : 1\/1 thread\(s\) actif\(s\), 3 en attente/);
   assert.match(text, /video normalizing \(âge 1 h 06, sans mise à jour depuis 12 min\)/);
   assert.match(text, /Constats : ffmpeg_unavailable, job_stuck/);

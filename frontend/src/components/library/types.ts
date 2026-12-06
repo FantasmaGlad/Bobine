@@ -11,7 +11,7 @@ export interface VideoSubtitleItem {
 
 export interface Video {
   id: number;
-  file_path: string;
+  file_name: string;
   title: string;
   program: string | null;
   release: string | null;

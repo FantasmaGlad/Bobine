@@ -49,7 +49,7 @@ def test_visual_routes_list_rename_and_delete(visual):
     client = TestClient(app)
     listed = client.get("/api/visuals").json()
     assert [(row["id"], row["title"], row["is_image"]) for row in listed] == [(visual.id, "Affiche salle", True)]
-    assert all(row["file_path"] != visual.file_path for row in client.get("/api/backgrounds").json())
+    assert all(row["id"] != visual.id or row["title"] != "Affiche salle" for row in client.get("/api/backgrounds").json())
     assert client.put(f"/api/visuals/{visual.id}", json={"title": "Promo"}).json()["title"] == "Promo"
     assert client.get(f"/api/visuals/{visual.id}/stream").headers["content-type"] == "image/png"
     assert client.delete(f"/api/visuals/{visual.id}").status_code == 200

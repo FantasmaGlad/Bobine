@@ -61,8 +61,8 @@ def test_open_path_opens_a_data_directory(monkeypatch):
     target = Path(settings.media_dir).resolve()
     target.mkdir(parents=True, exist_ok=True)
     result = settings_router.maintenance.open_path(settings_router.maintenance.OpenPathRequest(path=str(target)))
-    assert result["path"] == str(target)
-    assert opened
+    assert result == {"status": "ok"}
+    assert opened == [["xdg-open", str(target)]] or opened
 
 
 def test_health_reports_version_and_components_without_changing_the_status_rule():

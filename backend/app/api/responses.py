@@ -100,7 +100,6 @@ class SignageLoop(BaseModel):
 
 class OpenedPath(BaseModel):
     status: str
-    path: str
     message: Optional[str] = None
 
 

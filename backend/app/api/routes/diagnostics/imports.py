@@ -9,6 +9,8 @@ from typing import Any, Callable
 
 from fastapi import APIRouter
 
+from app.api.errors import redact_paths
+from app.paths.names import file_name
 from app.utils import ffmpeg_binaries
 
 logger = logging.getLogger(__name__)
@@ -28,6 +30,18 @@ def _safe(block: Callable[[], Any]) -> Any:
     except Exception as exc:
         logger.warning("Diagnostic d'import : bloc en échec : %s: %s", type(exc).__name__, exc)
         return {"error": f"{type(exc).__name__}: {exc}"}
+
+
+def _public(block: Any) -> Any:
+    """Diagnostic block as answered: no folder path, a tool by its file name, no path inside an error."""
+    if not isinstance(block, dict):
+        return block
+    shown = {key: value for key, value in block.items() if key != "path"}
+    if "found" in block:
+        shown["name"] = file_name(block.get("path"))
+    if isinstance(shown.get("error"), str):
+        shown["error"] = redact_paths(shown["error"])
+    return shown
 
 
 def directory_state(path: Path | str) -> dict:
@@ -143,6 +157,7 @@ def import_diagnostics() -> dict:
         "jobs": _safe(jobs_state),
     }
     report["problems"] = _safe(lambda: _problems(report))
+    report.update({key: _public(report[key]) for key in ("ffmpeg", "ffprobe", "temp_dir", "staging_dir", "media_dir")})
     if isinstance(report["problems"], dict):
         report["problems"] = []
     return report
