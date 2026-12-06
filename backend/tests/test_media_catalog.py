@@ -82,6 +82,22 @@ def test_the_total_is_read_from_the_counts_per_kind():
         _cleanup(video_id, playlist_id)
 
 
+def test_searches_of_one_shape_share_a_statement_and_keep_their_own_words():
+    from app.catalog import query
+
+    video_id, playlist_id = _seed()
+    try:
+        first, second = query.page(contract.MEDIA_KINDS, "echauffement e", 100, 0), query.page(contract.MEDIA_KINDS, "catalogue d", 100, 0)
+        assert first[0] is second[0] and first[1] != second[1]
+        assert query.counts("echauffement")[0] is query.counts("catalogue")[0]
+        with SessionLocal() as db:
+            assert [(e["kind"], e["id"]) for e in catalog(db, None, "echauffement e", 100, 0)["items"]] == [("video", video_id)]
+            assert [(e["kind"], e["id"]) for e in catalog(db, None, "catalogue d", 100, 0)["items"]] == [("playlist", playlist_id)]
+            assert catalog(db, None, "echauffement e", 100, 0)["kinds"]["video"] == 1
+    finally:
+        _cleanup(video_id, playlist_id)
+
+
 def test_unknown_kind_is_invalid():
     answer = TestClient(app).get("/api/media", params={"kind": "cassette"})
     assert answer.status_code == 422 and answer.json()["detail"]["code"] == "invalid"
