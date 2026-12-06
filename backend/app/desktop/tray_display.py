@@ -10,7 +10,7 @@ import urllib.request
 import webbrowser
 
 from app.desktop import system
-from app.desktop.chromium import KIOSK_FLAGS
+from app.desktop.kiosk_windows import KioskWindows
 from app.desktop.displays import REPORT_REFRESH_SECONDS, DisplayOrchestrator, DisplayWatcher
 from app.desktop.monitors import external_monitors, list_monitors
 from app.desktop.projector import ProjectorWindow
@@ -21,11 +21,13 @@ from .tray_urls import _admin_url, _display_state_url, _grid_url, _kiosk_url, _p
 logger = logging.getLogger(__name__)
 
 
+kiosk_windows = KioskWindows(lambda url, arguments, profile_dir: system.current().launch_kiosk(url, arguments, profile_dir))
+
+
 def launch_kiosk_browser(url: str | None = None) -> None:
-    """Lance le navigateur en mode kiosque optionnel."""
+    """Ouvre le kiosque dans un profil jetable, sinon dans le navigateur par défaut."""
     target_url = url or _kiosk_url()
-    kiosk_args = [*KIOSK_FLAGS, target_url]
-    if not system.current().launch_kiosk(target_url, kiosk_args):
+    if not kiosk_windows.open(target_url):
         webbrowser.open(target_url)
 
 

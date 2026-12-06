@@ -9,7 +9,7 @@ import webbrowser
 
 import pystray
 
-from .tray_display import _open_initial_displays, _start_displays
+from .tray_display import _open_initial_displays, _start_displays, kiosk_windows
 from .tray_icon import _load_icon_image
 from .tray_install import _ensure_desktop_shortcut, _ensure_launch_agent_macos
 from .tray_menu import _build_menu
@@ -36,6 +36,7 @@ def run() -> None:
                     "— ouverture de l'interface web sans lancer de doublon.")
         webbrowser.open(_admin_url())
         return
+    kiosk_windows.remove_abandoned()
     _ensure_launch_agent_macos()
     _ensure_desktop_shortcut()
     supervisor = BackendSupervisor(_backend_command())

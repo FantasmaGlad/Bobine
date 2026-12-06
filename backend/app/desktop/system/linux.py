@@ -36,18 +36,14 @@ def keep_awake_while(process) -> None:
     set_display_always_on(True)
 
 
-def launch_kiosk(target_url: str, kiosk_args: list[str]) -> bool:
+def launch_kiosk(target_url: str, kiosk_args: list[str], profile_dir: str):
     browser = find_kiosk_browser(shutil.which, None, None)
-    if browser:
-        set_display_always_on(True)
-        subprocess.Popen([browser, *kiosk_args])
-        return True
-    firefox = shutil.which("firefox")
-    if firefox:
-        set_display_always_on(True)
-        subprocess.Popen([firefox, "--kiosk", target_url])
-        return True
-    return False
+    firefox = None if browser else shutil.which("firefox")
+    if not browser and not firefox:
+        return None
+    command = [browser, *kiosk_args] if browser else [firefox, "--profile", profile_dir, "--kiosk", target_url]
+    set_display_always_on(True)
+    return subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 MONITOR_ORDER = ("probe", "native")

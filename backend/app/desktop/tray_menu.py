@@ -10,7 +10,7 @@ from app.desktop import tray_actions
 from app.quick_actions import QUICK_ACTIONS
 from app.desktop.displays import DisplayOrchestrator, DisplayWatcher
 
-from .tray_display import launch_kiosk_browser
+from .tray_display import kiosk_windows, launch_kiosk_browser
 from .tray_supervisor import BackendSupervisor
 from .tray_updates import _notify_best_effort, _on_check_update, _update_text
 from .tray_urls import _admin_url
@@ -44,6 +44,7 @@ def _build_menu(supervisor: BackendSupervisor, orchestrator: DisplayOrchestrator
     def on_quit(icon, item):
         watcher.stop()
         orchestrator.shutdown()
+        kiosk_windows.close_all()
         supervisor.stop()
         icon.stop()
 
