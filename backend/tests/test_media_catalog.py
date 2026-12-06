@@ -9,7 +9,10 @@ from fastapi.testclient import TestClient
 
 from app.api import contract
 from app.catalog.entries import LOADERS
-from app.database import SessionLocal, init_db
+from sqlalchemy import event
+
+from app.catalog.search import catalog
+from app.database import SessionLocal, engine, init_db
 from app.main import app
 from app.models import ImportSource, Playlist, PlaylistItem, Video
 
@@ -54,6 +57,28 @@ def test_catalog_lists_searches_and_pages():
         page = client.get("/api/media", params={"limit": 1, "offset": 0}).json()
         assert len(page["items"]) == 1 and page["total"] >= 2 and page["limit"] == 1
     finally:
+        _cleanup(video_id, playlist_id)
+
+
+def test_the_total_is_read_from_the_counts_per_kind():
+    video_id, playlist_id = _seed()
+    counting = []
+
+    def record(conn, cursor, statement, parameters, context, executemany):
+        if "count(" in statement.lower():
+            counting.append(statement)
+
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        with SessionLocal() as db:
+            everything = catalog(db, None, "catalogue", 100, 0)
+            assert everything["total"] == sum(everything["kinds"].values()) == len(everything["items"])
+            playlists = catalog(db, "playlist", "catalogue", 100, 0)
+            assert playlists["total"] == playlists["kinds"]["playlist"] == len(playlists["items"])
+            assert playlists["kinds"] == everything["kinds"]
+        assert len(counting) == 2
+    finally:
+        event.remove(engine, "before_cursor_execute", record)
         _cleanup(video_id, playlist_id)
 
 
