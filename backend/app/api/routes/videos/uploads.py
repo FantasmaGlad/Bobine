@@ -2,18 +2,19 @@
 
 from __future__ import annotations
 
-import shutil
 import tempfile
 from pathlib import Path
 from typing import List
 
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
+from app.api.bounded_copy import copy_bounded
 from app.utils.executors import MediaPriority, media_executor
 from app.utils.import_jobs import create_job, register_job_future
 from app.utils.staged_uploads import receive_single_upload
 from app.utils.media_formats import SUBTITLE as SUBTITLE_EXTENSIONS
-from app.videos.import_jobs import run_video_archive_job, run_video_import_job
+from app.utils.subtitles import MAX_SUBTITLE_BYTES
+from app.videos.import_jobs import remove_import_temps, run_video_archive_job, run_video_import_job
 
 from .schemas import ImportJobAccepted
 
@@ -22,14 +23,17 @@ router = APIRouter()
 
 def _stage_subtitles(subtitles: List[UploadFile] | None) -> list[tuple[str, str]]:
     staged: list[tuple[str, str]] = []
-    for sub_file in subtitles or []:
-        name = Path(sub_file.filename or "").name
-        if Path(name).suffix.lower() not in SUBTITLE_EXTENSIONS:
-            continue
-        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=Path(name).suffix.lower())
-        shutil.copyfileobj(sub_file.file, tmp)
-        tmp.close()
-        staged.append((tmp.name, name))
+    try:
+        for sub_file in subtitles or []:
+            name = Path(sub_file.filename or "").name
+            if Path(name).suffix.lower() not in SUBTITLE_EXTENSIONS:
+                continue
+            with tempfile.NamedTemporaryFile(delete=False, suffix=Path(name).suffix.lower()) as tmp:
+                staged.append((tmp.name, name))
+                copy_bounded(sub_file.file, tmp, MAX_SUBTITLE_BYTES)
+    except HTTPException:
+        remove_import_temps([path for path, _ in staged])
+        raise
     return staged
 
 
@@ -54,8 +58,12 @@ def upload_video(
     subtitles: List[UploadFile] = File(None),
 ):
     """Upload une vidéo en HTTP et enregistre une tâche d'import suivie en arrière-plan (normalisation automatique si requise) — voir `GET /api/import-jobs`."""
-    temp_path, filename = receive_single_upload(file, upload_id)
     subtitle_temps = _stage_subtitles(subtitles)
+    try:
+        temp_path, filename = receive_single_upload(file, upload_id)
+    except HTTPException:
+        remove_import_temps([path for path, _ in subtitle_temps])
+        raise
     job_id = create_job("video", filename, title or Path(filename).stem)
     fields = {"title": title, "program": program, "release": release, "description": description}
     future = media_executor.submit(MediaPriority.IMPORT, run_video_import_job, job_id, temp_path, filename, fields, subtitle_temps)
