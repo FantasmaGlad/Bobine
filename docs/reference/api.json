@@ -611,7 +611,7 @@
      "path": "/api/config",
      "path_parameters": [],
      "query": [],
-     "summary": "Fichiers disponibles et dossier de la copie à jour (lecture seule, jamais relue par Bobine)."
+     "summary": "Fichiers de configuration disponibles."
     },
     {
      "body": {

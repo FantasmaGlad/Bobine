@@ -27,7 +27,6 @@ export interface BackgroundSummary {
   title: string;
   duration_seconds?: number | null;
   thumbnail_path?: string | null;
-  file_path?: string;
   is_image?: boolean;
 }
 

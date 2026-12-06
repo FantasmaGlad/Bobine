@@ -6,6 +6,7 @@ from typing import Any, Callable
 
 from fastapi import APIRouter
 
+from app.api.errors import redact_paths
 from app.utils import ffmpeg_binaries
 
 from .imports import LOW_DISK_BYTES, STUCK_JOB_SECONDS, directory_state, executor_state, jobs_state, staging_state
@@ -29,12 +30,12 @@ class _Report:
     def check(self, name: str, status: str, detail: str | None = None) -> None:
         entry: dict[str, Any] = {"name": name, "status": status}
         if detail:
-            entry["detail"] = detail
+            entry["detail"] = redact_paths(detail)
         self.checks.append(entry)
 
     def problem(self, check: str, code: str, severity: str, message: str, remedy: str, fix: dict | None = None) -> None:
         """`fix` (facultatif) décrit une correction sans risque que `bobine diagnose --auto-fix` peut appliquer."""
-        entry = {"code": code, "severity": severity, "message": message, "remedy": remedy}
+        entry = {"code": code, "severity": severity, "message": redact_paths(message), "remedy": remedy}
         if fix:
             entry["fix"] = fix
         self.problems.append(entry)

@@ -257,13 +257,20 @@ def _video_entry():
         return config_library.build_library_videos(db)["videos"][0]
 
 
+def _stored_chapters():
+    from pathlib import Path
+
+    with SessionLocal() as db:
+        return Path(db.query(Video).one().chapters_file)
+
+
 def test_library_links_chapters_and_subtitles_when_none_exist(single_names):
     entry = _video_entry()
     assert entry["chapters"] is False and entry["chapters_file"] is None and entry["chapters_source"] is None
     assert entry["subtitles"] is False and entry["subtitle_files"] == []
 
 
-def test_imported_chapter_file_is_linked_with_its_path(single_names, data_dirs):
+def test_imported_chapter_file_is_linked_by_its_name(single_names, data_dirs):
     from pathlib import Path
 
     from fastapi.testclient import TestClient
@@ -277,9 +284,9 @@ def test_imported_chapter_file_is_linked_with_its_path(single_names, data_dirs):
     assert answer.status_code == 200, answer.text
     entry = _video_entry()
     assert entry["chapters"] is True and entry["chapters_source"] == "file"
-    linked = Path(entry["chapters_file"]["path"])
+    linked = _stored_chapters()
     assert linked.exists() and linked.read_text(encoding="utf-8").startswith("00:00 Intro")
-    assert entry["chapters_file"]["file"] == linked.name and linked.name.endswith("chapitres_cours.txt")
+    assert entry["chapters_file"] == {"file": linked.name} and linked.name.endswith("chapitres_cours.txt")
     client.put(f"/api/videos/{video_id}/chapters", json={"chapters": [{"start_seconds": 0, "title": "Seul"}]})
     entry = _video_entry()
     assert entry["chapters"] is True and entry["chapters_source"] == "manual" and entry["chapters_file"] is None
@@ -299,8 +306,8 @@ def test_deleting_a_video_removes_the_chapter_copy(single_names, data_dirs):
         video_id = db.query(Video).one().id
     client = TestClient(app)
     client.post(f"/api/videos/{video_id}/chapters/import", files={"file": ("c.txt", b"00:00 A\n01:00 B\n")})
-    path = Path(_video_entry()["chapters_file"]["path"])
-    assert path.exists()
+    path = _stored_chapters()
+    assert path.exists() and _video_entry()["chapters_file"] == {"file": path.name}
     assert client.delete(f"/api/videos/{video_id}").status_code == 200
     assert not path.exists()
 
@@ -321,7 +328,9 @@ def test_subtitle_files_are_linked(single_names, data_dirs):
     entry = _video_entry()
     assert entry["subtitles"] is True and len(entry["subtitle_files"]) == 1
     sub = entry["subtitle_files"][0]
-    assert sub["language"] == "fr" and sub["format"] and Path(sub["path"]).exists() and sub["file"] == Path(sub["path"]).name
+    with SessionLocal() as db:
+        stored = Path(db.query(Video).one().subtitles[0].file_path)
+    assert stored.exists() and sub == {"language": "fr", "label": "Français", "format": sub["format"], "file": stored.name}
 
 
 def test_links_are_informational_and_never_applied_nor_in_the_diff(single_names, data_dirs):

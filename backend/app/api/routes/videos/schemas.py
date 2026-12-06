@@ -19,7 +19,7 @@ class VideoUpdate(BaseModel):
 
 class VideoResponse(OrmModel):
     id: int
-    file_path: str
+    file_name: str
     title: str
     program: str | None
     release: str | None

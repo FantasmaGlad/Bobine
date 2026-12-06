@@ -20,7 +20,7 @@ export const library: Dict = {
   tracksMany: "{{count}} pistes",
   noSubtitles: "Aucun sous-titre pour ce cours. Glissez ou ajoutez un fichier .srt (ex : cours.fr.srt).",
   subtitleStyleNote: "Style Netflix • Multi-lignes supporté",
-  diskLocation: "Emplacement sur disque",
+  fileName: "Fichier",
   deleteSubtitle: "Supprimer ce sous-titre",
   filters: "Filtres",
   mediaTab: "Médiathèque",

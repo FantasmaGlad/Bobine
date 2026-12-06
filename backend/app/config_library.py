@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -26,7 +25,7 @@ def build_library_videos(db: Session) -> dict[str, Any]:
 
 
 def _linked_file(path: str | None) -> dict[str, str] | None:
-    return {"file": Path(path).name, "path": path} if path else None
+    return {"file": file_name(path)} if path else None
 
 
 def _video_entry(v: Video) -> dict[str, Any]:

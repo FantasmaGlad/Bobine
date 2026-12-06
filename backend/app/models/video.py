@@ -8,14 +8,14 @@ from typing import TYPE_CHECKING
 from sqlalchemy import ForeignKey, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .base import Base, CatalogKeysMixin, ExternalMediaMixin, ImportSource, UidMixin, utcnow
+from .base import Base, CatalogKeysMixin, ExternalMediaMixin, ImportSource, StoredFileMixin, UidMixin, utcnow
 
 if TYPE_CHECKING:
     from .runtime import CourseRating, PlaybackSession
 
 
 
-class Video(UidMixin, CatalogKeysMixin, ExternalMediaMixin, Base):
+class Video(UidMixin, CatalogKeysMixin, ExternalMediaMixin, StoredFileMixin, Base):
     __uid_prefix__ = "vid"
     __catalog_fields__ = ("title", "program")
     __tablename__ = "videos"
