@@ -1,7 +1,12 @@
 """Repli du profil Android pour la surveillance de dossier."""
 
+import logging
 import os
 import threading
+
+from app.utils import log_once
+
+logger = logging.getLogger(__name__)
 
 
 class _Event:
@@ -46,13 +51,21 @@ class PollingObserver:
         if self._thread:
             self._thread.join()
 
+    def _listing(self, path: str) -> set[str] | None:
+        try:
+            names = set(os.listdir(path))
+        except OSError as exc:
+            log_once.failure(logger, f"watch:{path}", "Dossier surveillé illisible, sauté : %s (%s)", path, exc)
+            return None
+        log_once.recovered(logger, f"watch:{path}", "Dossier surveillé de nouveau lisible : %s", path)
+        return names
+
     def _run(self):
-        seen: dict[str, set[str]] = {path: set(os.listdir(path)) for _, path in self._watches}
+        seen: dict[str, set[str]] = {path: self._listing(path) or set() for _, path in self._watches}
         while not self._stop_event.is_set():
             for handler, path in self._watches:
-                try:
-                    current = set(os.listdir(path))
-                except OSError:
+                current = self._listing(path)
+                if current is None:
                     continue
                 for name in current - seen.get(path, set()):
                     full_path = os.path.join(path, name)
