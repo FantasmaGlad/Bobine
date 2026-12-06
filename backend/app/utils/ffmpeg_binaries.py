@@ -1,5 +1,6 @@
 """Résolution universelle multi-OS du binaire ffmpeg/ffprobe à invoquer."""
 
+import logging
 import os
 import re
 import shutil
@@ -9,6 +10,8 @@ from pathlib import Path
 
 from app import host
 from app.process.spawn import hidden_console_kwargs
+
+logger = logging.getLogger(__name__)
 
 
 def _resolve_binary(env_var: str, binary_name: str) -> str:
@@ -35,6 +38,7 @@ def _resolve_binary(env_var: str, binary_name: str) -> str:
         if sc.is_file() and os.access(sc, os.X_OK):
             return str(sc)
 
+    logger.warning("%s introuvable : ni %s, ni paquet, ni PATH, ni dossiers du système", binary_name, env_var)
     return binary_name
 
 

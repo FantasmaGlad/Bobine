@@ -1,5 +1,6 @@
 """Source de vérité unique du numéro de version ET du commit courant de l'application."""
 
+import logging
 import os
 import subprocess
 import sys
@@ -7,6 +8,8 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.paths import ROOT_DIR
+
+logger = logging.getLogger(__name__)
 
 _FALLBACK_VERSION = "7.0.0"
 _FALLBACK_COMMIT = "unknown"
@@ -45,7 +48,8 @@ def _git_head_short() -> str | None:
             cwd=root, capture_output=True, text=True, timeout=3, check=True,
         )
         return res.stdout.strip() or None
-    except Exception:
+    except (OSError, subprocess.SubprocessError) as exc:
+        logger.debug("Commit git illisible dans %s : %s", root, exc)
         return None
 
 

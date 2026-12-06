@@ -61,3 +61,16 @@ def _rule(enabled="Yes", program=WIN_EXE, remote="10.0.0.0/8,192.168.0.0/16"):
 def test_windows_rule_must_be_enabled_for_this_program_and_not_open_to_any(monkeypatch, output, state):
     monkeypatch.setattr(firewall, "_run", fake_run({"name=Bobine": (0, output)}))
     assert firewall.status("win32", WIN_EXE)["state"] == state
+
+
+@pytest.mark.parametrize("failing", ["--getglobalstate", "--getblockall", "--getappblocked"])
+def test_macos_unreadable_firewall_is_not_reported_as_allowed(monkeypatch, caplog, failing):
+    monkeypatch.setattr(firewall.Path, "exists", lambda self: True)
+    answers = {"--getglobalstate": (0, "Firewall is enabled. (State = 1)"), "--getblockall": (0, "disabled"), "--getappblocked": (0, "")}
+    monkeypatch.setattr(firewall, "_run", fake_run({**answers, failing: (1, "")}))
+
+    with caplog.at_level("WARNING", logger=firewall.logger.name):
+        state = firewall.status("darwin", EXE_MAC)
+
+    assert state == {"state": "not_checked", "reason": "socketfilterfw en échec"}
+    assert failing in caplog.text

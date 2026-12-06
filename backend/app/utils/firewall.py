@@ -1,6 +1,7 @@
 """Le pare-feu du système laisse-t-il le réseau local joindre Bobine ?"""
 from __future__ import annotations
 
+import logging
 import subprocess
 import sys
 from pathlib import Path
@@ -8,6 +9,8 @@ from pathlib import Path
 from app import host
 from app.utils.local_networks import FIREWALL_NETWORKS
 from app.process.spawn import system_command
+
+logger = logging.getLogger(__name__)
 
 SOCKETFILTERFW = "/usr/libexec/ApplicationFirewall/socketfilterfw"
 LOCAL_NETWORKS = ",".join(FIREWALL_NETWORKS)
@@ -29,13 +32,28 @@ def _windows_rule_is_usable(output: str, executable: str) -> bool:
     return not (remote and remote.lower() in {"any", "tout"})
 
 
+def _socketfilterfw(*arguments: str) -> str | None:
+    result = _run([SOCKETFILTERFW, *arguments])
+    if result.returncode != 0 and not result.stdout.strip():
+        logger.warning("socketfilterfw %s : code %s, %s", arguments[0], result.returncode, result.stderr.strip())
+        return None
+    return result.stdout
+
+
 def _macos_status(executable: str) -> dict:
     if not Path(SOCKETFILTERFW).exists():
         return {"state": "not_checked", "reason": "socketfilterfw absent"}
-    if "State = 0" in _run([SOCKETFILTERFW, "--getglobalstate"]).stdout:
+    unreadable = {"state": "not_checked", "reason": "socketfilterfw en échec"}
+    global_state = _socketfilterfw("--getglobalstate")
+    if global_state is None:
+        return unreadable
+    if "State = 0" in global_state:
         return {"state": "allowed", "reason": "pare-feu macOS désactivé"}
-    block_all = "enabled" in _run([SOCKETFILTERFW, "--getblockall"]).stdout.lower()
-    app = _run([SOCKETFILTERFW, "--getappblocked", executable]).stdout.lower()
+    block_all_state, app_state = _socketfilterfw("--getblockall"), _socketfilterfw("--getappblocked", executable)
+    if block_all_state is None or app_state is None:
+        return unreadable
+    block_all = "enabled" in block_all_state.lower()
+    app = app_state.lower()
     if block_all or "blocked" in app or "not part of the firewall" in app:
         remedy = (f'sudo {SOCKETFILTERFW} --add "{executable}" && sudo {SOCKETFILTERFW} --unblockapp "{executable}"'
                   + (f" && sudo {SOCKETFILTERFW} --setblockall off" if block_all else ""))
