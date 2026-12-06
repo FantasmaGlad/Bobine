@@ -44,6 +44,40 @@ def asset_matches_macos_arch(name: str, arch: str) -> bool:
     return (MACOS_INTEL_MARKER in name) == (arch == "x86_64")
 
 
+def _name(asset: dict[str, Any]) -> str:
+    return (asset.get("name") or "").lower()
+
+
+def _extension(profile: str, linux_ext: str | None) -> str | None:
+    if profile != "linux-desktop":
+        return ASSET_EXTENSION_BY_PROFILE.get(profile)
+    if linux_ext:
+        return linux_ext
+    from app.utils.deployment_profiles.linux_desktop import detect_linux_package_format
+
+    return detect_linux_package_format()
+
+
+def _first(candidates: list[dict[str, Any]], arch: str | None) -> dict[str, Any] | None:
+    return candidates[0]
+
+
+def _by_cpu_arch(candidates: list[dict[str, Any]], arch: str | None) -> dict[str, Any] | None:
+    effective_arch = arch or detect_cpu_arch()
+    matched = next((asset for asset in candidates if asset_matches_arch(_name(asset), effective_arch)), None)
+    if matched is None and arch is None and len(candidates) == 1:
+        return candidates[0]
+    return matched
+
+
+def _by_macos_arch(candidates: list[dict[str, Any]], arch: str | None) -> dict[str, Any] | None:
+    effective_arch = arch or detect_cpu_arch()
+    return next((asset for asset in candidates if asset_matches_macos_arch(_name(asset), effective_arch)), None)
+
+
+_SELECTION_BY_PROFILE = {"linux-desktop": _by_cpu_arch, "windows": _by_cpu_arch, "macos": _by_macos_arch}
+
+
 def resolve_asset(
     profile: str,
     release_data: dict[str, Any] | None,
@@ -52,47 +86,13 @@ def resolve_asset(
     linux_ext: str | None = None,
 ) -> dict[str, Any]:
     """Cherche l'asset adapté au profil de déploiement courant parmi ceux d'une release GitHub."""
-    if profile == "linux-desktop":
-        if linux_ext:
-            target_ext = linux_ext
-        else:
-            from app.utils.deployment_profiles.linux_desktop import detect_linux_package_format
-
-            target_ext = detect_linux_package_format()
-    else:
-        target_ext = ASSET_EXTENSION_BY_PROFILE.get(profile)
-
-    assets = (release_data or {}).get("assets") or []
-    matched = None
-    if target_ext:
-        candidates = []
-        for asset in assets:
-            name = (asset.get("name") or "").lower()
-            if not name.endswith(target_ext):
-                continue
-            if profile == "android" and not asset_matches_variant(name, variant):
-                continue
-            candidates.append(asset)
-
-        if candidates:
-            if profile in ("linux-desktop", "windows"):
-                effective_arch = arch or detect_cpu_arch()
-                for cand in candidates:
-                    cname = (cand.get("name") or "").lower()
-                    if asset_matches_arch(cname, effective_arch):
-                        matched = cand
-                        break
-                if matched is None and arch is None and len(candidates) == 1:
-                    matched = candidates[0]
-            elif profile == "macos":
-                effective_arch = arch or detect_cpu_arch()
-                matched = next(
-                    (cand for cand in candidates if asset_matches_macos_arch((cand.get("name") or "").lower(), effective_arch)),
-                    None,
-                )
-            else:
-                matched = candidates[0]
-
+    extension = _extension(profile, linux_ext)
+    candidates = [
+        asset for asset in (release_data or {}).get("assets") or []
+        if extension and _name(asset).endswith(extension)
+        and (profile != "android" or asset_matches_variant(_name(asset), variant))
+    ]
+    matched = _SELECTION_BY_PROFILE.get(profile, _first)(candidates, arch) if candidates else None
     return {
         "download_url": matched.get("browser_download_url") if matched else None,
         "asset_name": matched.get("name") if matched else None,
