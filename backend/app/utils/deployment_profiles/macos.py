@@ -10,8 +10,8 @@ import tempfile
 from pathlib import Path
 from typing import Callable
 
-from app.desktop.system.macos import LAUNCH_AGENT_LABEL
 from app.utils.deployment import ProfileHandler, UpdateUnsupported
+from app.utils.launch_agent import launch_agent_path
 from app.updates.orchestrator import download_with_progress, run_checked
 
 logger = logging.getLogger(__name__)
@@ -97,7 +97,7 @@ class MacOSHandler(ProfileHandler):
         return True
 
     def start_uninstall(self) -> None:
-        remove_installation(Path.home() / "Library" / "LaunchAgents" / f"{LAUNCH_AGENT_LABEL}.plist", _APP_PATH)
+        remove_installation(launch_agent_path(), _APP_PATH)
         os._exit(0)
 
     def uninstall_instructions(self) -> str:

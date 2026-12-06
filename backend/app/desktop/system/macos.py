@@ -8,6 +8,8 @@ import threading
 import time
 from pathlib import Path
 
+from app.utils.launch_agent import LAUNCH_AGENT_LABEL, launch_agent_path
+
 from .common import first_existing
 from .other import BACKEND_CREATIONFLAGS, FIREWALL_HINT
 
@@ -20,7 +22,6 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 SOURCE_LABEL = "macos"
-LAUNCH_AGENT_LABEL = "com.bobine.app"
 _KIOSK_APPS = (("Google Chrome", "Google Chrome"), ("Chromium", "Chromium"))
 
 
@@ -114,7 +115,7 @@ def ensure_launch_agent() -> None:
     if not getattr(sys, "frozen", False):
         return
     tray_exe = str(Path(sys.executable).resolve())
-    agent_path = Path.home() / "Library" / "LaunchAgents" / f"{LAUNCH_AGENT_LABEL}.plist"
+    agent_path = launch_agent_path()
     if _launch_agent_is_current(agent_path, tray_exe):
         return
     try:
