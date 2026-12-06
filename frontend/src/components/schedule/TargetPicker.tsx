@@ -1,18 +1,25 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useRef } from "react";
 
 import Highlight from "@/components/Highlight";
 import Icon from "@/components/Icon";
 import SearchBox from "@/components/SearchBox";
+import WindowedRows from "@/components/WindowedRows";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { formatMinutes } from "@/lib/format";
 import { matchesQuery } from "@/lib/searchText";
+import { useListWindow } from "@/lib/useListWindow";
 import type { RadioPlaylistSummary } from "@/lib/scheduleTime";
 
 import { coverSrc } from "./media";
 import type { ScheduleCatalog } from "./useScheduleData";
 import type { ScheduleFormState } from "./useScheduleForm";
+
+interface TargetOption {
+  id: number;
+  label: string;
+}
 
 interface Props {
   catalog: ScheduleCatalog;
@@ -63,6 +70,31 @@ function RadioOption({ playlist, label, query, selected, onSelect }: { playlist:
   );
 }
 
+function TargetOptions({ options, catalog, state }: Props & { options: TargetOption[] }) {
+  const { form, patch } = state;
+  const radio = form.targetType === "radio_playlist";
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const shown = options.filter((o) => matchesQuery(o.label, form.targetSearch));
+  const view = useListWindow(listRef, shown.length, { itemSelector: ".library-picker-item" });
+  return (
+    <div ref={listRef} className="library-picker-list" style={{ maxHeight: radio ? "260px" : "160px" }} onScroll={view.onScroll}>
+      <WindowedRows view={view} items={shown}>
+        {(o) => {
+          const selected = String(o.id) === form.targetId;
+          const select = () => patch({ targetId: String(o.id) });
+          const playlist = radio ? catalog.radioPlaylists.find((p) => p.id === o.id) : undefined;
+          if (playlist) return <RadioOption key={o.id} playlist={playlist} label={o.label} query={form.targetSearch} selected={selected} onSelect={select} />;
+          return (
+            <div key={o.id} className="library-picker-item" style={selectedStyle(selected)} onClick={select}>
+              <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-main)" }}>{o.label}</span>
+            </div>
+          );
+        }}
+      </WindowedRows>
+    </div>
+  );
+}
+
 function selectedName(state: ScheduleFormState, catalog: ScheduleCatalog): string | undefined {
   const id = Number(state.form.targetId);
   if (state.form.targetType === "video") return catalog.videos.find((v) => v.id === id)?.title;
@@ -73,7 +105,6 @@ function selectedName(state: ScheduleFormState, catalog: ScheduleCatalog): strin
 export default function TargetPicker({ catalog, state }: Props) {
   const { t } = useAppSettings();
   const { form, patch } = state;
-  const radio = form.targetType === "radio_playlist";
   const options = useMemo(
     () =>
       form.targetType === "video"
@@ -86,19 +117,7 @@ export default function TargetPicker({ catalog, state }: Props) {
   return (
     <div className="form-group">
       <SearchBox className="form-control" placeholder={t("schedule.searchPlaceholder")} value={form.targetSearch} onChange={(targetSearch) => patch({ targetSearch })} suggestions={options.map((o) => o.label)} />
-      <div className="library-picker-list" style={{ maxHeight: radio ? "260px" : "160px" }}>
-        {options.filter((o) => matchesQuery(o.label, form.targetSearch)).map((o) => {
-          const selected = String(o.id) === form.targetId;
-          const select = () => patch({ targetId: String(o.id) });
-          const playlist = radio ? catalog.radioPlaylists.find((p) => p.id === o.id) : undefined;
-          if (playlist) return <RadioOption key={o.id} playlist={playlist} label={o.label} query={form.targetSearch} selected={selected} onSelect={select} />;
-          return (
-            <div key={o.id} className="library-picker-item" style={selectedStyle(selected)} onClick={select}>
-              <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-main)" }}>{o.label}</span>
-            </div>
-          );
-        })}
-      </div>
+      <TargetOptions key={form.targetType} options={options} catalog={catalog} state={state} />
       {form.targetId && (
         <span style={{ fontSize: "0.75rem", color: "var(--accent-success-text)" }}>
           {t("schedule.selectedLabel")} {selectedName(state, catalog)}

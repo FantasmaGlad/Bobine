@@ -1,8 +1,10 @@
 "use client";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
 import SearchBox from "@/components/SearchBox";
+import WindowedRows from "@/components/WindowedRows";
 import { matchesQuery } from "@/lib/searchText";
+import { useListWindow } from "@/lib/useListWindow";
 import PickerVideoCard from "./PickerVideoCard";
 import type { Sequencer, Video } from "./types";
 
@@ -31,6 +33,8 @@ export default function VideoPicker({ t, isMobile, videos, sequencer, handleAddV
     const matchesProgram = !videoProgramFilter || v.program === videoProgramFilter;
     return matchesSearch && matchesProgram;
   });
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const view = useListWindow(listRef, filteredVideos.length, { itemSelector: ".picker-card" });
 
   return (
               <div className="library-picker" style={isMobile ? { height: "auto", maxHeight: "360px" } : undefined}>
@@ -61,15 +65,17 @@ export default function VideoPicker({ t, isMobile, videos, sequencer, handleAddV
                   />
                 </div>
 
-                <div className="library-picker-list">
+                <div ref={listRef} className="library-picker-list" onScroll={view.onScroll}>
                   {filteredVideos.length === 0 ? (
                     <div style={{ gridColumn: "1 / -1", textAlign: "center", color: "var(--text-muted)", fontSize: "0.8rem", padding: "16px" }}>
                       {t("playlists.noMatchingVideos")}
                     </div>
                   ) : (
-                    filteredVideos.map((video) => (
-                      <PickerVideoCard key={video.id} t={t} isMobile={isMobile} video={video} sequencer={sequencer} onAdd={() => handleAddVideo(video)} />
-                    ))
+                    <WindowedRows view={view} items={filteredVideos}>
+                      {(video) => (
+                        <PickerVideoCard key={video.id} t={t} isMobile={isMobile} video={video} sequencer={sequencer} onAdd={() => handleAddVideo(video)} />
+                      )}
+                    </WindowedRows>
                   )}
                 </div>
               </div>
