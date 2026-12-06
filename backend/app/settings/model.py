@@ -37,7 +37,6 @@ _LOGO_FILENAME = "logo.png"
 _VALID_THEMES = set(themes.THEMES)
 _VALID_THEME_MODES = set(themes.MODES)
 _VALID_ACTIVE_LOGOS = {"default", "custom"}
-_VALID_WIRED_DISPLAY_MODES = {"dual_screen", "headless"}
 
 
 
