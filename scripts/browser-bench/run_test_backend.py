@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 
-import app.utils.mdns as mdns
+import app.network.mdns as mdns
 
 mdns.start_mdns_responder = lambda port: None
 

@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from app.utils.local_networks import FIREWALL_NETWORKS
+from app.network.local_networks import FIREWALL_NETWORKS
 from app.api.network_guard import is_allowed_client
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_configure_firewall_uses_the_shared_list():

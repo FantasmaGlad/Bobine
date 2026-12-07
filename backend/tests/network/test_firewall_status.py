@@ -2,7 +2,7 @@ import subprocess
 
 import pytest
 
-from app.utils import firewall
+from app.network import firewall
 
 EXE_MAC = "/Applications/Bobine.app/Contents/MacOS/BobineBackend"
 

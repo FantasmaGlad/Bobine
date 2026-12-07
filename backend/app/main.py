@@ -30,10 +30,11 @@ from app.api.network_guard import LocalNetworkGuard
 from app.api.origin_guard import SameOriginGuard, dev_origins
 from app.api.security_headers import SecurityHeaders
 from app.utils.deployment import get_deployment_profile, get_profile_handler
-from app.utils.port import active_port
+from app.network.port import active_port
 from app import config_mirror
 from app.api.routes import config_files as config_files_router
-from app.utils import media_native, port80
+from app.network import port80
+from app.utils import media_native
 from app.utils.media_sidecar import close_current_media_client
 from app.videos.storyboard import request_storyboards
 from app.updates.orchestrator import load_persisted_state_at_startup
@@ -42,7 +43,7 @@ from app.scheduling.jobs import start_scheduler, stop_scheduler
 from app.scheduling.radio import autostart_default_radio_playlist
 from app.scheduling.resume import cancel_pending_resume, resume_running_schedules
 from app.utils.importer.reconcile import reconcile_orphaned_media
-from app.utils.mdns import start_mdns_responder, stop_mdns_responder
+from app.network.mdns import start_mdns_responder, stop_mdns_responder
 from app.radio.announcement_scheduler import (
     start_radio_announcement_scheduler,
     stop_radio_announcement_scheduler,

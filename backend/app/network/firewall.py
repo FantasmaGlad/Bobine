@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from app import host
-from app.utils.local_networks import FIREWALL_NETWORKS
+from app.network.local_networks import FIREWALL_NETWORKS
 from app.process.spawn import system_command
 
 logger = logging.getLogger(__name__)

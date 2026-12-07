@@ -11,7 +11,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.api.errors import send_forbidden
 
-from app.utils.local_networks import TRUSTED_NETWORKS
+from app.network.local_networks import TRUSTED_NETWORKS
 
 logger = logging.getLogger(__name__)
 

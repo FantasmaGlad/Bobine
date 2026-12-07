@@ -3,7 +3,7 @@ import threading
 import zeroconf
 
 from app.devices import locality
-from app.utils import mdns
+from app.network import mdns
 
 
 class FakeNetwork:

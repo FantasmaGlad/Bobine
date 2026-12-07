@@ -16,7 +16,7 @@ import uvicorn
 
 from app.config import settings
 from app.main import app
-from app.utils.port import PortUnavailableError, acquire_listen_port, release_port
+from app.network.port import PortUnavailableError, acquire_listen_port, release_port
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()

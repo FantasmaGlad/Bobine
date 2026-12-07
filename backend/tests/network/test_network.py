@@ -1,6 +1,6 @@
 import pytest
 
-from app.utils import network
+from app.network import network
 
 
 def _fake(monkeypatch, pairs, env=None):

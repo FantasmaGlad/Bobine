@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from app.utils import port as port_mod
+from app.network import port as port_mod
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _free_port() -> int:
@@ -350,7 +350,7 @@ def test_runtime_file_is_removed_when_the_process_receives_sigterm(tmp_path):
 
     script = (
         "import time\n"
-        "from app.utils import port\n"
+        "from app.network import port\n"
         "port.acquire_listen_port()\n"
         "print('ready', flush=True)\n"
         "time.sleep(30)\n"
