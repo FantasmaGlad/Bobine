@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import type { Occurrence } from "@/lib/scheduleTime";
+import type { Occurrence } from "@/lib/schedule/scheduleTime";
 
 export default function OccurrenceBadges({ occurrence }: { occurrence: Occurrence }) {
   const { t } = useAppSettings();

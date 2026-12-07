@@ -1,4 +1,4 @@
-import type { Language } from "./i18n.ts";
+import type { Language } from "../i18n.ts";
 import type { ScheduleChannel } from "./scheduleChannels.ts";
 
 export type TargetType = "video" | "playlist" | "radio_playlist";

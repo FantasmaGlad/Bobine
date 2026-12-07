@@ -8,7 +8,7 @@ import WindowedCards from "@/components/WindowedCards";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { formatMinutes } from "@/lib/format";
 import { matchesQuery } from "@/lib/media/searchText";
-import type { TargetType } from "@/lib/scheduleTime";
+import type { TargetType } from "@/lib/schedule/scheduleTime";
 
 import { thumbnailUrl } from "@/lib/media/thumbnail";
 import { blockMinutes, coverSrc } from "./media";

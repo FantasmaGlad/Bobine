@@ -2,7 +2,7 @@
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import type { TargetType } from "@/lib/scheduleTime";
+import type { TargetType } from "@/lib/schedule/scheduleTime";
 
 import TargetPicker from "./TargetPicker";
 import type { ScheduleCatalog } from "./useScheduleData";

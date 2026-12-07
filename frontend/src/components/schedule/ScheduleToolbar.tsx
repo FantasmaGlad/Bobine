@@ -2,7 +2,7 @@
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { formatWeekLabel } from "@/lib/scheduleTime";
+import { formatWeekLabel } from "@/lib/schedule/scheduleTime";
 
 export type ScheduleView = "day" | "week" | "list";
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scheduleSaveError } from "../src/lib/scheduleErrors.ts";
+import { scheduleSaveError } from "../src/lib/schedule/scheduleErrors.ts";
 
 const t = (key: string) => `[${key}]`;
 

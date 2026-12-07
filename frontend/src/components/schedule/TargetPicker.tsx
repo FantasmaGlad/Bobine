@@ -10,7 +10,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { formatMinutes } from "@/lib/format";
 import { matchesQuery } from "@/lib/media/searchText";
 import { useListWindow } from "@/lib/useListWindow";
-import type { RadioPlaylistSummary } from "@/lib/scheduleTime";
+import type { RadioPlaylistSummary } from "@/lib/schedule/scheduleTime";
 
 import { coverSrc } from "./media";
 import type { ScheduleCatalog } from "./useScheduleData";

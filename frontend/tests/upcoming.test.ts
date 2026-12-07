@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { occurrencesPath, upcomingOnly } from "../src/lib/upcoming.ts";
+import { occurrencesPath, upcomingOnly } from "../src/lib/schedule/upcoming.ts";
 
 test("les occurrences annulées sont écartées et la liste est bornée", () => {
   const list = [{ override_action: "cancelled", id: 1 }, { override_action: null, id: 2 }, { override_action: "replaced", id: 3 }, { override_action: null, id: 4 }];
