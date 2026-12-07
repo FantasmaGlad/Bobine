@@ -28,5 +28,5 @@ pub fn video(data: &[u8]) {
 
 pub fn image(data: &[u8]) {
     let _ = crate::image::classify(data, None);
-    let _ = crate::image::base64_decode(data);
+    let _ = crate::base64::decode(data);
 }

@@ -1,5 +1,6 @@
 mod aiff;
 mod audio;
+mod base64;
 mod flac;
 #[cfg(feature = "fuzzing")]
 pub mod fuzzing;
