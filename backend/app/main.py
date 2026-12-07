@@ -20,6 +20,7 @@ from app.api.routes import (
 from app.api.routes.videos.streams import reset_stale_web_rendition_status
 from app.api.static_files import mount_static_files
 from app.api.body_guard import RequestBodyGuard
+from app.database.admission import RequestAdmission
 from app.api.errors import install_error_handlers
 from app.api.http_compression import (
     ApiCompressionMiddleware,
@@ -133,6 +134,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Bobine", version=get_app_version(), lifespan=lifespan, openapi_url=None)
 install_error_handlers(app)
 
+app.add_middleware(RequestAdmission)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(dev_origins()),
