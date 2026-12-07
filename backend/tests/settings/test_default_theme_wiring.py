@@ -4,7 +4,7 @@ from pathlib import Path
 from app.settings import model as settings_model
 from app.settings import themes
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 
 
 def _read(relative: str) -> str:
