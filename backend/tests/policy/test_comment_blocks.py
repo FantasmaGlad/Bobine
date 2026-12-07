@@ -1,7 +1,7 @@
 import subprocess
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 HASH = {".py", ".sh", ".yml", ".yaml", ".toml", ".ps1", ".install", ".rpmlintrc", ".rules", ".service", ".in"}
 SLASH = {".ts", ".tsx", ".js", ".mjs", ".kt", ".kts", ".rs"}
 THIRD_PARTY = ("android/gradlew", "frontend/public/", "Assets/")

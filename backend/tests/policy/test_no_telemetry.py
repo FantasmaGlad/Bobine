@@ -2,7 +2,7 @@ import re
 import subprocess
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 RUNTIME = [
     "backend/app", "frontend/src", "android/app/src/main", "native/devices/src", "native/media/src", "native/projector/src",
     "packaging/firefox/policies.json",
