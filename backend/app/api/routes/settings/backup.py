@@ -31,13 +31,13 @@ from app.config import _global_config_path
 from app.config import settings as runtime_settings
 from app.paths import ROOT_DIR
 from app.database import _IS_SQLITE, engine, get_db, init_db, release_sqlite_files
-from app.utils.activity_log import log_activity
+from app.events.activity_log import log_activity
 from app.utils.deployment import (
     get_deployment_profile,
     get_profile_handler,
 )
 from app.utils.version import get_app_version
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 from .core import _get_sqlite_db_path, router
 

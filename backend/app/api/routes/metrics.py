@@ -14,7 +14,7 @@ from app.models import CourseRating, Video
 from app.metrics.dashboard import build_dashboard
 from app.metrics.events import metrics_changed
 from app.metrics.history import hardware_history
-from app.utils.activity_log import log_activity
+from app.events.activity_log import log_activity
 from app.utils._pydantic_compat import pattern_arg
 from app.playback.session_tracker import (
     close_playback_session,

@@ -9,7 +9,7 @@ from typing import Any, Callable
 
 from app.database import SessionLocal
 from app.models import ImportSource
-from app.utils.activity_log import log_activity
+from app.events.activity_log import log_activity
 from app.utils.import_jobs import JobCancelledError, is_job_cancelled, update_job
 from app.utils.importer.metadata import extract_metadata_or_unknown
 from app.utils.importer.staging import wait_for_file_to_copy

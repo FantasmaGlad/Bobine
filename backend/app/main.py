@@ -52,7 +52,7 @@ from app.utils.video_sound import load_all_video_sounds_into_managers
 from app.radio.mix import load_all_mixes_into_managers
 from app.devices.routing import load_routes_into_managers
 from app.storage.watch.watcher import start_watcher, stop_watcher
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 from app.devices.service import service as devices_service
 from app.inputs import native_watch as native_inputs
 from app.storage.service import service as storage_service

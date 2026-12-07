@@ -12,7 +12,7 @@ from app.database import SessionLocal
 from app.models import AudioCourse, AudioTrack
 from app.catalog.programs import audio_programs
 from app.utils.importer.naming import parse_media_name
-from app.utils.activity_log import log_activity
+from app.events.activity_log import log_activity
 from app.utils.audio_utils import parse_track_number_and_title
 from app.utils.media_metadata import extract_audio_duration
 from app.utils.import_jobs import update_job

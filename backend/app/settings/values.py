@@ -18,7 +18,7 @@ from app.outputs.display_state import VALID_DISPLAY_MODE_SETTINGS, get_hardware_
 from app.utils.mdns import get_status as get_mdns_status
 from app.utils.network import lan_addresses
 from app.utils.port import active_port
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 from . import themes, ui_language
 from .access import _access_links, _get_local_ip, _mdns_url, _port80_redirect

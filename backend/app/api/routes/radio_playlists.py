@@ -12,7 +12,7 @@ from app.api.paging import Window, window
 from app.database import get_db
 from app.models import ScheduleTargetType, RadioPlaylist, RadioPlaylistItem, RadioTrack
 from app.scheduling.targets import drop_schedules_targeting, remove_jobs
-from app.utils.activity_log import log_activity
+from app.events.activity_log import log_activity
 
 logger = logging.getLogger(__name__)
 

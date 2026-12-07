@@ -16,7 +16,7 @@ from app.devices.base import DeviceDriver
 from app.devices.service import service
 from app.devices.topology import build_topology, client_medium, ethernet_interfaces
 from app.main import app
-from app.utils.ws_manager import ConnectionManager
+from app.events.ws_manager import ConnectionManager
 
 AUDIO = {"supported": True, "devices": [
     {"id": "spk", "name": "Haut-parleurs", "kind": "internal", "is_default": True, "volume": 0.5, "muted": False},
@@ -181,6 +181,6 @@ def test_topology_route_and_viewer_identify(api):
     ids = {n["id"] for n in body["nodes"]}
     assert {"machine", "audio:spk", "bt:AA:BB:CC:DD:EE:01"} <= ids
     assert any(n["kind"] == "screen" and n["meta"]["page"] == "cinema" for n in body["nodes"])
-    from app.utils.ws_manager import manager
+    from app.events.ws_manager import manager
 
     assert manager.kiosk_count("network") == 0

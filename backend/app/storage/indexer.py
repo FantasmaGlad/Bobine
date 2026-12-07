@@ -28,7 +28,7 @@ def run_index_job(job_id: str, lib_id: int, root: str, plan: Plan, on_finished=l
     from app.database import SessionLocal
     from app.utils.executors import MediaPriority, media_executor
     from app.utils.import_jobs import JobCancelledError, is_job_cancelled, update_job
-    from app.utils.ws_manager import manager as ws_manager
+    from app.events.ws_manager import manager as ws_manager
 
     summary: dict[str, Any] = {"indexed": 0, "skipped": list(plan.skipped), "failed": [], "needs_conversion": 0, "compatibility_unknown": 0}
     update_job(job_id, stage="probing", files_total=len(plan.units), files_done=0, bytes_total=plan.total_bytes, bytes_done=0)

@@ -20,7 +20,7 @@ from app.radio.manager import get_radio_manager
 from app.scheduling.radio import radio_track_dict
 from app.radio import commands as radio_commands
 from app.radio.mix import sanitize_levels
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 from .context import Command
 from .core import CommandRejected, _reject_unavailable

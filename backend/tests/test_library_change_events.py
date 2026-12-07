@@ -13,7 +13,7 @@ from PIL import Image
 from app.database import SessionLocal
 from app.main import app
 from app.models import ImportSource, Video
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 VTT = b"WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nBonjour\n"
 

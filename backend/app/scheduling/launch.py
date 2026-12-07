@@ -146,7 +146,7 @@ async def launch_target(
     label = f"{target_type.value} {target_id}"
     if await run_in_threadpool(scheduled_target_unavailable, db, target_type, target_id):
         logger.warning(f"Programmation ({label}) non lancée : support externe indisponible")
-        from app.utils.activity_log import log_activity
+        from app.events.activity_log import log_activity
 
         await run_in_threadpool(log_activity, db, "schedule_media_unavailable", label)
         return

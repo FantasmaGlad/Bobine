@@ -127,7 +127,7 @@ def _route(channel="radio_cable", sink=JBL, fallback="default"):
 
 
 def _add_player(channel, host="127.0.0.1", primary=True, status=None):
-    from app.utils.ws_manager import manager as ws
+    from app.events.ws_manager import manager as ws
 
     sock = FakeSocket(host)
     ws._kiosk_connections[channel].append(sock)

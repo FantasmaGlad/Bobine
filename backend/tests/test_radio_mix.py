@@ -218,7 +218,7 @@ def test_set_route_ne_diffuse_que_si_la_route_change():
 
 
 def test_le_flux_d_evenement_niveaux_est_propre_a_la_sortie():
-    from app.utils.ws_manager import CHANNEL_SCOPED_EVENTS, ConnectionManager
+    from app.events.ws_manager import CHANNEL_SCOPED_EVENTS, ConnectionManager
 
     assert "radio_levels" in CHANNEL_SCOPED_EVENTS
 

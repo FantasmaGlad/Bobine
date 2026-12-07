@@ -14,7 +14,7 @@ from app.models import (
     ScheduleType,
 )
 from app.scheduling.occurrences import resolve_target_title
-from app.utils.activity_log import log_activity
+from app.events.activity_log import log_activity
 
 from .schemas import OverrideInput, OverrideResponse
 from .validation import check_target_exists

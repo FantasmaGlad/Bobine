@@ -16,7 +16,7 @@ from app.radio.importer import import_radio_track_from_watched_file
 from app.radio.track_files import AUDIO_EXTENSIONS as RADIO_AUDIO_EXTENSIONS
 from app.utils.executors import MediaPriority, io_executor as _io_executor, media_executor
 from app.utils.import_jobs import create_job, update_job
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 logger = logging.getLogger(__name__)
 

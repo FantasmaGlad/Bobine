@@ -6,7 +6,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models import RadioAnnouncement
-from app.utils.activity_log import log_activity
+from app.events.activity_log import log_activity
 from app.radio.sound import sanitize_sound, save_sound
 
 

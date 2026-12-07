@@ -4,7 +4,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.models import AudioCourse, AudioPlaylist, Background
-from app.utils.activity_log import log_activity
+from app.events.activity_log import log_activity
 from app.utils.importer.formats import is_image_background
 
 from .context import Command

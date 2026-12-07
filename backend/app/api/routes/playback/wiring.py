@@ -1,5 +1,5 @@
 """Câblage des moteurs de lecture au chargement : nombre d'écrans par canal et fin de piste radio côté serveur."""
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 from .core import playback_managers, radio_managers
 from .radio_commands import _radio_track_end_fallback

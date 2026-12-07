@@ -177,7 +177,7 @@ class MonitorMixin:
         await asyncio.to_thread(_remap)
         self._online = online
         availability.set_online(online)
-        from app.utils.ws_manager import manager as ws_manager
+        from app.events.ws_manager import manager as ws_manager
 
         ws_manager.broadcast_threadsafe({"event": "library_change", "reason": "storage_availability"})
         arrived = [i for i in online if i not in previous]
