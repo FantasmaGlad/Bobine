@@ -3,7 +3,7 @@ import logging
 import pytest
 
 from app.utils import log_once
-from app.utils._polling_observer import FileSystemEventHandler, PollingObserver
+from app.storage.watch._polling_observer import FileSystemEventHandler, PollingObserver
 
 logger = logging.getLogger("tests.log_once")
 
@@ -67,7 +67,7 @@ def test_watcher_survives_a_folder_missing_at_start_and_reports_it_once(tmp_path
 
     monkeypatch.setattr(observer._stop_event, "wait", wait)
 
-    with caplog.at_level(logging.INFO, logger="app.utils._polling_observer"):
+    with caplog.at_level(logging.INFO, logger="app.storage.watch._polling_observer"):
         observer._run()
 
     assert recorder.created == [str(folder / "clip.mp4")]
