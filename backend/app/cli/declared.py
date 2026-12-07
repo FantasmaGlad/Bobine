@@ -69,9 +69,10 @@ IMPORT_FAMILIES = {
 }
 
 
-def cmd_import(client: Client, out: Output, args: argparse.Namespace) -> int:
-    """`bobine <famille> import FICHIER...` : envoi d'un ou plusieurs fichiers, avec attente facultative des tâches."""
-    route, zip_route, field_name, one_per_file, form = IMPORT_FAMILIES[args.command]
+Upload = tuple[str, list[tuple[str, Path]]]
+
+
+def _checked_inputs(args: argparse.Namespace, form: tuple[str, ...], one_per_file: bool) -> tuple[list[Path], dict[str, Any]]:
     files = [Path(raw) for raw in args.files]
     for file in files:
         if not file.is_file():
@@ -81,26 +82,41 @@ def cmd_import(client: Client, out: Output, args: argparse.Namespace) -> int:
         raise CliError("--title est obligatoire pour un cours audio", EXIT_USAGE)
     if fields and one_per_file and len(files) > 1:
         raise CliError("titre, programme, release et description ne s'appliquent qu'à un seul fichier : envoyer les autres séparément", EXIT_USAGE)
-    requests: list[tuple[str, list[tuple[str, Path]]]] = []
+    return files, fields
+
+
+def _uploads(files: list[Path], route: str, zip_route: str, field_name: str, one_per_file: bool) -> list[Upload]:
     if zip_route and len(files) == 1 and files[0].name.lower().endswith(ARCHIVE_EXTENSIONS):
-        requests.append((zip_route, [("file", files[0])]))
-    elif one_per_file:
-        requests += [(route, [(field_name, file)]) for file in files]
-    else:
-        requests.append((route, [(field_name, file) for file in files]))
+        return [(zip_route, [("file", files[0])])]
+    if one_per_file:
+        return [(route, [(field_name, file)]) for file in files]
+    return [(route, [(field_name, file) for file in files])]
+
+
+def _send(client: Client, upload: Upload, fields: dict[str, Any]) -> dict:
+    path, parts = upload
+    answer = client.upload(path, parts, fields)
+    job = (answer or {}).get("job_id") or (answer or {}).get("id")
+    return {"files": [file.name for _, file in parts], "job": job, "answer": answer}
+
+
+def _summary(result: dict) -> str:
+    status = f"tâche {result['job']}" + (f", {result['stage']}" if result.get("stage") else "") if result["job"] else "importé"
+    return f"{', '.join(result['files'])} : " + status
+
+
+def cmd_import(client: Client, out: Output, args: argparse.Namespace) -> int:
+    """`bobine <famille> import FICHIER...` : envoi d'un ou plusieurs fichiers, avec attente facultative des tâches."""
+    route, zip_route, field_name, one_per_file, form = IMPORT_FAMILIES[args.command]
+    files, fields = _checked_inputs(args, form, one_per_file)
+    uploads = _uploads(files, route, zip_route, field_name, one_per_file)
     if args.wait and not (args.wait_timeout > 0 and math.isfinite(args.wait_timeout)):
         raise CliError(f"délai d'attente invalide : {args.wait_timeout!r} (secondes, > 0).", EXIT_USAGE)
-    accepted = []
-    for path, parts in requests:
-        answer = client.upload(path, parts, fields)
-        job = (answer or {}).get("job_id") or (answer or {}).get("id")
-        accepted.append({"files": [file.name for _, file in parts], "job": job, "answer": answer})
-    results = accepted
+    results = [_send(client, upload, fields) for upload in uploads]
     if args.wait:
-        results = _wait_for_jobs(client, out, accepted, args.wait_timeout)
+        results = _wait_for_jobs(client, out, results, args.wait_timeout)
     failed = [r for r in results if r.get("stage") in ("error", "cancelled")]
-    lines = [f"{', '.join(r['files'])} : " + (f"tâche {r['job']}" + (f", {r['stage']}" if r.get("stage") else "") if r["job"] else "importé") for r in results]
-    out.result({"imports": results}, "\n".join(lines))
+    out.result({"imports": results}, "\n".join(_summary(r) for r in results))
     return EXIT_ERROR if failed else EXIT_OK
 
 
