@@ -1,7 +1,7 @@
 import ast
 from pathlib import Path
 
-APP = Path(__file__).resolve().parents[1] / "app"
+APP = Path(__file__).resolve().parents[2] / "app"
 SEQUENCE_TYPES = {"list", "set", "tuple", "frozenset", "sequence"}
 V2_ONLY_CALLS = {"model_dump", "model_dump_json", "model_validate", "model_validate_json"}
 CONSTRAINTS_V2_NAMES = {"max_length", "min_length"}
