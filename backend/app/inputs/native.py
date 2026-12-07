@@ -31,6 +31,18 @@ def source_for(support: str, code: int) -> str | None:
     return None
 
 
+def failure_for(line: str) -> str | None:
+    """Échec signalé par le composant (`{"error": …}`), None pour toute autre ligne."""
+    if len(line) > MAX_LINE_CHARS:
+        return None
+    try:
+        report = json.loads(line)
+    except ValueError:
+        return None
+    error = report.get("error") if isinstance(report, dict) else None
+    return error if isinstance(error, str) and error else None
+
+
 def message_for(line: str) -> dict | None:
     """Message diffusé aux écrans locaux pour une ligne du composant, None pour une ligne invalide ou sans source."""
     if len(line) > MAX_LINE_CHARS:

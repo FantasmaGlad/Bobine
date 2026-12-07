@@ -55,8 +55,16 @@ pub struct Input {
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", windows, test))]
+pub type Report = Result<Input, String>;
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows, test))]
 pub fn line(input: &Input) -> String {
     serde_json::to_string(input).unwrap_or_default()
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows, test))]
+pub fn failure(error: &str) -> String {
+    serde_json::json!({ "error": error }).to_string()
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
@@ -66,11 +74,12 @@ pub fn follow() -> i32 {
     system::start(sender);
     crate::displays::exit_with_parent();
     let mut out = std::io::stdout();
-    for input in receiver {
-        if writeln!(out, "{}", line(&input))
-            .and_then(|()| out.flush())
-            .is_err()
-        {
+    for report in receiver {
+        let text = match &report {
+            Ok(input) => line(input),
+            Err(error) => failure(error),
+        };
+        if writeln!(out, "{text}").and_then(|()| out.flush()).is_err() {
             break;
         }
     }
@@ -98,6 +107,14 @@ mod tests {
         assert_eq!(
             line(&input),
             r#"{"support":"remote","device":"Remote \"A\"","code":164,"state":"press"}"#
+        );
+    }
+
+    #[test]
+    fn a_failure_is_one_json_line() {
+        assert_eq!(
+            failure("/dev/input/event5: Permission denied"),
+            r#"{"error":"/dev/input/event5: Permission denied"}"#
         );
     }
 }

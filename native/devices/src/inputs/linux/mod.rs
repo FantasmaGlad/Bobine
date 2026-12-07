@@ -1,10 +1,10 @@
 use super::capabilities::{bitmap, classify};
 use super::event::{decode, EVENT_BYTES};
 use super::hat::Hat;
-use super::{Input, Support};
+use super::{Input, Report, Support};
 use std::collections::HashSet;
 use std::fs::File;
-use std::io::Read;
+use std::io::{ErrorKind, Read};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
@@ -15,17 +15,32 @@ const SYSFS_BYTES: u64 = 4096;
 
 type Open = Arc<Mutex<HashSet<PathBuf>>>;
 
-pub fn start(sender: Sender<Input>) {
+pub fn start(sender: Sender<Report>) {
     let open = Open::default();
-    std::thread::spawn(move || loop {
-        scan(
-            Path::new("/sys/class/input"),
-            Path::new("/dev/input"),
-            &open,
-            &sender,
-        );
-        std::thread::sleep(RESCAN);
+    std::thread::spawn(move || {
+        let mut refused = HashSet::new();
+        loop {
+            scan(
+                Path::new("/sys/class/input"),
+                Path::new("/dev/input"),
+                &open,
+                &mut refused,
+                &sender,
+            );
+            std::thread::sleep(RESCAN);
+        }
     });
+}
+
+fn refuse(
+    refused: &mut HashSet<PathBuf>,
+    path: &Path,
+    error: &std::io::Error,
+    sender: &Sender<Report>,
+) {
+    if refused.insert(path.to_path_buf()) {
+        let _ = sender.send(Err(format!("{}: {error}", path.display())));
+    }
 }
 
 fn sysfs_text(path: &Path) -> Option<String> {
@@ -44,10 +59,21 @@ fn support(device: &Path) -> Option<Support> {
     classify(&bitmap(&ev), &bitmap(&keys))
 }
 
-pub fn scan(sys: &Path, dev: &Path, open: &Open, sender: &Sender<Input>) {
-    let Ok(entries) = std::fs::read_dir(sys) else {
-        return;
+pub fn scan(
+    sys: &Path,
+    dev: &Path,
+    open: &Open,
+    refused: &mut HashSet<PathBuf>,
+    sender: &Sender<Report>,
+) {
+    let entries = match std::fs::read_dir(sys) {
+        Ok(entries) => entries,
+        Err(error) => {
+            refuse(refused, sys, &error, sender);
+            return;
+        }
     };
+    refused.remove(sys);
     for entry in entries.flatten() {
         let name = entry.file_name();
         let Some(name) = name.to_str().filter(|name| name.starts_with("event")) else {
@@ -61,9 +87,15 @@ pub fn scan(sys: &Path, dev: &Path, open: &Open, sender: &Sender<Input>) {
         let Some(kind) = support(&device) else {
             continue;
         };
-        let Ok(file) = File::open(&node) else {
-            continue;
+        let file = match File::open(&node) {
+            Ok(file) => file,
+            Err(error) if error.kind() == ErrorKind::NotFound => continue,
+            Err(error) => {
+                refuse(refused, &node, &error, sender);
+                continue;
+            }
         };
+        refused.remove(&node);
         let label = sysfs_text(&device.join("name")).unwrap_or_default();
         if let Ok(mut set) = open.lock() {
             set.insert(node.clone());
@@ -78,7 +110,7 @@ pub fn scan(sys: &Path, dev: &Path, open: &Open, sender: &Sender<Input>) {
     }
 }
 
-fn read(mut file: File, support: Support, device: &str, sender: &Sender<Input>) {
+fn read(mut file: File, support: Support, device: &str, sender: &Sender<Report>) {
     let mut raw = [0u8; EVENT_BYTES];
     let mut hat = Hat::default();
     while file.read_exact(&mut raw).is_ok() {
@@ -89,7 +121,7 @@ fn read(mut file: File, support: Support, device: &str, sender: &Sender<Input>) 
                 code,
                 state,
             };
-            if sender.send(input).is_err() {
+            if sender.send(Ok(input)).is_err() {
                 return;
             }
         }
