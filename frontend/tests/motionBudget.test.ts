@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { entryDelayMs, MAX_ENTRY_DELAY_MS } from "../src/lib/entryDelay.ts";
+import { entryDelayMs, MAX_ENTRY_DELAY_MS } from "../src/lib/lists/entryDelay.ts";
 
 const SRC = join(import.meta.dirname, "..", "src");
 const STYLES = join(SRC, "styles");

@@ -9,7 +9,7 @@ import WindowedRows from "@/components/WindowedRows";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { formatMinutes } from "@/lib/format";
 import { matchesQuery } from "@/lib/media/searchText";
-import { useListWindow } from "@/lib/useListWindow";
+import { useListWindow } from "@/lib/lists/useListWindow";
 import type { RadioPlaylistSummary } from "@/lib/schedule/scheduleTime";
 
 import { coverSrc } from "./media";

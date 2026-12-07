@@ -1,4 +1,4 @@
-import { edgeFallbackIndex, scrollContainerOf } from "../scrollContainer.ts";
+import { edgeFallbackIndex, scrollContainerOf } from "../lists/scrollContainer.ts";
 import { pickNeighbor, type Direction } from "./spatialNav.ts";
 
 export const REMOTE_FOCUS_CLASS = "kiosk-remote-focus";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { insertItem, moveItem, reorderItem } from "../src/lib/sequenceOps.ts";
+import { insertItem, moveItem, reorderItem } from "../src/lib/lists/sequenceOps.ts";
 
 test("monter ou descendre échange avec le voisin, sans sortir des bornes", () => {
   assert.deepEqual(moveItem(["a", "b", "c"], 1, -1), ["b", "a", "c"]);

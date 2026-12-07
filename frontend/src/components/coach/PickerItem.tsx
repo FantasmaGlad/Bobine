@@ -2,7 +2,7 @@
 
 import React from "react";
 import Icon from "@/components/Icon";
-import { entryDelayMs } from "@/lib/entryDelay";
+import { entryDelayMs } from "@/lib/lists/entryDelay";
 
 export default function PickerItem({ index, title, meta, onLaunch }: { index: number; title: string; meta: React.ReactNode; onLaunch: () => void }) {
   return (

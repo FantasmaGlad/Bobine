@@ -2,7 +2,7 @@
 
 import React, { useRef } from "react";
 
-import { useGridWindow } from "@/lib/useGridWindow";
+import { useGridWindow } from "@/lib/lists/useGridWindow";
 
 interface Props<T> {
   items: T[];

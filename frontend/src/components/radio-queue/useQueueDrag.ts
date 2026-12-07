@@ -1,5 +1,5 @@
 import { useState, type RefObject } from "react";
-import { dropIndex } from "@/lib/listWindow";
+import { dropIndex } from "@/lib/lists/listWindow";
 
 const AUTOSCROLL_EDGE = 36;
 const AUTOSCROLL_STEP = 14;
