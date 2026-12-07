@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Icon from "@/components/Icon";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import type { BackgroundItem } from "./types";
 import InspectorActions from "./InspectorActions";
 import InspectorFacts from "./InspectorFacts";

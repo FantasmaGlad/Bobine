@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Language } from "@/lib/i18n";
-import { writeLocal } from "@/lib/localStore";
+import { writeLocal } from "@/lib/api/localStore";
 import { pushThemeToNative } from "@/lib/nativeBridge";
 import { applyChannelFavicon, applyChannelManifest, type UpdateChannel } from "@/lib/releaseChannel";
 import { resolveMode, type ResolvedMode, type ThemeId, type ThemeMode } from "@/lib/themePalettes";

@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
-import { requestJson } from "@/lib/apiRequest";
+import { getApiUrl } from "@/lib/api/apiUrl";
+import { requestJson } from "@/lib/api/apiRequest";
 import type { RemoteAction, RemoteBindings } from "@/lib/remoteBindings";
 import { applyRemoteBindings } from "@/lib/remoteBindingsStore";
 

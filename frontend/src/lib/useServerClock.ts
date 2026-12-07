@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 
 export function useServerClock(): Date | null {
   const [now, setNow] = useState<Date | null>(null);

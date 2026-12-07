@@ -9,7 +9,7 @@ import {
   stateKey,
   type MediaNativeStatus,
 } from "@/lib/mediaNative";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { putSettings } from "@/lib/settings/payload";
 
 export default function MediaNativeSetting() {

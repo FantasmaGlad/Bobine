@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { channelLogoUrl } from "@/lib/releaseChannel";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 
 interface AppLogoProps {
   size?: number;

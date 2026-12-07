@@ -2,8 +2,8 @@
 import React, { useState } from "react";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { errorMessage } from "@/lib/apiError";
-import { getApiUrl } from "@/lib/apiUrl";
+import { errorMessage } from "@/lib/api/apiError";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import type { ShowToast } from "@/lib/useToast";
 
 export default function SyncSection({ hidden, showToast }: { hidden: boolean; showToast: ShowToast }) {

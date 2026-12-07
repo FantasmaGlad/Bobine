@@ -1,4 +1,4 @@
-import { type ApiError } from "@/lib/apiError";
+import { type ApiError } from "@/lib/api/apiError";
 import { type Capabilities } from "@/lib/devices/types";
 
 export type Notify = (message: string, type?: "success" | "error" | "warning") => void;

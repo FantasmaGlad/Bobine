@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { screenSleepMessage, type ScreenSleepInfo } from "./screenSleep";
 
 export default function ScreenSleepNote({ style }: { style: React.CSSProperties }) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 
 export default function TechnicalToolbar({ t, fetchTechnical, clearTechnicalLog, deleting, technicalLog }: {
   t: (key: string) => string;

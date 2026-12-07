@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { fetchSettings, putSettings } from "@/lib/settings/payload";
 import type { useUploadManager } from "@/lib/UploadManager";
 import type { ShowToast } from "@/lib/useToast";

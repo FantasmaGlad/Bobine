@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { streamPath, type SignageEntry } from "@/lib/signageLoop";
 import { Compositor } from "./engine/compositor";
 import { SignageEngine } from "./engine/engine";

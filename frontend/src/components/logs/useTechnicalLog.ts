@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 
 export function useTechnicalLog(active: boolean, t: (key: string) => string) {
   const [technicalLog, setTechnicalLog] = useState("");

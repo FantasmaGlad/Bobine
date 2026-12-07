@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 
 export function useLogDeletion() {
   const [deleting, setDeleting] = useState(false);

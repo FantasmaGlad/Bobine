@@ -9,7 +9,7 @@ import KpiCard from "@/components/metrics/KpiCard";
 import RatingBars from "@/components/metrics/RatingBars";
 import type { DashboardMetrics } from "@/components/metrics/types";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { OUTPUTS, type OutputId } from "@/lib/outputs";
 import { useServerEvent } from "@/lib/useServerEvent";
 

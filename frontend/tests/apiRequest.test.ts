@@ -1,6 +1,6 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { requestJson } from "../src/lib/apiRequest.ts";
+import { requestJson } from "../src/lib/api/apiRequest.ts";
 import { devicesRequest } from "../src/lib/devices/request.ts";
 import { storageRequest } from "../src/lib/storage/request.ts";
 

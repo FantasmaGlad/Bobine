@@ -1,6 +1,6 @@
-import { getApiUrl } from "../apiUrl.ts";
-import type { ApiResult } from "../apiError.ts";
-import { requestJson } from "../apiRequest.ts";
+import { getApiUrl } from "../api/apiUrl.ts";
+import type { ApiResult } from "../api/apiError.ts";
+import { requestJson } from "../api/apiRequest.ts";
 
 export function getStorageApiUrl(path: string): string {
   return getApiUrl(`/storage${path}`);

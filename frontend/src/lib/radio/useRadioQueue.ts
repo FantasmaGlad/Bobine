@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import type { OutputId } from "@/lib/outputs";
 import { keptTracks, missingPage, QUEUE_PAGE, QUEUE_RETRY_MS, reachedEnd, type LoadedQueue } from "@/lib/radio/radioQueue";
 import type { RadioState, RadioTrackInfo } from "@/lib/radio/useRadioSocket";

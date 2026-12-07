@@ -2,9 +2,9 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 
-import { errorMessage } from "@/lib/apiError";
+import { errorMessage } from "@/lib/api/apiError";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatCleanDescription } from "@/lib/formatDescription";
 import type { ShowToast } from "@/lib/useToast";
 

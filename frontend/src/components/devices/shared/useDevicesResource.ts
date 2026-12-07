@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { devicesRequest } from "@/lib/devices/request";
-import { type ApiError } from "@/lib/apiError";
+import { type ApiError } from "@/lib/api/apiError";
 
 export function useDevicesResource<T>(path: string, refreshKey: number) {
   const [data, setData] = useState<T | null>(null);

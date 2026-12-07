@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import type { DisplayChannel } from "@/lib/displayChannel";
 import type { SignageEntry, SignageLoop } from "@/lib/signageLoop";
 import { useServerEvent, type ServerMessage } from "@/lib/useServerEvent";

@@ -3,8 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { singleFlight } from "@/lib/singleFlight";
-import { NO_EVENTS, useApiList } from "@/lib/useApiResource";
+import { singleFlight } from "@/lib/api/singleFlight";
+import { NO_EVENTS, useApiList } from "@/lib/api/useApiResource";
 import { useUploadManager } from "@/lib/UploadManager";
 import { usePlaybackSocket } from "@/lib/usePlaybackSocket";
 import type { ShowToast } from "@/lib/useToast";

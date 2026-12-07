@@ -15,7 +15,7 @@ import { useNowPlaying } from "@/components/cinema/useNowPlaying";
 import { useCinemaReport, useStallWatchdog } from "@/components/cinema/usePlaybackGuards";
 import VolumeOsd from "@/components/VolumeOsd";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { useVideoChapters } from "@/lib/chapters";
 import { buildOutputUrl } from "@/lib/displayChannel";
 import { useApplySubtitleMode, useVideoSubtitles } from "@/lib/subtitles";

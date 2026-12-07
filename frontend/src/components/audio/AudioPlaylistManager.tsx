@@ -5,7 +5,7 @@ import PlaylistEditorLayout from "@/components/playlist-editor/PlaylistEditorLay
 import { usePlaylistEditor } from "@/components/playlist-editor/usePlaylistEditor";
 import { usePlaylistLaunch } from "@/components/playlist-editor/usePlaylistLaunch";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { usePlaylistSequencer } from "@/lib/usePlaylistSequencer";
 import { useToast } from "@/lib/useToast";

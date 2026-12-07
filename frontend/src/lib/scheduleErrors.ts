@@ -1,4 +1,4 @@
-import { parseApiError } from "./apiError.ts";
+import { parseApiError } from "./api/apiError.ts";
 
 export function scheduleSaveError(body: unknown, t: (key: string) => string): string {
   const error = parseApiError(0, body);

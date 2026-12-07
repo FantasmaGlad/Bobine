@@ -1,5 +1,5 @@
 import { useState, type RefObject } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { isRadioAudioName } from "@/lib/mediaFiles";
 import { useUploadManager } from "@/lib/UploadManager";
 import type { ShowToast } from "@/lib/useToast";

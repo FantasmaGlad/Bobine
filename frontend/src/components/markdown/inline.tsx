@@ -1,5 +1,5 @@
 import React from "react";
-import { isServedImage, safeLinkUrl } from "@/lib/safeUrl";
+import { isServedImage, safeLinkUrl } from "@/lib/api/safeUrl";
 
 type Step = { nodes: React.ReactNode[]; rest: string };
 type Rule = (text: string, nextKey: () => number) => Step | null;

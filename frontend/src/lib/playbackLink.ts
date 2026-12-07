@@ -1,9 +1,9 @@
-import { clearCachesAndReload } from "@/lib/cacheReload";
+import { clearCachesAndReload } from "@/lib/api/cacheReload";
 import { parseDisplayOutput, type DisplayOutput } from "@/lib/displayChannel";
 import { isOutputId, type OutputId } from "@/lib/outputs";
 import { applyRemoteBindings } from "@/lib/remoteBindingsStore";
 import type { ServerClockSync } from "@/lib/serverClockSync";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { readSocketMessage } from "@/lib/socketMessage";
 
 const FIRST_RETRY_MS = 1000;

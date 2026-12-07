@@ -1,4 +1,4 @@
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 

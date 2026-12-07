@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import type { PlaylistEditorConfig, PlaylistSummary } from "./types";
 
 export function usePlaylistDraft<Item, Detail>(config: PlaylistEditorConfig<Item, Detail>) {

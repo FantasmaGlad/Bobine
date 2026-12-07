@@ -1,4 +1,4 @@
-import type { ApiError } from "@/lib/apiError";
+import type { ApiError } from "@/lib/api/apiError";
 import { formatBytes } from "@/lib/storage/display";
 import type { Notify } from "@/components/devices/shared/section";
 

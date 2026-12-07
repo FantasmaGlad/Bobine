@@ -1,4 +1,4 @@
-import { getApiUrl } from "../apiUrl.ts";
+import { getApiUrl } from "../api/apiUrl.ts";
 import type { Language } from "@/lib/i18n";
 import { isReleaseChannel, type UpdateChannel } from "../releaseChannel.ts";
 import { resolveStored, type ThemeId, type ThemeMode } from "../themePalettes.ts";

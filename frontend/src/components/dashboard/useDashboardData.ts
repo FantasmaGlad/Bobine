@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import type { OutputId } from "@/lib/outputs";
-import { useApiList, useApiResource } from "@/lib/useApiResource";
+import { useApiList, useApiResource } from "@/lib/api/useApiResource";
 
 import { occurrencesPath, upcomingOnly } from "@/lib/upcoming";
 import type { BackgroundSummary, InterruptedState, OccurrenceSummary, PlaylistSummary, VideoSummary } from "./types";

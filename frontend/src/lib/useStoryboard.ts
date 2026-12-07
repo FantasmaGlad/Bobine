@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getApiUrl } from "./apiUrl.ts";
+import { getApiUrl } from "./api/apiUrl.ts";
 import type { Storyboard } from "./storyboard.ts";
 
 export function useStoryboard(videoId: number | null | undefined): Storyboard | null {

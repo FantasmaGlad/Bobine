@@ -1,4 +1,4 @@
-import { readLocal, writeLocal } from "./localStore.ts";
+import { readLocal, writeLocal } from "./api/localStore.ts";
 
 export type GlassMode = "auto" | "full" | "reduced" | "off";
 

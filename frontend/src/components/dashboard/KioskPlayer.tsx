@@ -7,7 +7,7 @@ import ChapterTicks from "@/components/ChapterTicks";
 import Icon from "@/components/Icon";
 import SubtitlePicker from "@/components/SubtitlePicker";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { useVideoChapters } from "@/lib/chapters";
 import { formatTime } from "@/lib/format";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";

@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { subtitleSrc, type SubtitleTrack } from "@/lib/subtitles";
 
 interface Props {

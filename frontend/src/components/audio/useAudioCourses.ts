@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { fetchSettings } from "@/lib/settings/payload";
-import { useApiList } from "@/lib/useApiResource";
+import { useApiList } from "@/lib/api/useApiResource";
 import { useUploadManager } from "@/lib/UploadManager";
 import type { ShowToast } from "@/lib/useToast";
 

@@ -9,7 +9,7 @@ import { defaultSound, type RadioSoundSettings } from "@/lib/radio/radioSound";
 import { defaultMix, type RadioMix } from "@/lib/radio/radioMix";
 import type { RadioRoute } from "@/lib/audioRoute";
 import type { ClockTarget } from "@/lib/mediaClockFollower";
-import { getApiUrl, getPlaybackWsUrl } from "@/lib/apiUrl";
+import { getApiUrl, getPlaybackWsUrl } from "@/lib/api/apiUrl";
 import { flushPending, handleControlMessage, loadDisplayOutputs, openLink, sendOrQueue, type PendingCommand } from "@/lib/playbackLink";
 import type { RadioCommand } from "@/lib/playbackCommands.generated";
 

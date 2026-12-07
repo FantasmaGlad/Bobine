@@ -1,4 +1,4 @@
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { DEFAULT_REMOTE_BINDINGS, parseRemoteBindings, type RemoteBindings } from "@/lib/remoteBindings";
 
 let current: RemoteBindings = DEFAULT_REMOTE_BINDINGS;

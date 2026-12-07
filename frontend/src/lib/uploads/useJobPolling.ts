@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MutableRefObject } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { translate } from "@/lib/i18n";
 import { isJobLost, isServerSilent, nextMissCount, nextPollFailures } from "@/lib/uploadFlow";
 import { jobPatch } from "./jobPatch";
