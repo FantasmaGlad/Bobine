@@ -66,62 +66,71 @@ const DIRECTIONS: Record<string, Direction> = {
   ArrowDown: "down",
 };
 
+const ACTIVATION_KEYS = ["Enter", " ", "Select", "Ok"];
+const NATIVE_ACTIVATION_TAGS = ["BUTTON", "A", "INPUT", "SELECT", "SUMMARY", "TEXTAREA"];
+
+function isOnScreen(el: HTMLElement): boolean {
+  const r = el.getBoundingClientRect();
+  return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+}
+
+function keepsArrow(target: HTMLElement | null, direction: Direction): boolean {
+  if (target && isTextEntry(target)) return true;
+  const isRange = target instanceof HTMLInputElement && target.type === "range";
+  return isRange && (direction === "left" || direction === "right");
+}
+
+function focusedCandidate(candidates: HTMLElement[]): HTMLElement | undefined {
+  const active = document.activeElement as HTMLElement | null;
+  if (!active || active === document.body) return undefined;
+  return candidates.find((c) => c === active || c.contains(active));
+}
+
+function enterPage(e: KeyboardEvent, candidates: HTMLElement[]) {
+  const onScreen = candidates.filter(isOnScreen);
+  const pool = onScreen.length > 0 ? onScreen : candidates;
+  const entry = pickEntryPoint(pool.map((c) => c.getBoundingClientRect()));
+  if (entry < 0) return;
+  e.preventDefault();
+  focusElement(pool[entry]);
+}
+
+function moveFocus(e: KeyboardEvent, direction: Direction) {
+  if (keepsArrow(e.target as HTMLElement | null, direction)) return;
+  const candidates = collectCandidates();
+  if (candidates.length === 0) return;
+  document.documentElement.setAttribute(DPAD_MODE_ATTRIBUTE, "remote");
+  const current = focusedCandidate(candidates);
+  if (!current) {
+    enterPage(e, candidates);
+    return;
+  }
+  const next = pickNeighbor(current.getBoundingClientRect(), candidates.map((c) => c.getBoundingClientRect()), direction);
+  if (next < 0) return;
+  e.preventDefault();
+  focusElement(candidates[next]);
+}
+
+function activate(e: KeyboardEvent) {
+  const target = e.target as HTMLElement | null;
+  if (!target || target === document.body || isTextEntry(target)) return;
+  if (NATIVE_ACTIVATION_TAGS.includes(target.tagName)) return;
+  if (e.key === " " && target.getAttribute("role") !== "button" && !target.hasAttribute("tabindex")) return;
+  e.preventDefault();
+  target.click();
+}
+
+function onKeyDown(e: KeyboardEvent) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  const direction = DIRECTIONS[e.key];
+  if (direction) moveFocus(e, direction);
+  else if (ACTIVATION_KEYS.includes(e.key)) activate(e);
+}
+
 export function useDpadNavigation(enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     const root = document.documentElement;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-      const direction = DIRECTIONS[e.key];
-      const target = e.target as HTMLElement | null;
-
-      if (direction) {
-        if (target && isTextEntry(target)) return;
-        const isRange = target instanceof HTMLInputElement && target.type === "range";
-        if (isRange && (direction === "left" || direction === "right")) return;
-
-        const candidates = collectCandidates();
-        if (candidates.length === 0) return;
-        root.setAttribute(DPAD_MODE_ATTRIBUTE, "remote");
-
-        const active = document.activeElement as HTMLElement | null;
-        const current = active && active !== document.body ? candidates.find((c) => c === active || c.contains(active)) : undefined;
-        if (!current) {
-          const onScreen = candidates.filter((c) => {
-            const r = c.getBoundingClientRect();
-            return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
-          });
-          const pool = onScreen.length > 0 ? onScreen : candidates;
-          const entry = pickEntryPoint(pool.map((c) => c.getBoundingClientRect()));
-          if (entry >= 0) {
-            e.preventDefault();
-            focusElement(pool[entry]);
-          }
-          return;
-        }
-        const next = pickNeighbor(
-          current.getBoundingClientRect(),
-          candidates.map((c) => c.getBoundingClientRect()),
-          direction,
-        );
-        if (next >= 0) {
-          e.preventDefault();
-          focusElement(candidates[next]);
-        }
-        return;
-      }
-
-      if (e.key === "Enter" || e.key === " " || e.key === "Select" || e.key === "Ok") {
-        if (!target || target === document.body || isTextEntry(target)) return;
-        const native = ["BUTTON", "A", "INPUT", "SELECT", "SUMMARY", "TEXTAREA"].includes(target.tagName);
-        if (native) return;
-        if (e.key === " " && target.getAttribute("role") !== "button" && !target.hasAttribute("tabindex")) return;
-        e.preventDefault();
-        target.click();
-      }
-    };
-
     const onPointer = () => root.removeAttribute(DPAD_MODE_ATTRIBUTE);
 
     window.addEventListener("keydown", onKeyDown);
