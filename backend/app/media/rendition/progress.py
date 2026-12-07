@@ -6,7 +6,7 @@ import threading
 import time
 from collections import deque
 
-from app.utils.ffmpeg_binaries import (
+from app.media.ffmpeg_binaries import (
     is_missing_tool_error,
     media_subprocess_kwargs,
     missing_tool_error,
@@ -14,7 +14,7 @@ from app.utils.ffmpeg_binaries import (
 )
 from app.process.priority import background_priority_popen_kwargs, lower_process_priority
 from app.utils.executors import media_executor
-from app.utils.video_utils.limits import FFMPEG_NORMALIZE_TIMEOUT_SECONDS, FFMPEG_STALL_TIMEOUT_SECONDS, FFMPEG_STDERR_TAIL_CHARS
+from app.media.probe.limits import FFMPEG_NORMALIZE_TIMEOUT_SECONDS, FFMPEG_STALL_TIMEOUT_SECONDS, FFMPEG_STDERR_TAIL_CHARS
 
 logger = logging.getLogger(__name__)
 
@@ -174,7 +174,7 @@ def _follow(proc: subprocess.Popen, job_id: str | None, progress: _Progress, is_
 
 def _record_speed(encoder_name: str | None, duration: float | None, elapsed: float, width, height) -> None:
     if duration and duration > 0 and encoder_name and elapsed > 0:
-        from app.utils.encode_speed_stats import record_speed_sample, resolution_bucket
+        from app.media.rendition.encode_speed_stats import record_speed_sample, resolution_bucket
 
         record_speed_sample(encoder_name, resolution_bucket(width, height), duration / elapsed)
 

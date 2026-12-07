@@ -4,8 +4,8 @@ import logging
 import uuid
 import time
 from pathlib import Path
-from app.utils.ffmpeg_binaries import FFMPEG_BIN, is_missing_tool_error, missing_tool_error, run_ffmpeg
-from app.utils.video_utils.limits import FFMPEG_THUMBNAIL_TIMEOUT_SECONDS
+from app.media.ffmpeg_binaries import FFMPEG_BIN, is_missing_tool_error, missing_tool_error, run_ffmpeg
+from app.media.probe.limits import FFMPEG_THUMBNAIL_TIMEOUT_SECONDS
 
 
 logger = logging.getLogger(__name__)
@@ -78,7 +78,7 @@ def generate_thumbnail(video_path: str, thumbnail_dir: str, duration: float | No
 
 def generate_placeholder_thumbnail(thumbnail_dir: str, title: str = "") -> str:
     """Miniature de secours (dégradé sobre + initiale) quand ffmpeg ne parvient pas à en extraire une : une carte de fond animé ou de cours audio n'apparaît ainsi jamais « cassée » (vide) dans l'interface."""
-    from app.utils import images
+    from app.media import images
 
     letter = next((c for c in (title or "") if c.isalnum()), "M").upper()
     out = Path(thumbnail_dir) / f"thumb_{uuid.uuid4().hex}.jpg"

@@ -11,8 +11,8 @@ from app.api.responses import binary
 from app.api.stream_response import range_stream_response
 from app.database import SessionLocal, get_db
 from app.models import Video
-from app.utils.web_profile import choose_rendition, client_can_decode, parse_accept
-from app.utils.web_rendition import request_web_rendition
+from app.media.rendition.web_profile import choose_rendition, client_can_decode, parse_accept
+from app.media.rendition.web_rendition import request_web_rendition
 from app.database.settings_store import get_setting
 
 logger = logging.getLogger(__name__)

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.api.responses import Message, binary
 from app.database import get_db
-from app.utils.subtitles import MAX_SUBTITLE_BYTES
+from app.media.subtitles import MAX_SUBTITLE_BYTES
 from app.videos.subtitles import SubtitleRejected, delete_subtitle as remove_subtitle, save_uploaded_subtitle
 from app.videos.events import notify_library
 

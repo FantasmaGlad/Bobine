@@ -16,9 +16,9 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.models import ScheduleTargetType, Video
 from app.scheduling.targets import drop_schedules_targeting, remove_jobs
-from app.utils import chapters as chapter_utils
-from app.utils import images
-from app.utils.web_rendition import remove_web_file
+from app.media import chapters as chapter_utils
+from app.media import images
+from app.media.rendition.web_rendition import remove_web_file
 from app.videos.storyboard import remove_storyboard
 
 logger = logging.getLogger(__name__)

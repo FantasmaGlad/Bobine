@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
-from app.utils import media_formats
+from app.media import media_formats
 
 MAX_REL_LENGTH = 4096
 MAX_DEPTH = 16

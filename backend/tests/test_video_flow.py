@@ -18,10 +18,10 @@ os.environ["BOBINE_THUMBNAILS_DIR"] = "data/test_thumbnails"
 from app.config import settings
 from app.database import init_db, SessionLocal
 from app.models import Video, ImportSource
-from app.utils.video_utils.probe import extract_metadata
-from app.utils.video_utils.compatibility import check_compatibility
-from app.utils.video_utils.thumbnails import generate_thumbnail
-from app.utils.video_utils.container import read_mp4_duration_seconds
+from app.media.probe.probe import extract_metadata
+from app.media.rendition.compatibility import check_compatibility
+from app.media.rendition.thumbnails import generate_thumbnail
+from app.media.probe.container import read_mp4_duration_seconds
 from app.imports.media.video import import_video
 from app.api.routes.videos.library import update_video, upload_video_thumbnail
 from app.api.routes.videos.schemas import VideoUpdate
@@ -322,7 +322,7 @@ class TestVideoFlow(unittest.TestCase):
             self.assertEqual(linux_pipeline[2]["name"], "software_libx264")
 
     def test_14_normalize_video_recode_action(self):
-        from app.utils.video_utils.normalize import normalize_video
+        from app.media.rendition.normalize import normalize_video
         test_out_path = str(Path(settings.media_dir) / "test_norm_output.mp4")
         try:
             meta = extract_metadata(self.dummy_incompatible_path)

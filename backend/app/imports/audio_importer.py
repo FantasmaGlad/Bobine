@@ -6,7 +6,7 @@ import logging
 import tempfile
 from pathlib import Path
 
-from app.utils import media_formats
+from app.media import media_formats
 from app.config import settings
 from app.database import SessionLocal
 from app.models import AudioCourse, AudioTrack
@@ -14,7 +14,7 @@ from app.catalog.programs import audio_programs
 from app.imports.media.naming import parse_media_name
 from app.events.activity_log import log_activity
 from app.imports.audio_utils import parse_track_number_and_title
-from app.utils.media_metadata import extract_audio_duration
+from app.media.sidecar.media_metadata import extract_audio_duration
 from app.imports.import_jobs import update_job
 from app.imports.zip_safety import InvalidArchiveError, UnsafeZipError, safe_extract_archive
 

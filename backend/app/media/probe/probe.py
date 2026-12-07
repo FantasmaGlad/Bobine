@@ -2,10 +2,10 @@
 import subprocess
 import json
 import logging
-from app.utils import media_native
-from app.utils.ffmpeg_binaries import FFPROBE_BIN, is_missing_tool_error, missing_tool_error, run_ffprobe
-from app.utils.media_sidecar import get_media_client
-from app.utils.video_utils.limits import FFPROBE_TIMEOUT_SECONDS
+from app.media.sidecar import media_native
+from app.media.ffmpeg_binaries import FFPROBE_BIN, is_missing_tool_error, missing_tool_error, run_ffprobe
+from app.media.sidecar.media_sidecar import get_media_client
+from app.media.probe.limits import FFPROBE_TIMEOUT_SECONDS
 
 
 logger = logging.getLogger(__name__)

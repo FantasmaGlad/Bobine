@@ -76,7 +76,7 @@ def run_index_job(job_id: str, lib_id: int, root: str, plan: Plan, on_finished=l
 
 
 def _needs_conversion(meta: dict[str, Any], path: str, name: str) -> bool | None:
-    from app.utils.video_utils import compatibility
+    from app.media.rendition import compatibility
 
     try:
         return bool(compatibility.check_compatibility(meta, path)["needs_normalization"])
@@ -91,7 +91,7 @@ def _index_video(db, lib_id: int, root: str, unit: Unit):
     from app.imports.media.metadata import extract_metadata_or_unknown
     from app.catalog.programs import video_programs
     from app.imports.media.naming import parse_media_name
-    from app.utils.video_utils.thumbnails import generate_thumbnail
+    from app.media.rendition.thumbnails import generate_thumbnail
 
     f = unit.files[0]
     if db.query(Video.id).filter(Video.storage_id == lib_id, Video.rel_path == f.rel).first():
@@ -127,7 +127,7 @@ def _index_audio_course(db, lib_id: int, root: str, unit: Unit):
     from app.catalog.programs import audio_programs
     from app.imports.media.naming import parse_media_name
     from app.imports.audio_utils import parse_track_number_and_title
-    from app.utils.media_metadata import extract_audio_duration
+    from app.media.sidecar.media_metadata import extract_audio_duration
 
     fresh = [f for f in unit.files if not db.query(AudioTrack.id).filter(AudioTrack.storage_id == lib_id, AudioTrack.rel_path == f.rel).first()]
     if not fresh:
@@ -153,7 +153,7 @@ def _index_audio_course(db, lib_id: int, root: str, unit: Unit):
 def _index_radio(db, lib_id: int, root: str, unit: Unit):
     from app.config import settings
     from app.models import ImportSource, RadioCoverSource, RadioTrack
-    from app.utils.media_metadata import extract_embedded_cover, extract_radio_metadata
+    from app.media.sidecar.media_metadata import extract_embedded_cover, extract_radio_metadata
     from app.radio.track_files import needs_transcode
 
     f = unit.files[0]

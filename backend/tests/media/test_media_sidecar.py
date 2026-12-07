@@ -7,8 +7,8 @@ import time
 
 import pytest
 
-from app.utils import media_native, media_protocol
-from app.utils import media_sidecar as media
+from app.media.sidecar import media_native, media_protocol
+from app.media.sidecar import media_sidecar as media
 
 
 FAKE_WORKER = textwrap.dedent('''
@@ -299,7 +299,7 @@ def test_explicit_shutdown_closes_stdin_for_clean_eof(child_factory):
 
 def test_real_native_wave_probe_and_cover_contract(tmp_path):
     import wave
-    binary = Path(__file__).resolve().parents[2] / "native" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
+    binary = Path(__file__).resolve().parents[3] / "native" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
     if not binary.is_file():
         pytest.skip("native release binary has not been built")
     source = tmp_path / "cours été.wav"
@@ -375,7 +375,7 @@ def test_malformed_video_capability_fails_the_handshake(child_factory, mode):
 
 
 def _native_binary() -> Path:
-    return Path(__file__).resolve().parents[2] / "native" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
+    return Path(__file__).resolve().parents[3] / "native" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
 
 
 @pytest.mark.parametrize("encoding", [
@@ -385,7 +385,7 @@ def _native_binary() -> Path:
 ])
 def test_real_native_video_probe_matches_ffprobe(tmp_path, encoding):
     import shutil
-    from app.utils.video_utils.probe import get_video_info, metadata_from_probe
+    from app.media.probe.probe import get_video_info, metadata_from_probe
     if not _native_binary().is_file():
         pytest.skip("native release binary has not been built")
     if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:

@@ -7,10 +7,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from app.utils.ffmpeg_binaries import FFMPEG_BIN, FFPROBE_BIN, run_ffmpeg, run_ffprobe
-from app.utils import media_formats
-from app.utils import images
-from app.utils.video_utils.limits import FFMPEG_NORMALIZE_TIMEOUT_SECONDS, FFMPEG_THUMBNAIL_TIMEOUT_SECONDS, FFPROBE_TIMEOUT_SECONDS
+from app.media.ffmpeg_binaries import FFMPEG_BIN, FFPROBE_BIN, run_ffmpeg, run_ffprobe
+from app.media import media_formats
+from app.media import images
+from app.media.probe.limits import FFMPEG_NORMALIZE_TIMEOUT_SECONDS, FFMPEG_THUMBNAIL_TIMEOUT_SECONDS, FFPROBE_TIMEOUT_SECONDS
 
 logger = logging.getLogger(__name__)
 

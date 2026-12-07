@@ -7,9 +7,10 @@ from pathlib import Path
 import tempfile
 
 from app.imports import audio_utils
-from app.utils import images, media_native
+from app.media import images
+from app.media.sidecar import media_native
 from app.radio import track_files
-from app.utils.media_sidecar import get_media_client
+from app.media.sidecar.media_sidecar import get_media_client
 
 logger = logging.getLogger(__name__)
 

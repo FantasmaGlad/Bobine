@@ -6,8 +6,8 @@ import wave
 
 import pytest
 
-from app.utils import media_metadata, media_native
-from app.utils.media_sidecar import CoverResult, MediaClient
+from app.media.sidecar import media_metadata, media_native
+from app.media.sidecar.media_sidecar import CoverResult, MediaClient
 
 
 def metadata(**overrides):
@@ -185,7 +185,7 @@ def test_course_import_preserves_filename_titles_order_and_ignores_tag_numbers(t
 
 
 def test_real_component_new_import_wrappers_and_corrupt_fallback(tmp_path, monkeypatch):
-    binary = Path(__file__).resolve().parents[2] / "native" / "target" / "release" / "bobine-media"
+    binary = Path(__file__).resolve().parents[3] / "native" / "target" / "release" / "bobine-media"
     if not binary.is_file():
         pytest.skip("optional native component has not been built")
     monkeypatch.setenv("BOBINE_MEDIA_NATIVE", "1")

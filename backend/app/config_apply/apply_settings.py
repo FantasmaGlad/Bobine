@@ -149,7 +149,7 @@ def _apply_display_outputs(ctx: _Context, file: str, document: dict) -> None:
         return
     from app.playback.manager import get_playback_manager
     from app.radio.sound import sanitize_sound
-    from app.utils.video_sound import video_sound_setting_key
+    from app.media.video_sound import video_sound_setting_key
 
     for channel, raw in sounds.items():
         if channel not in CHANNELS:

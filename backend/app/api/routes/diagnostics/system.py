@@ -7,7 +7,7 @@ from typing import Any, Callable
 from fastapi import APIRouter
 
 from app.api.errors import redact_paths
-from app.utils import ffmpeg_binaries
+from app.media import ffmpeg_binaries
 
 from .imports import LOW_DISK_BYTES, STUCK_JOB_SECONDS, directory_state, executor_state, jobs_state, staging_state
 
@@ -162,7 +162,7 @@ def _probe_updates(report: _Report) -> None:
 
 
 def _probe_media_native(report: _Report) -> None:
-    from app.utils import media_native
+    from app.media.sidecar import media_native
 
     state = media_native.status()
     if state.get("enabled") and state.get("state") in ("fallback", "absent"):

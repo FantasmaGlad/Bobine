@@ -12,7 +12,7 @@ from fastapi import APIRouter
 from app.api.contract import FINISHED_IMPORT_STAGES
 from app.api.errors import redact_paths
 from app.paths.names import file_name
-from app.utils import ffmpeg_binaries
+from app.media import ffmpeg_binaries
 
 logger = logging.getLogger(__name__)
 

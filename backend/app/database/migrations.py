@@ -272,7 +272,7 @@ def migrate_backfill_video_metadata():
         return
     try:
         from app.models import Video
-        from app.utils.video_utils.probe import extract_metadata
+        from app.media.probe.probe import extract_metadata
 
         with database.SessionLocal() as db:
             videos = db.query(Video).filter(

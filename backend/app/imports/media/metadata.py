@@ -1,8 +1,8 @@
 """Métadonnées d'un média importé, avec repli quand ffprobe échoue."""
 import logging
 from pathlib import Path
-from app.utils.video_utils.probe import extract_metadata
-from app.utils.video_utils.container import read_mp4_duration_seconds
+from app.media.probe.probe import extract_metadata
+from app.media.probe.container import read_mp4_duration_seconds
 
 
 logger = logging.getLogger(__name__)

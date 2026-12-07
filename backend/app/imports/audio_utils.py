@@ -3,8 +3,8 @@ import json
 import logging
 from pathlib import Path
 
-from app.utils.ffmpeg_binaries import FFPROBE_BIN, run_ffprobe
-from app.utils.video_utils.limits import FFPROBE_TIMEOUT_SECONDS
+from app.media.ffmpeg_binaries import FFPROBE_BIN, run_ffprobe
+from app.media.probe.limits import FFPROBE_TIMEOUT_SECONDS
 
 logger = logging.getLogger(__name__)
 

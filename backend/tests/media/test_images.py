@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from app.utils import images
-from app.utils.images import android, ffmpeg_still, registry
+from app.media import images
+from app.media.images import android, ffmpeg_still, registry
 from app.media_assets import importer as background
 
 
@@ -89,7 +89,7 @@ def test_pillow_never_tries_a_decoder_outside_the_accepted_formats(tmp_path):
 
     from PIL import Image, UnidentifiedImageError
 
-    from app.utils.images.pillow import open_image
+    from app.media.images.pillow import open_image
 
     disguised = tmp_path / "logo.png"
     disguised.write_bytes(_encoded("MSP", "1"))

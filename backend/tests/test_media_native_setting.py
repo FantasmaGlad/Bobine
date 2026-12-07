@@ -16,8 +16,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.utils import media_metadata, media_native
-from app.utils.media_sidecar import CoverResult, close_current_media_client
+from app.media.sidecar import media_metadata, media_native
+from app.media.sidecar.media_sidecar import CoverResult, close_current_media_client
 
 ROOT = Path(__file__).resolve().parents[2]
 BINARY = ROOT / "native" / "target" / "release" / ("bobine-media.exe" if os.name == "nt" else "bobine-media")
@@ -123,7 +123,7 @@ def test_api_default_write_validation_and_persistence(client):
 
 def test_status_disabled_does_not_start_the_component(client, monkeypatch):
     client.put("/api/settings", json={"media_native": "false"})
-    monkeypatch.setattr("app.utils.media_sidecar.get_media_client", Mock(side_effect=AssertionError("started")))
+    monkeypatch.setattr("app.media.sidecar.media_sidecar.get_media_client", Mock(side_effect=AssertionError("started")))
     body = client.get("/api/settings/media-native").json()
     assert body["state"] == "disabled" and body["enabled"] is False and body["source"] == "setting"
 

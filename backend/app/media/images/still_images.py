@@ -7,8 +7,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from app.utils.ffmpeg_binaries import FFMPEG_BIN, FFPROBE_BIN, run_ffmpeg, run_ffprobe
-from app.utils.video_utils.limits import FFMPEG_THUMBNAIL_TIMEOUT_SECONDS
+from app.media.ffmpeg_binaries import FFMPEG_BIN, FFPROBE_BIN, run_ffmpeg, run_ffprobe
+from app.media.probe.limits import FFMPEG_THUMBNAIL_TIMEOUT_SECONDS
 
 IMAGE_DEMUXERS = frozenset({
     "bmp_pipe", "dds_pipe", "ico", "j2k_pipe", "pam_pipe", "pbm_pipe", "pcx_pipe", "pgm_pipe", "ppm_pipe",

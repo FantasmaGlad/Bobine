@@ -10,7 +10,7 @@ import time
 import pytest
 
 from app.imports import audio_utils
-from app.utils import media_sidecar as media
+from app.media.sidecar import media_sidecar as media
 
 REPO = Path(__file__).resolve().parents[2]
 NATIVE = REPO / "native" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
@@ -62,7 +62,7 @@ def test_native_process_exits_when_the_parent_is_killed(tmp_path):
     parent.write_text(textwrap.dedent(f'''
         import sys, time
         sys.path.insert(0, {str(REPO / "backend")!r})
-        from app.utils.media_sidecar import MediaClient
+        from app.media.sidecar.media_sidecar import MediaClient
         import wave
         source = {str(tmp_path / "tone.wav")!r}
         with wave.open(source, "wb") as writer:

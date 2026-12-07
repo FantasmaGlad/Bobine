@@ -10,7 +10,7 @@ class ControlsMixin:
         await self._emit("volume", client_ts)
 
     async def set_sound(self, sound: dict, client_ts: float | None = None):
-        """Applique des réglages de son DÉJÀ validés (utils/video_sound.py) et les diffuse ; persistance par l'appelant."""
+        """Applique des réglages de son DÉJÀ validés (media/video_sound.py) et les diffuse ; persistance par l'appelant."""
         self.state["sound"] = sound
         await self._emit("sound_change", client_ts)
 

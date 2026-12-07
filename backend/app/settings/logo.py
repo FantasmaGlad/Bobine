@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings as runtime_settings
 from app.database.settings_store import get_setting, put_setting
-from app.utils import images
+from app.media import images
 
 from .model import _logo_path
 

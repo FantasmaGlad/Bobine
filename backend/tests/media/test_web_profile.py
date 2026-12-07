@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
 
-from app.utils.web_profile import (
+from app.media.rendition.web_profile import (
     build_web_rendition_command, choose_rendition, client_can_decode, parse_accept, web_playback_issues,
 )
 

@@ -13,7 +13,7 @@ from app.main import app
 from app.models import Setting
 from app.playback.manager import get_playback_manager
 from app.radio.sound import default_sound
-from app.utils.video_sound import load_all_video_sounds_into_managers, load_video_sound, video_sound_setting_key
+from app.media.video_sound import load_all_video_sounds_into_managers, load_video_sound, video_sound_setting_key
 
 KEYS = [video_sound_setting_key("cable"), video_sound_setting_key("network")]
 

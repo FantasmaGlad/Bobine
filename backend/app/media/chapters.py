@@ -5,7 +5,7 @@ import re
 import subprocess
 from typing import Any
 
-from app.utils.ffmpeg_binaries import FFPROBE_BIN, run_ffprobe
+from app.media.ffmpeg_binaries import FFPROBE_BIN, run_ffprobe
 
 MAX_CHAPTERS = 200
 MAX_TITLE_LENGTH = 120

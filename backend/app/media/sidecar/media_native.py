@@ -34,7 +34,7 @@ def configure(value: Any, explicit: bool = True) -> None:
     with _lock:
         previous, _setting_enabled, _explicit = _setting_enabled, enabled, explicit
     if previous and not enabled:
-        from app.utils.media_sidecar import close_current_media_client
+        from app.media.sidecar.media_sidecar import close_current_media_client
 
         close_current_media_client()
 
@@ -82,7 +82,7 @@ def source() -> str:
 
 def status() -> dict[str, Any]:
     """État réel du composant, pour la page Paramètres."""
-    from app.utils.media_sidecar import find_binary, get_media_client
+    from app.media.sidecar.media_sidecar import find_binary, get_media_client
 
     enabled = is_enabled()
     binary = find_binary()
