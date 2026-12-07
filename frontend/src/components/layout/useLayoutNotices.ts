@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { isPlugEvent, useStorageEvents, type StorageEvent } from "@/lib/useStorageEvents";
+import { isPlugEvent, useStorageEvents, type StorageEvent } from "@/lib/storage/useStorageEvents";
 
 const UPDATE_TOAST_MS = 8000;
 

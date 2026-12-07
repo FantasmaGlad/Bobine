@@ -6,7 +6,7 @@ import { adviceQuery, fsLabel, visibleNotes } from "../src/lib/storage/advice.ts
 import { breadcrumbs, isSelectable, joinPath, selectableEntries, selectionBytes, suggestKind, toggleSelection } from "../src/lib/storage/browse.ts";
 import { diffVolumes, formatBytes, isFinished, jobPercent, longevitySummary, overallTone, primaryAction, statusIcon, volumeIcon, volumeStatus } from "../src/lib/storage/display.ts";
 import { type BrowseEntry, type LongevityItem, type StorageVolume } from "../src/lib/storage/types.ts";
-import { isPlugEvent } from "../src/lib/useStorageEvents.ts";
+import { isPlugEvent } from "../src/lib/storage/useStorageEvents.ts";
 import { dictionaries } from "../src/lib/i18n/all.ts";
 
 function volume(extra: Partial<StorageVolume> = {}): StorageVolume {
