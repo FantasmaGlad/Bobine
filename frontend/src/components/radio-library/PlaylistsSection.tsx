@@ -8,7 +8,7 @@ import { formatMediaDuration } from "@/lib/format";
 
 import type { OutputDefaults, PlaylistSummary } from "./types";
 import type { RadioCatalog } from "./useRadioCatalog";
-import { OUTPUTS } from "@/lib/outputs";
+import { OUTPUTS } from "@/lib/outputs/outputs";
 
 interface Props {
   catalog: RadioCatalog;

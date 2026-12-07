@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { DEFAULT_OUTPUT, DEFAULT_RADIO_CHANNEL, outputOfRadio } from "@/lib/outputs";
+import { DEFAULT_OUTPUT, DEFAULT_RADIO_CHANNEL, outputOfRadio } from "@/lib/outputs/outputs";
 import {
   decideOutputRedirect,
   isLoopbackHost,
@@ -12,7 +12,7 @@ import {
   type DisplayOutput,
   type DisplayOutputs,
   type DisplayPage,
-} from "@/lib/displayChannel";
+} from "@/lib/outputs/displayChannel";
 
 export function isWiredDisplay(): boolean {
   if (typeof window === "undefined") return false;

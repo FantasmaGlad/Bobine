@@ -7,7 +7,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import NowPlayingCard from "@/components/radio/remote/NowPlayingCard";
 import PlaylistLauncher from "@/components/radio/remote/PlaylistLauncher";
 import QueuePanel from "@/components/radio/remote/QueuePanel";
-import { outputOfRadio, type RadioChannelId } from "@/lib/outputs";
+import { outputOfRadio, type RadioChannelId } from "@/lib/outputs/outputs";
 import { RadioEvent, useRadioSocket } from "@/lib/radio/useRadioSocket";
 
 interface RadioRemotePanelProps {

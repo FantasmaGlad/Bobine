@@ -5,12 +5,12 @@ import type { CinemaRemoteState, PlaybackState } from "@/lib/playback/usePlaybac
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import { useVideoChapters } from "@/lib/media/chapters";
-import type { DisplayOutput, DisplayOutputs } from "@/lib/displayChannel";
+import type { DisplayOutput, DisplayOutputs } from "@/lib/outputs/displayChannel";
 import KioskControls from "@/components/mobile-remote/KioskControls";
 import { OutputSwitches, RemoteMain } from "@/components/mobile-remote/RemoteMain";
 import SignagePanel from "@/components/dashboard/SignagePanel";
 import LaunchSheet, { type BackgroundSummary, type PlaylistSummary, type VideoSummary } from "@/components/dashboard/LaunchSheet";
-import { DEFAULT_OUTPUT, hasMode, outputById, type OutputId } from "@/lib/outputs";
+import { DEFAULT_OUTPUT, hasMode, outputById, type OutputId } from "@/lib/outputs/outputs";
 import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 interface MobileRemoteProps {

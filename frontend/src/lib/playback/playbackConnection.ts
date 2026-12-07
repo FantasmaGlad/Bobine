@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
-import { createPageClientId, lockedOutput, type DisplayOutput, type DisplayOutputs, type LockedOutput } from "@/lib/displayChannel";
-import { DEFAULT_OUTPUT, type OutputId } from "@/lib/outputs";
+import { createPageClientId, lockedOutput, type DisplayOutput, type DisplayOutputs, type LockedOutput } from "@/lib/outputs/displayChannel";
+import { DEFAULT_OUTPUT, type OutputId } from "@/lib/outputs/outputs";
 import type { ServerClockSync } from "@/lib/server/serverClockSync";
 import { getApiUrl, getPlaybackWsUrl } from "@/lib/api/apiUrl";
 import { flushPending, handleControlMessage, openLink, type PendingCommand } from "@/lib/playback/playbackLink";

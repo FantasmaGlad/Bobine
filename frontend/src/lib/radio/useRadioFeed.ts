@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { RADIO_CHANNELS, type RadioChannelId } from "@/lib/outputs";
+import { RADIO_CHANNELS, type RadioChannelId } from "@/lib/outputs/outputs";
 import { getPlaybackWsUrl } from "../api/apiUrl.ts";
 import { readSocketMessage } from "../server/socketMessage.ts";
 import { decayLevels, feedChannel, type LevelStamps, type RadioFeed } from "./radioFeedState.ts";

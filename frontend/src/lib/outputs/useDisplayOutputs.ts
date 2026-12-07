@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getApiUrl } from "./api/apiUrl.ts";
+import { getApiUrl } from "../api/apiUrl.ts";
 import { parseDisplayOutput, parseDisplayOutputs, type DisplayOutputs } from "./displayChannel.ts";
 import { isOutputId } from "./outputs.ts";
-import { useServerEvent, type ServerMessage } from "./server/useServerEvent.ts";
+import { useServerEvent, type ServerMessage } from "../server/useServerEvent.ts";
 
 export function useDisplayOutputs(): DisplayOutputs {
   const [outputs, setOutputs] = useState<DisplayOutputs>({});

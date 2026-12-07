@@ -1,5 +1,5 @@
 import DashboardScreen from "@/components/DashboardScreen";
-import { DEFAULT_OUTPUT, isOutputId, OUTPUTS } from "@/lib/outputs";
+import { DEFAULT_OUTPUT, isOutputId, OUTPUTS } from "@/lib/outputs/outputs";
 
 export function generateStaticParams() {
   return OUTPUTS.map((output) => ({ output: output.id }));

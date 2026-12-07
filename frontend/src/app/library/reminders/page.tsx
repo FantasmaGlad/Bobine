@@ -16,7 +16,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { oneOf } from "@/lib/urlView";
 import { useUrlView } from "@/lib/useUrlView";
 import { useToast } from "@/lib/useToast";
-import { RADIO_CHANNELS } from "@/lib/outputs";
+import { RADIO_CHANNELS } from "@/lib/outputs/outputs";
 
 const VIEWS = oneOf(["announcements", "rules"] as const, "announcements");
 

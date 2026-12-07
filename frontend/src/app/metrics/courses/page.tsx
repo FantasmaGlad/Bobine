@@ -10,7 +10,7 @@ import RatingBars from "@/components/metrics/RatingBars";
 import type { DashboardMetrics } from "@/components/metrics/types";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { OUTPUTS, type OutputId } from "@/lib/outputs";
+import { OUTPUTS, type OutputId } from "@/lib/outputs/outputs";
 import { useServerEvent } from "@/lib/server/useServerEvent";
 
 type Period = "7d" | "30d" | "this_month" | "all";

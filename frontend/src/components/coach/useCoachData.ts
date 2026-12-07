@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { usePlaybackSocket, type PlaybackState } from "@/lib/playback/usePlaybackSocket";
 import type { AudioCourseSummary, AudioPlaylistSummary, BackgroundSummary } from "./types";
-import { WIRED_OUTPUT } from "@/lib/outputs";
+import { WIRED_OUTPUT } from "@/lib/outputs/outputs";
 
 function getList<T>(path: string, set: (value: T[]) => void) {
   return fetch(getApiUrl(path), { cache: "no-store" })

@@ -7,10 +7,10 @@ import CinemaNowCard from "@/components/mobile-remote/CinemaNowCard";
 import KioskNowCard from "@/components/mobile-remote/KioskNowCard";
 import type { VideoSummary } from "@/components/dashboard/LaunchSheet";
 import type { useVideoChapters } from "@/lib/media/chapters";
-import type { DisplayOutput, DisplayOutputs } from "@/lib/displayChannel";
+import type { DisplayOutput, DisplayOutputs } from "@/lib/outputs/displayChannel";
 import type { PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import type { CinemaRemoteState, PlaybackState } from "@/lib/playback/usePlaybackSocket";
-import { OUTPUTS, type OutputId, type RadioChannelId } from "@/lib/outputs";
+import { OUTPUTS, type OutputId, type RadioChannelId } from "@/lib/outputs/outputs";
 import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;

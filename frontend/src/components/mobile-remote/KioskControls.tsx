@@ -5,7 +5,7 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
-import { DEFAULT_OUTPUT, outputById, type OutputId } from "@/lib/outputs";
+import { DEFAULT_OUTPUT, outputById, type OutputId } from "@/lib/outputs/outputs";
 import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 const STOP_HOLD_MS = 650;

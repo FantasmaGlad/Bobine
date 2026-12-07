@@ -1,4 +1,4 @@
-import { nextIndex, planSlot, type SignageEntry } from "../../../lib/signageLoop.ts";
+import { nextIndex, planSlot, type SignageEntry } from "../../../lib/outputs/signageLoop.ts";
 import type { Slide } from "./slide.ts";
 
 export const RETRY_MS = 5000;

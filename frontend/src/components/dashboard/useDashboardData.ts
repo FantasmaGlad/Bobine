@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { OutputId } from "@/lib/outputs";
+import type { OutputId } from "@/lib/outputs/outputs";
 import { useApiList, useApiResource } from "@/lib/api/useApiResource";
 
 import { occurrencesPath, upcomingOnly } from "@/lib/upcoming";

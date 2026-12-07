@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { DisplayChannel } from "@/lib/displayChannel";
-import type { SignageEntry, SignageLoop } from "@/lib/signageLoop";
+import type { DisplayChannel } from "@/lib/outputs/displayChannel";
+import type { SignageEntry, SignageLoop } from "@/lib/outputs/signageLoop";
 import { useServerEvent, type ServerMessage } from "@/lib/server/useServerEvent";
 
 export type SignageDraft = Pick<SignageEntry, "visual_id" | "seconds">;

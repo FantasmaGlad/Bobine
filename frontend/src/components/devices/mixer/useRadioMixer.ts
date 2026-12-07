@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { type MixerView } from "@/lib/devices/routing";
-import type { RadioChannelId } from "@/lib/outputs";
+import type { RadioChannelId } from "@/lib/outputs/outputs";
 import { clampMix, defaultMix, type RadioMix } from "@/lib/radio/radioMix";
 import { clampSound, type RadioSoundSettings } from "@/lib/radio/radioSound";
 import type { RadioFeed } from "@/lib/radio/radioFeedState";

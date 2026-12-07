@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getDisplayChannel } from "@/lib/useDisplayOutputRedirect";
+import { getDisplayChannel } from "@/lib/outputs/useDisplayOutputRedirect";
 import Icon from "@/components/Icon";
 import { chapterToastPlacement } from "@/lib/media/chapters";
 import SeekOsd, { useSeekHud } from "@/components/SeekOsd";
@@ -16,7 +16,7 @@ import WaitingLayers from "@/components/kiosk/WaitingLayers";
 import { KioskBackgroundLayers, KioskVideoLayer } from "@/components/kiosk/KioskLayers";
 import { useKioskMedia, useKioskOsd } from "@/components/kiosk/useKioskMedia";
 import { useKioskPlayback } from "@/components/kiosk/useKioskPlayback";
-import type { OutputId } from "@/lib/outputs";
+import type { OutputId } from "@/lib/outputs/outputs";
 
 const PROGRAM_ACCENT = "var(--accent-primary)";
 

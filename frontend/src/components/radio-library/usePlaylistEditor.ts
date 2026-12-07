@@ -6,7 +6,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { ShowToast } from "@/lib/useToast";
 
 import { fetchJson, sendJson } from "./api";
-import type { RadioChannelId } from "@/lib/outputs";
+import type { RadioChannelId } from "@/lib/outputs/outputs";
 import type { OutputDefaults, PlaylistDetail, PlaylistSummary } from "./types";
 import type { RadioCatalog } from "./useRadioCatalog";
 

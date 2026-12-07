@@ -3,11 +3,11 @@
 import React, { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { useRadioSocket, type RadioEvent } from "@/lib/radio/useRadioSocket";
-import { radioChannelId } from "@/lib/displayChannel";
+import { radioChannelId } from "@/lib/outputs/displayChannel";
 import UpcomingCourse from "@/components/UpcomingCourse";
 import { UI_LANGUAGE } from "@/lib/i18n";
 import { useNextCourse } from "@/lib/media/useNextCourse";
-import { getDisplayChannel } from "@/lib/useDisplayOutputRedirect";
+import { getDisplayChannel } from "@/lib/outputs/useDisplayOutputRedirect";
 import Icon from "@/components/Icon";
 import NowPlaying from "@/components/radio/NowPlaying";
 import UnlockOverlay from "@/components/radio/UnlockOverlay";

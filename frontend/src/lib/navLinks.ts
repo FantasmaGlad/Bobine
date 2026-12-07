@@ -1,4 +1,4 @@
-import { OUTPUTS, type OutputId } from "./outputs.ts";
+import { OUTPUTS, type OutputId } from "./outputs/outputs.ts";
 
 export interface NavLinkConfig {
   href: string;

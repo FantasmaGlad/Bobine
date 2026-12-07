@@ -1,4 +1,4 @@
-import type { RadioChannelId } from "@/lib/outputs";
+import type { RadioChannelId } from "@/lib/outputs/outputs";
 
 export interface Announcement {
   id: number;

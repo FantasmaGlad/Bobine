@@ -1,4 +1,4 @@
-import type { RadioChannelId } from "../outputs.ts";
+import type { RadioChannelId } from "../outputs/outputs.ts";
 import type { AudioKind, CapabilityInfo } from "./types.ts";
 
 export interface RoutingRoute {
