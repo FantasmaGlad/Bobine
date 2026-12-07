@@ -1,5 +1,5 @@
 import React from "react";
-import { highlightSegments } from "@/lib/searchText";
+import { highlightSegments } from "@/lib/media/searchText";
 
 export default function Highlight({ text, query }: { text: string; query: string }) {
   const segments = highlightSegments(text, query);

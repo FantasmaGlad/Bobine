@@ -7,10 +7,10 @@ import SearchBox from "@/components/SearchBox";
 import WindowedCards from "@/components/WindowedCards";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { formatMinutes } from "@/lib/format";
-import { matchesQuery } from "@/lib/searchText";
+import { matchesQuery } from "@/lib/media/searchText";
 import type { TargetType } from "@/lib/scheduleTime";
 
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 import { blockMinutes, coverSrc } from "./media";
 import PickerCard from "./PickerCard";
 import type { ScheduleDrag } from "./useDrag";

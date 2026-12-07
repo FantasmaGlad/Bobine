@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { CinemaVideo } from "@/lib/cinemaCatalog";
+import type { CinemaVideo } from "@/lib/media/cinemaCatalog";
 
 const SCRAMBLE_INTERVAL_MS = 15 * 60 * 1000;
 const FIELDS = ["id", "title", "program", "release", "duration_seconds", "thumbnail_path"] as const;

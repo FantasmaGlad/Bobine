@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { isArchiveName } from "@/lib/mediaFiles";
+import { isArchiveName } from "@/lib/media/mediaFiles";
 import type { PendingUploadSpec } from "@/lib/uploads/types";
 
 export function usePendingBackgrounds(addUploads: (specs: PendingUploadSpec[]) => void) {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { thumbnailUrl } from "../src/lib/thumbnail.ts";
-import { courseThumbSrc } from "../src/lib/courseMeta.ts";
+import { thumbnailUrl } from "../src/lib/media/thumbnail.ts";
+import { courseThumbSrc } from "../src/lib/media/courseMeta.ts";
 
 test("thumbnails are served by file name", () => {
   assert.equal(thumbnailUrl("/var/lib/bobine/thumbnails/a.jpg"), "/api/thumbnails/a.jpg");

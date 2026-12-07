@@ -8,7 +8,7 @@ import {
   rankByQuery,
   scoreMatch,
   suggestFrom,
-} from "../src/lib/searchText.ts";
+} from "../src/lib/media/searchText.ts";
 
 test("normalisation : casse, accents et espaces ignorés", () => {
   assert.equal(normalizeText("  Été   À  Suivre "), "ete a suivre");

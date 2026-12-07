@@ -6,7 +6,7 @@ import { useRadioSocket, type RadioEvent } from "@/lib/radio/useRadioSocket";
 import { radioChannelId } from "@/lib/displayChannel";
 import UpcomingCourse from "@/components/UpcomingCourse";
 import { UI_LANGUAGE } from "@/lib/i18n";
-import { useNextCourse } from "@/lib/useNextCourse";
+import { useNextCourse } from "@/lib/media/useNextCourse";
 import { getDisplayChannel } from "@/lib/useDisplayOutputRedirect";
 import Icon from "@/components/Icon";
 import NowPlaying from "@/components/radio/NowPlaying";

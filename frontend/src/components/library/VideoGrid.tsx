@@ -6,7 +6,7 @@ import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { useGridWindow } from "@/lib/useGridWindow";
 
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 import { formatDuration, programGroups } from "./media";
 import type { Selection } from "./selection";
 import type { Video } from "./types";

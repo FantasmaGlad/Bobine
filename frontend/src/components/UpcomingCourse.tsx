@@ -2,7 +2,7 @@
 
 import Icon from "@/components/Icon";
 import { formatMinutes } from "@/lib/format";
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 import type { UpcomingOccurrence } from "@/lib/upcoming";
 
 interface Props {

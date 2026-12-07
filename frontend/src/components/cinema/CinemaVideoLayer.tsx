@@ -7,10 +7,10 @@ import CinemaDeck from "@/components/cinema/CinemaDeck";
 import Icon from "@/components/Icon";
 import PauseScreen from "@/components/PauseScreen";
 import type { useAppSettings } from "@/lib/AppSettingsContext";
-import { chapterToastPlacement, type Chapter } from "@/lib/chapters";
-import { thumbnailUrl, type CinemaVideo } from "@/lib/cinemaCatalog";
+import { chapterToastPlacement, type Chapter } from "@/lib/media/chapters";
+import { thumbnailUrl, type CinemaVideo } from "@/lib/media/cinemaCatalog";
 import type { Storyboard } from "@/lib/player/storyboard";
-import type { SubtitleTrack } from "@/lib/subtitles";
+import type { SubtitleTrack } from "@/lib/media/subtitles";
 import type { Deck, useCinemaDecks } from "./useCinemaDecks";
 
 interface Props {

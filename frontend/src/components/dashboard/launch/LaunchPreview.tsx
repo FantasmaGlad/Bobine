@@ -1,8 +1,8 @@
 import CourseCard from "@/components/CourseCard";
 import Icon from "@/components/Icon";
-import { formatClock } from "@/lib/courseMeta";
-import { formatCleanDescription } from "@/lib/formatDescription";
-import { getAudioQualityBadge, getResolutionBadge } from "@/lib/videoBadges";
+import { formatClock } from "@/lib/media/courseMeta";
+import { formatCleanDescription } from "@/lib/media/formatDescription";
+import { getAudioQualityBadge, getResolutionBadge } from "@/lib/media/videoBadges";
 import type { VideoSummary } from "../LaunchSheet";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;

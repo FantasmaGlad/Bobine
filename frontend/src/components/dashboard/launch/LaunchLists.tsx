@@ -1,6 +1,6 @@
 import CourseCard from "@/components/CourseCard";
 import Icon from "@/components/Icon";
-import { courseThumbSrc } from "@/lib/courseMeta";
+import { courseThumbSrc } from "@/lib/media/courseMeta";
 import type { BackgroundSummary, PlaylistSummary, VideoSummary } from "../LaunchSheet";
 import type { PlaybackCommand } from "@/lib/playback/playbackCommands.generated";
 

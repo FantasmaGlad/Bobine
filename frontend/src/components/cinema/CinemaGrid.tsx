@@ -3,7 +3,7 @@
 import CinemaAllList from "@/components/cinema/CinemaAllList";
 import CinemaRow from "@/components/cinema/CinemaRow";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import type { CinemaVideo } from "@/lib/cinemaCatalog";
+import type { CinemaVideo } from "@/lib/media/cinemaCatalog";
 import { useHoverSound } from "@/lib/useHoverSound";
 
 import CinemaHero, { CinemaScrollTab, useHeroScroll } from "./CinemaHero";

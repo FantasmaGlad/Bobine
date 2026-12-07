@@ -2,7 +2,7 @@
 
 import React from "react";
 import Icon from "@/components/Icon";
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 import PickerTrackRow from "./PickerTrackRow";
 import type { AudioCourseSummary, AudioTrackSummary, Sequencer } from "./types";
 

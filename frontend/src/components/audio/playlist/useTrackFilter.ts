@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { matchesQuery } from "@/lib/searchText";
+import { matchesQuery } from "@/lib/media/searchText";
 import type { AudioCourseSummary, AudioTrackSummary } from "./types";
 
 export function useTrackFilter(tracks: AudioTrackSummary[], courses: AudioCourseSummary[]) {

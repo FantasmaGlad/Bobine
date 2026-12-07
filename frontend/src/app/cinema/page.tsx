@@ -16,9 +16,9 @@ import { useCinemaReport, useStallWatchdog } from "@/components/cinema/usePlayba
 import VolumeOsd from "@/components/VolumeOsd";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { useVideoChapters } from "@/lib/chapters";
+import { useVideoChapters } from "@/lib/media/chapters";
 import { buildOutputUrl } from "@/lib/displayChannel";
-import { useApplySubtitleMode, useVideoSubtitles } from "@/lib/subtitles";
+import { useApplySubtitleMode, useVideoSubtitles } from "@/lib/media/subtitles";
 import { getDisplayChannel, isWiredDisplay, useDisplayOutputRedirect } from "@/lib/useDisplayOutputRedirect";
 import { useMediaSound } from "@/lib/player/useMediaSound";
 import { useStoryboard } from "@/lib/player/useStoryboard";

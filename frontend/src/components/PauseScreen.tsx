@@ -2,9 +2,9 @@
 
 import AppLogo from "@/components/AppLogo";
 import Icon from "@/components/Icon";
-import { formatCleanDescription } from "@/lib/formatDescription";
+import { formatCleanDescription } from "@/lib/media/formatDescription";
 import { formatTime } from "@/lib/format";
-import { getAudioQualityBadge, getResolutionBadge } from "@/lib/videoBadges";
+import { getAudioQualityBadge, getResolutionBadge } from "@/lib/media/videoBadges";
 
 export interface PauseMedia {
   title: string | null;

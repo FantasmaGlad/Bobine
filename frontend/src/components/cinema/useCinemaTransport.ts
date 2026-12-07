@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { useSeekHud } from "@/components/SeekOsd";
 import { seekWhenReady } from "@/components/cinema/media";
 import { cinemaRemoteKeys } from "@/components/cinema/remoteKeys";
-import { chapterJumpTarget, type Chapter } from "@/lib/chapters";
+import { chapterJumpTarget, type Chapter } from "@/lib/media/chapters";
 import { useKioskRemote } from "@/lib/input/useKioskRemote";
 import { useScrubber } from "@/lib/player/useScrubber";
 import { adjustMediaVolume, type VolumeState } from "@/lib/player/volumeHud";

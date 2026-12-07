@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { chapterIndexAt, type Chapter, type ChapterToastPlacement } from "@/lib/chapters";
+import { chapterIndexAt, type Chapter, type ChapterToastPlacement } from "@/lib/media/chapters";
 
 interface ChapterToastProps {
   chapters: Chapter[];

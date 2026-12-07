@@ -4,7 +4,7 @@ import React from "react";
 import CourseCard from "@/components/CourseCard";
 import SubtitlePicker from "@/components/SubtitlePicker";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import type { Chapter } from "@/lib/chapters";
+import type { Chapter } from "@/lib/media/chapters";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
 import RemoteSeek from "./RemoteSeek";

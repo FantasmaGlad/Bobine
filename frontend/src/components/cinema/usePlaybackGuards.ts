@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 
-import type { CinemaVideo } from "@/lib/cinemaCatalog";
+import type { CinemaVideo } from "@/lib/media/cinemaCatalog";
 import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 type MediaRef = React.RefObject<HTMLVideoElement | null>;

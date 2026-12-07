@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { highlightSegments, matchesQuery, queryTokens, type TextSegment } from "../src/lib/searchText.ts";
+import { highlightSegments, matchesQuery, queryTokens, type TextSegment } from "../src/lib/media/searchText.ts";
 
 interface Cases {
   words: [string, string[]][];

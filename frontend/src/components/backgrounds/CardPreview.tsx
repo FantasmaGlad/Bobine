@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Icon from "@/components/Icon";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 import type { BackgroundItem } from "./types";
 
 export default function CardPreview({ bg, hovering }: { bg: BackgroundItem; hovering: boolean }) {

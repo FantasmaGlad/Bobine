@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { formatCleanDescription } from "@/lib/formatDescription";
-import { isArchiveName, partitionVideoFiles } from "@/lib/mediaFiles";
-import { proposeNames } from "@/lib/mediaNames";
+import { formatCleanDescription } from "@/lib/media/formatDescription";
+import { isArchiveName, partitionVideoFiles } from "@/lib/media/mediaFiles";
+import { proposeNames } from "@/lib/media/mediaNames";
 import { useUploadManager } from "@/lib/UploadManager";
 import type { PendingUploadSpec } from "@/lib/uploads/types";
 import type { ShowToast } from "@/lib/useToast";

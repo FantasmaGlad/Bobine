@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { isArchiveName, isRadioAudioName } from "@/lib/mediaFiles";
+import { isArchiveName, isRadioAudioName } from "@/lib/media/mediaFiles";
 import { useUploadManager } from "@/lib/UploadManager";
 import type { ShowToast } from "@/lib/useToast";
 

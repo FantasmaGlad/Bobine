@@ -2,7 +2,7 @@ import React from "react";
 import Icon from "@/components/Icon";
 import StarIcon from "./StarIcon";
 import type { CourseStat } from "./types";
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 
 
 const RANK_CLASS = ["", "rank-1", "rank-2", "rank-3"];

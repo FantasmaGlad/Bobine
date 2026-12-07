@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import { seekWhenReady } from "@/components/cinema/media";
-import type { CinemaVideo } from "@/lib/cinemaCatalog";
+import type { CinemaVideo } from "@/lib/media/cinemaCatalog";
 import type { ClockTarget } from "@/lib/playback/mediaClockFollower";
 import { useMediaClockFollower } from "@/lib/playback/useMediaClockFollower";
 import type { CinemaCommandExtra } from "@/lib/playback/usePlaybackSocket";

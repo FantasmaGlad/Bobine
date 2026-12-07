@@ -6,7 +6,7 @@ import RadioRemotePanel from "@/components/RadioRemotePanel";
 import CinemaNowCard from "@/components/mobile-remote/CinemaNowCard";
 import KioskNowCard from "@/components/mobile-remote/KioskNowCard";
 import type { VideoSummary } from "@/components/dashboard/LaunchSheet";
-import type { useVideoChapters } from "@/lib/chapters";
+import type { useVideoChapters } from "@/lib/media/chapters";
 import type { DisplayOutput, DisplayOutputs } from "@/lib/displayChannel";
 import type { PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import type { CinemaRemoteState, PlaybackState } from "@/lib/playback/usePlaybackSocket";

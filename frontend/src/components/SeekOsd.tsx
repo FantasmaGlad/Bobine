@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Chapter } from "@/lib/chapters";
-import { chapterIndexAt } from "@/lib/chapters";
+import type { Chapter } from "@/lib/media/chapters";
+import { chapterIndexAt } from "@/lib/media/chapters";
 import ChapterTicks from "@/components/ChapterTicks";
 import SeekPreview from "@/components/SeekPreview";
 import type { Storyboard } from "@/lib/player/storyboard";

@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 import type { BackgroundSummary } from "./types";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

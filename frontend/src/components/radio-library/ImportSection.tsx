@@ -4,7 +4,7 @@ import { useRef } from "react";
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { ARCHIVE_ACCEPT } from "@/lib/mediaFiles";
+import { ARCHIVE_ACCEPT } from "@/lib/media/mediaFiles";
 
 import type { RadioImport } from "./useRadioImport";
 

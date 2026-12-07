@@ -2,7 +2,7 @@
 
 import type { RefObject } from "react";
 import { useKioskRemote } from "@/lib/input/useKioskRemote";
-import { chapterJumpTarget, type Chapter } from "@/lib/chapters";
+import { chapterJumpTarget, type Chapter } from "@/lib/media/chapters";
 import { useScrubber } from "@/lib/player/useScrubber";
 import { adjustMediaVolume, VOLUME_STEP, type VolumeState } from "@/lib/player/volumeHud";
 import type { SeekHud } from "@/lib/player/kioskFeedback";

@@ -7,7 +7,7 @@ import ResponsiveSelect from "@/components/ResponsiveSelect";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { LockedOutput } from "@/lib/displayChannel";
 import { outputById, type OutputId } from "@/lib/outputs";
-import { courseThumbSrc, formatClock } from "@/lib/courseMeta";
+import { courseThumbSrc, formatClock } from "@/lib/media/courseMeta";
 import { formatMinutes } from "@/lib/format";
 
 import type { PlaylistSummary, VideoSummary } from "./types";

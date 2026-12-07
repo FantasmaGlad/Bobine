@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import Icon from "@/components/Icon";
 import SearchBox from "@/components/SearchBox";
 import PlaylistCard from "@/components/playlist-list/PlaylistCard";
-import { matchesQuery } from "@/lib/searchText";
+import { matchesQuery } from "@/lib/media/searchText";
 
 export interface PlaylistSummary {
   id: number;

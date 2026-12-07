@@ -6,10 +6,10 @@ import ChapterTicks from "@/components/ChapterTicks";
 import SeekPreview from "@/components/SeekPreview";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { chapterIndexAt, type Chapter } from "@/lib/chapters";
+import { chapterIndexAt, type Chapter } from "@/lib/media/chapters";
 import { formatTime } from "@/lib/format";
 import type { Storyboard } from "@/lib/player/storyboard";
-import type { SubtitleTrack } from "@/lib/subtitles";
+import type { SubtitleTrack } from "@/lib/media/subtitles";
 
 interface Props {
   visible: boolean;

@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Icon from "@/components/Icon";
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 import { formatItemDuration, type Sequencer, type Video } from "./types";
 
 export default function PickerVideoCard({ t, isMobile, video, sequencer, onAdd }: {

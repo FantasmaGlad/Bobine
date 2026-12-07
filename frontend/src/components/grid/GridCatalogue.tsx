@@ -3,7 +3,7 @@
 import CinemaAllList from "@/components/cinema/CinemaAllList";
 import CinemaRow from "@/components/cinema/CinemaRow";
 import type { useAppSettings } from "@/lib/AppSettingsContext";
-import type { CinemaVideo } from "@/lib/cinemaCatalog";
+import type { CinemaVideo } from "@/lib/media/cinemaCatalog";
 
 interface Props {
   t: ReturnType<typeof useAppSettings>["t"];
