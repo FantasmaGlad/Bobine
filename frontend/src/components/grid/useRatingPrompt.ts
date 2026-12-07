@@ -7,20 +7,34 @@ interface PlayingCourse {
   duration_seconds: number;
 }
 
+interface PlayedCourse {
+  videoId: number;
+  title: string;
+  position: number;
+  duration: number;
+}
+
+const PLAYING_THRESHOLD = 0.95;
+const STOPPED_THRESHOLD = 0.90;
+
+function reached(course: PlayedCourse, threshold: number): boolean {
+  return course.duration > 0 && course.position / course.duration >= threshold;
+}
+
 export function useRatingPrompt(nowPlaying: PlayingCourse | null) {
   const [ratingCourse, setRatingCourse] = useState<{
     videoId: number;
     title: string;
   } | null>(null);
   const ratingShownForVideoRef = useRef<number | null>(null);
-  const lastPlayingRef = useRef<{
-    videoId: number;
-    title: string;
-    position: number;
-    duration: number;
-  } | null>(null);
+  const lastPlayingRef = useRef<PlayedCourse | null>(null);
 
   useEffect(() => {
+    const promptOnce = (course: PlayedCourse, threshold: number) => {
+      if (!reached(course, threshold) || ratingShownForVideoRef.current === course.videoId) return;
+      ratingShownForVideoRef.current = course.videoId;
+      setRatingCourse({ videoId: course.videoId, title: course.title });
+    };
     if (nowPlaying && nowPlaying.video_id) {
       lastPlayingRef.current = {
         videoId: nowPlaying.video_id,
@@ -28,31 +42,9 @@ export function useRatingPrompt(nowPlaying: PlayingCourse | null) {
         position: nowPlaying.position_seconds,
         duration: nowPlaying.duration_seconds,
       };
-
-      if (
-        nowPlaying.duration_seconds > 0 &&
-        nowPlaying.position_seconds / nowPlaying.duration_seconds >= 0.95 &&
-        ratingShownForVideoRef.current !== nowPlaying.video_id
-      ) {
-        ratingShownForVideoRef.current = nowPlaying.video_id;
-        setRatingCourse({
-          videoId: nowPlaying.video_id,
-          title: nowPlaying.title || "",
-        });
-      }
+      promptOnce(lastPlayingRef.current, PLAYING_THRESHOLD);
     } else if (!nowPlaying && lastPlayingRef.current) {
-      const last = lastPlayingRef.current;
-      if (
-        last.duration > 0 &&
-        last.position / last.duration >= 0.90 &&
-        ratingShownForVideoRef.current !== last.videoId
-      ) {
-        ratingShownForVideoRef.current = last.videoId;
-        setRatingCourse({
-          videoId: last.videoId,
-          title: last.title,
-        });
-      }
+      promptOnce(lastPlayingRef.current, STOPPED_THRESHOLD);
       lastPlayingRef.current = null;
     }
   }, [nowPlaying]);
