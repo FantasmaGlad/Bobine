@@ -50,37 +50,51 @@ def _apply_library_backgrounds(ctx: _Context, file: str, document: dict) -> None
                 background.title = title
 
 
+def _audio_course(ctx: _Context, file: str, entry) -> AudioCourse | None:
+    course = _by_uid(ctx, AudioCourse, entry) if isinstance(entry, dict) else None
+    if course is None and isinstance(entry, dict):
+        candidates = ctx.db.query(AudioCourse).filter(AudioCourse.title == entry.get("title")).all()
+        if len(candidates) == 1:
+            course = candidates[0]
+    if course is None:
+        ctx.fail(file, f"cours audio introuvable (uid ou titre actuel requis, aucun cours n'est créé) : {(entry or {}).get('title') if isinstance(entry, dict) else entry!r}")
+    return course
+
+
+def _apply_course_fields(ctx: _Context, file: str, course: AudioCourse, entry: dict) -> None:
+    if "title" in entry:
+        ok, title = _text(ctx, file, "titre du cours audio", entry["title"], required=True)
+        if ok:
+            course.title = title
+    for field in ("program", "release"):
+        if field in entry:
+            ok, value = _text(ctx, file, f"« {field} » du cours « {course.title} »", entry[field])
+            if ok:
+                setattr(course, field, value)
+
+
+def _apply_audio_track(ctx: _Context, file: str, track_entry) -> None:
+    track = _media(ctx, file, AudioTrack, track_entry, "piste", lambda t: t.file_path)
+    if track is None:
+        return
+    if "title" in track_entry:
+        ok, title = _text(ctx, file, "titre de la piste", track_entry["title"], required=True)
+        if ok:
+            track.title = title
+    if "number" in track_entry:
+        ok, number = _integer(ctx, file, f"« number » de la piste {track.uid}", track_entry["number"])
+        if ok and number is not None:
+            track.number = number
+
+
 def _apply_library_audio(ctx: _Context, file: str, document: dict) -> None:
     for entry in _list(ctx, file, document, "courses"):
-        course = _by_uid(ctx, AudioCourse, entry) if isinstance(entry, dict) else None
-        if course is None and isinstance(entry, dict):
-            candidates = ctx.db.query(AudioCourse).filter(AudioCourse.title == entry.get("title")).all()
-            if len(candidates) == 1:
-                course = candidates[0]
+        course = _audio_course(ctx, file, entry)
         if course is None:
-            ctx.fail(file, f"cours audio introuvable (uid ou titre actuel requis, aucun cours n'est créé) : {(entry or {}).get('title') if isinstance(entry, dict) else entry!r}")
             continue
-        if "title" in entry:
-            ok, title = _text(ctx, file, "titre du cours audio", entry["title"], required=True)
-            if ok:
-                course.title = title
-        for field in ("program", "release"):
-            if field in entry:
-                ok, value = _text(ctx, file, f"« {field} » du cours « {course.title} »", entry[field])
-                if ok:
-                    setattr(course, field, value)
+        _apply_course_fields(ctx, file, course, entry)
         for track_entry in entry.get("tracks") or []:
-            track = _media(ctx, file, AudioTrack, track_entry, "piste", lambda t: t.file_path)
-            if track is None:
-                continue
-            if "title" in track_entry:
-                ok, title = _text(ctx, file, "titre de la piste", track_entry["title"], required=True)
-                if ok:
-                    track.title = title
-            if "number" in track_entry:
-                ok, number = _integer(ctx, file, f"« number » de la piste {track.uid}", track_entry["number"])
-                if ok and number is not None:
-                    track.number = number
+            _apply_audio_track(ctx, file, track_entry)
 
 
 def _apply_library_radio(ctx: _Context, file: str, document: dict) -> None:
