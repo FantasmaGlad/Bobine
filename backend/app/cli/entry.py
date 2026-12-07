@@ -6,15 +6,22 @@ import json
 import os
 import sys
 
-from app import host as host_system
-
 from .client import Client, _default_port, _timeout
 from .core import EXIT_ERROR, EXIT_USAGE, CliError, Output
 from .parser import build_parser
 
 
+def prepare_console() -> None:
+    """Un caractère que la console ne sait pas encoder s'écrit échappé au lieu d'interrompre la commande."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="backslashreplace")
+        except (AttributeError, OSError, ValueError):
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
-    host_system.prepare_console()
+    prepare_console()
     parser = build_parser()
     if argv is None:
         argv = sys.argv[1:]
