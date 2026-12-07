@@ -1,5 +1,5 @@
 use crate::inputs::xinput::{changes, held};
-use crate::inputs::{Input, Support};
+use crate::inputs::{Input, Report, Support};
 use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::ERROR_SUCCESS;
@@ -16,7 +16,7 @@ struct Slot {
     next_probe: Instant,
 }
 
-pub fn start(sender: Sender<Input>) {
+pub fn start(sender: Sender<Report>) {
     let spawned = std::thread::Builder::new()
         .name("xinput".into())
         .spawn(move || poll(&sender));
@@ -25,7 +25,7 @@ pub fn start(sender: Sender<Input>) {
     }
 }
 
-fn poll(sender: &Sender<Input>) {
+fn poll(sender: &Sender<Report>) {
     let now = Instant::now();
     let mut slots = [Slot {
         connected: false,
@@ -51,7 +51,7 @@ fn poll(sender: &Sender<Input>) {
                     code,
                     state,
                 };
-                if sender.send(input).is_err() {
+                if sender.send(Ok(input)).is_err() {
                     return;
                 }
             }

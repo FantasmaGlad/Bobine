@@ -11,18 +11,21 @@ use std::io::{BufRead, Write};
 
 const TOO_LONG: &str =
     r#"{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Requête trop longue"}}"#;
+const NOT_TEXT: &str =
+    r#"{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Requête illisible"}}"#;
 
 #[derive(Debug, PartialEq)]
 enum Line {
     End,
     TooLong,
+    NotText,
     Text(String),
 }
 
 fn next_line<R: BufRead>(reader: &mut R, max: usize) -> Line {
     match bobine_protocol::read_line(reader, max) {
         Ok(Some((bytes, oversized))) if oversized || bytes.len() > max => Line::TooLong,
-        Ok(Some((bytes, _))) => String::from_utf8(bytes).map_or(Line::End, Line::Text),
+        Ok(Some((bytes, _))) => String::from_utf8(bytes).map_or(Line::NotText, Line::Text),
         Ok(None) | Err(_) => Line::End,
     }
 }
@@ -32,6 +35,7 @@ fn serve<R: BufRead, W: Write>(platform: &dyn protocol::Platform, mut reader: R,
         let reply = match next_line(&mut reader, protocol::MAX_LINE_BYTES) {
             Line::End => break,
             Line::TooLong => TOO_LONG.to_owned(),
+            Line::NotText => NOT_TEXT.to_owned(),
             Line::Text(text) if text.trim().is_empty() => continue,
             Line::Text(text) => protocol::handle_line(platform, text.trim()),
         };
@@ -123,10 +127,13 @@ mod tests {
     }
 
     #[test]
-    fn invalid_utf8_ends_the_channel_as_before() {
+    fn invalid_utf8_is_refused_then_the_next_request_is_served() {
         let mut input = vec![0xff, b'\n'];
         input.extend(hello());
         input.push(b'\n');
-        assert!(replies(input).is_empty());
+        let replies = replies(input);
+        assert_eq!(replies.len(), 2);
+        assert_eq!(replies[0], NOT_TEXT);
+        assert!(replies[1].contains("\"protocol_version\":1"));
     }
 }

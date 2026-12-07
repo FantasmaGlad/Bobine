@@ -6,6 +6,23 @@ const SOCK_CLOEXEC: i32 = 0o2000000;
 const NETLINK_KOBJECT_UEVENT: i32 = 15;
 const KERNEL_GROUP: u32 = 1;
 const BUFFER_BYTES: usize = 8192;
+const EINTR: i32 = 4;
+const ENOBUFS: i32 = 105;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Recovery {
+    Retry,
+    Reread,
+    Stop,
+}
+
+pub fn recovery(errno: Option<i32>) -> Recovery {
+    match errno {
+        Some(EINTR) => Recovery::Retry,
+        Some(ENOBUFS) => Recovery::Reread,
+        _ => Recovery::Stop,
+    }
+}
 
 #[repr(C)]
 struct NetlinkAddress {
@@ -57,7 +74,16 @@ pub fn start(sender: Sender<()>) -> Result<(), String> {
                 // SAFETY: buffer is writable for its whole length; recv writes at most that many bytes.
                 let read = unsafe { recv(fd, buffer.as_mut_ptr(), buffer.len(), 0) };
                 if read < 0 {
-                    return;
+                    let error = std::io::Error::last_os_error();
+                    match recovery(error.raw_os_error()) {
+                        Recovery::Retry => continue,
+                        Recovery::Reread if sender.send(()).is_ok() => continue,
+                        Recovery::Reread => return,
+                        Recovery::Stop => {
+                            eprintln!("display events stopped, periodic reading only: {error}");
+                            return;
+                        }
+                    }
                 }
                 if is_drm_event(&buffer[..read as usize]) && sender.send(()).is_err() {
                     return;
@@ -81,5 +107,13 @@ mod tests {
             b"add@/devices/usb1\0ACTION=add\0SUBSYSTEM=usb\0"
         ));
         assert!(!is_drm_event(b"SUBSYSTEM=drmish\0"));
+    }
+
+    #[test]
+    fn lost_events_force_a_reading_and_only_a_real_failure_stops_the_thread() {
+        assert_eq!(recovery(Some(EINTR)), Recovery::Retry);
+        assert_eq!(recovery(Some(ENOBUFS)), Recovery::Reread);
+        assert_eq!(recovery(Some(9)), Recovery::Stop);
+        assert_eq!(recovery(None), Recovery::Stop);
     }
 }
