@@ -8,7 +8,9 @@ from sqlalchemy.orm import Session
 from app import release_channel
 from app.config import settings as runtime_settings
 from app.database.settings_store import get_setting
-from app.utils import media_native, themes, ui_language
+from app.utils import media_native
+
+from . import themes, ui_language
 
 _WRITABLE_NUMERIC_FIELDS = {
     "wait_time_between_courses", "volume_default", "audio_chain_timer_seconds",

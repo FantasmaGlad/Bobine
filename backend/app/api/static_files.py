@@ -12,7 +12,7 @@ from starlette.staticfiles import NotModifiedResponse
 
 from app import host
 from app.config import settings
-from app.utils import ui_language
+from app.settings import ui_language
 from app.api.http_compression import (
     MIN_COMPRESSIBLE_SIZE,
     add_vary_accept_encoding,

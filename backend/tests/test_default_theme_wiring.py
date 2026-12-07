@@ -2,7 +2,7 @@ import re
 from pathlib import Path
 
 from app.settings import model as settings_model
-from app.utils import themes
+from app.settings import themes
 
 REPO = Path(__file__).resolve().parents[2]
 

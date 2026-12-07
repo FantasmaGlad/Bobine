@@ -12,7 +12,7 @@ from app.api.contract import SETTING_BOUNDS, TIME_OF_DAY
 from app.config import SHOWN_DATA_DIRS, settings as runtime_settings
 from app.database.settings_store import get_setting, put_setting, settings_batch
 from app.outputs import WIRED_OUTPUT
-from app.utils import media_native, themes, ui_language
+from app.utils import media_native
 from app.utils.deployment import get_deployment_profile, get_profile_handler, resolve_update_channel
 from app.utils.display_state import VALID_DISPLAY_MODE_SETTINGS, get_hardware_state
 from app.utils.mdns import get_status as get_mdns_status
@@ -20,6 +20,7 @@ from app.utils.network import lan_addresses
 from app.utils.port import active_port
 from app.utils.ws_manager import manager as ws_manager
 
+from . import themes, ui_language
 from .access import _access_links, _get_local_ip, _mdns_url, _port80_redirect
 from .display_mode import get_display_mode_setting, get_effective_wired_display_mode
 from .model import (
