@@ -3,7 +3,7 @@
 import { useClientChoice, useClientSnapshot } from "@/lib/ui/useClientSnapshot";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { getNativeBridge } from "@/lib/nativeBridge";
+import { getNativeBridge } from "@/lib/settings/nativeBridge";
 
 export default function StartOnBootToggle() {
   const { t } = useAppSettings();

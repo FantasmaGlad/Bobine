@@ -1,4 +1,4 @@
-import { pushNativeRemoteToNative } from "../nativeBridge.ts";
+import { pushNativeRemoteToNative } from "../settings/nativeBridge.ts";
 import { GAMEPAD_DIRECTIONS, type RemoteBindings } from "./bindings/remoteBindings.ts";
 import { BROWSER_TIMERS, subscribeServerEvents, type ServerListener, type ServerMessage, type Timers } from "../server/serverBus.ts";
 import type { Fire } from "./dispatch.ts";
