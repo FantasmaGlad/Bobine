@@ -128,7 +128,7 @@ def test_frontend_output_table_is_generated_from_the_registry():
 
     from app.outputs import OUTPUTS
 
-    script = Path(__file__).resolve().parents[2] / "scripts" / "generators" / "sync_outputs.py"
+    script = Path(__file__).resolve().parents[3] / "scripts" / "generators" / "sync_outputs.py"
     if not script.exists():
         pytest.skip("générateurs absents de cette arborescence")
     result = subprocess.run([sys.executable, str(script), "--check"], capture_output=True, text=True)
