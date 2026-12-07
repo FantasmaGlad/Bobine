@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.api.contract import CHANNELS, SCHEDULE_CHANNELS
 from app.config_files import PORTABLE_SETTINGS, envelope, schedule_path
 from app.paths.names import file_name
+from app.settings.model import BOOLEAN_SETTINGS
 from app.settings.display_output import get_display_output_value
 from app.settings.values import read_settings
 from app.config_library import build_library_audio, build_library_backgrounds, build_library_radio, build_library_videos
@@ -69,15 +70,12 @@ def _duplicates(names) -> list[str]:
     return sorted(name for name, count in Counter(names).items() if count > 1)
 
 
-_BOOLEAN_SETTINGS = {"auto_update_enabled", "auto_web_rendition", "media_native", "simplified_ui"}
-
-
 def _settings_values(db: Session) -> dict[str, Any]:
     return read_settings(db)
 
 
 def _typed(key: str, value: Any) -> Any:
-    return value == "true" if key in _BOOLEAN_SETTINGS and isinstance(value, str) else value
+    return value == "true" if key in BOOLEAN_SETTINGS and isinstance(value, str) else value
 
 
 def _stored_int(db: Session, key: str, fallback: int) -> int:

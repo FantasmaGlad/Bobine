@@ -33,6 +33,7 @@ _DEFAULTS = {
     "auto_web_rendition": "false",
     "media_native": media_native.DEFAULT_VALUE,
 }
+BOOLEAN_SETTINGS = ("auto_update_enabled", "auto_web_rendition", "media_native", "simplified_ui")
 _LOGO_FILENAME = "logo.png"
 _VALID_THEMES = set(themes.THEMES)
 _VALID_THEME_MODES = set(themes.MODES)

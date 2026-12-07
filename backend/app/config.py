@@ -98,11 +98,12 @@ class Settings(BaseSettings):
         return Path(self.logs_dir) / "technical.log"
 
 
-DATA_DIRS = (
-    "media_dir", "watch_dir", "thumbnails_dir", "backgrounds_dir", "backgrounds_watch_dir", "visuals_dir", "visuals_watch_dir",
-    "audio_dir", "audio_watch_dir",
-    "radio_dir", "radio_covers_dir", "radio_announcements_dir", "radio_watch_dir", "branding_dir", "logs_dir", "subtitles_dir",
+SHOWN_DATA_DIRS = (
+    "media_dir", "watch_dir", "thumbnails_dir", "backgrounds_dir", "backgrounds_watch_dir", "audio_dir",
+    "audio_watch_dir", "radio_dir", "radio_watch_dir", "radio_covers_dir", "radio_announcements_dir", "branding_dir",
+    "logs_dir", "subtitles_dir",
 )
+DATA_DIRS = (*SHOWN_DATA_DIRS, "visuals_dir", "visuals_watch_dir")
 
 def _read_config_file() -> dict:
     local_config = ROOT_DIR / "config.toml"

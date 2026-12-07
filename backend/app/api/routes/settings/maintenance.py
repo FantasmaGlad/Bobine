@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.config import (
     DATA_DIRS,
+    SHOWN_DATA_DIRS,
     settings as runtime_settings,
 )
 from app.database import get_db
@@ -174,15 +175,8 @@ class OpenPathRequest(BaseModel):
     path: str
 
 
-_OPENABLE_DIR_FIELDS = (
-    "media_dir", "watch_dir", "thumbnails_dir", "backgrounds_dir", "backgrounds_watch_dir",
-    "audio_dir", "audio_watch_dir", "radio_dir", "radio_watch_dir", "radio_covers_dir",
-    "radio_announcements_dir", "branding_dir", "logs_dir", "subtitles_dir",
-)
-
-
 def _openable_roots() -> list[Path]:
-    roots = [Path(getattr(runtime_settings, field)).resolve() for field in _OPENABLE_DIR_FIELDS]
+    roots = [Path(getattr(runtime_settings, field)).resolve() for field in SHOWN_DATA_DIRS]
     db_url = runtime_settings.database_url
     if db_url.startswith("sqlite:///"):
         roots.append(Path(db_url[len("sqlite:///"):]).resolve().parent)
