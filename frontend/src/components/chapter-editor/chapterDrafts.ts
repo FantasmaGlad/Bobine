@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { errorMessage } from "@/lib/api/apiError";
-import type { Chapter } from "@/lib/chapters";
-import { formatClock, parseClock } from "@/lib/courseMeta";
+import type { Chapter } from "@/lib/media/chapters";
+import { formatClock, parseClock } from "@/lib/media/courseMeta";
 
 export interface Draft {
   key: number;

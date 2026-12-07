@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import ChapterList from "@/components/ChapterList";
 import ChapterTicks from "@/components/ChapterTicks";
-import type { Chapter } from "@/lib/chapters";
+import type { Chapter } from "@/lib/media/chapters";
 import { formatTime } from "@/lib/format";
 
 interface RemoteSeekProps {

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import type { CinemaRemoteState, PlaybackState } from "@/lib/playback/usePlaybackSocket";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { PositionFeed } from "@/lib/playback/useInterpolatedPosition";
-import { useVideoChapters } from "@/lib/chapters";
+import { useVideoChapters } from "@/lib/media/chapters";
 import type { DisplayOutput, DisplayOutputs } from "@/lib/displayChannel";
 import KioskControls from "@/components/mobile-remote/KioskControls";
 import { OutputSwitches, RemoteMain } from "@/components/mobile-remote/RemoteMain";

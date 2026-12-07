@@ -2,7 +2,7 @@
 
 import Icon from "@/components/Icon";
 import { clampSeconds, type SignageEntry } from "@/lib/signageLoop";
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 import type { VisualItem } from "@/components/visuals/useVisualLibrary";
 import type { ReactNode } from "react";
 

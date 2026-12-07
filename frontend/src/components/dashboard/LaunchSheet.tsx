@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Sheet from "@/components/Sheet";
-import { matchesQuery } from "@/lib/searchText";
+import { matchesQuery } from "@/lib/media/searchText";
 import LaunchHeader from "./launch/LaunchHeader";
 import LaunchLists, { type LaunchTab } from "./launch/LaunchLists";
 import { LaunchPreview, PreviewFooter } from "./launch/LaunchPreview";

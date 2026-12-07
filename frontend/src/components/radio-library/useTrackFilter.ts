@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-import { matchesQuery } from "@/lib/searchText";
+import { matchesQuery } from "@/lib/media/searchText";
 
 import type { Filter, RadioTrack, SortKey } from "./types";
 

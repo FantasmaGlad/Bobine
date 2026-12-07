@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CinemaVideo } from "@/lib/cinemaCatalog";
+import type { CinemaVideo } from "@/lib/media/cinemaCatalog";
 import type { DisplayOutput } from "@/lib/displayChannel";
 import type { SendPlayback } from "@/lib/playback/sendCommand";
 

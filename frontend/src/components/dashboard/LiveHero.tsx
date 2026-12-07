@@ -10,7 +10,7 @@ import type { CinemaRemoteState, PlaybackState } from "@/lib/playback/usePlaybac
 import { PlaylistBar, PlaylistWaiting } from "./KioskPlaylist";
 import KioskPlayer from "./KioskPlayer";
 import LiveCinema from "./LiveCinema";
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 import type { BackgroundSummary, VideoSummary } from "./types";
 import type { SendPlayback } from "@/lib/playback/sendCommand";
 

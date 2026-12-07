@@ -2,7 +2,7 @@
 
 import React from "react";
 import Icon from "@/components/Icon";
-import { ARCHIVE_ACCEPT } from "@/lib/mediaFiles";
+import { ARCHIVE_ACCEPT } from "@/lib/media/mediaFiles";
 import { AUDIO_ACCEPT, folderOf } from "./files";
 import type { useAudioUpload } from "./useAudioUpload";
 

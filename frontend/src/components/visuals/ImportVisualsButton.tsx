@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import Icon from "@/components/Icon";
-import { ARCHIVE_ACCEPT, BACKGROUND_ACCEPT } from "@/lib/mediaFiles";
+import { ARCHIVE_ACCEPT, BACKGROUND_ACCEPT } from "@/lib/media/mediaFiles";
 
 export default function ImportVisualsButton({ label, onFiles, className = "btn btn-primary" }: { label: string; onFiles: (files: File[]) => void; className?: string }) {
   const input = useRef<HTMLInputElement>(null);

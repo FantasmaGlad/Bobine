@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { errorMessage } from "@/lib/api/apiError";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { formatCleanDescription } from "@/lib/formatDescription";
+import { formatCleanDescription } from "@/lib/media/formatDescription";
 import type { ShowToast } from "@/lib/useToast";
 
 import type { Video, VideoSubtitleItem } from "./types";

@@ -7,9 +7,9 @@ import WebRenditionPanel from "@/components/WebRenditionPanel";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { videoStreamUrl } from "@/lib/player/clientCodecSupport";
-import { subtitleSrc } from "@/lib/subtitles";
+import { subtitleSrc } from "@/lib/media/subtitles";
 
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 import StudioSpecs from "./StudioSpecs";
 import type { Video } from "./types";
 import type { VideoStudioState } from "./useVideoStudio";

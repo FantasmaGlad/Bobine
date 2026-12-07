@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { proposeNames } from "../src/lib/mediaNames.ts";
+import { proposeNames } from "../src/lib/media/mediaNames.ts";
 
 function fakeServer(calls: string[][]): typeof fetch {
   return (async (_url: string, init?: RequestInit) => {

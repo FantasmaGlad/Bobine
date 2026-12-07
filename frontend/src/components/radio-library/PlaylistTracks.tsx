@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { formatMediaDuration } from "@/lib/format";
-import { matchesQuery } from "@/lib/searchText";
+import { matchesQuery } from "@/lib/media/searchText";
 
 import type { PlaylistDetail, RadioTrack } from "./types";
 import type { PlaylistEditor } from "./usePlaylistEditor";

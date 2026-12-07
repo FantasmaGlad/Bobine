@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { CinemaVideo } from "@/lib/cinemaCatalog";
+import type { CinemaVideo } from "@/lib/media/cinemaCatalog";
 import { videoStreamUrl } from "@/lib/player/clientCodecSupport";
 import { unloadMedia } from "@/lib/player/mediaElement";
 

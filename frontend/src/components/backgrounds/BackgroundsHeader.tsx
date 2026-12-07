@@ -2,7 +2,7 @@
 
 import React from "react";
 import Icon from "@/components/Icon";
-import { ARCHIVE_ACCEPT, BACKGROUND_ACCEPT } from "@/lib/mediaFiles";
+import { ARCHIVE_ACCEPT, BACKGROUND_ACCEPT } from "@/lib/media/mediaFiles";
 
 export default function BackgroundsHeader({ t, fileInputRef, addFiles }: {
   t: (key: string) => string;

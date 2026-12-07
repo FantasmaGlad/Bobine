@@ -2,7 +2,7 @@
 
 import React from "react";
 import Icon from "@/components/Icon";
-import { courseThumbSrc, formatClock, type CourseLike } from "@/lib/courseMeta";
+import { courseThumbSrc, formatClock, type CourseLike } from "@/lib/media/courseMeta";
 
 interface CourseCardProps {
   course: Pick<CourseLike, "id" | "title" | "program" | "release" | "duration_seconds" | "thumbnail_url" | "thumbnail_path">;

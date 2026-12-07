@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { listKeyHandler } from "@/components/select/listKeyboard";
 import { groupOptions, searchTextOf, type SelectOption } from "@/components/select/options";
 import { usePopoverAnchor, type PopoverAnchor } from "@/components/select/usePopoverAnchor";
-import { rankByQuery } from "@/lib/searchText";
+import { rankByQuery } from "@/lib/media/searchText";
 
 function useFlatRows(options: SelectOption[], query: string, placeholder: string | undefined) {
   const hasEmptyEntry = placeholder !== undefined && !query;

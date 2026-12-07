@@ -5,11 +5,11 @@ import React, { useState } from "react";
 import AppLogo from "@/components/AppLogo";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { thumbnailUrl, type CinemaVideo } from "@/lib/cinemaCatalog";
-import { formatCleanDescription } from "@/lib/formatDescription";
+import { thumbnailUrl, type CinemaVideo } from "@/lib/media/cinemaCatalog";
+import { formatCleanDescription } from "@/lib/media/formatDescription";
 import { formatMinutes } from "@/lib/format";
 import { useThemeAccentForeground } from "@/lib/useThemeAccentForeground";
-import { getAudioQualityBadge, getResolutionBadge } from "@/lib/videoBadges";
+import { getAudioQualityBadge, getResolutionBadge } from "@/lib/media/videoBadges";
 
 interface Props {
   featured: CinemaVideo;

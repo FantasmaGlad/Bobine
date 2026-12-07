@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { isArchiveName } from "@/lib/mediaFiles";
-import { proposeNames } from "@/lib/mediaNames";
+import { isArchiveName } from "@/lib/media/mediaFiles";
+import { proposeNames } from "@/lib/media/mediaNames";
 import { useUploadManager } from "@/lib/UploadManager";
 import type { ShowToast } from "@/lib/useToast";
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { subtitleSrc } from "../src/lib/subtitles.ts";
+import { subtitleSrc } from "../src/lib/media/subtitles.ts";
 
 const getApiUrl = (path: string) => `/api${path}`;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Chapter } from "@/lib/chapters";
+import type { Chapter } from "@/lib/media/chapters";
 
 export default function ChapterTicks({ chapters, duration }: { chapters: Chapter[]; duration: number }) {
   if (!duration || chapters.length === 0) return null;

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chapterJumpTarget, chapterToastPlacement, type Chapter } from "../src/lib/chapters.ts";
+import { chapterJumpTarget, chapterToastPlacement, type Chapter } from "../src/lib/media/chapters.ts";
 
 const chapters: Chapter[] = [
   { id: 1, position: 0, start_seconds: 0, end_seconds: 60, title: "Échauffement" },

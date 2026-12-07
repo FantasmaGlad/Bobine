@@ -1,5 +1,5 @@
-import { COURSE_AUDIO_EXTENSIONS, hasExtension } from "@/lib/mediaFiles";
-import { proposeNames } from "@/lib/mediaNames";
+import { COURSE_AUDIO_EXTENSIONS, hasExtension } from "@/lib/media/mediaFiles";
+import { proposeNames } from "@/lib/media/mediaNames";
 
 export const AUDIO_ACCEPT = `${COURSE_AUDIO_EXTENSIONS.join(",")},audio/*`;
 

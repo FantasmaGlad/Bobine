@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { thumbnailUrl, type CinemaVideo } from "@/lib/cinemaCatalog";
+import { thumbnailUrl, type CinemaVideo } from "@/lib/media/cinemaCatalog";
 import { formatMinutes } from "@/lib/format";
 import Icon from "@/components/Icon";
 import MarqueeText from "@/components/MarqueeText";

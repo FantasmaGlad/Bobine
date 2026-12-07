@@ -8,7 +8,7 @@ import pytest
 from app.media import media_formats
 from app.imports.archive_import import import_media_archive
 
-FRONTEND = Path(__file__).resolve().parents[3] / "frontend/src/lib/mediaFiles.ts"
+FRONTEND = Path(__file__).resolve().parents[3] / "frontend/src/lib/media/mediaFiles.ts"
 
 
 def frontend_list(name):

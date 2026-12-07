@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import CinemaHero from "@/components/cinema/CinemaHero";
 import CourseRatingWidget from "@/components/CourseRatingWidget";
 import NowPlayingCard from "@/components/grid/NowPlayingCard";
-import type { CinemaVideo } from "@/lib/cinemaCatalog";
+import type { CinemaVideo } from "@/lib/media/cinemaCatalog";
 
 type CardProps = ComponentProps<typeof NowPlayingCard>;
 

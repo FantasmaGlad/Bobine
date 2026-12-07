@@ -8,14 +8,14 @@ import Icon from "@/components/Icon";
 import SubtitlePicker from "@/components/SubtitlePicker";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { useVideoChapters } from "@/lib/chapters";
+import { useVideoChapters } from "@/lib/media/chapters";
 import { formatTime } from "@/lib/format";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import { VOLUME_PRESETS } from "@/lib/player/volumeHud";
 import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
 
 import { THUMB_STYLE } from "./types";
-import { thumbnailUrl } from "@/lib/thumbnail";
+import { thumbnailUrl } from "@/lib/media/thumbnail";
 import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 const SPEED_OPTIONS = [0.5, 1, 1.25, 1.5, 2];

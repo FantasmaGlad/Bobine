@@ -1,4 +1,4 @@
-import { getApiUrl } from "./api/apiUrl.ts";
+import { getApiUrl } from "../api/apiUrl.ts";
 
 export interface ProposedName {
   title: string;

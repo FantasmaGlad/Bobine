@@ -3,7 +3,7 @@
 import React, { useId, useMemo, useState } from "react";
 import Highlight from "@/components/Highlight";
 import { useSuggestionKeys } from "@/components/search/useSuggestionKeys";
-import { suggestFrom } from "@/lib/searchText";
+import { suggestFrom } from "@/lib/media/searchText";
 
 interface SearchBoxProps {
   value: string;

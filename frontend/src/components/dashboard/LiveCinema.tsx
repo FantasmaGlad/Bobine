@@ -9,7 +9,7 @@ import type { CinemaRemoteState } from "@/lib/playback/usePlaybackSocket";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { useVideoChapters } from "@/lib/chapters";
+import { useVideoChapters } from "@/lib/media/chapters";
 import { formatTime } from "@/lib/format";
 
 import { THUMB_STYLE, type VideoSummary } from "./types";
