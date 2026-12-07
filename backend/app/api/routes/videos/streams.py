@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.api.responses import binary
 from app.api.stream_response import range_stream_response
-from app.database import SessionLocal, get_db
+from app.database import SessionLocal, get_db, release_session
 from app.models import Video
 from app.media.rendition.web_profile import choose_rendition, client_can_decode, parse_accept
 from app.media.rendition.web_rendition import request_web_rendition
@@ -44,6 +44,7 @@ async def stream_video(
         if not client_can_decode(video.web_issues, parsed) and await run_in_threadpool(_auto_web_rendition_enabled, db):
             await run_in_threadpool(request_web_rendition, video.id)
 
+    await release_session(db)
     path = Path(video.web_path) if rendition == "web" else Path(video.file_path)
     response = await range_stream_response(path, request, "video/mp4", video.storage_id if rendition != "web" else None)
     response.headers["X-Bobine-Rendition"] = rendition

@@ -16,7 +16,7 @@ from app.api.contract import ROW_ID_MAX, ROW_ID_MIN
 from app.api.paging import Window, window
 from app.api.responses import Message, binary
 from app.api.stream_response import range_stream_response
-from app.database import SessionLocal, get_db
+from app.database import SessionLocal, get_db, release_session
 from app.models import ImportSource
 from app.utils._pydantic_compat import FileName, OrmModel, _ComputedFieldsCompatMixin, computed_field
 from app.imports.archive_import import import_media_archive
@@ -172,6 +172,7 @@ def asset_router(collection: AssetCollection) -> APIRouter:
         row = await run_in_threadpool(lambda: db.query(model).filter(model.id == asset_id).first())
         if not row:
             raise HTTPException(status_code=404, detail=collection.not_found)
+        await release_session(db)
         suffix = Path(row.file_path).suffix.lower()
         content_type = _IMAGE_CONTENT_TYPES.get(suffix) or ("video/webm" if suffix == ".webm" else "video/mp4")
         return await range_stream_response(Path(row.file_path), request, content_type)
