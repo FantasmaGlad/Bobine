@@ -1,4 +1,4 @@
-import type { RemoteAction, RemoteBindings } from "./remoteBindings.ts";
+import type { RemoteAction, RemoteBindings } from "./input/bindings/remoteBindings.ts";
 
 export type InputKind = "key" | "code" | "pad";
 

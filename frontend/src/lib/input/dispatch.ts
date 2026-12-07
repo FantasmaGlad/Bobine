@@ -1,4 +1,4 @@
-import { pickAction, REMOTE_ACTIONS, type RemoteAction, type RemoteActionHandlers } from "../remoteBindings.ts";
+import { pickAction, REMOTE_ACTIONS, type RemoteAction, type RemoteActionHandlers } from "./bindings/remoteBindings.ts";
 import { createCrossPathGate, type InputPath } from "./crossPath.ts";
 
 export interface RemoteHandlers {

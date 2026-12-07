@@ -7,7 +7,7 @@ import json
 
 from generated_files import REPO_DIR, load_module, run
 
-FRONTEND_TS = REPO_DIR / "frontend" / "src" / "lib" / "remoteBindings.generated.ts"
+FRONTEND_TS = REPO_DIR / "frontend" / "src" / "lib" / "input" / "bindings" / "remoteBindings.generated.ts"
 REGISTRY_PATH = REPO_DIR / "backend" / "app" / "inputs" / "bindings.py"
 
 

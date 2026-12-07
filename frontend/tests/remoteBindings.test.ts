@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_REMOTE_BINDINGS, gamepadBindings, keyBinding, parseRemoteBindings, pickAction } from "../src/lib/remoteBindings.ts";
+import { DEFAULT_REMOTE_BINDINGS, gamepadBindings, keyBinding, parseRemoteBindings, pickAction } from "../src/lib/input/bindings/remoteBindings.ts";
 
 const handler = (name: string) => Object.assign(() => {}, { label: name });
 const pick = (key: string, keyCode: number, handlers: Record<string, () => void>) => {

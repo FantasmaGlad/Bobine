@@ -2,7 +2,7 @@
 
 import type { InputRow } from "@/lib/inputSource";
 import { PAD_BUTTONS } from "@/lib/inputSource";
-import type { RemoteAction } from "@/lib/remoteBindings";
+import type { RemoteAction } from "@/lib/input/bindings/remoteBindings";
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 

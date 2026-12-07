@@ -1,7 +1,7 @@
 import { clearCachesAndReload } from "@/lib/api/cacheReload";
 import { parseDisplayOutput, type DisplayOutput } from "@/lib/outputs/displayChannel";
 import { isOutputId, type OutputId } from "@/lib/outputs/outputs";
-import { applyRemoteBindings } from "@/lib/remoteBindingsStore";
+import { applyRemoteBindings } from "@/lib/input/bindings/remoteBindingsStore";
 import type { ServerClockSync } from "@/lib/server/serverClockSync";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { readSocketMessage } from "@/lib/server/socketMessage";
