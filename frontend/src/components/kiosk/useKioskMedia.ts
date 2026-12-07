@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { unloadMedia } from "@/lib/player/mediaElement";
-import { outputById, type OutputId } from "@/lib/outputs";
+import { outputById, type OutputId } from "@/lib/outputs/outputs";
 import type { OsdContent } from "@/lib/player/kioskFeedback";
 
 const OSD_MS = 3000;

@@ -3,7 +3,7 @@
 import React from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import Icon from "@/components/Icon";
-import { outputsFor, type DisplayChannel, type DisplayOutput } from "@/lib/displayChannel";
+import { outputsFor, type DisplayChannel, type DisplayOutput } from "@/lib/outputs/displayChannel";
 
 interface DisplayOutputSwitchProps {
   channel: DisplayChannel;

@@ -17,14 +17,14 @@ import VolumeOsd from "@/components/VolumeOsd";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { useVideoChapters } from "@/lib/media/chapters";
-import { buildOutputUrl } from "@/lib/displayChannel";
+import { buildOutputUrl } from "@/lib/outputs/displayChannel";
 import { useApplySubtitleMode, useVideoSubtitles } from "@/lib/media/subtitles";
-import { getDisplayChannel, isWiredDisplay, useDisplayOutputRedirect } from "@/lib/useDisplayOutputRedirect";
+import { getDisplayChannel, isWiredDisplay, useDisplayOutputRedirect } from "@/lib/outputs/useDisplayOutputRedirect";
 import { useMediaSound } from "@/lib/player/useMediaSound";
 import { useStoryboard } from "@/lib/player/useStoryboard";
 import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
 import { useVolumeHud } from "@/lib/player/volumeHud";
-import type { OutputId } from "@/lib/outputs";
+import type { OutputId } from "@/lib/outputs/outputs";
 
 const CONTROLS_HIDE_MS = 3000;
 const POSITION_REFRESH_MS = 1000;

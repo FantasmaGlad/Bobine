@@ -6,7 +6,7 @@ import { formatWallClock } from "@/lib/format";
 import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
 import { formatDuration } from "./media";
 import { useKioskClock } from "./useKioskClock";
-import type { OutputId } from "@/lib/outputs";
+import type { OutputId } from "@/lib/outputs/outputs";
 
 interface WaitingLayersProps {
   t: (key: string, vars?: Record<string, string | number>) => string;

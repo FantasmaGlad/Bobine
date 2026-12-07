@@ -1,5 +1,5 @@
-import { screenUrl } from "@/lib/displayChannel";
-import { OUTPUTS, type OutputId } from "@/lib/outputs";
+import { screenUrl } from "@/lib/outputs/displayChannel";
+import { OUTPUTS, type OutputId } from "@/lib/outputs/outputs";
 
 export interface PageKey {
   path: string;

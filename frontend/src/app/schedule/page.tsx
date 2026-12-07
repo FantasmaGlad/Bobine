@@ -18,7 +18,7 @@ import { useUrlView } from "@/lib/useUrlView";
 import type { ChannelValue } from "@/lib/scheduleTime";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { useToast } from "@/lib/useToast";
-import { OUTPUTS, outputById } from "@/lib/outputs";
+import { OUTPUTS, outputById } from "@/lib/outputs/outputs";
 
 const CHANNEL_TABS = [
   ...OUTPUTS.map((output) => ({ id: output.id, icon: output.wired ? "cable" : "wifi", label: output.wired ? "schedule.channelTabCable" : "schedule.channelTabNetwork" })),

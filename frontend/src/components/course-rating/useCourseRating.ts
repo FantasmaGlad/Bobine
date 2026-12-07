@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { OutputId } from "@/lib/outputs";
+import type { OutputId } from "@/lib/outputs/outputs";
 
 interface Options {
   videoId: number;

@@ -1,6 +1,6 @@
 import { clearCachesAndReload } from "@/lib/api/cacheReload";
-import { parseDisplayOutput, type DisplayOutput } from "@/lib/displayChannel";
-import { isOutputId, type OutputId } from "@/lib/outputs";
+import { parseDisplayOutput, type DisplayOutput } from "@/lib/outputs/displayChannel";
+import { isOutputId, type OutputId } from "@/lib/outputs/outputs";
 import { applyRemoteBindings } from "@/lib/remoteBindingsStore";
 import type { ServerClockSync } from "@/lib/server/serverClockSync";
 import { getApiUrl } from "@/lib/api/apiUrl";

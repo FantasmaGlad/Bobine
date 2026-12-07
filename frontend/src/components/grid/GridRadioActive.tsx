@@ -4,7 +4,7 @@ import AppLogo from "@/components/AppLogo";
 import Icon from "@/components/Icon";
 import RadioRemotePanel from "@/components/RadioRemotePanel";
 import { formatWallClock } from "@/lib/format";
-import { WIRED_OUTPUT, outputById } from "@/lib/outputs";
+import { WIRED_OUTPUT, outputById } from "@/lib/outputs/outputs";
 
 const WIRED_RADIO = outputById(WIRED_OUTPUT).radioChannel;
 

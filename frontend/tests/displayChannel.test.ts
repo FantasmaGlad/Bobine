@@ -8,7 +8,7 @@ import {
   resolveChannel,
   screenUrl,
   shouldFollowInitialOutput,
-} from "../src/lib/displayChannel.ts";
+} from "../src/lib/outputs/displayChannel.ts";
 
 test("le paramètre explicite l'emporte sur tout, y compris en 127.0.0.1", () => {
   assert.deepEqual(resolveChannel("?output=network", "127.0.0.1", "kiosk"), { channel: "network", source: "query" });
@@ -66,7 +66,7 @@ test("deux chargements de page = deux identifiants distincts", () => {
   assert.equal(createPageClientId(() => "abc"), "kiosk-abc");
 });
 
-import { decideOutputRedirect, radioChannelId } from "../src/lib/displayChannel.ts";
+import { decideOutputRedirect, radioChannelId } from "../src/lib/outputs/displayChannel.ts";
 
 test("radio : /radio nu = Réseau 2, l'ancienne radio réseau, quel que soit l'hôte (compatibilité des favoris)", () => {
   assert.deepEqual(resolveChannel("", "127.0.0.1", "radio"), { channel: "network_2", source: "default" });
@@ -150,7 +150,7 @@ test("redirection : comportement historique kiosk <-> cinéma inchangé", () => 
 });
 
 test("un changement de sortie de l'AUTRE canal ne fait jamais naviguer un écran (canaux indépendants)", async () => {
-  const { decideOutputRedirect, shouldEvaluateRedirect } = await import("../src/lib/displayChannel.ts");
+  const { decideOutputRedirect, shouldEvaluateRedirect } = await import("../src/lib/outputs/displayChannel.ts");
   const search = "?output=network";
   const first = decideOutputRedirect("kiosk", search, "192.168.1.50", { cable: "kiosk", network: "cinema" }, null);
   assert.equal(first.to, null);
@@ -172,7 +172,7 @@ test("le bouton d'ouverture mène à l'adresse unique de la sortie", () => {
 });
 
 test("l'adresse unique ouvre l'écran du mode courant de sa sortie", async () => {
-  const { screenOutput, screenTarget } = await import("../src/lib/displayChannel.ts");
+  const { screenOutput, screenTarget } = await import("../src/lib/outputs/displayChannel.ts");
   assert.equal(screenOutput("?output=network_2"), "network_2");
   assert.equal(screenOutput("?channel=network"), "cable");
   assert.equal(screenOutput(""), "cable");
@@ -182,7 +182,7 @@ test("l'adresse unique ouvre l'écran du mode courant de sa sortie", async () =>
   assert.equal(screenTarget("?output=cable", undefined), null);
 });
 
-import { lockedOutput, outputsFor, parseDisplayOutput } from "../src/lib/displayChannel.ts";
+import { lockedOutput, outputsFor, parseDisplayOutput } from "../src/lib/outputs/displayChannel.ts";
 
 test("chaque sortie offre les mêmes modes, radio comprise", () => {
   for (const output of ["cable", "network", "network_2"] as const) assert.deepEqual(outputsFor(output), ["kiosk", "cinema", "radio", "signage"]);
@@ -206,7 +206,7 @@ test("visuel : le kiosque câblé passe sur /signage et la page du visuel revien
 });
 
 test("Réseau 2 suit sa propre sortie, jamais celle de Réseau 1", async () => {
-  const { decideOutputRedirect, parseDisplayOutputs, radioChannelId, parseChannelParam } = await import("../src/lib/displayChannel.ts");
+  const { decideOutputRedirect, parseDisplayOutputs, radioChannelId, parseChannelParam } = await import("../src/lib/outputs/displayChannel.ts");
   const search = "?output=network_2";
   assert.equal(parseChannelParam(search), "network_2");
   assert.equal(decideOutputRedirect("kiosk", search, "192.0.2.7", { network: "cinema", network_2: "kiosk" }, "kiosk").to, null);

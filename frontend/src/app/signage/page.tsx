@@ -3,11 +3,11 @@
 import SignagePlayer from "@/components/signage/SignagePlayer";
 import { useSignageLoop } from "@/components/signage/useSignageLoop";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import type { DisplayChannel } from "@/lib/displayChannel";
-import { DEFAULT_OUTPUT } from "@/lib/outputs";
+import type { DisplayChannel } from "@/lib/outputs/displayChannel";
+import { DEFAULT_OUTPUT } from "@/lib/outputs/outputs";
 import { useClientSnapshot } from "@/lib/useClientSnapshot";
-import { getDisplayChannel, useDisplayOutputRedirect } from "@/lib/useDisplayOutputRedirect";
-import { useDisplayOutputs } from "@/lib/useDisplayOutputs";
+import { getDisplayChannel, useDisplayOutputRedirect } from "@/lib/outputs/useDisplayOutputRedirect";
+import { useDisplayOutputs } from "@/lib/outputs/useDisplayOutputs";
 
 export default function SignagePage() {
   const { t } = useAppSettings();

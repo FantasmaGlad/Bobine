@@ -7,7 +7,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatMinutes } from "@/lib/format";
 import { rankByQuery } from "@/lib/media/searchText";
-import type { OutputId } from "@/lib/outputs";
+import type { OutputId } from "@/lib/outputs/outputs";
 import { useRadioQueue } from "@/lib/radio/useRadioQueue";
 import type { RadioState } from "@/lib/radio/useRadioSocket";
 import QueueSearchResult from "./QueueSearchResult";

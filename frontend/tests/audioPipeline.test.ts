@@ -6,7 +6,7 @@ import { clampUnitGain, interpolateGain } from "../src/lib/audio/nativeGain.ts";
 import { needsWebAudioGraph } from "../src/lib/audio/radioGraphPolicy.ts";
 import { clampMix, defaultMix, isNeutralMix } from "../src/lib/radio/radioMix.ts";
 import { applyPreset, defaultSound } from "../src/lib/radio/radioSound.ts";
-import { OUTPUT_IDS } from "../src/lib/outputs.ts";
+import { OUTPUT_IDS } from "../src/lib/outputs/outputs.ts";
 import { videoSoundSavePath } from "../src/lib/audio/videoSound.ts";
 import { createRadioAudioEngine } from "../src/lib/audio/radioAudioEngine.ts";
 

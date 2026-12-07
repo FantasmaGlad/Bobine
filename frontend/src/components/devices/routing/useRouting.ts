@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { devicesRequest } from "@/lib/devices/request";
 import { type RoutingView } from "@/lib/devices/routing";
-import type { RadioChannelId } from "@/lib/outputs";
+import type { RadioChannelId } from "@/lib/outputs/outputs";
 import { type AudioListing } from "@/lib/devices/types";
 import { errorText, type SectionProps } from "../shared/section";
 import { useDevicesResource } from "../shared/useDevicesResource";

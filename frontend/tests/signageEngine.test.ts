@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { RETRY_MS, SignageEngine, type Stage } from "../src/components/signage/engine/engine.ts";
 import type { Slide } from "../src/components/signage/engine/slide.ts";
-import { planSlot, type SignageEntry } from "../src/lib/signageLoop.ts";
+import { planSlot, type SignageEntry } from "../src/lib/outputs/signageLoop.ts";
 
 const entry = (id: number, is_image: boolean, play_seconds: number | null): SignageEntry => ({
   visual_id: id, seconds: play_seconds, title: `visuel ${id}`, is_image, play_seconds, duration_seconds: null,

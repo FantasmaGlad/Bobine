@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clampSeconds, entryDurationMs, moved, nextIndex, type SignageEntry } from "../src/lib/signageLoop.ts";
+import { clampSeconds, entryDurationMs, moved, nextIndex, type SignageEntry } from "../src/lib/outputs/signageLoop.ts";
 
 const entry = (play_seconds: number | null): SignageEntry => ({
   visual_id: 1, seconds: play_seconds, title: "Affiche", is_image: play_seconds !== null, play_seconds, duration_seconds: null,

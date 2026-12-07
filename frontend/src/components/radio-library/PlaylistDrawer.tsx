@@ -8,7 +8,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { formatMediaDuration } from "@/lib/format";
 
 import { AddableTracks, PlaylistItems } from "./PlaylistTracks";
-import { RADIO_CHANNELS, outputOfRadio } from "@/lib/outputs";
+import { RADIO_CHANNELS, outputOfRadio } from "@/lib/outputs/outputs";
 import type { PlaylistDetail, RadioTrack } from "./types";
 import type { PlaylistEditor } from "./usePlaylistEditor";
 

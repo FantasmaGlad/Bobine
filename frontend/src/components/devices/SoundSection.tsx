@@ -5,7 +5,7 @@ import ResponsiveSelect from "@/components/ResponsiveSelect";
 import type { SelectOption } from "@/components/select/options";
 import { audioDisplayName } from "@/lib/devices/audio";
 import { summarizeRouting, type RoutingRoute } from "@/lib/devices/routing";
-import { OUTPUT_IDS, RADIO_CHANNELS, type RadioChannelId } from "@/lib/outputs";
+import { OUTPUT_IDS, RADIO_CHANNELS, type RadioChannelId } from "@/lib/outputs/outputs";
 import { hasSolo } from "@/lib/radio/radioMix";
 import type { RadioFeed } from "@/lib/radio/radioFeedState";
 import { useRadioMixer } from "./mixer/useRadioMixer";

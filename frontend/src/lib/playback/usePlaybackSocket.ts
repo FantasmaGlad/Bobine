@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { parseDisplayOutputs, type DisplayOutputs, type LockedOutput } from "@/lib/displayChannel";
-import { DEFAULT_OUTPUT, type OutputId } from "@/lib/outputs";
+import { parseDisplayOutputs, type DisplayOutputs, type LockedOutput } from "@/lib/outputs/displayChannel";
+import { DEFAULT_OUTPUT, type OutputId } from "@/lib/outputs/outputs";
 import { type ClockAnchor } from "@/lib/playback/playbackClock";
 import type { RadioSoundSettings } from "@/lib/radio/radioSound";
 import { ServerClockSync } from "@/lib/server/serverClockSync";

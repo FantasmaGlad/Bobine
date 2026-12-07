@@ -1,4 +1,4 @@
-import type { RadioRoute } from "../audioRoute.ts";
+import type { RadioRoute } from "../outputs/audioRoute.ts";
 import { defaultMix, type RadioMix } from "../radio/radioMix.ts";
 import { createMixStage, type MixStage } from "../radio/radioMixGraph.ts";
 import { defaultSound, soundNeedsLimiter, type RadioSoundSettings } from "../radio/radioSound.ts";

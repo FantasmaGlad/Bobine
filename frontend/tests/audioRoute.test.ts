@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   applyRoute, matchOutputDevice, normalizeLabel, planRoute, sameRoute,
   type OutputDevice, type RadioRoute, type RouteDeps, type SinkContext,
-} from "../src/lib/audioRoute.ts";
+} from "../src/lib/outputs/audioRoute.ts";
 
 const route = (patch: Partial<RadioRoute> = {}): RadioRoute => ({
   key: "bt:88:92:CC:9C:41:0E", label: "JBL Live 770NC", match: ["JBL Live 770NC", "JBL Live"], kind: "bluetooth", fallback: "default", state: "routed", ...patch,

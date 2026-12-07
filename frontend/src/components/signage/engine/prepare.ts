@@ -1,4 +1,4 @@
-import type { SignageEntry } from "@/lib/signageLoop";
+import type { SignageEntry } from "@/lib/outputs/signageLoop";
 import { prepareImage } from "./imageSlide";
 import type { Slide } from "./slide";
 import { prepareVideo } from "./videoSlide";

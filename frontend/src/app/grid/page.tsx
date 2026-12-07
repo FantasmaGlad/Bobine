@@ -18,7 +18,7 @@ import { gridRemoteKeys } from "@/components/grid/gridRemoteKeys";
 import { useGridLaunch, useWallClock } from "@/components/grid/useGridLaunch";
 import { useNowPlaying } from "@/components/cinema/useNowPlaying";
 import { useRatingPrompt } from "@/components/grid/useRatingPrompt";
-import { WIRED_OUTPUT } from "@/lib/outputs";
+import { WIRED_OUTPUT } from "@/lib/outputs/outputs";
 
 export default function GridPage() {
   const { t, wiredDisplayMode, setWiredDisplayMode, waitTimeBetweenCourses } = useAppSettings();
