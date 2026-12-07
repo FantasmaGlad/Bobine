@@ -4,7 +4,7 @@ import CinemaAllList from "@/components/cinema/CinemaAllList";
 import CinemaRow from "@/components/cinema/CinemaRow";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { CinemaVideo } from "@/lib/media/cinemaCatalog";
-import { useHoverSound } from "@/lib/useHoverSound";
+import { useHoverSound } from "@/lib/effects/useHoverSound";
 
 import CinemaHero, { CinemaScrollTab, useHeroScroll } from "./CinemaHero";
 import NowPlayingPanel from "./NowPlayingPanel";
