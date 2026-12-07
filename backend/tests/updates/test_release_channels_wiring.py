@@ -9,7 +9,7 @@ import pytest
 
 from app import release_channel
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 
 
 def _read(relative: str) -> str:

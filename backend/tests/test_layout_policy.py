@@ -17,7 +17,7 @@ PENDING = {
     "app/radio": 14,
     "app/storage": 14,
     "app/storage/formatting": 13,
-    "tests": 106,
+    "tests": 95,
 }
 
 
