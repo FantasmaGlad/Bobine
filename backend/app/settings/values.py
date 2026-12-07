@@ -9,7 +9,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app import release_channel
 from app.api.contract import SETTING_BOUNDS, TIME_OF_DAY
-from app.config import settings as runtime_settings
+from app.config import SHOWN_DATA_DIRS, settings as runtime_settings
 from app.database.settings_store import get_setting, put_setting, settings_batch
 from app.outputs import WIRED_OUTPUT
 from app.utils import media_native, themes, ui_language
@@ -23,6 +23,7 @@ from app.utils.ws_manager import manager as ws_manager
 from .access import _access_links, _get_local_ip, _mdns_url, _port80_redirect
 from .display_mode import get_display_mode_setting, get_effective_wired_display_mode
 from .model import (
+    BOOLEAN_SETTINGS,
     _DEFAULTS,
     _VALID_ACTIVE_LOGOS,
     _VALID_THEME_MODES,
@@ -115,11 +116,7 @@ def _network_settings() -> dict[str, Any]:
     }
 
 
-_PATH_SETTINGS = (
-    "database_url", "media_dir", "watch_dir", "thumbnails_dir", "backgrounds_dir", "backgrounds_watch_dir", "audio_dir",
-    "audio_watch_dir", "radio_dir", "radio_watch_dir", "radio_covers_dir", "radio_announcements_dir", "branding_dir",
-    "logs_dir", "subtitles_dir",
-)
+_PATH_SETTINGS = ("database_url", *SHOWN_DATA_DIRS)
 
 
 def read_settings(db: Session) -> dict[str, Any]:
@@ -162,6 +159,7 @@ _BOOLEAN_TEXT = ("true", "false")
 def _string_choices() -> dict[str, tuple[Any, str]]:
     channels = ", ".join(f"'{channel_id}'" for channel_id in release_channel.CHANNEL_IDS)
     return {
+        **{key: (_BOOLEAN_TEXT, f"{key} invalide (attendu 'true' ou 'false')") for key in BOOLEAN_SETTINGS},
         "language": (("fr", "en"), "Langue invalide (attendu 'fr' ou 'en')"),
         "simplified_ui": (_BOOLEAN_TEXT, "Interface simplifiée invalide (attendu 'true' ou 'false')"),
         "theme_mode": (_VALID_THEME_MODES, f"Mode de thème invalide (attendu l'un de : {', '.join(themes.MODES)})"),
@@ -170,8 +168,6 @@ def _string_choices() -> dict[str, tuple[Any, str]]:
         "update_channel": (release_channel.CHANNEL_IDS, f"Canal de mise à jour invalide (attendu l'un de : {channels})"),
         **{key: (VALID_DISPLAY_MODE_SETTINGS, f"Mode d'affichage invalide (attendu l'un de : {', '.join(VALID_DISPLAY_MODE_SETTINGS)})")
            for key in ("display_mode_setting", "wired_display_mode")},
-        **{key: (_BOOLEAN_TEXT, f"{key} invalide (attendu 'true' ou 'false')")
-           for key in ("auto_update_enabled", "auto_web_rendition", "media_native")},
     }
 
 
