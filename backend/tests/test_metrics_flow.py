@@ -247,6 +247,12 @@ class TestMetricsFlow(unittest.TestCase):
             self.assertEqual(manual_res["retention_days"], 7)
             self.assertIn("details", manual_res)
 
+    def test_retention_longer_than_the_calendar_purges_nothing(self):
+        with SessionLocal() as db:
+            for days in (10**7, 10**20):
+                self.assertEqual(purge_expired_logs_and_metrics(db, retention_days=days), {"purged_logs": 0, "purged_metrics": 0})
+                self.assertEqual(purge_logs_manual(retention_days=days, db=db)["details"], {"purged_logs": 0, "purged_metrics": 0})
+
     def test_dynamic_metrics_future_extensibility(self):
         with SessionLocal() as db:
             record_hardware_snapshot(db, extra={"fan_rpm": 2400.0, "npu_load_percent": 35.5, "battery_pct": 92.0})
