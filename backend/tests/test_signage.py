@@ -37,7 +37,11 @@ def media():
         video = Visual(file_path=f"{PREFIX}clip.mp4", title="Clip", duration_seconds=42.0)
         db.add_all([image, video])
         db.commit()
-        return {"image": image.id, "video": video.id}
+        created = {"image": image.id, "video": video.id}
+    yield created
+    with SessionLocal() as db:
+        db.query(Visual).filter(Visual.file_path.like(f"{PREFIX}%")).delete(synchronize_session=False)
+        db.commit()
 
 
 @pytest.fixture()
