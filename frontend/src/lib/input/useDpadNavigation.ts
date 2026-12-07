@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { pickEntryPoint, pickNeighbor, type Direction } from "@/lib/spatialNav";
+import { pickEntryPoint, pickNeighbor, type Direction } from "@/lib/input/spatialNav";
 
 const NATIVE_FOCUSABLE =
   'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="tab"], [role="option"], [role="menuitem"], [contenteditable="true"]';

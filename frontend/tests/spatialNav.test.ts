@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickEntryPoint, pickNeighbor, type Box } from "../src/lib/spatialNav.ts";
+import { pickEntryPoint, pickNeighbor, type Box } from "../src/lib/input/spatialNav.ts";
 
 const box = (left: number, top: number, w = 100, h = 40): Box => ({ left, top, right: left + w, bottom: top + h });
 
