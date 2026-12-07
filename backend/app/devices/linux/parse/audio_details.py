@@ -79,6 +79,44 @@ def _profiles(device_params: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+def _identity(node: dict[str, Any], props: dict[str, Any], device_id: str) -> dict[str, Any]:
+    return {
+        "id": device_id,
+        "name": str(props.get("node.description") or props.get("node.nick") or device_id),
+        "state": str((node.get("info") or {}).get("state") or "unknown"),
+    }
+
+
+def _stream(props: dict[str, Any], params: dict[str, Any], node_props: dict[str, Any]) -> dict[str, Any]:
+    fmt = _first(params, "Format")
+    rate = fmt.get("rate") or props.get("audio.rate")
+    channel_map = [str(c) for c in node_props.get("channelMap", [])] or _position_list(props.get("audio.position"))
+    return {
+        "channels": int(props.get("audio.channels") or len(channel_map) or 0) or None,
+        "channel_map": channel_map,
+        "sample_rate": int(rate) if rate else None,
+        "format": str(fmt.get("format")) if fmt.get("format") else None,
+        "latency_ms": _latency_ms(props),
+    }
+
+
+def _hardware(props: dict[str, Any], device_props: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "card": str(props.get("api.alsa.card.name") or device_props.get("device.description") or ""),
+        "bus": str(device_props.get("device.bus") or props.get("device.bus") or ""),
+        "api": str(device_props.get("device.api") or props.get("device.api") or ""),
+        "codec": str(props.get("api.bluez5.codec") or device_props.get("api.bluez5.codec") or "") or None,
+    }
+
+
+def _levels(node_props: dict[str, Any], volumes: list[float]) -> dict[str, Any]:
+    return {
+        "balance": balance_from_channel_volumes(volumes),
+        "level": round(max((_cbrt(v) for v in volumes), default=0.0), 3) if volumes else None,
+        "muted": node_props.get("mute"),
+    }
+
+
 def parse_audio_details(data: list[dict[str, Any]], device_id: str) -> dict[str, Any] | None:
     """Analyse complète d'une sortie depuis `pw-dump` (nœud + carte) ; None si la sortie a disparu."""
     node = find_sink_node(data, device_id)
@@ -89,31 +127,16 @@ def parse_audio_details(data: list[dict[str, Any]], device_id: str) -> dict[str,
     device_obj = next((o for o in data if o.get("id") == props.get("device.id")), None)
     device_props = _props(device_obj) if device_obj else {}
     device_params = ((device_obj or {}).get("info") or {}).get("params") or {}
-
     node_props = next((p for p in params.get("Props", []) if "channelVolumes" in p), {})
     volumes = [float(v) for v in node_props.get("channelVolumes", [])]
-    fmt = _first(params, "Format")
-    rate = fmt.get("rate") or props.get("audio.rate")
     profiles = _profiles(device_params)
-    channel_map = [str(c) for c in node_props.get("channelMap", [])] or _position_list(props.get("audio.position"))
     return {
-        "id": device_id,
-        "name": str(props.get("node.description") or props.get("node.nick") or device_id),
-        "state": str((node.get("info") or {}).get("state") or "unknown"),
-        "channels": int(props.get("audio.channels") or len(channel_map) or 0) or None,
-        "channel_map": channel_map,
-        "sample_rate": int(rate) if rate else None,
-        "format": str(fmt.get("format")) if fmt.get("format") else None,
-        "latency_ms": _latency_ms(props),
-        "card": str(props.get("api.alsa.card.name") or device_props.get("device.description") or ""),
-        "bus": str(device_props.get("device.bus") or props.get("device.bus") or ""),
-        "api": str(device_props.get("device.api") or props.get("device.api") or ""),
-        "codec": str(props.get("api.bluez5.codec") or device_props.get("api.bluez5.codec") or "") or None,
+        **_identity(node, props, device_id),
+        **_stream(props, params, node_props),
+        **_hardware(props, device_props),
         "profile": next((p for p in profiles if p["active"]), None),
         "profiles": profiles,
-        "balance": balance_from_channel_volumes(volumes),
-        "level": round(max((_cbrt(v) for v in volumes), default=0.0), 3) if volumes else None,
-        "muted": node_props.get("mute"),
+        **_levels(node_props, volumes),
         "device_pw_id": props.get("device.id"),
         "node_pw_id": node.get("id"),
         "channel_volumes": volumes,
