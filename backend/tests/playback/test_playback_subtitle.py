@@ -1,6 +1,6 @@
 import asyncio
 
-from tests.test_playback_clock import FakeTime, _manager, _patch_clock
+from tests.playback.test_playback_clock import FakeTime, _manager, _patch_clock
 
 
 def test_choix_de_sous_titres_diffuse_et_remis_a_zero_au_prochain_cours():
