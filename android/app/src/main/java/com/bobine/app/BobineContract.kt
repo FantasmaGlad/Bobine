@@ -9,4 +9,5 @@ object BobineContract {
     val DISPLAY_MODES = listOf("kiosk", "cinema", "radio", "signage")
     const val RUNTIME_FILE_NAME = "backend-runtime.json"
     const val LAN_IP_ENV = "BOBINE_LAN_IP"
+    const val DOWNGRADE_MESSAGE = "Cette version est plus ancienne que celle installée : Android interdit tout retour en arrière sans désinstaller l'application, ce qui effacerait ses données. Patientez jusqu'à la prochaine version de ce canal."
 }
