@@ -5,7 +5,7 @@ import { parseDisplayOutputs, type DisplayOutputs, type LockedOutput } from "@/l
 import { DEFAULT_OUTPUT, type OutputId } from "@/lib/outputs";
 import { type ClockAnchor } from "@/lib/playbackClock";
 import type { RadioSoundSettings } from "@/lib/radio/radioSound";
-import { ServerClockSync } from "@/lib/serverClockSync";
+import { ServerClockSync } from "@/lib/server/serverClockSync";
 import { loadDisplayOutputs, sendOrQueue, type PendingCommand } from "@/lib/playbackLink";
 import { bindPlaybackResync, connectPlayback, type CinemaCommandHandler } from "@/lib/playbackConnection";
 import type { PlaybackCommand } from "@/lib/playbackCommands.generated";

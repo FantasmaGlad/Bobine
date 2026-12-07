@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { createServerBus, type ServerMessage } from "../src/lib/serverBus.ts";
+import { createServerBus, type ServerMessage } from "../src/lib/server/serverBus.ts";
 
 class FakeSocket {
   sent: string[] = [];

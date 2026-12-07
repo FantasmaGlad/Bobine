@@ -1,4 +1,4 @@
-import { getPlaybackWsUrl } from "./api/apiUrl.ts";
+import { getPlaybackWsUrl } from "../api/apiUrl.ts";
 import { readSocketMessage } from "./socketMessage.ts";
 
 export type ServerMessage = Record<string, unknown>;

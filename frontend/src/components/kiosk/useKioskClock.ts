@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNextCourse } from "@/lib/useNextCourse";
-import { useServerClock } from "@/lib/useServerClock";
+import { useServerClock } from "@/lib/server/useServerClock";
 import type { OutputId } from "@/lib/outputs";
 
 export function useKioskClock(channel: OutputId) {

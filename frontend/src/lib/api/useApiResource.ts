@@ -5,7 +5,7 @@ import { useCallback, useEffect, useSyncExternalStore, type SetStateAction } fro
 import { createApiStore, HttpStatusError, type Snapshot } from "./apiStore.ts";
 import { getApiUrl } from "./apiUrl.ts";
 import type { Flight } from "./singleFlight.ts";
-import { subscribeServerEvents } from "../serverBus.ts";
+import { subscribeServerEvents } from "../server/serverBus.ts";
 
 async function loadJson(path: string): Promise<unknown> {
   const res = await fetch(getApiUrl(path), { cache: "no-store" });
