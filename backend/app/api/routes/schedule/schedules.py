@@ -17,6 +17,7 @@ from app.models import (
 from app.scheduling.jobs import remove_schedule_job, sync_schedule_job
 from app.scheduling.occurrences import ensure_utc, expand_occurrences, resolve_target_title
 from app.events.activity_log import log_activity
+from app.utils._pydantic_compat import RowId
 
 from .schemas import OccurrenceResponse, ScheduleInput, ScheduleResponse
 from .validation import (
@@ -77,7 +78,7 @@ def get_next_schedule(channel: str | None = None, db: Session = Depends(get_db))
 
 
 @router.get("/{schedule_id}", response_model=ScheduleResponse)
-def get_schedule(schedule_id: int, db: Session = Depends(get_db)):
+def get_schedule(schedule_id: RowId, db: Session = Depends(get_db)):
     schedule = db.query(Schedule).filter(Schedule.id == schedule_id).first()
     if not schedule:
         raise HTTPException(status_code=404, detail="Programmation non trouvée")
@@ -113,7 +114,7 @@ def _create_schedule(data: ScheduleInput, db: Session) -> dict:
 
 
 @router.put("/{schedule_id}", response_model=ScheduleResponse)
-async def update_schedule(schedule_id: int, data: ScheduleInput, db: Session = Depends(get_db)):
+async def update_schedule(schedule_id: RowId, data: ScheduleInput, db: Session = Depends(get_db)):
     return await run_in_threadpool(_update_schedule, schedule_id, data, db)
 
 
@@ -141,7 +142,7 @@ def _update_schedule(schedule_id: int, data: ScheduleInput, db: Session) -> dict
 
 
 @router.delete("/{schedule_id}", response_model=Message)
-async def delete_schedule(schedule_id: int, db: Session = Depends(get_db)):
+async def delete_schedule(schedule_id: RowId, db: Session = Depends(get_db)):
     return await run_in_threadpool(_delete_schedule, schedule_id, db)
 
 

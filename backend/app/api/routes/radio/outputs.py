@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.api.responses import DefaultPlaylists, RadioSound
 from app.database import get_db
 from app.models import RadioPlaylist
+from app.utils._pydantic_compat import RowId
 
 router = APIRouter()
 
@@ -30,7 +31,7 @@ async def set_radio_sound(payload: dict = Body(...), channel: str | None = None,
 
 class DefaultPlaylistInput(BaseModel):
     channel: str
-    playlist_id: int | None = None
+    playlist_id: RowId | None = None
 
 
 @router.get("/default-playlist", response_model=DefaultPlaylists)

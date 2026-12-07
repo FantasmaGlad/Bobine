@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.videos.storyboard import is_stale, sheet_path
 from app.videos.storyboard_layout import storyboard_layout
+from app.utils._pydantic_compat import RowId
 
 from .lookup import video_or_404
 
@@ -28,7 +29,7 @@ class StoryboardResponse(BaseModel):
 
 
 @router.get("/{video_id}/storyboard", response_model=StoryboardResponse)
-def get_storyboard(video_id: int, db: Session = Depends(get_db)):
+def get_storyboard(video_id: RowId, db: Session = Depends(get_db)):
     """Planches d'aperçu (une vignette par intervalle, planches de colonnes x lignes, de gauche à droite) ; 404 tant qu'elles ne sont pas prêtes."""
     video = video_or_404(db, video_id)
     layout = storyboard_layout(video.duration_seconds)

@@ -14,6 +14,7 @@ from app.database import get_db
 from app.media.subtitles import MAX_SUBTITLE_BYTES
 from app.videos.subtitles import SubtitleRejected, delete_subtitle as remove_subtitle, save_uploaded_subtitle
 from app.videos.events import notify_library
+from app.utils._pydantic_compat import RowId
 
 from .lookup import subtitle_or_404, video_or_404
 from .schemas import VideoSubtitleResponse, subtitle_response
@@ -22,14 +23,14 @@ router = APIRouter()
 
 
 @router.get("/{video_id}/subtitles", response_model=List[VideoSubtitleResponse])
-def list_subtitles(video_id: int, db: Session = Depends(get_db)):
+def list_subtitles(video_id: RowId, db: Session = Depends(get_db)):
     """Liste les pistes de sous-titres associées à une vidéo."""
     return [subtitle_response(sub) for sub in video_or_404(db, video_id).subtitles]
 
 
 @router.post("/{video_id}/subtitles", response_model=VideoSubtitleResponse)
 def upload_subtitle(
-    video_id: int,
+    video_id: RowId,
     file: UploadFile = File(...),
     language_code: str | None = Form(None),
     language_label: str | None = Form(None),
@@ -47,7 +48,7 @@ def upload_subtitle(
 
 
 @router.delete("/{video_id}/subtitles/{subtitle_id}", response_model=Message)
-def delete_subtitle(video_id: int, subtitle_id: int, db: Session = Depends(get_db)):
+def delete_subtitle(video_id: RowId, subtitle_id: RowId, db: Session = Depends(get_db)):
     """Supprime une piste de sous-titres sur disque et en base."""
     remove_subtitle(db, subtitle_or_404(db, video_id, subtitle_id))
     notify_library("subtitles_changed")
@@ -55,7 +56,7 @@ def delete_subtitle(video_id: int, subtitle_id: int, db: Session = Depends(get_d
 
 
 @router.get("/{video_id}/subtitles/{subtitle_id}/vtt", **binary("text/vtt"))
-def get_subtitle_vtt(video_id: int, subtitle_id: int, db: Session = Depends(get_db)):
+def get_subtitle_vtt(video_id: RowId, subtitle_id: RowId, db: Session = Depends(get_db)):
     """Sert le fichier WebVTT pour les balises HTML5 <track> avec les bons en-têtes CORS et Content-Type."""
     path = Path(subtitle_or_404(db, video_id, subtitle_id).file_path)
     if not path.exists():

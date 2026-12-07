@@ -9,7 +9,7 @@ from typing import Any, BinaryIO, List
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import PlainTextResponse
 from app.api.responses import binary, DeletedEntries, Message
-from app.utils._pydantic_compat import OrmModel
+from app.utils._pydantic_compat import OrmModel, RowId
 from sqlalchemy.orm import Session
 
 from app.api.contract import LOG_LEVELS, LOG_SOURCES
@@ -210,7 +210,7 @@ def download_technical_log():
 
 @router.delete("/activity", response_model=DeletedEntries)
 def delete_activity_logs(
-    ids: List[int] | None = Query(None),
+    ids: List[RowId] | None = Query(None),
     limit: int | None = Query(None, gt=0),
     db: Session = Depends(get_db),
 ):

@@ -12,6 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.api.contract import ROW_ID_MAX, ROW_ID_MIN
 from app.api.paging import Window, window
 from app.api.responses import Message, binary
 from app.api.stream_response import range_stream_response
@@ -114,7 +115,7 @@ def asset_router(collection: AssetCollection) -> APIRouter:
     item = f"/{{{collection.id_param}}}"
 
     def asset_id_param():
-        return PathParam(alias=collection.id_param)
+        return PathParam(alias=collection.id_param, ge=ROW_ID_MIN, le=ROW_ID_MAX)
 
     def one_or_404(db: Session, asset_id: int):
         row = db.query(model).filter(model.id == asset_id).first()

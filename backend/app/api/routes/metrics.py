@@ -15,7 +15,7 @@ from app.metrics.dashboard import build_dashboard
 from app.metrics.events import metrics_changed
 from app.metrics.history import hardware_history
 from app.events.activity_log import log_activity
-from app.utils._pydantic_compat import pattern_arg
+from app.utils._pydantic_compat import RowId, pattern_arg
 from app.playback.session_tracker import (
     close_playback_session,
     start_playback_session,
@@ -27,21 +27,21 @@ router = APIRouter(prefix="/api/metrics", tags=["metrics"])
 
 
 class RatingCreate(BaseModel):
-    video_id: int
+    video_id: RowId
     rating: int = Field(..., ge=1, le=5)
     channel: str = DEFAULT_CHANNEL
     source: str = "grid"
 
 
 class SessionStartRequest(BaseModel):
-    video_id: int
+    video_id: RowId
     channel: str = DEFAULT_CHANNEL
     launch_type: str = "grid"
     total_duration_seconds: float = 0.0
 
 
 class SessionEndRequest(BaseModel):
-    session_id: int
+    session_id: RowId
     position_seconds: float | None = None
     completed: bool | None = None
 
@@ -83,7 +83,7 @@ def create_course_rating(payload: RatingCreate, db: Session = Depends(get_db)):
 
 @router.get("/ratings", response_model=List[CourseRatingEntry])
 def list_course_ratings(
-    video_id: int | None = None,
+    video_id: RowId | None = None,
     channel: str | None = None,
     limit: int = Query(50, ge=1, le=1000),
     db: Session = Depends(get_db),

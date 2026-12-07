@@ -5,7 +5,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from app.api.responses import Message
 from app.api.paging import Window, window
-from app.utils._pydantic_compat import OrmModel
+from app.utils._pydantic_compat import OrmModel, RowId
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, joinedload, selectinload
 
@@ -20,9 +20,9 @@ router = APIRouter(prefix="/api/audio-playlists", tags=["audio-playlists"])
 
 
 class AudioPlaylistItemInput(BaseModel):
-    audio_track_id: int
+    audio_track_id: RowId
     position: int | None = None
-    background_id: int | None = None
+    background_id: RowId | None = None
 
 
 class AudioPlaylistInput(BaseModel):
@@ -120,7 +120,7 @@ def list_audio_playlists(db: Session = Depends(get_db), page: Window = Depends(w
 
 
 @router.get("/{playlist_id}", response_model=AudioPlaylistDetailResponse)
-def get_audio_playlist(playlist_id: int, db: Session = Depends(get_db)):
+def get_audio_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
     playlist = (
         db.query(AudioPlaylist)
         .options(
@@ -184,7 +184,7 @@ def create_audio_playlist(data: AudioPlaylistInput, db: Session = Depends(get_db
 
 
 @router.put("/{playlist_id}", response_model=AudioPlaylistDetailResponse)
-def update_audio_playlist(playlist_id: int, data: AudioPlaylistInput, db: Session = Depends(get_db)):
+def update_audio_playlist(playlist_id: RowId, data: AudioPlaylistInput, db: Session = Depends(get_db)):
     playlist = db.query(AudioPlaylist).filter(AudioPlaylist.id == playlist_id).first()
     if not playlist:
         raise HTTPException(status_code=404, detail="Playlist audio non trouvée")
@@ -216,7 +216,7 @@ def update_audio_playlist(playlist_id: int, data: AudioPlaylistInput, db: Sessio
 
 
 @router.delete("/{playlist_id}", response_model=Message)
-def delete_audio_playlist(playlist_id: int, db: Session = Depends(get_db)):
+def delete_audio_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
     playlist = db.query(AudioPlaylist).filter(AudioPlaylist.id == playlist_id).first()
     if not playlist:
         raise HTTPException(status_code=404, detail="Playlist audio non trouvée")
@@ -229,7 +229,7 @@ def delete_audio_playlist(playlist_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/{playlist_id}/duplicate", response_model=AudioPlaylistDetailResponse)
-def duplicate_audio_playlist(playlist_id: int, db: Session = Depends(get_db)):
+def duplicate_audio_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
     original = db.query(AudioPlaylist).filter(AudioPlaylist.id == playlist_id).first()
     if not original:
         raise HTTPException(status_code=404, detail="Playlist audio non trouvée")

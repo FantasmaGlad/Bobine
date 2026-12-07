@@ -19,7 +19,7 @@ from app.api.responses import Message
 from app.config import settings
 from app.database import get_db
 from app.models import RadioTag, RadioTrack
-from app.utils._pydantic_compat import fields_set
+from app.utils._pydantic_compat import RowId, fields_set
 from app.radio.track_files import save_cover_image
 
 from .schemas import RadioTrackResponse, RadioTrackUpdate, track_response
@@ -64,7 +64,7 @@ def list_tracks(
 
 
 @router.get("/tracks/{track_id}", response_model=RadioTrackResponse)
-def get_track(track_id: int, db: Session = Depends(get_db)):
+def get_track(track_id: RowId, db: Session = Depends(get_db)):
     track = db.query(RadioTrack).filter(RadioTrack.id == track_id).first()
     if not track:
         raise HTTPException(status_code=404, detail="Morceau non trouvé")
@@ -88,7 +88,7 @@ def _apply_tags(db: Session, track: RadioTrack, tag_names: List[str]) -> None:
 
 
 @router.put("/tracks/{track_id}", response_model=RadioTrackResponse)
-def update_track(track_id: int, payload: RadioTrackUpdate, db: Session = Depends(get_db)):
+def update_track(track_id: RowId, payload: RadioTrackUpdate, db: Session = Depends(get_db)):
     """Édition manuelle des métadonnées et des tags."""
     track = db.query(RadioTrack).filter(RadioTrack.id == track_id).first()
     if not track:
@@ -114,7 +114,7 @@ def update_track(track_id: int, payload: RadioTrackUpdate, db: Session = Depends
 
 
 @router.post("/tracks/{track_id}/cover", response_model=RadioTrackResponse)
-def upload_track_cover(track_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
+def upload_track_cover(track_id: RowId, file: UploadFile = File(...), db: Session = Depends(get_db)):
     """Pochette fournie manuellement : remplace la pochette existante."""
     from app.models import RadioCoverSource
 
@@ -153,7 +153,7 @@ def upload_track_cover(track_id: int, file: UploadFile = File(...), db: Session 
 
 
 @router.delete("/tracks/{track_id}", response_model=Message)
-def delete_track(track_id: int, db: Session = Depends(get_db)):
+def delete_track(track_id: RowId, db: Session = Depends(get_db)):
     track = db.query(RadioTrack).filter(RadioTrack.id == track_id).first()
     if not track:
         raise HTTPException(status_code=404, detail="Morceau non trouvé")

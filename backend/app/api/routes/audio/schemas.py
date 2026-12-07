@@ -5,7 +5,7 @@ from typing import List
 from pydantic import BaseModel
 
 from app.models import AudioCourse
-from app.utils._pydantic_compat import FileName, OrmModel
+from app.utils._pydantic_compat import FileName, OrmModel, RowId
 
 
 class AudioTrackResponse(OrmModel):
@@ -48,12 +48,12 @@ class AudioCourseUpdate(BaseModel):
     title: str | None = None
     program: str | None = None
     release: str | None = None
-    background_id: int | None = None
+    background_id: RowId | None = None
     clear_background: bool = False
 
 
 class TrackReorderInput(BaseModel):
-    track_ids: List[int]
+    track_ids: List[RowId]
 
 
 class AudioTrackWithCourseResponse(BaseModel):
@@ -74,7 +74,7 @@ class AudioTrackWithCourseResponse(BaseModel):
 class AudioTrackUpdate(BaseModel):
     title: str | None = None
     number: int | None = None
-    background_id: int | None = None
+    background_id: RowId | None = None
     clear_background: bool = False
 
 

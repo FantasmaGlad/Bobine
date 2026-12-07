@@ -31,8 +31,9 @@ def list_max_items(limit: int, **kwargs):
     return Field(max_length=limit, **kwargs)
 
 
-from pydantic import VERSION as _PYDANTIC_VERSION, BaseModel
+from pydantic import VERSION as _PYDANTIC_VERSION, BaseModel, conint
 
+from app.api.contract import ROW_ID_MAX, ROW_ID_MIN
 from app.paths.names import file_name
 
 
@@ -84,6 +85,9 @@ else:
     from pydantic import BeforeValidator
 
     FileName = Annotated[str, BeforeValidator(file_name)]
+
+
+RowId = conint(ge=ROW_ID_MIN, le=ROW_ID_MAX)
 
 
 def fields_set(model: BaseModel) -> set[str]:

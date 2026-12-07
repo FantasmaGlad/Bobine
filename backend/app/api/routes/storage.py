@@ -14,7 +14,7 @@ from app.host.registry import os_key
 from app.api.routes.devices.access import Access, fail, require_access
 from app.storage import fsadvisor
 from app.storage.paths import PathError
-from app.utils._pydantic_compat import list_max_items
+from app.utils._pydantic_compat import RowId, list_max_items
 from app.storage.service import service
 from app.storage.verified_copy import TransferError
 
@@ -63,7 +63,7 @@ class TransferRequest(BaseModel):
 
 class ExportRequest(BaseModel):
     kind: str
-    ids: list[int] = list_max_items(2000)
+    ids: list[RowId] = list_max_items(2000)
     dest: str | None = Field(default=None, max_length=1024)
 
 

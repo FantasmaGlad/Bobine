@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.responses import Message, RadioAlbum, RadioArtist, RadioTagCount, RadioTagEntry
 from app.database import get_db
 from app.models import RadioTag, RadioTrack, radio_track_tags
+from app.utils._pydantic_compat import RowId
 
 from .schemas import TagInput
 
@@ -85,7 +86,7 @@ def create_tag(payload: TagInput, db: Session = Depends(get_db)):
 
 
 @router.put("/tags/{tag_id}", response_model=RadioTagEntry)
-def rename_tag(tag_id: int, payload: TagInput, db: Session = Depends(get_db)):
+def rename_tag(tag_id: RowId, payload: TagInput, db: Session = Depends(get_db)):
     tag = db.query(RadioTag).filter(RadioTag.id == tag_id).first()
     if not tag:
         raise HTTPException(status_code=404, detail="Tag non trouvé")
@@ -101,7 +102,7 @@ def rename_tag(tag_id: int, payload: TagInput, db: Session = Depends(get_db)):
 
 
 @router.delete("/tags/{tag_id}", response_model=Message)
-def delete_tag(tag_id: int, db: Session = Depends(get_db)):
+def delete_tag(tag_id: RowId, db: Session = Depends(get_db)):
     tag = db.query(RadioTag).filter(RadioTag.id == tag_id).first()
     if not tag:
         raise HTTPException(status_code=404, detail="Tag non trouvé")

@@ -11,6 +11,7 @@ from app.api.stream_response import range_stream_response
 from app.database import get_db
 from app.models import RadioAnnouncement, RadioTrack
 from app.radio.track_files import content_type_for
+from app.utils._pydantic_compat import RowId
 
 router = APIRouter()
 
@@ -18,7 +19,7 @@ router = APIRouter()
 @router.head("/api/radio/tracks/{track_id}/stream", include_in_schema=False)
 @router.get("/api/radio/tracks/{track_id}/stream", **binary("audio/mpeg", "audio/mp4", "audio/ogg"))
 async def stream_radio_track(
-    track_id: int,
+    track_id: RowId,
     request: Request,
     db: Session = Depends(get_db),
 ):
@@ -32,7 +33,7 @@ async def stream_radio_track(
 @router.head("/api/radio/tracks/{track_id}/cover", include_in_schema=False)
 @router.get("/api/radio/tracks/{track_id}/cover", **binary("image/jpeg", "image/png", "image/webp"))
 async def stream_radio_cover(
-    track_id: int,
+    track_id: RowId,
     request: Request,
     db: Session = Depends(get_db),
 ):
@@ -46,7 +47,7 @@ async def stream_radio_cover(
 @router.head("/api/radio/announcements/{announcement_id}/stream", include_in_schema=False)
 @router.get("/api/radio/announcements/{announcement_id}/stream", **binary("audio/mpeg", "audio/mp4", "audio/ogg"))
 async def stream_radio_announcement(
-    announcement_id: int,
+    announcement_id: RowId,
     request: Request,
     db: Session = Depends(get_db),
 ):

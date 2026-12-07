@@ -13,6 +13,7 @@ from app.database import get_db
 from app.models import ScheduleTargetType, RadioPlaylist, RadioPlaylistItem, RadioTrack
 from app.scheduling.targets import drop_schedules_targeting, remove_jobs
 from app.events.activity_log import log_activity
+from app.utils._pydantic_compat import RowId
 
 logger = logging.getLogger(__name__)
 
@@ -21,11 +22,11 @@ router = APIRouter(prefix="/api/radio/playlists", tags=["radio-playlists"])
 
 class RadioPlaylistInput(BaseModel):
     name: str
-    track_ids: List[int] = []
+    track_ids: List[RowId] = []
 
 
 class AddTrackInput(BaseModel):
-    track_id: int
+    track_id: RowId
 
 
 class RadioPlaylistTrackResponse(BaseModel):
@@ -132,7 +133,7 @@ def list_playlists(db: Session = Depends(get_db), page: Window = Depends(window)
 
 
 @router.get("/{playlist_id}", response_model=RadioPlaylistDetailResponse)
-def get_playlist(playlist_id: int, db: Session = Depends(get_db)):
+def get_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
     return _detail(_get_or_404(playlist_id, db, preload_tracks=True))
 
 
@@ -151,7 +152,7 @@ def create_playlist(data: RadioPlaylistInput, db: Session = Depends(get_db)):
 
 
 @router.put("/{playlist_id}", response_model=RadioPlaylistDetailResponse)
-def update_playlist(playlist_id: int, data: RadioPlaylistInput, db: Session = Depends(get_db)):
+def update_playlist(playlist_id: RowId, data: RadioPlaylistInput, db: Session = Depends(get_db)):
     playlist = _get_or_404(playlist_id, db)
     if not data.name.strip():
         raise HTTPException(status_code=422, detail="Le nom de la playlist ne peut pas être vide")
@@ -164,7 +165,7 @@ def update_playlist(playlist_id: int, data: RadioPlaylistInput, db: Session = De
 
 
 @router.post("/{playlist_id}/tracks", response_model=RadioPlaylistDetailResponse)
-def add_track(playlist_id: int, data: AddTrackInput, db: Session = Depends(get_db)):
+def add_track(playlist_id: RowId, data: AddTrackInput, db: Session = Depends(get_db)):
     """Ajoute un morceau à la fin de la playlist (bouton « ajouter à la playlist » depuis la vue Morceaux)."""
     playlist = _get_or_404(playlist_id, db)
     if not db.query(RadioTrack).filter(RadioTrack.id == data.track_id).first():
@@ -177,7 +178,7 @@ def add_track(playlist_id: int, data: AddTrackInput, db: Session = Depends(get_d
 
 
 @router.put("/{playlist_id}/default", response_model=RadioPlaylistDetailResponse)
-def set_default(playlist_id: int, db: Session = Depends(get_db)):
+def set_default(playlist_id: RowId, db: Session = Depends(get_db)):
     """Désigne la playlist d'ambiance par défaut : une seule à la fois, garantie applicativement."""
     playlist = _get_or_404(playlist_id, db)
     db.query(RadioPlaylist).filter(RadioPlaylist.id != playlist_id, RadioPlaylist.is_default == True).update(
@@ -191,7 +192,7 @@ def set_default(playlist_id: int, db: Session = Depends(get_db)):
 
 
 @router.delete("/{playlist_id}/default", response_model=RadioPlaylistDetailResponse)
-def unset_default(playlist_id: int, db: Session = Depends(get_db)):
+def unset_default(playlist_id: RowId, db: Session = Depends(get_db)):
     """Retire le statut « par défaut » (plus aucune playlist d'ambiance)."""
     playlist = _get_or_404(playlist_id, db)
     playlist.is_default = False
@@ -201,7 +202,7 @@ def unset_default(playlist_id: int, db: Session = Depends(get_db)):
 
 
 @router.delete("/{playlist_id}", response_model=Message)
-def delete_playlist(playlist_id: int, db: Session = Depends(get_db)):
+def delete_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
     playlist = _get_or_404(playlist_id, db)
     name = playlist.name
     schedule_ids = drop_schedules_targeting(db, ScheduleTargetType.radio_playlist, [playlist.id])

@@ -13,6 +13,7 @@ from app.api.responses import Message
 from app.catalog.programs import audio_programs
 from app.database import get_db
 from app.models import AudioCourse, AudioTrack
+from app.utils._pydantic_compat import RowId
 
 from .schemas import AudioCourseDetailResponse, AudioCourseResponse, AudioCourseUpdate, AudioTrackWithCourseResponse, summary
 
@@ -65,7 +66,7 @@ def list_audio_programs(db: Session = Depends(get_db)):
 
 
 @router.get("/{course_id}", response_model=AudioCourseDetailResponse)
-def get_audio_course(course_id: int, db: Session = Depends(get_db)):
+def get_audio_course(course_id: RowId, db: Session = Depends(get_db)):
     course = (
         db.query(AudioCourse)
         .options(selectinload(AudioCourse.tracks).joinedload(AudioTrack.background))
@@ -78,7 +79,7 @@ def get_audio_course(course_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/{course_id}", response_model=AudioCourseDetailResponse)
-def update_audio_course(course_id: int, payload: AudioCourseUpdate, db: Session = Depends(get_db)):
+def update_audio_course(course_id: RowId, payload: AudioCourseUpdate, db: Session = Depends(get_db)):
     course = db.query(AudioCourse).filter(AudioCourse.id == course_id).first()
     if not course:
         raise HTTPException(status_code=404, detail="Cours audio non trouvé")
@@ -100,7 +101,7 @@ def update_audio_course(course_id: int, payload: AudioCourseUpdate, db: Session 
 
 
 @router.delete("/{course_id}", response_model=Message)
-def delete_audio_course(course_id: int, db: Session = Depends(get_db)):
+def delete_audio_course(course_id: RowId, db: Session = Depends(get_db)):
     course = db.query(AudioCourse).filter(AudioCourse.id == course_id).first()
     if not course:
         raise HTTPException(status_code=404, detail="Cours audio non trouvé")

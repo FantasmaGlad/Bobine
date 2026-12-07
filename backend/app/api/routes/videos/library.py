@@ -14,7 +14,7 @@ from app.api.encoded import encoded
 from app.api.paging import Window, window
 from app.api.responses import Message
 from app.database import get_db
-from app.utils._pydantic_compat import pattern_arg
+from app.utils._pydantic_compat import RowId, pattern_arg
 from app.utils.executors import MediaPriority, media_executor
 from app.media.rendition.compatibility import check_compatibility
 from app.media.probe.probe import extract_metadata
@@ -60,13 +60,13 @@ def list_programs(db: Session = Depends(get_db)):
 
 
 @router.get("/{video_id}", response_model=VideoResponse)
-def get_video(video_id: int, db: Session = Depends(get_db)):
+def get_video(video_id: RowId, db: Session = Depends(get_db)):
     """Récupère les détails d'une vidéo spécifique."""
     return video_or_404(db, video_id)
 
 
 @router.put("/{video_id}", response_model=VideoResponse)
-def update_video(video_id: int, payload: VideoUpdate, db: Session = Depends(get_db)):
+def update_video(video_id: RowId, payload: VideoUpdate, db: Session = Depends(get_db)):
     """Met à jour les métadonnées modifiables d'une vidéo (titre, programme, release)."""
     video = video_or_404(db, video_id)
     if payload.title is not None and not payload.title.strip():
@@ -87,7 +87,7 @@ def update_video(video_id: int, payload: VideoUpdate, db: Session = Depends(get_
 
 
 @router.delete("/{video_id}", response_model=Message)
-def delete_video(video_id: int, db: Session = Depends(get_db)):
+def delete_video(video_id: RowId, db: Session = Depends(get_db)):
     """Supprime physiquement les fichiers de la vidéo et de sa miniature, puis supprime son entrée en BDD."""
     remove_video(db, video_or_404(db, video_id))
     notify_library("video_deleted")
@@ -95,7 +95,7 @@ def delete_video(video_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/{video_id}/web-rendition", response_model=ImportJobAccepted, status_code=202)
-def create_web_rendition(video_id: int, db: Session = Depends(get_db)):
+def create_web_rendition(video_id: RowId, db: Session = Depends(get_db)):
     """Lance la production de la version « lisible partout » (H.264 8 bits, ≤ 1080p, AAC) — suivie via `GET /api/import-jobs`, état dans `web_status`."""
     if video_or_404(db, video_id).web_safe:
         raise HTTPException(status_code=409, detail="Cette vidéo est déjà lisible sur tous les navigateurs : aucune version web n'est nécessaire.")
@@ -106,7 +106,7 @@ def create_web_rendition(video_id: int, db: Session = Depends(get_db)):
 
 
 @router.delete("/{video_id}/web-rendition", response_model=Message)
-def delete_web_rendition(video_id: int, db: Session = Depends(get_db)):
+def delete_web_rendition(video_id: RowId, db: Session = Depends(get_db)):
     video = video_or_404(db, video_id)
     remove_web_file(video.web_path)
     video.web_path, video.web_status = None, None
@@ -116,7 +116,7 @@ def delete_web_rendition(video_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/{video_id}/thumbnail", response_model=VideoResponse)
-async def upload_video_thumbnail(video_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def upload_video_thumbnail(video_id: RowId, file: UploadFile = File(...), db: Session = Depends(get_db)):
     """Miniature manuelle."""
     video = await run_in_threadpool(_store_manual_thumbnail, db, video_id, file.file)
     notify_library("thumbnail_changed")
@@ -134,7 +134,7 @@ def _store_manual_thumbnail(db: Session, video_id: int, source):
 
 
 @router.post("/{video_id}/normalize", response_model=Message)
-def manual_normalize(video_id: int, db: Session = Depends(get_db)):
+def manual_normalize(video_id: RowId, db: Session = Depends(get_db)):
     """Déclenche manuellement la normalisation d'une vidéo si elle n'est pas Direct Play."""
     video = video_or_404(db, video_id)
     if video.storage_id is not None:

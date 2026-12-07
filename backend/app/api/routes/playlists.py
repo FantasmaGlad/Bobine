@@ -5,7 +5,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from app.api.responses import Message
 from app.api.paging import Window, window
-from app.utils._pydantic_compat import FileName, OrmModel
+from app.utils._pydantic_compat import FileName, OrmModel, RowId
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, selectinload
 
@@ -20,7 +20,7 @@ router = APIRouter(prefix="/api/playlists", tags=["playlists"])
 
 
 class PlaylistItemInput(BaseModel):
-    video_id: int
+    video_id: RowId
     position: int | None = None
 
 
@@ -88,7 +88,7 @@ def list_playlists(db: Session = Depends(get_db), page: Window = Depends(window)
 
 
 @router.get("/{playlist_id}", response_model=PlaylistDetailResponse)
-def get_playlist(playlist_id: int, db: Session = Depends(get_db)):
+def get_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
     """Détails d'une playlist avec ses éléments ordonnés et les métadonnées des vidéos associées."""
     playlist = (
         db.query(Playlist)
@@ -142,7 +142,7 @@ def create_playlist(data: PlaylistInput, db: Session = Depends(get_db)):
 
 
 @router.put("/{playlist_id}", response_model=PlaylistDetailResponse)
-def update_playlist(playlist_id: int, data: PlaylistInput, db: Session = Depends(get_db)):
+def update_playlist(playlist_id: RowId, data: PlaylistInput, db: Session = Depends(get_db)):
     """Met à jour le nom et/ou les éléments d'une playlist (remplace proprement la liste ordonnée des éléments)."""
     playlist = db.query(Playlist).filter(Playlist.id == playlist_id).first()
     if not playlist:
@@ -176,7 +176,7 @@ def update_playlist(playlist_id: int, data: PlaylistInput, db: Session = Depends
 
 
 @router.delete("/{playlist_id}", response_model=Message)
-def delete_playlist(playlist_id: int, db: Session = Depends(get_db)):
+def delete_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
     """Supprime la playlist (les éléments associés sont supprimés en cascade)."""
     playlist = db.query(Playlist).filter(Playlist.id == playlist_id).first()
     if not playlist:
@@ -192,7 +192,7 @@ def delete_playlist(playlist_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/{playlist_id}/duplicate", response_model=PlaylistDetailResponse)
-def duplicate_playlist(playlist_id: int, db: Session = Depends(get_db)):
+def duplicate_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
     """Duplique une playlist existante (copie le nom en y ajoutant " (copie)" et clone ses éléments)."""
     original = db.query(Playlist).filter(Playlist.id == playlist_id).first()
     if not original:
