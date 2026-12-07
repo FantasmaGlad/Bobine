@@ -31,3 +31,15 @@ def test_android_uses_its_data_dir_and_the_default_config(monkeypatch, tmp_path)
     with patch("platform.system", return_value="Linux"), patch.object(registry, "is_android", lambda: True):
         assert registry.data_root(Path("/root")) == tmp_path / "files"
         assert registry.global_config_path() == Path("/etc/bobine/config.toml")
+
+
+def test_internal_root_exists_only_on_android(tmp_path, monkeypatch):
+    target = tmp_path / "internal"
+    monkeypatch.setenv("BOBINE_ANDROID_INTERNAL_DIR", str(target))
+    with patch.object(registry, "is_android", lambda: False):
+        assert registry.internal_root() is None
+    with patch.object(registry, "is_android", lambda: True):
+        assert registry.internal_root() == target and target.is_dir()
+    monkeypatch.delenv("BOBINE_ANDROID_INTERNAL_DIR")
+    with patch.object(registry, "is_android", lambda: True):
+        assert registry.internal_root() is None

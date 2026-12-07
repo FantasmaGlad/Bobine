@@ -100,8 +100,10 @@ def resolve_port(preferred: int | None = None, *, strict: bool | None = None) ->
 
 def runtime_dir() -> Path:
     """Dossier du fichier d'exécution : stockage interne de l'application sur Android (lu aussi par le code Kotlin), sinon racine des données."""
-    from app.config import DATA_ROOT, _android_internal_root
-    return _android_internal_root() or DATA_ROOT
+    from app.config import DATA_ROOT
+    from app.paths import internal_root
+
+    return internal_root() or DATA_ROOT
 
 
 def runtime_file(directory: Path | str | None = None) -> Path:
