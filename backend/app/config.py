@@ -10,7 +10,7 @@ except ImportError:
 
     SettingsConfigDict = None
 
-from app.api.contract import DEFAULT_PORT
+from app.api.contract import CONFIG_FILE_MAX_BYTES, DEFAULT_PORT
 from app.paths import ROOT_DIR, data_root, global_config_path
 from app.utils.android_runtime import is_android
 
@@ -112,7 +112,10 @@ def _read_config_file() -> dict:
         return {}
     try:
         with open(config_path, "rb") as f:
-            return tomllib.load(f)
+            content = f.read(CONFIG_FILE_MAX_BYTES + 1)
+        if len(content) > CONFIG_FILE_MAX_BYTES:
+            raise ValueError(f"{config_path.name} dépasse {CONFIG_FILE_MAX_BYTES} octets")
+        return tomllib.loads(content.decode("utf-8"))
     except Exception as e:
         print(f"Erreur lors du chargement de la configuration TOML: {e}", file=sys.stderr)
         return {}
