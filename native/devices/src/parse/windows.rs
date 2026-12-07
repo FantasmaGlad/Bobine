@@ -1,14 +1,18 @@
+use crate::protocol::RpcError;
 use serde_json::{json, Value};
 
-pub fn powershell_json_array(text: &str) -> Vec<Value> {
+pub fn powershell_json_array(text: &str) -> Result<Vec<Value>, RpcError> {
     let text = text.trim();
     if text.is_empty() {
-        return Vec::new();
+        return Ok(Vec::new());
     }
     match serde_json::from_str::<Value>(text) {
-        Ok(Value::Array(items)) => items,
-        Ok(obj @ Value::Object(_)) => vec![obj],
-        _ => Vec::new(),
+        Ok(Value::Array(items)) => Ok(items),
+        Ok(obj @ Value::Object(_)) => Ok(vec![obj]),
+        _ => Err(RpcError::app(
+            "tool_failed",
+            "Réponse de PowerShell illisible.",
+        )),
     }
 }
 

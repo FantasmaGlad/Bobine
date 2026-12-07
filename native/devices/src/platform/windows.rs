@@ -35,10 +35,10 @@ fn device_kind(name: &str) -> &'static str {
     }
 }
 
-fn playback_devices(stdout: &str) -> (Vec<Value>, Option<String>) {
+fn playback_devices(stdout: &str) -> Result<(Vec<Value>, Option<String>), RpcError> {
     let mut devices = Vec::new();
     let mut default_id = None;
-    for item in parse::windows::powershell_json_array(stdout) {
+    for item in parse::windows::powershell_json_array(stdout)? {
         let id = item["ID"].as_str().unwrap_or("").to_string();
         let name = item["Name"].as_str().unwrap_or("").to_string();
         if id.is_empty() {
@@ -51,14 +51,14 @@ fn playback_devices(stdout: &str) -> (Vec<Value>, Option<String>) {
         devices.push(json!({ "id": id, "name": name, "description": "", "manufacturer": "", "kind": device_kind(&name),
             "is_default": is_default, "available": true, "volume": null, "muted": null }));
     }
-    (devices, default_id)
+    Ok((devices, default_id))
 }
 
 fn audio_list_cmdlets() -> RpcResult {
     let out = ok(powershell(
         "Get-AudioDevice -List | Where-Object { $_.Type -eq 'Playback' } | Select-Object Default,Name,ID | ConvertTo-Json -Compress",
         None, SHORT)?, "PowerShell")?;
-    let (mut devices, default_id) = playback_devices(&out.stdout);
+    let (mut devices, default_id) = playback_devices(&out.stdout)?;
     if let Ok(v) = powershell("Get-AudioDevice -PlaybackVolume", None, SHORT) {
         if let Ok(percent) = v
             .stdout
@@ -99,7 +99,7 @@ fn audio_set_volume(params: &Map<String, Value>) -> RpcResult {
 
 fn bluetooth_status() -> RpcResult {
     let out = ok(powershell("Get-PnpDevice -Class Bluetooth | Select-Object FriendlyName,Status,InstanceId | ConvertTo-Json -Compress", None, SHORT)?, "PowerShell")?;
-    let devices = parse::windows::bluetooth(&parse::windows::powershell_json_array(&out.stdout));
+    let devices = parse::windows::bluetooth(&parse::windows::powershell_json_array(&out.stdout)?);
     Ok(
         json!({ "supported": true, "powered": true, "discovering": false, "adapter_name": "", "devices": devices,
         "pending_pairing": null, "pairing": null }),
@@ -125,7 +125,7 @@ impl Windows {
             return audio_list_cmdlets();
         }
         let out = ok(powershell("Get-CimInstance Win32_SoundDevice | Select-Object Name,Manufacturer,Status | ConvertTo-Json -Compress", None, SHORT)?, "PowerShell")?;
-        let devices: Vec<Value> = parse::windows::powershell_json_array(&out.stdout)
+        let devices: Vec<Value> = parse::windows::powershell_json_array(&out.stdout)?
             .into_iter()
             .map(|i| {
                 let name = i["Name"].as_str().unwrap_or("").to_string();
