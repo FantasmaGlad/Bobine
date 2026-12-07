@@ -64,13 +64,16 @@ def split_uri(uri: str) -> tuple[str, str]:
     return (match.group(1).lower(), match.group(2)) if match else ("", "")
 
 
-def parse_gio_mounts(text: str) -> list[PortableDevice]:
-    """Analyse `gio mount -li` : volumes et montages dont l'URI relève de MTP, PTP ou AFC (les autres sont ignorés)."""
+_BLOCK_HEADER = re.compile(r"^(Drive|Volume|Mount)\((\d+)\):\s*(.*)$")
+_UNIX_DEVICE = re.compile(r"unix-device:\s*'([^']+)'")
+
+
+def _gio_blocks(text: str) -> list[dict[str, Any]]:
     blocks: list[dict[str, Any]] = []
     current: dict[str, Any] | None = None
     for raw in text.splitlines():
         line = raw.rstrip()
-        match = re.match(r"^(Drive|Volume|Mount)\((\d+)\):\s*(.*)$", line.strip())
+        match = _BLOCK_HEADER.match(line.strip())
         if match and not raw.startswith("    "):
             kind, _, rest = match.groups()
             current = {"kind": kind, "name": rest, "lines": []}
@@ -80,21 +83,30 @@ def parse_gio_mounts(text: str) -> list[PortableDevice]:
             blocks.append(current)
         elif current is not None:
             current["lines"].append(line.strip())
+    return blocks
 
+
+def _block_location(block: dict[str, Any]) -> tuple[str | None, str | None, str | None]:
+    uri = block.get("uri")
+    bus = dev = None
+    for line in block["lines"]:
+        if line.startswith("activation_root=") and not uri:
+            uri = line.split("=", 1)[1].strip()
+        m = _UNIX_DEVICE.search(line)
+        if m and (mm := _BUS_DEV.search(m.group(1))):
+            bus, dev = mm.group(1), mm.group(2)
+        if line.startswith("default_location=") and block["kind"] == "Mount":
+            uri = uri or line.split("=", 1)[1].strip()
+    return uri, bus, dev
+
+
+def parse_gio_mounts(text: str) -> list[PortableDevice]:
+    """Analyse `gio mount -li` : volumes et montages dont l'URI relève de MTP, PTP ou AFC (les autres sont ignorés)."""
     devices: dict[str, PortableDevice] = {}
-    for block in blocks:
+    for block in _gio_blocks(text):
         if block["kind"] == "Drive":
             continue
-        uri = block.get("uri")
-        bus = dev = None
-        for line in block["lines"]:
-            if line.startswith("activation_root=") and not uri:
-                uri = line.split("=", 1)[1].strip()
-            m = re.search(r"unix-device:\s*'([^']+)'", line)
-            if m and (mm := _BUS_DEV.search(m.group(1))):
-                bus, dev = mm.group(1), mm.group(2)
-            if line.startswith("default_location=") and block["kind"] == "Mount":
-                uri = uri or line.split("=", 1)[1].strip()
+        uri, bus, dev = _block_location(block)
         if not uri:
             continue
         scheme = uri.split(":", 1)[0].lower()
@@ -145,27 +157,35 @@ def classify_mount_error(stderr: str) -> tuple[str, str]:
     return "not_ready", "unlock_and_transfer_mode"
 
 
+def _usb_scheme(interfaces: list[dict[str, Any]], vendor: str) -> str | None:
+    scheme = None
+    for itf in interfaces:
+        klass = str(itf.get("class") or "").lower()
+        name = str(itf.get("name") or "").lower()
+        if klass == "06":
+            scheme = "mtp"
+        elif klass == "ff" and "mtp" in name:
+            scheme = "mtp"
+        elif vendor == APPLE_VENDOR and klass == "ff" and str(itf.get("subclass") or "").lower() == "fe":
+            scheme = "afc"
+    return scheme
+
+
+def _usb_label(dev: dict[str, Any]) -> str:
+    parts = (str(dev.get("manufacturer") or "").strip(), str(dev.get("product") or "").strip())
+    return " ".join(p for p in parts if p) or "Appareil USB"
+
+
 def parse_sysfs_usb(devices: list[dict[str, Any]]) -> list[PortableDevice]:
     """Appareils USB qui ressemblent à un téléphone/tablette/appareil photo (interfaces PTP/MTP ou usbmux Apple)."""
     found: list[PortableDevice] = []
     for dev in devices:
-        interfaces = dev.get("interfaces") or []
         vendor = str(dev.get("idVendor") or "").lower()
-        scheme = None
-        for itf in interfaces:
-            klass = str(itf.get("class") or "").lower()
-            name = str(itf.get("name") or "").lower()
-            if klass == "06":
-                scheme = "mtp"
-            elif klass == "ff" and "mtp" in name:
-                scheme = "mtp"
-            elif vendor == APPLE_VENDOR and klass == "ff" and str(itf.get("subclass") or "").lower() == "fe":
-                scheme = "afc"
+        scheme = _usb_scheme(dev.get("interfaces") or [], vendor)
         if scheme is None:
             continue
-        label = " ".join(p for p in (str(dev.get("manufacturer") or "").strip(), str(dev.get("product") or "").strip()) if p) or "Appareil USB"
         bus, num = str(dev.get("busnum") or "").zfill(3), str(dev.get("devnum") or "").zfill(3)
-        found.append(PortableDevice(device_id(f"usb:{bus}:{num}"), label, scheme, None, "detected", bus, num, "unlock_and_transfer_mode", vendor_id=vendor))
+        found.append(PortableDevice(device_id(f"usb:{bus}:{num}"), _usb_label(dev), scheme, None, "detected", bus, num, "unlock_and_transfer_mode", vendor_id=vendor))
     return found
 
 
