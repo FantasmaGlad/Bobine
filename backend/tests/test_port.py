@@ -272,8 +272,11 @@ def test_launchers_use_the_shared_resolution():
 
 
 def test_kotlin_endpoint_reads_the_file_the_backend_writes():
-    kotlin = (REPO_ROOT / "android/app/src/main/java/com/bobine/app/BackendEndpoint.kt").read_text(encoding="utf-8")
-    assert f'"{port_mod.RUNTIME_FILE_NAME}"' in kotlin
+    sources = REPO_ROOT / "android/app/src/main/java/com/bobine/app"
+    contract = (sources / "BobineContract.kt").read_text(encoding="utf-8")
+    kotlin = (sources / "BackendEndpoint.kt").read_text(encoding="utf-8")
+    assert f'RUNTIME_FILE_NAME = "{port_mod.RUNTIME_FILE_NAME}"' in contract
+    assert "BobineContract.RUNTIME_FILE_NAME" in kotlin
     assert "filesDir" in kotlin and "myPid" in kotlin
 
 

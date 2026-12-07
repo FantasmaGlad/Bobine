@@ -8,11 +8,10 @@ import java.net.URI
 import java.net.URISyntaxException
 
 object BackendEndpoint {
-    private const val RUNTIME_FILE_NAME = "backend-runtime.json"
     private const val HOST = "127.0.0.1"
 
     fun port(context: Context): Int? = try {
-        parsePort(File(context.applicationContext.filesDir, RUNTIME_FILE_NAME).readText(), Process.myPid())
+        parsePort(File(context.applicationContext.filesDir, BobineContract.RUNTIME_FILE_NAME).readText(), Process.myPid())
     } catch (e: Exception) {
         null
     }
