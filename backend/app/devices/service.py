@@ -175,43 +175,52 @@ class DevicesService:
         before = json.dumps(self._server_status, sort_keys=True, default=str)
         caps = await self.driver.capabilities()
         capability = caps.get("audio_route_stream", {})
-        managers = get_all_radio_managers()
         candidates: list[tuple[str, dict[str, Any]]] = []
-        for channel, manager in managers.items():
-            route = routes.get(channel)
+        for channel, manager in get_all_radio_managers().items():
             local = [p for p in ws_manager.route_players(channel) if locality.is_local_client(str(p["ip"]))]
-            if route is None or not local:
+            verdict, value = _server_route_verdict(routes.get(channel), local, capability, sinks, manager)
+            if verdict == "candidate":
+                candidates.append((channel, value))
+            elif verdict == "status":
+                self._server_status[channel] = value
+            else:
                 self._server_status.pop(channel, None)
-                continue
-            if not capability.get("supported"):
-                self._server_status[channel] = {"status": "unsupported", "reason": capability.get("reason", "")}
-                continue
-            if any((p["report"] or {}).get("status") == "applied" for p in local):
-                self._server_status[channel] = {"status": "browser"}
-                continue
-            resolution = resolve_route(route, sinks)
-            if resolution["state"] != "routed" or not manager.state.get("playing"):
-                self._server_status[channel] = {"status": "waiting"}
-                continue
-            candidates.append((channel, resolution["sink"]))
         if capability.get("supported"):
-            try:
-                if len(candidates) > 1:
-                    for channel, _ in candidates:
-                        self._server_status[channel] = {"status": "ambiguous"}
-                elif candidates:
-                    channel, sink = candidates[0]
-                    result = await self.driver.audio_route_stream(str(sink["id"]))
-                    self._server_status[channel] = {k: v for k, v in result.items() if k in ("status", "app", "detail")}
-                    self._server_moved = result.get("status") in ("moved", "unchanged")
-                elif self._server_moved:
-                    await self.driver.audio_route_stream(None)
-                    self._server_moved = False
-            except DeviceError as exc:
-                for channel, _ in candidates:
-                    self._server_status[channel] = {"status": "failed", "detail": exc.message}
+            await self._route_candidates(candidates)
         if json.dumps(self._server_status, sort_keys=True, default=str) != before:
             self.notify("routing")
+
+    async def _route_candidates(self, candidates: list[tuple[str, dict[str, Any]]]) -> None:
+        try:
+            if len(candidates) > 1:
+                for channel, _ in candidates:
+                    self._server_status[channel] = {"status": "ambiguous"}
+            elif candidates:
+                channel, sink = candidates[0]
+                result = await self.driver.audio_route_stream(str(sink["id"]))
+                self._server_status[channel] = {k: v for k, v in result.items() if k in ("status", "app", "detail")}
+                self._server_moved = result.get("status") in ("moved", "unchanged")
+            elif self._server_moved:
+                await self.driver.audio_route_stream(None)
+                self._server_moved = False
+        except DeviceError as exc:
+            for channel, _ in candidates:
+                self._server_status[channel] = {"status": "failed", "detail": exc.message}
+
+
+def _server_route_verdict(route: dict[str, Any] | None, local: list[dict[str, Any]], capability: dict[str, Any],
+                          sinks: list[dict[str, Any]] | None, manager: Any) -> tuple[str, Any]:
+    """`forget`, `status` avec l'état publié, ou `candidate` avec la sortie vers laquelle le serveur peut déplacer le flux."""
+    if route is None or not local:
+        return "forget", None
+    if not capability.get("supported"):
+        return "status", {"status": "unsupported", "reason": capability.get("reason", "")}
+    if any((p["report"] or {}).get("status") == "applied" for p in local):
+        return "status", {"status": "browser"}
+    resolution = resolve_route(route, sinks)
+    if resolution["state"] != "routed" or not manager.state.get("playing"):
+        return "status", {"status": "waiting"}
+    return "candidate", resolution["sink"]
 
 
 service = DevicesService()
