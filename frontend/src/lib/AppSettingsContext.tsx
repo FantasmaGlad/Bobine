@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { translate, translateList, UI_LANGUAGE, type Language } from "@/lib/i18n";
-import { readLocal } from "@/lib/localStore";
+import { readLocal } from "@/lib/api/localStore";
 import { pushUpdateChannelToNative, pushWiredDisplayModeToNative } from "@/lib/nativeBridge";
 import { DEFAULT_RELEASE_CHANNEL, type UpdateChannel } from "@/lib/releaseChannel";
 import { logoNeedsReload, sameNetwork } from "@/lib/settings/apply";

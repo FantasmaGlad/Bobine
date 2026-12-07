@@ -3,7 +3,7 @@
 import React from "react";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
 import type { RadioState } from "@/lib/radio/useRadioSocket";
 import SeekBar from "./SeekBar";

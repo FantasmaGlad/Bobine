@@ -1,4 +1,4 @@
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 
 interface PlaylistItemRef {
   video: { id: number };

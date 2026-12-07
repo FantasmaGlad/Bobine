@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { defaultFormat, formatTravels, type FormatFs, type FormatPlan } from "@/lib/storage/format";
 import { storageRequest } from "@/lib/storage/request";
-import type { ApiError } from "@/lib/apiError";
+import type { ApiError } from "@/lib/api/apiError";
 
 export type Stage = "loading" | "refused" | "choose" | "confirm" | "running" | "result";
 

@@ -8,7 +8,7 @@ import type { NowPlaying } from "@/components/cinema/useNowPlaying";
 import type { CinemaRemoteState } from "@/lib/usePlaybackSocket";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { useVideoChapters } from "@/lib/chapters";
 import { formatTime } from "@/lib/format";
 

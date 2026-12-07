@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import type { CinemaVideo } from "@/lib/cinemaCatalog";
 
 const SCRAMBLE_INTERVAL_MS = 15 * 60 * 1000;

@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
-import { useApiList } from "@/lib/useApiResource";
+import { getApiUrl } from "@/lib/api/apiUrl";
+import { useApiList } from "@/lib/api/useApiResource";
 import { isArchiveName } from "@/lib/mediaFiles";
 import { useUploadManager } from "@/lib/UploadManager";
 

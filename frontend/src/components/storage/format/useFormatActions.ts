@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { needsNewPlan, refusalKey, type FormatFs, type FormatJob, type FormatPlan } from "@/lib/storage/format";
 import { encodeKey, storageRequest } from "@/lib/storage/request";
-import type { ApiError } from "@/lib/apiError";
+import type { ApiError } from "@/lib/api/apiError";
 import { storageErrorText, tr, type StorageCtx } from "../common";
 import { useFormatJobPolling } from "./useFormatJobPolling";
 import type { Stage } from "./useFormatPlan";

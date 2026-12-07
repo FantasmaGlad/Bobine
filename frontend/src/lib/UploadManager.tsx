@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import UploadFloatingPanel from "@/components/uploads/UploadFloatingPanel";
 import { CHUNKED_KINDS, maxConcurrentUploads } from "@/lib/uploads/request";
 import { runChunkedUpload, runMultipartUpload } from "@/lib/uploads/transports";

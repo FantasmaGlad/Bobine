@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { useServerEvent } from "@/lib/useServerEvent";
 import { type UpdateStatus } from "./updateStatus";
 

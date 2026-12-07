@@ -3,10 +3,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
-import { readLocal, writeLocal } from "../src/lib/localStore.ts";
+import { readLocal, writeLocal } from "../src/lib/api/localStore.ts";
 
 const SRC = join(import.meta.dirname, "..", "src");
-const STORAGE_OWNERS = ["app/layout.tsx", "lib/localStore.ts"];
+const STORAGE_OWNERS = ["app/layout.tsx", "lib/api/localStore.ts"];
 
 test("local preferences are read and written in one place", () => {
   const owners = (readdirSync(SRC, { recursive: true }) as string[])

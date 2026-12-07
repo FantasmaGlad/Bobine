@@ -4,7 +4,7 @@ import React from "react";
 import Highlight from "@/components/Highlight";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatTime } from "@/lib/format";
 import type { RadioTrackSearchResult } from "./types";
 import type { SendRadio } from "@/lib/sendCommand";

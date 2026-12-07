@@ -3,7 +3,7 @@
 import React from "react";
 import Icon from "@/components/Icon";
 import { canConfirmFormat, needsNewPlan, type FormatOption } from "@/lib/storage/format";
-import type { ApiError } from "@/lib/apiError";
+import type { ApiError } from "@/lib/api/apiError";
 import { type StorageCtx } from "../common";
 import FormatChoose from "./FormatChoose";
 import FormatConfirm from "./FormatConfirm";

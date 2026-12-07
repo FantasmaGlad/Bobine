@@ -1,4 +1,4 @@
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 
 export async function fetchJson<T>(path: string, fallback: T): Promise<T> {
   try {

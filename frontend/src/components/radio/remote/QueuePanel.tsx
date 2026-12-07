@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import RadioQueueList from "@/components/RadioQueueList";
 import SearchBox from "@/components/SearchBox";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatMinutes } from "@/lib/format";
 import { rankByQuery } from "@/lib/searchText";
 import type { OutputId } from "@/lib/outputs";

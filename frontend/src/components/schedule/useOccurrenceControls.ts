@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { toOccurrenceDateString, type Occurrence } from "@/lib/scheduleTime";
 import type { ShowToast } from "@/lib/useToast";
 

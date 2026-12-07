@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { singleFlight } from "../src/lib/singleFlight.ts";
+import { singleFlight } from "../src/lib/api/singleFlight.ts";
 
 function deferredRuns() {
   const resolvers: Array<() => void> = [];
@@ -67,7 +67,7 @@ test("the reload after a load uses the newest request", async () => {
 test("the library list and programs load through a single flight", async () => {
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("../src/components/library/useLibraryData.ts", import.meta.url), "utf8");
-  const store = readFileSync(new URL("../src/lib/apiStore.ts", import.meta.url), "utf8");
+  const store = readFileSync(new URL("../src/lib/api/apiStore.ts", import.meta.url), "utf8");
   assert.match(source, /const \[searches\] = useState\(singleFlight\);/);
   assert.match(source, /useApiList<Video>\(`\/videos\?\$\{query\}`, NO_EVENTS, searches\)/);
   assert.match(source, /useApiList<string>\("\/videos\/programs"\)/);

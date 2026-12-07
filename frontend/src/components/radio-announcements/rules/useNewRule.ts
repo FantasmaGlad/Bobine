@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { errorMessage } from "@/lib/apiError";
-import { getApiUrl } from "@/lib/apiUrl";
+import { errorMessage } from "@/lib/api/apiError";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { DEFAULT_RADIO_CHANNEL } from "@/lib/outputs";
 import type { ShowToast } from "@/lib/useToast";
 import type { RuleTarget, RuleType } from "../types";

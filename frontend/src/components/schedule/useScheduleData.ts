@@ -4,7 +4,7 @@ import { useEffect, useMemo } from "react";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { addDays, isSameLocalDay, type ChannelValue, type Occurrence, type PlaylistSummary, type RadioPlaylistSummary, type VideoSummary } from "@/lib/scheduleTime";
-import { useApiList, useApiResource } from "@/lib/useApiResource";
+import { useApiList, useApiResource } from "@/lib/api/useApiResource";
 import type { ShowToast } from "@/lib/useToast";
 
 const byRunAt = (a: Occurrence, b: Occurrence) => new Date(a.run_at).getTime() - new Date(b.run_at).getTime();

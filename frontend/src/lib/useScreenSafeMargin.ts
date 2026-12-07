@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { readLocal, writeLocal } from "./localStore.ts";
+import { readLocal, writeLocal } from "./api/localStore.ts";
 import { parseSafeMargin, safeMarginCss, SAFE_MARGIN_STORAGE_KEY } from "./screenSafe";
 
 export function useScreenSafeMargin(enabled: boolean): void {

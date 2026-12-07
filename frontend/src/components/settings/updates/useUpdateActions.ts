@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { errorMessage } from "@/lib/apiError";
-import { getApiUrl } from "@/lib/apiUrl";
+import { errorMessage } from "@/lib/api/apiError";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { putSettings } from "@/lib/settings/payload";
 import { channelI18nSuffix, isRollingReleaseChannel, type UpdateChannel } from "@/lib/releaseChannel";
 import type { ShowToast } from "@/lib/useToast";

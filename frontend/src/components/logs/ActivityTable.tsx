@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { errorMessage } from "@/lib/apiError";
+import { errorMessage } from "@/lib/api/apiError";
 import type { Language } from "@/lib/i18n";
 import { formatTimestamp, type ActivityLogEntry } from "./events";
 

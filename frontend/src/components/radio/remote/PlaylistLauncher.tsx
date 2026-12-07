@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatMinutes } from "@/lib/format";
 import type { RadioPlaylistSummary } from "./types";
 import type { SendRadio } from "@/lib/sendCommand";

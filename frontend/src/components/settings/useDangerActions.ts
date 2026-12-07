@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { errorMessage } from "@/lib/apiError";
+import { errorMessage } from "@/lib/api/apiError";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 
 type ToastType = "success" | "error" | "warning";
 type ShowToast = (message: string, type?: ToastType) => void;

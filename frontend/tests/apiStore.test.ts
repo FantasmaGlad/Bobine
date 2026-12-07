@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createApiStore, HttpStatusError } from "../src/lib/apiStore.ts";
+import { createApiStore, HttpStatusError } from "../src/lib/api/apiStore.ts";
 
 function scriptedLoad() {
   const calls: string[] = [];

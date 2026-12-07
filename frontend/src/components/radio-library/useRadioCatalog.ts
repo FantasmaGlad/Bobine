@@ -2,8 +2,8 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { getApiUrl } from "@/lib/apiUrl";
-import { useApiList } from "@/lib/useApiResource";
+import { getApiUrl } from "@/lib/api/apiUrl";
+import { useApiList } from "@/lib/api/useApiResource";
 import { useUploadManager } from "@/lib/UploadManager";
 
 import type { AlbumEntry, ArtistEntry, PlaylistSummary, RadioTrack, TagEntry } from "./types";

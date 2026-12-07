@@ -9,7 +9,7 @@ import { useApplySubtitleMode, useVideoSubtitles } from "@/lib/subtitles";
 import { useVideoChapters } from "@/lib/chapters";
 import { useStoryboard } from "@/lib/useStoryboard";
 import { useMediaSound } from "@/lib/useMediaSound";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import type { OsdContent, SeekHud } from "@/lib/kioskFeedback";
 import type { VolumeState } from "@/lib/volumeHud";
 import type { OutputId } from "@/lib/outputs";

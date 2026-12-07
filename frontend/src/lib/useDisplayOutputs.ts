@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getApiUrl } from "./apiUrl.ts";
+import { getApiUrl } from "./api/apiUrl.ts";
 import { parseDisplayOutput, parseDisplayOutputs, type DisplayOutputs } from "./displayChannel.ts";
 import { isOutputId } from "./outputs.ts";
 import { useServerEvent, type ServerMessage } from "./useServerEvent.ts";

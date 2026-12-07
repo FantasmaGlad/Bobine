@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { audioKindIcon } from "../src/lib/devices/audio.ts";
 import { bluetoothKindIcon, splitBluetooth } from "../src/lib/devices/wireless.ts";
 import { type BluetoothDevice } from "../src/lib/devices/types.ts";
-import { errorMessage, parseApiError } from "../src/lib/apiError.ts";
+import { errorMessage, parseApiError } from "../src/lib/api/apiError.ts";
 
 test("erreurs de l'API : détail structuré, texte simple ou absent", () => {
   assert.deepEqual(parseApiError(409, { detail: { code: "busy", message: "Occupé", extra_field: 1 } }), {

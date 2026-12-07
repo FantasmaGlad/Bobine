@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { occurrencesPath, upcomingOnly, type UpcomingOccurrence } from "@/lib/upcoming";
 
 export function useNextCourse(channel: string, refreshMs = 30000): UpcomingOccurrence | null {

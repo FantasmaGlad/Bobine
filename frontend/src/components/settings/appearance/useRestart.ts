@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 
 export function useRestart() {
   const { t } = useAppSettings();

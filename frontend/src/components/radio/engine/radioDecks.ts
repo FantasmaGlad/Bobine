@@ -1,4 +1,4 @@
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import type { RadioAudioEngine } from "@/lib/audio/radioAudioEngine";
 import { unloadMedia } from "@/lib/mediaElement";
 import type { RadioEvent, RadioState, RadioTrackInfo } from "@/lib/radio/useRadioSocket";

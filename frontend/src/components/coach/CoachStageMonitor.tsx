@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Icon from "@/components/Icon";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatTime } from "@/lib/format";
 import { progressPercent, useTrackPosition, type TrackClock } from "./trackPosition";
 

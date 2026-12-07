@@ -5,7 +5,7 @@ import { useRef } from "react";
 import Icon from "@/components/Icon";
 import WebRenditionPanel from "@/components/WebRenditionPanel";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { videoStreamUrl } from "@/lib/clientCodecSupport";
 import { subtitleSrc } from "@/lib/subtitles";
 

@@ -1,5 +1,5 @@
-import { errorMessage } from "@/lib/apiError";
-import { getApiUrl } from "@/lib/apiUrl";
+import { errorMessage } from "@/lib/api/apiError";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import {
   ChunkedUnsupportedError,
   UploadAbortedError,

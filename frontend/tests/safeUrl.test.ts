@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isServedImage, safeLinkUrl } from "../src/lib/safeUrl.ts";
+import { isServedImage, safeLinkUrl } from "../src/lib/api/safeUrl.ts";
 
 test("links keep only http and https", () => {
   assert.equal(safeLinkUrl("https://github.com/x"), "https://github.com/x");

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Icon from "@/components/Icon";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import type { ShowToast } from "@/lib/useToast";
 import type { Rule, RuleTarget, RuleType } from "../types";
 

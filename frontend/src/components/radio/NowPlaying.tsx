@@ -2,7 +2,7 @@
 import React from "react";
 import AppLogo from "@/components/AppLogo";
 import Icon from "@/components/Icon";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatTime, formatWallClock } from "@/lib/format";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
 import type { RadioState } from "@/lib/radio/useRadioSocket";

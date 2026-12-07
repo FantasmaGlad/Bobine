@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { subtitleSrc, type SubtitleTrack } from "@/lib/subtitles";
 import type { PlaybackState } from "@/lib/usePlaybackSocket";
 import type { SendPlayback } from "@/lib/sendCommand";

@@ -1,4 +1,4 @@
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { MIN_BLOCK_MINUTES, type Occurrence, type TargetType } from "@/lib/scheduleTime";
 import { thumbnailUrl } from "@/lib/thumbnail";
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getApiUrl } from "@/lib/apiUrl";
+import { getApiUrl } from "@/lib/api/apiUrl";
 import { type ApiPeriod, type HistoryResponse } from "./historyPeriods";
 
 export function useTelemetryHistory(isOpen: boolean, metric: string, apiPeriod: ApiPeriod) {
