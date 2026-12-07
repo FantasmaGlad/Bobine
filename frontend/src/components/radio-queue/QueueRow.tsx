@@ -2,7 +2,7 @@
 
 import React from "react";
 import Icon from "@/components/Icon";
-import type { RadioTrackInfo } from "@/lib/useRadioSocket";
+import type { RadioTrackInfo } from "@/lib/radio/useRadioSocket";
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 

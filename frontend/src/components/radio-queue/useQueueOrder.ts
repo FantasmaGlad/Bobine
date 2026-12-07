@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import type { RadioTrackInfo } from "@/lib/useRadioSocket";
+import type { RadioTrackInfo } from "@/lib/radio/useRadioSocket";
 
 const OPTIMISTIC_HOLD_MS = 1500;
 

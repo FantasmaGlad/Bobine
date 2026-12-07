@@ -1,4 +1,4 @@
-import { limiterTrim, type LimiterParams } from "../radioSound.ts";
+import { limiterTrim, type LimiterParams } from "../radio/radioSound.ts";
 import { createBypassStage } from "./bypass.ts";
 import { setParam } from "./params.ts";
 import { createSoftClipper } from "./softClipper.ts";

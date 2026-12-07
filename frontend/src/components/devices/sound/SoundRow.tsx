@@ -3,8 +3,8 @@
 import { useState, type ReactNode } from "react";
 import Icon from "@/components/Icon";
 import RadioSoundPanel from "@/components/RadioSoundPanel";
-import { formatDb, GAIN_MAX_DB, GAIN_MIN_DB } from "@/lib/radioMix";
-import { clampSound, type RadioSoundSettings } from "@/lib/radioSound";
+import { formatDb, GAIN_MAX_DB, GAIN_MIN_DB } from "@/lib/radio/radioMix";
+import { clampSound, type RadioSoundSettings } from "@/lib/radio/radioSound";
 import { type SectionProps } from "../shared/section";
 
 export interface Fader {

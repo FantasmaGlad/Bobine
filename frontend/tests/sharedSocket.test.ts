@@ -4,7 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 const SRC = join(import.meta.dirname, "..", "src");
-const SOCKET_OPENERS = ["lib/playbackLink.ts", "lib/serverBus.ts", "lib/useRadioFeed.ts"];
+const SOCKET_OPENERS = ["lib/playbackLink.ts", "lib/radio/useRadioFeed.ts", "lib/serverBus.ts"];
 
 test("server events reach a tab through one shared connection", () => {
   const openers = (readdirSync(SRC, { recursive: true }) as string[])

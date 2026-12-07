@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decayLevels, feedChannel, LEVEL_STALE_MS } from "../src/lib/radioFeedState.ts";
-import { clampMix } from "../src/lib/radioMix.ts";
-import { clampSound } from "../src/lib/radioSound.ts";
+import { decayLevels, feedChannel, LEVEL_STALE_MS } from "../src/lib/radio/radioFeedState.ts";
+import { clampMix } from "../src/lib/radio/radioMix.ts";
+import { clampSound } from "../src/lib/radio/radioSound.ts";
 
 test("un rapport vide donne une voie à l'arrêt avec le mélange et le son par défaut", () => {
   assert.deepEqual(feedChannel(undefined), {

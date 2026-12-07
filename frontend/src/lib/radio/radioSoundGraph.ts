@@ -1,8 +1,8 @@
-import { createEqualizerStage } from "./audio/equalizer.ts";
-import { createSafetyLimiter, type SafetyLimiterStage } from "./audio/safetyLimiter.ts";
+import { createEqualizerStage } from "../audio/equalizer.ts";
+import { createSafetyLimiter, type SafetyLimiterStage } from "../audio/safetyLimiter.ts";
 import { toGraphParams, type RadioSoundSettings } from "./radioSound.ts";
 
-export { setParam } from "./audio/params.ts";
+export { setParam } from "../audio/params.ts";
 
 export interface SoundChainOptions {
   includeLimiter?: boolean;

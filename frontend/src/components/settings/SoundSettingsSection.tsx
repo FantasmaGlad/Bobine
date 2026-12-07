@@ -5,7 +5,7 @@ import SoundSection from "@/components/devices/SoundSection";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { devicesRequest } from "@/lib/devices/request";
 import type { DevicesStatus } from "@/lib/devices/types";
-import { useRadioFeed } from "@/lib/useRadioFeed";
+import { useRadioFeed } from "@/lib/radio/useRadioFeed";
 import type { ShowToast } from "@/lib/useToast";
 
 export default function SoundSettingsSection({ hidden, showToast }: { hidden: boolean; showToast: ShowToast }) {

@@ -1,4 +1,4 @@
-import { type RadioMix } from "@/lib/radioMix";
+import { type RadioMix } from "@/lib/radio/radioMix";
 
 export type MixPatch = { master?: Partial<RadioMix["master"]>; music?: Partial<RadioMix["music"]>; announcements?: Partial<RadioMix["announcements"]> };
 

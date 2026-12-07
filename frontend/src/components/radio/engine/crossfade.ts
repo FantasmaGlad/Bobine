@@ -1,4 +1,4 @@
-import type { RadioRepeatMode } from "@/lib/useRadioSocket";
+import type { RadioRepeatMode } from "@/lib/radio/useRadioSocket";
 
 export interface CrossfadeState<T> {
   next_track: T | null;

@@ -1,4 +1,4 @@
-import { isNeutralSound, toGraphParams, type FilterParams, type RadioSoundSettings } from "../radioSound.ts";
+import { isNeutralSound, toGraphParams, type FilterParams, type RadioSoundSettings } from "../radio/radioSound.ts";
 import { createBypassStage } from "./bypass.ts";
 import { setParam } from "./params.ts";
 

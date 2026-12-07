@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createSoundChain } from "../src/lib/radioSoundGraph.ts";
-import { applyPreset, defaultSound } from "../src/lib/radioSound.ts";
+import { createSoundChain } from "../src/lib/radio/radioSoundGraph.ts";
+import { applyPreset, defaultSound } from "../src/lib/radio/radioSound.ts";
 
 class FakeParam {
   value = 0;

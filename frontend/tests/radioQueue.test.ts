@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { keptTracks, missingPage, reachedEnd } from "../src/lib/radioQueue.ts";
+import { keptTracks, missingPage, reachedEnd } from "../src/lib/radio/radioQueue.ts";
 
 const loaded = { revision: 4, first: 3, tracks: ["c", "d", "e"], ended: false };
 
