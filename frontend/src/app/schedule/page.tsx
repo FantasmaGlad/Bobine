@@ -13,9 +13,9 @@ import { useOccurrences, useOutputMode, useScheduleCatalog } from "@/components/
 import { useScheduleForm } from "@/components/schedule/useScheduleForm";
 import { useScheduleNavigation, ZOOM_LEVELS } from "@/components/schedule/useScheduleNavigation";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { parseScheduleChannel } from "@/lib/scheduleChannels";
+import { parseScheduleChannel } from "@/lib/schedule/scheduleChannels";
 import { useUrlView } from "@/lib/useUrlView";
-import type { ChannelValue } from "@/lib/scheduleTime";
+import type { ChannelValue } from "@/lib/schedule/scheduleTime";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { useToast } from "@/lib/useToast";
 import { OUTPUTS, outputById } from "@/lib/outputs/outputs";

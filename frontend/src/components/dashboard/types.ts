@@ -20,7 +20,7 @@ export interface PlaylistSummary {
   thumbnail_path?: string | null;
 }
 
-export type { UpcomingOccurrence as OccurrenceSummary } from "@/lib/upcoming";
+export type { UpcomingOccurrence as OccurrenceSummary } from "@/lib/schedule/upcoming";
 
 export interface BackgroundSummary {
   id: number;

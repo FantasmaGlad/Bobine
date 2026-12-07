@@ -6,7 +6,7 @@ import { getApiUrl } from "@/lib/api/apiUrl";
 import type { OutputId } from "@/lib/outputs/outputs";
 import { useApiList, useApiResource } from "@/lib/api/useApiResource";
 
-import { occurrencesPath, upcomingOnly } from "@/lib/upcoming";
+import { occurrencesPath, upcomingOnly } from "@/lib/schedule/upcoming";
 import type { BackgroundSummary, InterruptedState, OccurrenceSummary, PlaylistSummary, VideoSummary } from "./types";
 
 const INTERRUPTED_EVENTS = ["interrupted_change"];

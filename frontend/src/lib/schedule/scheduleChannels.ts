@@ -1,4 +1,4 @@
-import { DEFAULT_OUTPUT, OUTPUT_IDS, isOutputId, type OutputId } from "./outputs/outputs.ts";
+import { DEFAULT_OUTPUT, OUTPUT_IDS, isOutputId, type OutputId } from "../outputs/outputs.ts";
 
 export type ScheduleChannel = OutputId;
 

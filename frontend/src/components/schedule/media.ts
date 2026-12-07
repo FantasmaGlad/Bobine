@@ -1,5 +1,5 @@
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { MIN_BLOCK_MINUTES, type Occurrence, type TargetType } from "@/lib/scheduleTime";
+import { MIN_BLOCK_MINUTES, type Occurrence, type TargetType } from "@/lib/schedule/scheduleTime";
 import { thumbnailUrl } from "@/lib/media/thumbnail";
 
 export interface DragPayload {

@@ -4,7 +4,7 @@ import React from "react";
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { isSameLocalDay, MINUTES_PER_DAY, occurrenceKey, type Occurrence } from "@/lib/scheduleTime";
+import { isSameLocalDay, MINUTES_PER_DAY, occurrenceKey, type Occurrence } from "@/lib/schedule/scheduleTime";
 
 import { hourLabel } from "./media";
 import OccurrenceChip from "./OccurrenceChip";

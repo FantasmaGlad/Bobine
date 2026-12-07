@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { computeCutsPrevious, getOccurrenceWindow, getWeekStart, MIN_BLOCK_MINUTES, MINUTES_PER_DAY, type Occurrence } from "../src/lib/scheduleTime.ts";
+import { computeCutsPrevious, getOccurrenceWindow, getWeekStart, MIN_BLOCK_MINUTES, MINUTES_PER_DAY, type Occurrence } from "../src/lib/schedule/scheduleTime.ts";
 
 function occurrence(runAt: string, patch: Partial<Occurrence> = {}): Occurrence {
   return {

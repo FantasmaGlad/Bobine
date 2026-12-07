@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SCHEDULE_CHANNELS, parseScheduleChannel } from "../src/lib/scheduleChannels.ts";
+import { SCHEDULE_CHANNELS, parseScheduleChannel } from "../src/lib/schedule/scheduleChannels.ts";
 
 test("une ligne de planning par sortie, reconnue telle quelle", () => {
   assert.deepEqual(SCHEDULE_CHANNELS, ["cable", "network", "network_2"]);

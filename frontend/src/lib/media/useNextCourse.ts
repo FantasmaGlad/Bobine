@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { occurrencesPath, upcomingOnly, type UpcomingOccurrence } from "@/lib/upcoming";
+import { occurrencesPath, upcomingOnly, type UpcomingOccurrence } from "@/lib/schedule/upcoming";
 
 export function useNextCourse(channel: string, refreshMs = 30000): UpcomingOccurrence | null {
   const [next, setNext] = useState<UpcomingOccurrence | null>(null);

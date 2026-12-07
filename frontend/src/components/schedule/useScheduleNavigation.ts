@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { addDays, getWeekStart } from "@/lib/scheduleTime";
+import { addDays, getWeekStart } from "@/lib/schedule/scheduleTime";
 
 import { startOfToday } from "./media";
 import type { ScheduleView } from "./ScheduleToolbar";

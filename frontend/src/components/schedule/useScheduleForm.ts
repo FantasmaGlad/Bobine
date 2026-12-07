@@ -4,8 +4,8 @@ import React, { useState } from "react";
 
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { toDatetimeLocalValue, type ChannelValue, type ScheduleDetail, type ScheduleTypeValue, type TargetType } from "@/lib/scheduleTime";
-import { scheduleSaveError } from "@/lib/scheduleErrors";
+import { toDatetimeLocalValue, type ChannelValue, type ScheduleDetail, type ScheduleTypeValue, type TargetType } from "@/lib/schedule/scheduleTime";
+import { scheduleSaveError } from "@/lib/schedule/scheduleErrors";
 import type { ShowToast } from "@/lib/useToast";
 
 export interface ScheduleForm {
