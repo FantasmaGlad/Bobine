@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.utils.display_state import (
+from app.outputs.display_state import (
     effective_wired_display_mode,
     report_external_displays,
     reset_hardware_state,

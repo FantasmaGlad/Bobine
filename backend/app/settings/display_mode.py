@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.utils.deployment import (
     get_deployment_profile,
 )
-from app.utils.display_state import (
+from app.outputs.display_state import (
     DEFAULT_DISPLAY_MODE_SETTING,
     VALID_DISPLAY_MODE_SETTINGS,
     effective_wired_display_mode,

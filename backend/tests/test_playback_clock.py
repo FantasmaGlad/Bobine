@@ -2,7 +2,7 @@ import asyncio
 
 from app.playback.constants import LOAD_LEAD_MS, PLAY_LEAD_MS, VIDEO_END_GRACE_SECONDS
 from app.playback.manager import PlaybackManager
-from app.utils.playback_clock import PlaybackClock
+from app.playback.clock import PlaybackClock
 
 
 class FakeTime:

@@ -11,7 +11,7 @@ from typing import Any, Awaitable, Callable
 from app.api.contract import RADIO_CHANNELS
 from app.config import settings
 from app.storage.availability import media_available
-from app.utils.playback_clock import PlaybackClock
+from app.playback.clock import PlaybackClock
 from app.radio.mix import default_mix
 from app.radio.sound import default_sound
 from app.playback.lead import lead_ms

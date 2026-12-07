@@ -8,7 +8,7 @@ os.environ["BOBINE_THUMBNAILS_DIR"] = "data/test_thumbnails"
 import pytest
 
 from app.api.routes import playback as pb
-from app.utils.playback_clock import PlaybackClock
+from app.playback.clock import PlaybackClock
 
 
 class FakeTime:
