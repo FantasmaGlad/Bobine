@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.host.version import get_app_version
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 
 
 def test_published_reference_matches_the_code():
