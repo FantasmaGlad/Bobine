@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { useSeekHud } from "@/components/SeekOsd";
 import { seekWhenReady } from "@/components/cinema/media";
 import { cinemaRemoteKeys } from "@/components/cinema/remoteKeys";
 import { chapterJumpTarget, type Chapter } from "@/lib/media/chapters";
 import { useKioskRemote } from "@/lib/input/useKioskRemote";
-import { useScrubber } from "@/lib/player/useScrubber";
 import { adjustMediaVolume, type VolumeState } from "@/lib/player/volumeHud";
 import type { useCinemaDecks } from "./useCinemaDecks";
+import { useCinemaScrub } from "./useCinemaScrub";
 import type { useCinemaSession } from "./useCinemaSession";
 
 interface Transport {
@@ -49,30 +48,7 @@ export function useCinemaTransport({ decks, session, chapters, wakeControls, sho
     wakeControls();
   };
 
-  const scrubber = useScrubber();
-  const [scrubHud, showScrubHud] = useSeekHud();
-  const scrub = (direction: 1 | -1) => {
-    const el = videoRef.current;
-    if (!el) return;
-    scrubber.press(direction, el.currentTime || 0, el.duration || 0, {
-      onPreview: (seconds) => {
-        setPosition(seconds);
-        showScrubHud({ position: seconds, duration: el.duration || 0 });
-        wakeControls();
-      },
-      onCommit: (seconds) => {
-        setCinemaSync(null);
-        if (videoRef.current) videoRef.current.currentTime = seconds;
-      },
-      onChapter: (dir, from) => {
-        const target = chapterJumpTarget(chapters, from, dir === 1 ? "next" : "prev");
-        if (target === null) return false;
-        seekBy(target - (videoRef.current?.currentTime || 0));
-        showScrubHud({ position: target, duration: el.duration || 0 });
-        return true;
-      },
-    });
-  };
+  const { scrubHud, scrub } = useCinemaScrub({ videoRef, chapters, seekBy, setPosition, setCinemaSync, wakeControls });
 
   const seekTo = (value: number) => {
     setSeekDrag(null);
