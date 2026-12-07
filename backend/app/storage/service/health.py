@@ -68,22 +68,35 @@ class HealthMixin:
                 continue
             settings = await self._effective_settings(vol)
             if settings.get("smart_monitor") and now - self._health_last_run.get(key, -HEALTH_PERIOD) >= HEALTH_PERIOD:
-                self._health_last_run[key] = now
-                before = (self._health.get(key) or (0, {}))[1].get("status")
-                report = await self.driver.smart(vol)
-                self._health[key] = (now, report)
-                await self._persist_health(vol, report)
-                if report.get("available") and report.get("status") in ("warning", "critical") and report.get("status") != before:
-                    self._log("storage_health_warning", f"{vol.display_name} : {', '.join(report.get('warnings', []))}")
-                    self.notify("health", ["health_warning"])
+                await self._monitor_health(key, vol, now)
             minutes = int(settings.get("standby_minutes") or 0)
             if vol.rotational is True and minutes and facts.get("standby_supported") and not self._busy.get(key):
-                last = self._activity.get(key, now - 0.0)
-                self._activity.setdefault(key, now)
-                state = self._standby.get(key)
-                if now - last >= minutes * 60 and (state is None or (state.get("ok") is False and now - state.get("mono", 0) >= STANDBY_RETRY) or last > state.get("mono", 0)):
-                    try:
-                        method = await self.driver.standby(vol)
-                        self._standby[key] = {"ok": True, "method": method, "at": datetime.now(timezone.utc).isoformat(), "mono": now}
-                    except DeviceError as exc:
-                        self._standby[key] = {"ok": False, "error": exc.message, "at": datetime.now(timezone.utc).isoformat(), "mono": now}
+                await self._standby_when_idle(key, vol, minutes, now)
+
+    async def _monitor_health(self, key: str, vol: Volume, now: float) -> None:
+        self._health_last_run[key] = now
+        before = (self._health.get(key) or (0, {}))[1].get("status")
+        report = await self.driver.smart(vol)
+        self._health[key] = (now, report)
+        await self._persist_health(vol, report)
+        if report.get("available") and report.get("status") in ("warning", "critical") and report.get("status") != before:
+            self._log("storage_health_warning", f"{vol.display_name} : {', '.join(report.get('warnings', []))}")
+            self.notify("health", ["health_warning"])
+
+    async def _standby_when_idle(self, key: str, vol: Volume, minutes: int, now: float) -> None:
+        last = self._activity.get(key, now - 0.0)
+        self._activity.setdefault(key, now)
+        if not _standby_due(now, last, minutes, self._standby.get(key)):
+            return
+        try:
+            method = await self.driver.standby(vol)
+            self._standby[key] = {"ok": True, "method": method, "at": datetime.now(timezone.utc).isoformat(), "mono": now}
+        except DeviceError as exc:
+            self._standby[key] = {"ok": False, "error": exc.message, "at": datetime.now(timezone.utc).isoformat(), "mono": now}
+
+
+def _standby_due(now: float, last: float, minutes: int, state: dict[str, Any] | None) -> bool:
+    """Disque inactif depuis le délai réglé, et jamais mis en veille, ou en échec à retenter, ou réveillé depuis."""
+    if now - last < minutes * 60:
+        return False
+    return state is None or (state.get("ok") is False and now - state.get("mono", 0) >= STANDBY_RETRY) or last > state.get("mono", 0)
