@@ -1,5 +1,5 @@
 use crate::inputs::consumer::{changes, codes, reports};
-use crate::inputs::{Input, Support};
+use crate::inputs::{Input, Report, Support};
 use std::cell::RefCell;
 use std::collections::hash_map::Entry;
 use std::collections::HashMap;
@@ -32,11 +32,11 @@ struct Device {
 }
 
 thread_local! {
-    static SENDER: RefCell<Option<Sender<Input>>> = const { RefCell::new(None) };
+    static SENDER: RefCell<Option<Sender<Report>>> = const { RefCell::new(None) };
     static DEVICES: RefCell<HashMap<usize, Device>> = RefCell::new(HashMap::new());
 }
 
-pub fn start(sender: Sender<Input>) {
+pub fn start(sender: Sender<Report>) {
     let spawned = std::thread::Builder::new()
         .name("raw-input".into())
         .spawn(move || listen(sender));
@@ -45,7 +45,7 @@ pub fn start(sender: Sender<Input>) {
     }
 }
 
-fn listen(sender: Sender<Input>) {
+fn listen(sender: Sender<Report>) {
     SENDER.with(|slot| *slot.borrow_mut() = Some(sender));
     let Some(window) = crate::win32::hidden_window("BobineInputs", Some(procedure), HWND_MESSAGE)
     else {
@@ -230,7 +230,7 @@ fn send(label: &str, changes: Vec<(u16, crate::inputs::State)>) {
                 code,
                 state,
             };
-            sender.send(input).is_ok()
+            sender.send(Ok(input)).is_ok()
         })
     });
     if !delivered {

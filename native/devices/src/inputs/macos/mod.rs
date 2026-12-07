@@ -1,7 +1,7 @@
 mod ffi;
 
 use crate::inputs::hid::{Change, Device};
-use crate::inputs::Input;
+use crate::inputs::{Input, Report};
 use core_foundation::array::CFArray;
 use core_foundation::base::{kCFAllocatorDefault, CFType, TCFType};
 use core_foundation::dictionary::CFDictionary;
@@ -25,11 +25,11 @@ const DEVICES_READ: [(i32, i32); 3] = [(0x0C, 0x01), (0x01, 0x05), (0x01, 0x04)]
 const VALUES_READ: [(i32, Option<i32>); 3] = [(0x0C, None), (0x09, None), (0x01, Some(0x39))];
 
 thread_local! {
-    static SENDER: RefCell<Option<Sender<Input>>> = const { RefCell::new(None) };
+    static SENDER: RefCell<Option<Sender<Report>>> = const { RefCell::new(None) };
     static DEVICES: RefCell<HashMap<usize, (String, Device)>> = RefCell::new(HashMap::new());
 }
 
-pub fn start(sender: Sender<Input>) {
+pub fn start(sender: Sender<Report>) {
     let spawned = std::thread::Builder::new()
         .name("iohid".into())
         .spawn(move || listen(sender));
@@ -38,7 +38,7 @@ pub fn start(sender: Sender<Input>) {
     }
 }
 
-fn listen(sender: Sender<Input>) {
+fn listen(sender: Sender<Report>) {
     SENDER.with(|slot| *slot.borrow_mut() = Some(sender));
     // SAFETY: a manager with the default allocator and no options, kept for the life of the thread.
     let manager = unsafe { IOHIDManagerCreate(kCFAllocatorDefault, NO_OPTIONS) };
@@ -165,7 +165,7 @@ fn send(label: &str, changes: Vec<Change>) {
                 code,
                 state,
             };
-            sender.send(input).is_ok()
+            sender.send(Ok(input)).is_ok()
         })
     });
     if !delivered {

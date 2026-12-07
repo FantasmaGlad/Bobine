@@ -8,7 +8,7 @@ import threading
 from typing import Callable
 
 from app.devices.sidecar import find_binary
-from app.inputs.native import MAX_LINE_CHARS, message_for
+from app.inputs.native import MAX_LINE_CHARS, failure_for, message_for
 from app.process.spawn import hidden_console_kwargs
 
 logger = logging.getLogger(__name__)
@@ -21,7 +21,12 @@ _process: subprocess.Popen | None = None
 def _relay(process: subprocess.Popen, send: Callable[[dict], None]) -> None:
     assert process.stdout is not None
     for line in process.stdout:
-        message = message_for(line[: MAX_LINE_CHARS + 1].strip())
+        text = line[: MAX_LINE_CHARS + 1].strip()
+        failure = failure_for(text)
+        if failure is not None:
+            logger.warning("Lecture native des entrées : %r", failure)
+            continue
+        message = message_for(text)
         if message is not None:
             send(message)
     code = process.wait()

@@ -32,6 +32,39 @@ def test_only_well_formed_lines_become_messages():
         assert native.message_for(bad) is None
 
 
+def test_only_a_reported_failure_is_read_as_one():
+    assert native.failure_for(json.dumps({"error": "/dev/input/event5: Permission denied"})) == \
+        "/dev/input/event5: Permission denied"
+    for other in ("not json", "[]", json.dumps({"error": ""}), json.dumps({"error": 3}),
+                  json.dumps({"support": "remote", "code": 164, "state": "press"}),
+                  json.dumps({"error": "x" * 2000})):
+        assert native.failure_for(other) is None
+
+
+def test_the_relay_logs_a_failure_the_component_reports(tmp_path, monkeypatch, caplog):
+    script = tmp_path / "component.py"
+    script.write_text(
+        "import json, sys\n"
+        "print(json.dumps({'error': '/dev/input/event5: Permission denied'}), flush=True)\n"
+        "print(json.dumps({'support': 'gamepad', 'device': 'P', 'code': 304, 'state': 'press'}), flush=True)\n"
+        "sys.stdin.read()\n"
+    )
+    monkeypatch.setattr(native_watch, "find_binary", lambda profile: [sys.executable, str(script)])
+    received, arrived = [], threading.Event()
+
+    def send(message):
+        received.append(message)
+        arrived.set()
+
+    with caplog.at_level("WARNING", logger=native_watch.logger.name):
+        assert native_watch.start("linux-desktop", send) is True
+        assert arrived.wait(5)
+        native_watch.stop()
+    assert received == [{"event": "native_input", "source": "pad:0", "state": "press"}]
+    assert [record.getMessage() for record in caplog.records] == \
+        ["Lecture native des entrées : '/dev/input/event5: Permission denied'"]
+
+
 def test_the_relay_forwards_component_lines_and_stops(tmp_path, monkeypatch):
     script = tmp_path / "component.py"
     script.write_text(
