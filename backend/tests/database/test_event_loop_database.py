@@ -11,7 +11,7 @@ from pathlib import Path
 
 import httpx
 
-BACKEND = Path(__file__).resolve().parents[1]
+BACKEND = Path(__file__).resolve().parents[2]
 SESSION_METHODS = frozenset({
     "add", "add_all", "close", "commit", "delete", "execute", "flush", "get", "merge", "query", "refresh",
     "rollback", "scalar", "scalars",
