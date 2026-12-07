@@ -10,6 +10,7 @@ use track::{Stream, Track};
 mod aac;
 mod avc;
 mod bits;
+mod table;
 #[cfg(test)]
 mod tests;
 mod track;
