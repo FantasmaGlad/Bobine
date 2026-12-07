@@ -47,5 +47,26 @@ def bundle_resources(executable: Path) -> Path:
     return _current().bundle_resources(executable)
 
 
+def opens_folders() -> bool:
+    return not is_android()
+
+
+def runs_kiosk_process() -> bool:
+    return not is_android()
+
+
+def media_read_block_size() -> int:
+    return 1024 * 1024 if is_android() else 8192 * 16
+
+
+def frontend_directory(backend_dir: Path) -> Path:
+    """Dossier du frontend exporté : embarqué sur Android, dans les ressources d'une application figée, sinon dans le dépôt."""
+    if is_android():
+        return backend_dir / "frontend_out"
+    if getattr(sys, "frozen", False):
+        return bundle_resources(Path(sys.executable).resolve()) / "frontend" / "out"
+    return backend_dir.parent / "frontend" / "out"
+
+
 def rejects_windows_names() -> bool:
     return os.name == "nt"

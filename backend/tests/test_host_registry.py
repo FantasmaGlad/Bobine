@@ -45,3 +45,12 @@ def test_windows_names_follow_os_name(monkeypatch):
     assert host.rejects_windows_names()
     monkeypatch.setattr(os, "name", "posix")
     assert not host.rejects_windows_names()
+
+
+def test_capabilities_follow_the_android_runtime(monkeypatch, tmp_path):
+    monkeypatch.setattr("app.host.registry.is_android", lambda: True)
+    assert (host.opens_folders(), host.runs_kiosk_process(), host.media_read_block_size()) == (False, False, 1024 * 1024)
+    assert host.frontend_directory(tmp_path / "backend") == tmp_path / "backend" / "frontend_out"
+    monkeypatch.setattr("app.host.registry.is_android", lambda: False)
+    assert (host.opens_folders(), host.runs_kiosk_process(), host.media_read_block_size()) == (True, True, 8192 * 16)
+    assert host.frontend_directory(tmp_path / "backend") == tmp_path / "frontend" / "out"

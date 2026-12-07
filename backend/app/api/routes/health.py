@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from app.api.responses import Health, ServerTime
 from app.database import SessionLocal
-from app.utils.android_runtime import is_android
+from app import host
 from app.api.static_files import frontend_out
 from app.scheduling.jobs import scheduler_running
 from app.utils.health import kiosk_process_alive
@@ -17,7 +17,7 @@ from app.utils.version import get_app_version
 
 router = APIRouter()
 
-_IS_ANDROID = is_android()
+_RUNS_KIOSK = host.runs_kiosk_process()
 
 
 @router.get("/api/health", response_model=Health)
@@ -38,7 +38,7 @@ async def health():
 
     components["database"] = await run_in_threadpool(_check_database)
 
-    components["kiosk"] = "n/a" if _IS_ANDROID else await run_in_threadpool(kiosk_process_alive)
+    components["kiosk"] = await run_in_threadpool(kiosk_process_alive) if _RUNS_KIOSK else "n/a"
 
     components["scheduler"] = "ok" if scheduler_running() else "down"
     components["frontend"] = "ok" if frontend_out.is_dir() else "missing"

@@ -10,11 +10,9 @@ from fastapi import HTTPException
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response, StreamingResponse
 
-from app.utils.android_runtime import is_android
+from app import host
 
-_IS_ANDROID = is_android()
-
-_READ_BLOCK_SIZE = 1024 * 1024 if _IS_ANDROID else 8192 * 16
+_READ_BLOCK_SIZE = host.media_read_block_size()
 
 
 class RangeNotSatisfiable(Exception):

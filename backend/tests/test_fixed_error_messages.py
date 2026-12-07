@@ -94,7 +94,7 @@ def test_an_unreadable_disk_does_not_repeat_the_exception(monkeypatch):
 
 def test_a_folder_that_cannot_be_opened_does_not_repeat_the_exception(monkeypatch):
     Path(settings.media_dir).mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(maintenance, "is_android", lambda: False)
+    monkeypatch.setattr("app.host.registry.is_android", lambda: False)
     monkeypatch.setattr(maintenance.host, "open_folder", _fails)
     response = TestClient(app).post("/api/settings/open-path", json={"path": str(settings.media_dir)})
     assert (response.status_code, _message(response)) == (500, "Impossible d'ouvrir le gestionnaire de fichiers.")
