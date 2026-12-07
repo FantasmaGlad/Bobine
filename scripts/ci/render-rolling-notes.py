@@ -105,38 +105,35 @@ def render(channel: str, manifests: bool = True) -> str:
     label = LABELS[channel]
     base = f"https://github.com/{REPOSITORY}/releases/download/{channel}"
 
-    def link(name: str, text: str | None = None) -> str:
-        return f"[**{text or name}**]({base}/{name})"
-
     def short(name: str, text: str) -> str:
         return f"[{text}]({base}/{name})"
 
+    def row(icon: str, alt: str, platform: str, intel: str, arm: str) -> str:
+        name = platform.replace(" ", "&nbsp;")
+        return f"| {logo(icon, alt)}&nbsp;**{name}** | {intel} | {arm} |"
+
+    arch_x86, arch_arm = f"bobine-{channel}-x86_64.pkg.tar.zst", f"bobine-{channel}-aarch64.pkg.tar.zst"
     rows = [
-        (logo("Icons/os/windows.svg", "Windows"), "**Windows** 10, 11",
-         f"{short(f'Bobine-Setup-{channel}.exe', 'x64')} · {short(f'Bobine-Setup-{channel}-arm64.exe', 'ARM64')}"
-         f" · {short('install.ps1', 'install.ps1')}", "installeur `.exe`, Snapdragon pris en charge"),
-        (logo("Icons/os/apple.svg", "macOS"), "**macOS** 11+",
-         f"{short(f'Bobine-{channel}.dmg', 'Apple Silicon')} · {short(f'Bobine-Intel-{channel}.dmg', 'Intel')}", "un `.dmg` par architecture"),
-        (logo("Icons/distros/debian.svg", "Debian"), "**Debian, Ubuntu**",
-         f"[APT]({PACKAGES}/debian/) · {short(f'bobine_{channel}_amd64.deb', 'amd64')} · {short(f'bobine_{channel}_arm64.deb', 'arm64')}",
-         "glibc @G@+"),
-        (logo("Icons/distros/fedora.svg", "Fedora"), "**Fedora, RHEL**",
-         f"[DNF]({PACKAGES}/fedora/) · {short(f'bobine-{channel}.x86_64.rpm', 'x86_64')} · {short(f'bobine-{channel}.aarch64.rpm', 'aarch64')}",
-         "glibc @G@+"),
-        (logo("Icons/distros/arch.svg", "Arch Linux"), "**Arch Linux**",
-         f"[pacman]({PACKAGES}/arch/) · {short(f'bobine-{channel}-x86_64.pkg.tar.zst', 'x86_64')} ({short(f'bobine-{channel}-x86_64.pkg.tar.zst.sig', 'sig')})"
-         f" · {short(f'bobine-{channel}-aarch64.pkg.tar.zst', 'aarch64')} ({short(f'bobine-{channel}-aarch64.pkg.tar.zst.sig', 'sig')})",
-         "glibc @G@+"),
-        (logo("Icons/os/android.svg", "Android"), "**Android**", short(f"Bobine-{channel}.apk", "APK"), "Android 14+, ARM64 et x86_64 (Chromebook)"),
-        (logo("Icons/os/androidtv.svg", "Android TV"), "**Android TV**", short(f"Bobine-TV-{channel}.apk", "APK TV"), "ARM 32 et 64 bits"),
+        row("Icons/os/windows.svg", "Windows", "Windows 10+",
+            short(f"Bobine-Setup-{channel}.exe", "Installeur"), short(f"Bobine-Setup-{channel}-arm64.exe", "Installeur")),
+        row("Icons/os/apple.svg", "macOS", "macOS 11+",
+            short(f"Bobine-Intel-{channel}.dmg", "Intel"), short(f"Bobine-{channel}.dmg", "Apple&nbsp;Silicon")),
+        row("Icons/distros/debian.svg", "Debian", "Debian 13+, Ubuntu 24.04+",
+            short(f"bobine_{channel}_amd64.deb", ".deb"), short(f"bobine_{channel}_arm64.deb", ".deb")),
+        row("Icons/distros/fedora.svg", "Fedora", "Fedora 39+, RHEL 10+",
+            short(f"bobine-{channel}.x86_64.rpm", ".rpm"), short(f"bobine-{channel}.aarch64.rpm", ".rpm")),
+        row("Icons/distros/arch.svg", "Arch Linux", "Arch Linux", short(arch_x86, "Paquet"), short(arch_arm, "Paquet")),
+        row("Icons/os/android.svg", "Android", "Android 14+", "", short(f"Bobine-{channel}.apk", "APK")),
+        row("Icons/os/androidtv.svg", "Android TV", "Android TV 14+", "", short(f"Bobine-TV-{channel}.apk", "APK")),
     ]
+    others = [f"script Windows {short('install.ps1', 'install.ps1')}",
+              f"signatures des paquets Arch {short(arch_x86 + '.sig', 'x86_64')} et {short(arch_arm + '.sig', 'aarch64')}"]
     if manifests:
-        rows.append(("", "**Intégrité**", f"{short('SHA256SUMS', 'SHA256SUMS')} · {short('SHA256SUMS.asc', 'signature')}",
-                     "voir plus bas"))
+        others.append(f"intégrité {short('SHA256SUMS', 'SHA256SUMS')} et sa {short('SHA256SUMS.asc', 'signature')}, voir plus bas")
 
     lines = ["## Téléchargement", "", f"Canal {label}. Commandes en une ligne : [README](https://github.com/{REPOSITORY}/blob/main/docs/fr/README.md#installer-depuis-un-terminal).", "",
-             "| Plateforme | Fichiers | Prérequis |", "| :--- | :--- | :--- |"]
-    lines += [f"| {icon + ' ' if icon else ''}{platform} | {links} | {need} |" for icon, platform, links, need in rows]
+             "| Plateforme | Intel ou AMD, 64 bits | ARM |", "| :--- | :--- | :--- |", *rows, "",
+             f"Autres fichiers : {' ; '.join(others)}."]
     text = "\n".join(lines) + "\n\n" + FAMILIES
     if manifests:
         text += INTEGRITY
