@@ -4,7 +4,7 @@ try:
     from watchdog.observers import Observer
     from watchdog.events import FileSystemEventHandler
 except ImportError:
-    from app.utils._polling_observer import PollingObserver as Observer, FileSystemEventHandler
+    from app.storage.watch._polling_observer import PollingObserver as Observer, FileSystemEventHandler
 
 from app.config import settings
 from app.models import ImportSource
