@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { formatBinarySize } from "@/lib/format";
 
 export default function RestoreConfirmModal({ file, busy, onCancel, onConfirm }: {

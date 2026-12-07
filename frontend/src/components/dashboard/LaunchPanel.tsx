@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import Icon from "@/components/Icon";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { LockedOutput } from "@/lib/outputs/displayChannel";
 import { outputById, type OutputId } from "@/lib/outputs/outputs";
 import { courseThumbSrc, formatClock } from "@/lib/media/courseMeta";

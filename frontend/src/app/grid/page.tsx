@@ -3,9 +3,9 @@
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useHoverSound } from "@/lib/useHoverSound";
-import { useThemeAccentForeground } from "@/lib/useThemeAccentForeground";
+import { useThemeAccentForeground } from "@/lib/settings/useThemeAccentForeground";
 import { useKioskRemote } from "@/lib/input/useKioskRemote";
 import { useCinemaVideos, useFeatured, useProgramRows } from "@/components/cinema/useCinemaVideos";
 import AppLogo from "@/components/AppLogo";

@@ -6,7 +6,7 @@ import ChapterList from "@/components/ChapterList";
 import ChapterTicks from "@/components/ChapterTicks";
 import Icon from "@/components/Icon";
 import SubtitlePicker from "@/components/SubtitlePicker";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { useVideoChapters } from "@/lib/media/chapters";
 import { formatTime } from "@/lib/format";

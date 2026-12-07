@@ -1,4 +1,4 @@
-import type { UpdateChannel } from "@/lib/releaseChannel";
+import type { UpdateChannel } from "@/lib/settings/releaseChannel";
 
 export type DeploymentProfile = "linux-desktop" | "windows" | "macos" | "android";
 

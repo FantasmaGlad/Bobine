@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import DevicesSection from "@/components/devices/DevicesSection";
 import type { SectionProps } from "@/components/devices/shared/section";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { devicesRequest } from "@/lib/devices/request";
 import { type DevicesStatus } from "@/lib/devices/types";
 import { useServerEvent } from "@/lib/server/useServerEvent";

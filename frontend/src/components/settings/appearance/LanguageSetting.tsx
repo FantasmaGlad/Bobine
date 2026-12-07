@@ -1,7 +1,7 @@
 "use client";
 
 import ResponsiveSelect from "@/components/ResponsiveSelect";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { Language } from "@/lib/i18n";
 import type { SettingsData } from "../types";
 import { useRestart } from "./useRestart";

@@ -3,7 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { isSettingsPath, type PlugNoticeState, type UpdateNoticeState } from "./useLayoutNotices";
 
 const DISMISS: React.CSSProperties = { background: "none", border: "none", color: "inherit", cursor: "pointer", padding: "0 0 0 6px", display: "flex", alignItems: "center" };

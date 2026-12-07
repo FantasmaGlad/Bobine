@@ -2,7 +2,7 @@
 
 import SignagePlayer from "@/components/signage/SignagePlayer";
 import { useSignageLoop } from "@/components/signage/useSignageLoop";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { DisplayChannel } from "@/lib/outputs/displayChannel";
 import { DEFAULT_OUTPUT } from "@/lib/outputs/outputs";
 import { useClientSnapshot } from "@/lib/useClientSnapshot";

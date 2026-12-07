@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { isRollingReleaseChannel, type UpdateChannel } from "@/lib/releaseChannel";
+import { isRollingReleaseChannel, type UpdateChannel } from "@/lib/settings/releaseChannel";
 import Icon from "@/components/Icon";
 import ChannelConfirmDialog from "./ChannelConfirmDialog";
 import AutoUpdateSettings from "./updates/AutoUpdateSettings";

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { formatTime } from "@/lib/format";
 
 import type { NowPlaying } from "./useNowPlaying";

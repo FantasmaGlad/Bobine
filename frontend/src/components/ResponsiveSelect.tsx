@@ -8,7 +8,7 @@ import { type SelectOption } from "@/components/select/options";
 import { SelectSearchField, SelectTrigger } from "@/components/select/SelectParts";
 import { POPOVER_MAX_HEIGHT } from "@/components/select/usePopoverAnchor";
 import { useSelectState } from "@/components/select/useSelectState";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useIsMobile } from "@/lib/useIsMobile";
 
 interface ResponsiveSelectProps {

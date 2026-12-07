@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { RatingConfirmed, RatingHeader, RatingProgress, RatingStars } from "./course-rating/RatingParts";
 import { useCourseRating } from "./course-rating/useCourseRating";
 import type { OutputId } from "@/lib/outputs/outputs";

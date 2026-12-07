@@ -7,7 +7,7 @@ import Icon from "@/components/Icon";
 import NavEntries from "@/components/layout/NavEntries";
 import PageTransition from "@/components/layout/PageTransition";
 import { activeNavInfoFor, isEntryActive } from "@/components/layout/navActive";
-import { type useAppSettings } from "@/lib/AppSettingsContext";
+import { type useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { type visibleNavEntries } from "@/lib/navLinks";
 import { entryDelayMs } from "@/lib/entryDelay";
 

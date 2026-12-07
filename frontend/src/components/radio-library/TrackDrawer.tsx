@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 
 import type { TagEntry } from "./types";
 import type { TrackEditor, TrackForm } from "./useTrackEditor";

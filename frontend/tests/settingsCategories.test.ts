@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SETTINGS_CATEGORIES, availableCategories, categoryOfSection, matchCategories, normalizeSearch } from "../src/lib/settingsCategories.ts";
+import { SETTINGS_CATEGORIES, availableCategories, categoryOfSection, matchCategories, normalizeSearch } from "../src/lib/settings/settingsCategories.ts";
 
 test("chaque section appartient à une seule catégorie", () => {
   const seen = new Map<string, string>();

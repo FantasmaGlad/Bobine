@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { thumbnailUrl, type CinemaVideo } from "@/lib/media/cinemaCatalog";
 import { formatMinutes } from "@/lib/format";
 import Icon from "@/components/Icon";

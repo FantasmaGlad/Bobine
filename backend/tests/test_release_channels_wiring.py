@@ -106,10 +106,10 @@ def test_kotlin_derive_ses_canaux_du_registre():
 
 
 def test_frontend_importe_la_liste_generee_et_ne_la_redeclare_pas():
-    source = _read("frontend/src/lib/releaseChannel.ts")
+    source = _read("frontend/src/lib/settings/releaseChannel.ts")
     assert 'from "./releaseChannels.generated.ts"' in source
     assert not re.search(r"RELEASE_CHANNELS\s*=\s*\[", source)
-    context = _read("frontend/src/lib/AppSettingsContext.tsx")
+    context = _read("frontend/src/lib/settings/AppSettingsContext.tsx")
     assert not re.search(r'"stable"\s*\|\s*"beta"', context), "type de canal redéclaré dans AppSettingsContext"
 
 

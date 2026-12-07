@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { formatOccurrenceTime, occurrenceKey, type Occurrence } from "@/lib/schedule/scheduleTime";
 
 import OccurrenceActions from "./OccurrenceActions";

@@ -2,7 +2,7 @@
 import React from "react";
 import AddressList from "@/components/AddressList";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useIsMobile } from "@/lib/useIsMobile";
 import type { ShowToast } from "@/lib/useToast";
 import type { SettingsData } from "./types";

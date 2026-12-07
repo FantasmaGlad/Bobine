@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import CardBadge from "./CardBadge";
 import CardFooter from "./CardFooter";
 import CardPreview from "./CardPreview";

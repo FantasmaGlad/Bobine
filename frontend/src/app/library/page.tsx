@@ -9,7 +9,7 @@ import PageNav from "@/components/PageNav";
 import { oneOf } from "@/lib/urlView";
 import { useUrlView } from "@/lib/useUrlView";
 import VideoPlaylistManager from "@/components/library/VideoPlaylistManager";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { ARCHIVE_ACCEPT, VIDEO_ACCEPT } from "@/lib/media/mediaFiles";
 import { useToast } from "@/lib/useToast";
 

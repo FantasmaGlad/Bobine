@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 
 export default function ActiveLogoPicker() {
   const { t, activeLogo, setActiveLogo } = useAppSettings();

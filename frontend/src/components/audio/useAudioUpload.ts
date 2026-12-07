@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { isArchiveName } from "@/lib/media/mediaFiles";
 import { proposeNames } from "@/lib/media/mediaNames";
 import { useUploadManager } from "@/lib/uploads/UploadManager";

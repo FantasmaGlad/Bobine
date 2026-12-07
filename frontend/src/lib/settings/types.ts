@@ -1,6 +1,6 @@
 import type { Language } from "@/lib/i18n";
-import type { UpdateChannel } from "@/lib/releaseChannel";
-import type { ResolvedMode, ThemeId, ThemeMode } from "@/lib/themePalettes";
+import type { UpdateChannel } from "@/lib/settings/releaseChannel";
+import type { ResolvedMode, ThemeId, ThemeMode } from "@/lib/settings/themePalettes";
 
 export type Theme = ThemeId;
 

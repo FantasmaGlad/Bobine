@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import Icon from "@/components/Icon";
 import SearchBox from "@/components/SearchBox";
 import WindowedCards from "@/components/WindowedCards";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { formatMinutes } from "@/lib/format";
 import { matchesQuery } from "@/lib/media/searchText";
 import type { TargetType } from "@/lib/schedule/scheduleTime";

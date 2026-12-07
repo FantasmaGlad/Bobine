@@ -2,7 +2,7 @@
 
 import Icon from "@/components/Icon";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useVideoSubtitles } from "@/lib/media/subtitles";
 
 interface SubtitlePickerProps {

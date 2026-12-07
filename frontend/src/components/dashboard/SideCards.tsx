@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import Icon from "@/components/Icon";
 import UpcomingCourse from "@/components/UpcomingCourse";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { outputById, type OutputId } from "@/lib/outputs/outputs";
 
 import type { OccurrenceSummary } from "./types";

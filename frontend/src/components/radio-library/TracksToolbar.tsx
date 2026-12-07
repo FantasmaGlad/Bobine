@@ -3,7 +3,7 @@
 import Icon from "@/components/Icon";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
 import SearchBox from "@/components/SearchBox";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 
 import type { SortKey, ViewMode } from "./types";
 import { filterIcon, type TrackFilter } from "./useTrackFilter";

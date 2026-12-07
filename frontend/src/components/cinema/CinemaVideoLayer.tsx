@@ -6,7 +6,7 @@ import CinemaControls from "@/components/cinema/CinemaControls";
 import CinemaDeck from "@/components/cinema/CinemaDeck";
 import Icon from "@/components/Icon";
 import PauseScreen from "@/components/PauseScreen";
-import type { useAppSettings } from "@/lib/AppSettingsContext";
+import type { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { chapterToastPlacement, type Chapter } from "@/lib/media/chapters";
 import { thumbnailUrl, type CinemaVideo } from "@/lib/media/cinemaCatalog";
 import type { Storyboard } from "@/lib/player/storyboard";

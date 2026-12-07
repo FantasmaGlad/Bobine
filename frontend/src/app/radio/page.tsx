@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useRadioSocket, type RadioEvent } from "@/lib/radio/useRadioSocket";
 import { radioChannelId } from "@/lib/outputs/displayChannel";
 import UpcomingCourse from "@/components/UpcomingCourse";

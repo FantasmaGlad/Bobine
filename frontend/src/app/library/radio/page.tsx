@@ -20,7 +20,7 @@ import { useTrackEditor } from "@/components/radio-library/useTrackEditor";
 import { useTrackFilter } from "@/components/radio-library/useTrackFilter";
 import { useTrackSelection } from "@/components/radio-library/useTrackSelection";
 import SegmentedTabs from "@/components/SegmentedTabs";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useToast } from "@/lib/useToast";
 
 export default function RadioLibraryPage() {

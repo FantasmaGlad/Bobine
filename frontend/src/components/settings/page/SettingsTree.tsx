@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import { SETTINGS_GROUPS, type SettingsCategory, type SettingsCategoryId } from "@/lib/settingsCategories";
+import { SETTINGS_GROUPS, type SettingsCategory, type SettingsCategoryId } from "@/lib/settings/settingsCategories";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 

@@ -1,7 +1,7 @@
 import { getApiUrl } from "../api/apiUrl.ts";
 import type { Language } from "@/lib/i18n";
-import { isReleaseChannel, type UpdateChannel } from "../releaseChannel.ts";
-import { resolveStored, type ThemeId, type ThemeMode } from "../themePalettes.ts";
+import { isReleaseChannel, type UpdateChannel } from "./releaseChannel.ts";
+import { resolveStored, type ThemeId, type ThemeMode } from "./themePalettes.ts";
 import { DEFAULT_NETWORK, type ActiveLogo, type DisplayModeSetting, type NetworkInfo, type WiredDisplayMode } from "./types.ts";
 
 export interface SettingsPatch {

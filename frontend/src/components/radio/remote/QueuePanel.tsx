@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import RadioQueueList from "@/components/RadioQueueList";
 import SearchBox from "@/components/SearchBox";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatMinutes } from "@/lib/format";
 import { rankByQuery } from "@/lib/media/searchText";

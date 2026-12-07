@@ -14,7 +14,7 @@ import { useCinemaVideos } from "@/components/cinema/useCinemaVideos";
 import { useNowPlaying } from "@/components/cinema/useNowPlaying";
 import { useCinemaReport, useStallWatchdog } from "@/components/cinema/usePlaybackGuards";
 import VolumeOsd from "@/components/VolumeOsd";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { useVideoChapters } from "@/lib/media/chapters";
 import { buildOutputUrl } from "@/lib/outputs/displayChannel";

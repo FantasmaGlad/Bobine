@@ -4,7 +4,7 @@ import React, { useState } from "react";
 
 import Icon from "@/components/Icon";
 import Toast from "@/components/Toast";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { ShowToast, ToastState } from "@/lib/useToast";
 
 import { AddToPlaylistDialog, BulkDeleteDialog, DeleteVideoDialog } from "./LibraryDialogs";

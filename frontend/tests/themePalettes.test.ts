@@ -14,7 +14,7 @@ import {
   paletteOf,
   resolveMode,
   resolveStored,
-} from "../src/lib/themePalettes.ts";
+} from "../src/lib/settings/themePalettes.ts";
 
 const HEX = /^#[0-9a-f]{6}$/;
 

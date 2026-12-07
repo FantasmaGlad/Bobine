@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import type { CinemaRemoteState, PlaybackState } from "@/lib/playback/usePlaybackSocket";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import { useVideoChapters } from "@/lib/media/chapters";
 import type { DisplayOutput, DisplayOutputs } from "@/lib/outputs/displayChannel";

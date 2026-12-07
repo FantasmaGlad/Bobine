@@ -2,7 +2,7 @@
 
 import DisplayOutputSwitch from "@/components/DisplayOutputSwitch";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { screenUrl, type DisplayOutput, type LockedOutput } from "@/lib/outputs/displayChannel";
 import { outputById, type OutputId } from "@/lib/outputs/outputs";
 

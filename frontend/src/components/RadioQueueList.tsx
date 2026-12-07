@@ -1,7 +1,7 @@
 "use client";
 
 import React, { memo, useEffect, useRef } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useListWindow } from "@/lib/useListWindow";
 import type { RadioTrackInfo } from "@/lib/radio/useRadioSocket";
 import QueueRow from "./radio-queue/QueueRow";

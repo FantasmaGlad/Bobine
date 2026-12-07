@@ -5,7 +5,7 @@ import Icon from "@/components/Icon";
 import InputRowView from "@/components/settings/inputs/InputRowView";
 import { useInputCapture } from "@/components/settings/inputs/useInputCapture";
 import { useRemoteInputs } from "@/components/settings/inputs/useRemoteInputs";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { inputRows, type InputKind } from "@/lib/input/inputSource";
 import type { ShowToast } from "@/lib/useToast";
 

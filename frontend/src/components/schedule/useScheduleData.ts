@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { addDays, isSameLocalDay, type ChannelValue, type Occurrence, type PlaylistSummary, type RadioPlaylistSummary, type VideoSummary } from "@/lib/schedule/scheduleTime";
 import { useApiList, useApiResource } from "@/lib/api/useApiResource";
 import type { ShowToast } from "@/lib/useToast";

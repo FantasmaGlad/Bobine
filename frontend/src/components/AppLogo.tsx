@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
-import { channelLogoUrl } from "@/lib/releaseChannel";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
+import { channelLogoUrl } from "@/lib/settings/releaseChannel";
 import { getApiUrl } from "@/lib/api/apiUrl";
 
 interface AppLogoProps {

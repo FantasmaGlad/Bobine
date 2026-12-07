@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import FilterGroup from "@/components/metrics/FilterGroup";
 import SystemTiles from "@/components/metrics/system/SystemTiles";
 import { useSystemTelemetry } from "@/components/metrics/system/systemTelemetry";

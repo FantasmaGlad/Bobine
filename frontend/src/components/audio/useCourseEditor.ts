@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import type { ShowToast } from "@/lib/useToast";
 

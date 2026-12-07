@@ -2,7 +2,7 @@
 
 import type { NowPlaying } from "@/components/cinema/useNowPlaying";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { outputById, type OutputId } from "@/lib/outputs/outputs";
 import type { PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import type { CinemaRemoteState, PlaybackState } from "@/lib/playback/usePlaybackSocket";

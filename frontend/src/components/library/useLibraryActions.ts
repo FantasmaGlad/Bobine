@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import type { ShowToast } from "@/lib/useToast";
 import { appendToPlaylist, deleteVideos } from "./bulk";

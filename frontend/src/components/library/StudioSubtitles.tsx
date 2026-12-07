@@ -3,7 +3,7 @@
 import { useRef } from "react";
 
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 
 import { SUBTITLE_ACCEPT } from "./types";
 import type { VideoStudioState } from "./useVideoStudio";

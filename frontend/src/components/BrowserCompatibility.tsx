@@ -3,7 +3,7 @@
 import { useClientChoice, useClientSnapshot } from "@/lib/useClientSnapshot";
 import { useState } from "react";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { copyText } from "@/lib/clipboard";
 import { VideoProfilePreference, getVideoProfilePreference, setVideoProfilePreference } from "@/lib/player/clientCodecSupport";
 import { compatReport, readCapabilities, type Capabilities } from "./browser-compat/capabilities";

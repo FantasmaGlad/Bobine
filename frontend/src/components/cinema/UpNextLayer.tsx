@@ -4,10 +4,10 @@ import React from "react";
 
 import CourseRatingWidget from "@/components/CourseRatingWidget";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { thumbnailUrl, type CinemaVideo } from "@/lib/media/cinemaCatalog";
 import { formatMinutes, formatTime } from "@/lib/format";
-import { useThemeAccentForeground } from "@/lib/useThemeAccentForeground";
+import { useThemeAccentForeground } from "@/lib/settings/useThemeAccentForeground";
 
 export const UP_NEXT_AUTOPLAY_SECONDS = 5 * 60;
 

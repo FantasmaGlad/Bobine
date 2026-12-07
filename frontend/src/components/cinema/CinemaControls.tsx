@@ -5,7 +5,7 @@ import { useState } from "react";
 import ChapterTicks from "@/components/ChapterTicks";
 import SeekPreview from "@/components/SeekPreview";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { chapterIndexAt, type Chapter } from "@/lib/media/chapters";
 import { formatTime } from "@/lib/format";
 import type { Storyboard } from "@/lib/player/storyboard";

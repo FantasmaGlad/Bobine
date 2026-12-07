@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import Icon from "@/components/Icon";
 import Explorer from "@/components/storage/Explorer";
 import FormatAdvisor from "@/components/storage/FormatAdvisor";

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { knownPresetId, matchingPreset, type RadioSoundSettings } from "@/lib/radio/radioSound";
 import { BandSliders, BassSlider, PresetChips, SoundToggles } from "./radio-sound/SoundControls";
 import { useSoundDraft } from "./radio-sound/useSoundDraft";

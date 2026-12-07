@@ -11,7 +11,7 @@ import BackgroundsLibrary from "@/components/backgrounds/BackgroundsLibrary";
 import PageNav from "@/components/PageNav";
 import { oneOf } from "@/lib/urlView";
 import { useUrlView } from "@/lib/useUrlView";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useToast } from "@/lib/useToast";
 
 const COACH_VIEWS = oneOf(["courses", "playlists", "backgrounds"] as const, "courses");

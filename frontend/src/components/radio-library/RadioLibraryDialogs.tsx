@@ -1,7 +1,7 @@
 "use client";
 
 import ConfirmDialog from "@/components/ConfirmDialog";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 
 import type { PlaylistEditor } from "./usePlaylistEditor";
 import type { TrackEditor } from "./useTrackEditor";

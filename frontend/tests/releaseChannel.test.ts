@@ -14,7 +14,7 @@ import {
   DEFAULT_RELEASE_CHANNEL,
   isReleaseChannel,
   RELEASE_CHANNELS,
-} from "../src/lib/releaseChannel.ts";
+} from "../src/lib/settings/releaseChannel.ts";
 
 type FakeLink = { rel: string; href: string; type: string; sizes?: string; removeAttribute(name: string): void };
 

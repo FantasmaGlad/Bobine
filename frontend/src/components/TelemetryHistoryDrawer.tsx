@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import DrawerHeader from "@/components/telemetry/DrawerHeader";
 import {
   historyTimeFormatter, periodShortKey, RANGE_LABEL_KEYS, type ApiPeriod, type DrawerPeriod, type RangePeriod,

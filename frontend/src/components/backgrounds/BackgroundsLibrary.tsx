@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useUploadManager } from "@/lib/uploads/UploadManager";
 import { useToast } from "@/lib/useToast";
 import ActiveBackgroundBanner from "@/components/backgrounds/ActiveBackgroundBanner";

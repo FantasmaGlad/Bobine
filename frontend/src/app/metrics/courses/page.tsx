@@ -8,7 +8,7 @@ import FilterGroup from "@/components/metrics/FilterGroup";
 import KpiCard from "@/components/metrics/KpiCard";
 import RatingBars from "@/components/metrics/RatingBars";
 import type { DashboardMetrics } from "@/components/metrics/types";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { OUTPUTS, type OutputId } from "@/lib/outputs/outputs";
 import { useServerEvent } from "@/lib/server/useServerEvent";

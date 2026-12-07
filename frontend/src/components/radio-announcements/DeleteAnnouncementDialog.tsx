@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 
 interface DeleteAnnouncementDialogProps {
   description: string;
