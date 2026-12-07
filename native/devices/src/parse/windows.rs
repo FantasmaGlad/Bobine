@@ -10,8 +10,8 @@ pub fn powershell_json_array(text: &str) -> Result<Vec<Value>, RpcError> {
         Ok(Value::Array(items)) => Ok(items),
         Ok(obj @ Value::Object(_)) => Ok(vec![obj]),
         _ => Err(RpcError::app(
-            "tool_failed",
-            "Réponse de PowerShell illisible.",
+            "parse_failed",
+            "Réponse PowerShell illisible.",
         )),
     }
 }

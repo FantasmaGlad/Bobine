@@ -43,6 +43,6 @@ fn powershell_json_and_bluetooth() {
 fn powershell_output_that_is_not_a_list_is_an_error() {
     for text in ["Get-AudioDevice : not recognized", "3", r#"[{"a":1}"#] {
         let error = windows::powershell_json_array(text).unwrap_err();
-        assert_eq!(error.data.unwrap()["code"], "tool_failed", "{text}");
+        assert_eq!(error.data.unwrap()["code"], "parse_failed", "{text}");
     }
 }
