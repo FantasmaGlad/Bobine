@@ -14,6 +14,7 @@ from app.models import Video
 from app.media.rendition.web_profile import choose_rendition, client_can_decode, parse_accept
 from app.media.rendition.web_rendition import request_web_rendition
 from app.database.settings_store import get_setting
+from app.utils._pydantic_compat import RowId
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +24,7 @@ router = APIRouter()
 @router.head("/api/videos/{video_id}/stream", include_in_schema=False)
 @router.get("/api/videos/{video_id}/stream", **binary("video/mp4", "video/webm"))
 async def stream_video(
-    video_id: int,
+    video_id: RowId,
     request: Request,
     profile: str | None = None,
     accept: str | None = None,

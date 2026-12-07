@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import AudioCourse, AudioTrack
+from app.utils._pydantic_compat import RowId
 
 from .schemas import AudioCourseDetailResponse, AudioTrackResponse, AudioTrackUpdate, TrackReorderInput
 
@@ -12,7 +13,7 @@ router = APIRouter()
 
 
 @router.put("/{course_id}/tracks/reorder", response_model=AudioCourseDetailResponse)
-def reorder_tracks(course_id: int, payload: TrackReorderInput, db: Session = Depends(get_db)):
+def reorder_tracks(course_id: RowId, payload: TrackReorderInput, db: Session = Depends(get_db)):
     """Réordonnancement des pistes par glisser-déposer."""
     course = db.query(AudioCourse).filter(AudioCourse.id == course_id).first()
     if not course:
@@ -32,8 +33,8 @@ def reorder_tracks(course_id: int, payload: TrackReorderInput, db: Session = Dep
 
 @router.put("/{course_id}/tracks/{track_id}", response_model=AudioTrackResponse)
 def update_audio_track(
-    course_id: int,
-    track_id: int,
+    course_id: RowId,
+    track_id: RowId,
     payload: AudioTrackUpdate,
     db: Session = Depends(get_db),
 ):

@@ -15,6 +15,7 @@ from app.models import (
 )
 from app.scheduling.occurrences import resolve_target_title
 from app.events.activity_log import log_activity
+from app.utils._pydantic_compat import RowId
 
 from .schemas import OverrideInput, OverrideResponse
 from .validation import check_target_exists
@@ -51,7 +52,7 @@ def _drop_override(db: Session, schedule_id: int, occurrence_date: datetime) -> 
 
 
 @router.post("/{schedule_id}/overrides", response_model=OverrideResponse)
-def create_override(schedule_id: int, data: OverrideInput, db: Session = Depends(get_db)):
+def create_override(schedule_id: RowId, data: OverrideInput, db: Session = Depends(get_db)):
     occurrence_date = _checked_override(db, schedule_id, data)
     _drop_override(db, schedule_id, occurrence_date)
     override = ScheduleOverride(
@@ -85,7 +86,7 @@ def create_override(schedule_id: int, data: OverrideInput, db: Session = Depends
 
 
 @router.delete("/{schedule_id}/overrides/{override_id}", response_model=Message)
-def delete_override(schedule_id: int, override_id: int, db: Session = Depends(get_db)):
+def delete_override(schedule_id: RowId, override_id: RowId, db: Session = Depends(get_db)):
     override = (
         db.query(ScheduleOverride)
         .filter(ScheduleOverride.id == override_id, ScheduleOverride.schedule_id == schedule_id)

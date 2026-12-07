@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.api.responses import AnnouncementPlayed, Message
 from app.api.paging import Window, window
-from app.utils._pydantic_compat import fields_set
+from app.utils._pydantic_compat import RowId, fields_set
 from app.database import get_db
 from app.models import RadioAnnouncement, RadioAnnouncementRule, RadioAnnouncementRuleType
 from app.api.bounded_copy import copy_bounded
@@ -46,7 +46,7 @@ class RadioAnnouncementUpdate(BaseModel):
 
 
 class PlayNowInput(BaseModel):
-    announcement_id: int | None = None
+    announcement_id: RowId | None = None
     target: str | None = None
 
 
@@ -171,7 +171,7 @@ def upload_announcements_batch(files: List[UploadFile] = File(...)):
 
 
 @router.put("/announcements/{announcement_id}", response_model=RadioAnnouncementResponse)
-def update_announcement(announcement_id: int, payload: RadioAnnouncementUpdate, db: Session = Depends(get_db)):
+def update_announcement(announcement_id: RowId, payload: RadioAnnouncementUpdate, db: Session = Depends(get_db)):
     announcement = db.query(RadioAnnouncement).filter(RadioAnnouncement.id == announcement_id).first()
     if not announcement:
         raise HTTPException(status_code=404, detail="Rappel non trouvé")
@@ -191,7 +191,7 @@ def update_announcement(announcement_id: int, payload: RadioAnnouncementUpdate, 
 
 
 @router.delete("/announcements/{announcement_id}", response_model=Message)
-def delete_announcement(announcement_id: int, db: Session = Depends(get_db)):
+def delete_announcement(announcement_id: RowId, db: Session = Depends(get_db)):
     announcement = db.query(RadioAnnouncement).filter(RadioAnnouncement.id == announcement_id).first()
     if not announcement:
         raise HTTPException(status_code=404, detail="Rappel non trouvé")
@@ -244,7 +244,7 @@ def create_rule(payload: RadioAnnouncementRuleInput, db: Session = Depends(get_d
 
 
 @router.put("/announcement-rules/{rule_id}", response_model=RadioAnnouncementRuleResponse)
-def update_rule(rule_id: int, payload: RadioAnnouncementRuleInput, db: Session = Depends(get_db)):
+def update_rule(rule_id: RowId, payload: RadioAnnouncementRuleInput, db: Session = Depends(get_db)):
     rule = db.query(RadioAnnouncementRule).filter(RadioAnnouncementRule.id == rule_id).first()
     if not rule:
         raise HTTPException(status_code=404, detail="Règle non trouvée")
@@ -262,7 +262,7 @@ def update_rule(rule_id: int, payload: RadioAnnouncementRuleInput, db: Session =
 
 
 @router.delete("/announcement-rules/{rule_id}", response_model=Message)
-def delete_rule(rule_id: int, db: Session = Depends(get_db)):
+def delete_rule(rule_id: RowId, db: Session = Depends(get_db)):
     rule = db.query(RadioAnnouncementRule).filter(RadioAnnouncementRule.id == rule_id).first()
     if not rule:
         raise HTTPException(status_code=404, detail="Règle non trouvée")

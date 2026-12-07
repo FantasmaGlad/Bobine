@@ -11,6 +11,7 @@ from app.api.stream_response import range_stream_response
 from app.database import get_db
 from app.models import AudioTrack
 from app.radio.track_files import content_type_for
+from app.utils._pydantic_compat import RowId
 
 router = APIRouter()
 
@@ -18,7 +19,7 @@ router = APIRouter()
 @router.head("/api/audio/tracks/{track_id}/stream", include_in_schema=False)
 @router.get("/api/audio/tracks/{track_id}/stream", **binary("audio/mpeg", "audio/mp4", "audio/ogg"))
 async def stream_audio_track(
-    track_id: int,
+    track_id: RowId,
     request: Request,
     db: Session = Depends(get_db),
 ):

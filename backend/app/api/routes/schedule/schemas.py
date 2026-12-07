@@ -11,12 +11,12 @@ from app.models import (
     ScheduleTargetType,
     ScheduleType,
 )
-from app.utils._pydantic_compat import FileName
+from app.utils._pydantic_compat import FileName, RowId
 
 
 class ScheduleInput(BaseModel):
     target_type: ScheduleTargetType
-    target_id: int
+    target_id: RowId
     channel: str = DEFAULT_CHANNEL
     schedule_type: ScheduleType
     run_at: datetime | None = None
@@ -51,7 +51,7 @@ class OverrideInput(BaseModel):
     occurrence_date: str
     action: OverrideAction
     replacement_target_type: ScheduleTargetType | None = None
-    replacement_target_id: int | None = None
+    replacement_target_id: RowId | None = None
 
 
 class OverrideResponse(BaseModel):
