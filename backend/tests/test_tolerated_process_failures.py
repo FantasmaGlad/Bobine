@@ -2,7 +2,8 @@ import logging
 import subprocess
 
 from app.updates import local_build
-from app.utils import ffmpeg_binaries, version
+from app.host import version
+from app.utils import ffmpeg_binaries
 
 
 def _refuse(*args, **kwargs):

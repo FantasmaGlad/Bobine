@@ -55,7 +55,7 @@ _VERSION_PATTERN = _version_pattern()
 
 
 def _current_version() -> str:
-    from app.utils.version import get_app_version
+    from app.host.version import get_app_version
 
     return get_app_version()
 

@@ -62,7 +62,7 @@ def _attempt(cmd: list[str], thumb_path: Path, video_path: str, is_android: bool
 
 def generate_thumbnail(video_path: str, thumbnail_dir: str, duration: float | None) -> str:
     """Génère une miniature à 10% du début de la vidéo à l'aide de ffmpeg."""
-    from app.utils.deployment import get_deployment_profile
+    from app.host.deployment import get_deployment_profile
 
     thumb_path = Path(thumbnail_dir) / f"thumb_{uuid.uuid4().hex}.jpg"
     thumb_path.parent.mkdir(parents=True, exist_ok=True)

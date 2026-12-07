@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from app.utils import deployment
+from app.host import deployment
 from app.network import mdns
 
 

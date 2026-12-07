@@ -7,7 +7,7 @@ from fastapi import FastAPI
 
 from app.reference.api import api_reference
 from app.reference.cli import cli_reference
-from app.utils.version import get_app_version
+from app.host.version import get_app_version
 
 
 @cache

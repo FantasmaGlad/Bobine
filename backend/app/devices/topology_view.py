@@ -10,7 +10,7 @@ from typing import Any, Awaitable
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
-from app.utils.deployment import get_deployment_profile
+from app.host.deployment import get_deployment_profile
 from app.events.ws_manager import manager as ws_manager
 
 from . import locality

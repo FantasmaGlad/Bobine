@@ -2,8 +2,8 @@ import shlex
 
 import pytest
 
-from app.utils.deployment import UpdateUnsupported
-from app.utils.deployment_profiles import macos
+from app.host.deployment import UpdateUnsupported
+from app.host.deployment_profiles import macos
 
 
 def _applescript_payload(command: list[str]) -> str:

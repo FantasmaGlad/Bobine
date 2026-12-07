@@ -12,8 +12,8 @@ from app.database import SessionLocal
 from app import host
 from app.api.static_files import frontend_out
 from app.scheduling.jobs import scheduler_running
-from app.utils.health import kiosk_process_alive
-from app.utils.version import get_app_version
+from app.host.health import kiosk_process_alive
+from app.host.version import get_app_version
 
 router = APIRouter()
 

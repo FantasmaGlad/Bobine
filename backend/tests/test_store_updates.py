@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.database import init_db
 from app.main import app
-from app.utils.deployment import ProfileHandler, UpdateUnsupported
+from app.host.deployment import ProfileHandler, UpdateUnsupported
 
 
 class PlayHandler(ProfileHandler):

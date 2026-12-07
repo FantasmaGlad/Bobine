@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
-from app.utils.android_runtime import is_android
+from app.host.android_runtime import is_android
 
 from . import linux, macos, other, windows
 

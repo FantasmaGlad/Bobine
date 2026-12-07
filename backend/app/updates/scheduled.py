@@ -3,7 +3,7 @@ import logging
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 from app.events.activity_log import log_activity
-from app.utils.deployment import (
+from app.host.deployment import (
     get_deployment_profile,
     get_profile_handler,
 )

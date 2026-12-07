@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 from typing import Callable
 
-from app.utils.deployment import ProfileHandler, UpdateUnsupported
+from app.host.deployment import ProfileHandler, UpdateUnsupported
 from app.utils.launch_agent import launch_agent_path
 from app.updates.orchestrator import download_with_progress, run_checked
 

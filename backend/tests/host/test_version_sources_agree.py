@@ -1,9 +1,9 @@
 import re
 from pathlib import Path
 
-from app.utils import version
+from app.host import version
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 CURRENT = (REPO / "VERSION").read_text(encoding="utf-8").strip()
 
 

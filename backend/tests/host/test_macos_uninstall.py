@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from app.utils.deployment_profiles import macos
+from app.host.deployment_profiles import macos
 
 
 def _installation(tmp_path):

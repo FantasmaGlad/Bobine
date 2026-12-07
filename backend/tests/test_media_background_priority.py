@@ -34,14 +34,14 @@ open(REPORT, 'w').write(str(os.nice(0)))"""
 
 
 def test_le_profil_bureau_lance_ffmpeg_en_priorite_de_fond(tmp_path, monkeypatch):
-    monkeypatch.setattr("app.utils.deployment.get_deployment_profile", lambda: "linux-desktop")
+    monkeypatch.setattr("app.host.deployment.get_deployment_profile", lambda: "linux-desktop")
     cmd, report = _fake_ffmpeg(tmp_path, WAIT_FOR_LOWER)
     assert ffmpeg_binaries.run_ffmpeg(cmd, 10, background=True).returncode == 0
     assert int(report.read_text()) >= 10
 
 
 def test_le_profil_android_garde_la_priorite(tmp_path, monkeypatch):
-    monkeypatch.setattr("app.utils.deployment.get_deployment_profile", lambda: "android")
+    monkeypatch.setattr("app.host.deployment.get_deployment_profile", lambda: "android")
     cmd, report = _fake_ffmpeg(tmp_path, WAIT_FOR_LOWER)
     assert ffmpeg_binaries.run_ffmpeg(cmd, 10, background=True).returncode == 0
     assert int(report.read_text()) == os.nice(0)

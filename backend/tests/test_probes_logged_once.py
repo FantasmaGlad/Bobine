@@ -6,7 +6,8 @@ import pytest
 
 from app.api.routes import updates
 from app.devices import topology
-from app.utils import health, log_once
+from app.host import health
+from app.utils import log_once
 
 
 @pytest.fixture(autouse=True)

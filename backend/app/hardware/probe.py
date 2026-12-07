@@ -7,7 +7,7 @@ import sys
 import time
 from typing import Any
 
-from app.utils.android_runtime import is_android
+from app.host.android_runtime import is_android
 from app.process.spawn import system_binary, system_command
 
 logger = logging.getLogger(__name__)

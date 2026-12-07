@@ -53,7 +53,7 @@ def _extension(profile: str, linux_ext: str | None) -> str | None:
         return ASSET_EXTENSION_BY_PROFILE.get(profile)
     if linux_ext:
         return linux_ext
-    from app.utils.deployment_profiles.linux_desktop import detect_linux_package_format
+    from app.host.deployment_profiles.linux_desktop import detect_linux_package_format
 
     return detect_linux_package_format()
 

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.contract import GITHUB_REPO
 from app.database import get_db
 from app.events.activity_log import log_activity
-from app.utils.deployment import (
+from app.host.deployment import (
     UpdateUnsupported,
     get_deployment_profile,
     get_profile_handler,

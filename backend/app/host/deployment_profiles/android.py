@@ -4,7 +4,7 @@ import logging
 import os
 from typing import Callable
 
-from app.utils.deployment import ProfileHandler, UpdateUnsupported
+from app.host.deployment import ProfileHandler, UpdateUnsupported
 
 logger = logging.getLogger(__name__)
 

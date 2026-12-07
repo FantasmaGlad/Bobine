@@ -2,7 +2,7 @@ import platform
 import sys
 from pathlib import Path
 
-from app.utils.android_runtime import is_android
+from app.host.android_runtime import is_android
 
 from . import android, linux, macos, windows
 

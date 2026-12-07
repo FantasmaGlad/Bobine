@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from app.utils.deployment_profiles import macos
+from app.host.deployment_profiles import macos
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="script sh")
 

@@ -153,7 +153,7 @@ class Client:
 
 def local_version() -> str:
     try:
-        from app.utils.version import get_app_version
+        from app.host.version import get_app_version
 
         return get_app_version()
     except Exception:

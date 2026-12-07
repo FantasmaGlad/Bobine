@@ -69,7 +69,7 @@ def test_health_reports_version_and_components_without_changing_the_status_rule(
     from fastapi.testclient import TestClient
 
     from app.main import app
-    from app.utils.version import get_app_version
+    from app.host.version import get_app_version
 
     with TestClient(app) as client:
         response = client.get("/api/health")
