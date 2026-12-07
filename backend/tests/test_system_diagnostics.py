@@ -32,8 +32,8 @@ def test_healthy_report_lists_every_check(client):
 
 def test_problems_are_typed_and_sorted_by_severity(client, monkeypatch):
     monkeypatch.setattr(diagnostics.ffmpeg_binaries, "probe_tool", lambda binary: {"found": False})
-    monkeypatch.setattr("app.utils.port.active_port", lambda: 1904)
-    monkeypatch.setattr("app.utils.port.read_runtime", lambda **kwargs: {"preferred": 1903})
+    monkeypatch.setattr("app.network.port.active_port", lambda: 1904)
+    monkeypatch.setattr("app.network.port.read_runtime", lambda **kwargs: {"preferred": 1903})
     report = client.get("/api/diagnostics/system").json()
     assert report["status"] == "critical"
     codes = [p["code"] for p in report["problems"]]
@@ -49,7 +49,7 @@ def test_a_failing_probe_is_unknown_not_an_error(client, monkeypatch):
     def broken():
         raise RuntimeError("liste des interfaces illisible")
 
-    monkeypatch.setattr("app.utils.network.lan_addresses", broken)
+    monkeypatch.setattr("app.network.network.lan_addresses", broken)
     answer = client.get("/api/diagnostics/system")
     assert answer.status_code == 200
     network = next(c for c in answer.json()["checks"] if c["name"] == "network")
@@ -75,7 +75,7 @@ def technical_log(tmp_path, monkeypatch):
         "2026-11-05 10:05:00,000 ERROR app.api.routes.settings: échec de diffusion\n"
         "Traceback (most recent call last):\n"
         "  ValueError: exemple\n"
-        "2026-11-05 10:06:00,000 WARNING app.utils.mdns: ré-annonce en échec\n",
+        "2026-11-05 10:06:00,000 WARNING app.network.mdns: ré-annonce en échec\n",
         encoding="utf-8",
     )
     monkeypatch.setattr("app.api.routes.logs.settings", type("S", (), {"technical_log_path": log})())
@@ -102,7 +102,7 @@ def test_technical_log_is_parsed_newest_first_in_utc(client, technical_log):
 def test_filters_level_since_and_limit(client, technical_log):
     assert [e["level"] for e in client.get("/api/logs?level=warning").json()["entries"]] == ["warning", "error"]
     recent = client.get("/api/logs", params={"since": "2026-11-05T09:01:00Z"}).json()
-    assert [e["category"] for e in recent["entries"]] == ["app.utils.mdns", "app.api.routes.settings"]
+    assert [e["category"] for e in recent["entries"]] == ["app.network.mdns", "app.api.routes.settings"]
     limited = client.get("/api/logs?limit=1").json()
     assert limited["count"] == 1 and limited["truncated"] is True
 

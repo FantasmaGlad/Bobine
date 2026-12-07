@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from app import host as host_system
-from app.utils.network import primary_lan_ip
+from app.network.network import primary_lan_ip
 
 logger = logging.getLogger(__name__)
 

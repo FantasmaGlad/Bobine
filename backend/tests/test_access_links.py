@@ -13,9 +13,9 @@ from fastapi.testclient import TestClient
 
 from app.database import init_db
 from app.main import app
-from app.utils import network, port80
+from app.network import network, port80
 from app.utils.deployment import ProfileHandler
-from app.utils.network import LanAddress
+from app.network.network import LanAddress
 
 
 @pytest.mark.parametrize(

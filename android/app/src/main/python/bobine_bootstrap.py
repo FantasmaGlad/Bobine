@@ -122,7 +122,7 @@ def start_server_once(external_files_dir=None, native_library_dir=None, internal
         import uvicorn
         from app.config import settings
         from app.main import app
-        from app.utils.port import acquire_listen_port, release_port
+        from app.network.port import acquire_listen_port, release_port
 
         listen_port = acquire_listen_port()
 

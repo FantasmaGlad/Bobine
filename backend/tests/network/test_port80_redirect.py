@@ -1,6 +1,6 @@
 import pytest
 
-from app.utils.port80 import redirect_location
+from app.network.port80 import redirect_location
 
 
 @pytest.mark.parametrize("host, expected", [

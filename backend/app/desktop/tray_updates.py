@@ -14,7 +14,7 @@ import pystray
 
 from app.desktop import system, tray_actions
 from app.utils import log_once
-from app.utils.port import DEFAULT_PORT, read_runtime
+from app.network.port import DEFAULT_PORT, read_runtime
 
 from .tray_icon import _detect_current_channel, _load_icon_image
 from .tray_supervisor import is_backend_running

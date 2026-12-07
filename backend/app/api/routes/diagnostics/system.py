@@ -71,7 +71,7 @@ def _probe_database(report: _Report) -> None:
 
 
 def _probe_port(report: _Report) -> None:
-    from app.utils.port import active_port, preferred_port, read_runtime
+    from app.network.port import active_port, preferred_port, read_runtime
 
     runtime = read_runtime(require_live=False) or {}
     port, wanted = active_port(), int(runtime.get("preferred") or preferred_port())
@@ -83,8 +83,8 @@ def _probe_port(report: _Report) -> None:
 
 
 def _probe_network(report: _Report) -> None:
-    from app.utils.mdns import get_status as mdns_status
-    from app.utils.network import lan_addresses
+    from app.network.mdns import get_status as mdns_status
+    from app.network.network import lan_addresses
 
     if not lan_addresses():
         report.problem("network", "no_lan_address", "warning", "Aucune adresse sur le réseau local.",
@@ -96,7 +96,7 @@ def _probe_network(report: _Report) -> None:
 
 
 def _probe_firewall(report: _Report) -> None:
-    from app.utils import firewall
+    from app.network import firewall
 
     state = firewall.status()
     if state["state"] == "blocked":

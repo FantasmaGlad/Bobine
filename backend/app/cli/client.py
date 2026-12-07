@@ -182,7 +182,7 @@ def _default_port() -> int:
             raise CliError(f"BOBINE_PORT hors bornes : {port} (1 à 65535).", EXIT_USAGE)
         return port
     try:
-        from app.utils.port import current_port
+        from app.network.port import current_port
 
         return current_port()
     except Exception:

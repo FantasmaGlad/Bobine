@@ -3,10 +3,10 @@
 import socket
 import time
 
-from app.utils import port80
-from app.utils.mdns import get_status as get_mdns_status
-from app.utils.network import access_addresses, primary_lan_ip
-from app.utils.port import active_port
+from app.network import port80
+from app.network.mdns import get_status as get_mdns_status
+from app.network.network import access_addresses, primary_lan_ip
+from app.network.port import active_port
 
 
 def _port80_redirect() -> bool:
