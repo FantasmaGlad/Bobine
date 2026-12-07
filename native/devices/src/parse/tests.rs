@@ -26,17 +26,23 @@ fn macos_audio_and_bluetooth() {
 
 #[test]
 fn powershell_json_and_bluetooth() {
-    assert_eq!(windows::powershell_json_array("").len(), 0);
-    assert_eq!(windows::powershell_json_array(r#"{"a":1}"#).len(), 1);
-    assert_eq!(
-        windows::powershell_json_array(r#"[{"a":1},{"a":2}]"#).len(),
-        2
-    );
-    let items = windows::powershell_json_array(
+    let array = |text| windows::powershell_json_array(text).unwrap();
+    assert_eq!(array("").len(), 0);
+    assert_eq!(array(r#"{"a":1}"#).len(), 1);
+    assert_eq!(array(r#"[{"a":1},{"a":2}]"#).len(), 2);
+    let items = array(
         r#"[{"FriendlyName":"JBL","Status":"OK","InstanceId":"BTHENUM\\DEV_88B2CC9C410E\\7&1&0&BLUETOOTHDEVICE_88B2CC9C410E"},{"FriendlyName":"Radio","Status":"OK","InstanceId":"USB\\VID_8087"}]"#,
     );
     let devices = windows::bluetooth(&items);
     assert_eq!(devices.len(), 1);
     assert_eq!(devices[0]["address"], "88:B2:CC:9C:41:0E");
     assert_eq!(devices[0]["connected"], true);
+}
+
+#[test]
+fn powershell_output_that_is_not_a_list_is_an_error() {
+    for text in ["Get-AudioDevice : not recognized", "3", r#"[{"a":1}"#] {
+        let error = windows::powershell_json_array(text).unwrap_err();
+        assert_eq!(error.data.unwrap()["code"], "parse_failed", "{text}");
+    }
 }
