@@ -9,7 +9,7 @@ from pathlib import Path
 
 from app.config import settings
 from app.utils.executors import MediaPriority, media_executor
-from app.utils.ffmpeg_binaries import FFMPEG_BIN, run_ffmpeg
+from app.media.ffmpeg_binaries import FFMPEG_BIN, run_ffmpeg
 
 from .storyboard_layout import StoryboardLayout, storyboard_layout
 

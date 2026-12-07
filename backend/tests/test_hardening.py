@@ -12,7 +12,7 @@ os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
 
 from app.config import settings
 from app.api.routes import settings as settings_router
-from app.utils.subtitles import (
+from app.media.subtitles import (
     convert_srt_to_vtt,
     normalize_language_code,
     normalize_language_label,

@@ -34,8 +34,8 @@ from app.network.port import active_port
 from app import config_mirror
 from app.api.routes import config_files as config_files_router
 from app.network import port80
-from app.utils import media_native
-from app.utils.media_sidecar import close_current_media_client
+from app.media.sidecar import media_native
+from app.media.sidecar.media_sidecar import close_current_media_client
 from app.videos.storyboard import request_storyboards
 from app.updates.orchestrator import load_persisted_state_at_startup
 from app.host.version import get_app_version
@@ -49,7 +49,7 @@ from app.radio.announcement_scheduler import (
     stop_radio_announcement_scheduler,
 )
 from app.radio.sound import load_all_sounds_into_managers
-from app.utils.video_sound import load_all_video_sounds_into_managers
+from app.media.video_sound import load_all_video_sounds_into_managers
 from app.radio.mix import load_all_mixes_into_managers
 from app.devices.routing import load_routes_into_managers
 from app.storage.watch.watcher import start_watcher, stop_watcher

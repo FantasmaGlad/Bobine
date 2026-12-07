@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.api.routes.videos import uploads
 from app.main import app
-from app.utils.subtitles import MAX_SUBTITLE_BYTES
+from app.media.subtitles import MAX_SUBTITLE_BYTES
 
 
 def test_a_joined_subtitle_over_the_limit_refuses_the_upload_and_leaves_no_file(tmp_path, monkeypatch):

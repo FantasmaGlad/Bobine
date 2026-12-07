@@ -13,9 +13,9 @@ from app.events.activity_log import log_activity
 from app.imports.import_jobs import JobCancelledError, is_job_cancelled, update_job
 from app.imports.media.metadata import extract_metadata_or_unknown
 from app.imports.media.staging import wait_for_file_to_copy
-from app.utils.video_utils.compatibility import check_compatibility
-from app.utils.video_utils.normalize import estimate_normalize_seconds, normalize_video
-from app.utils.video_utils.thumbnails import generate_placeholder_thumbnail, generate_thumbnail
+from app.media.rendition.compatibility import check_compatibility
+from app.media.rendition.normalize import estimate_normalize_seconds, normalize_video
+from app.media.rendition.thumbnails import generate_placeholder_thumbnail, generate_thumbnail
 
 logger = logging.getLogger(__name__)
 

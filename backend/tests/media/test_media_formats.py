@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from app.utils import media_formats
+from app.media import media_formats
 from app.imports.archive_import import import_media_archive
 
-FRONTEND = Path(__file__).resolve().parents[2] / "frontend/src/lib/mediaFiles.ts"
+FRONTEND = Path(__file__).resolve().parents[3] / "frontend/src/lib/mediaFiles.ts"
 
 
 def frontend_list(name):

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app import release_channel
 from app.config import settings as runtime_settings
 from app.database.settings_store import get_setting
-from app.utils import media_native
+from app.media.sidecar import media_native
 
 from . import themes, ui_language
 

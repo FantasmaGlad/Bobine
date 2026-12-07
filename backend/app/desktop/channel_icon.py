@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image
 
 from app import release_channel
-from app.utils.images.pillow import open_image
+from app.media.images.pillow import open_image
 
 logger = logging.getLogger(__name__)
 

@@ -123,7 +123,7 @@ def build_machine(db: Session) -> dict[str, Any]:
 
 
 def build_display_outputs(db: Session) -> dict[str, Any]:
-    from app.utils.video_sound import load_video_sound
+    from app.media.video_sound import load_video_sound
 
     return envelope("display-outputs", {
         "outputs": {channel: get_display_output_value(db, channel) for channel in CHANNELS},

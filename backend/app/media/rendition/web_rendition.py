@@ -10,9 +10,9 @@ from app.config import settings
 from app.database import SessionLocal
 from app.models import Video
 from app.utils.executors import MediaPriority, media_executor
-from app.utils.ffmpeg_binaries import FFMPEG_BIN
+from app.media.ffmpeg_binaries import FFMPEG_BIN
 from app.imports.import_jobs import JobCancelledError, create_job, register_job_future, update_job
-from app.utils.web_profile import build_web_rendition_command
+from app.media.rendition.web_profile import build_web_rendition_command
 from app.events.ws_manager import manager as ws_manager
 
 logger = logging.getLogger(__name__)
@@ -63,8 +63,8 @@ def request_web_rendition(video_id: int) -> str | None:
 
 
 def _run_job(job_id: str, video_id: int) -> None:
-    from app.utils.video_utils.limits import FFMPEG_NORMALIZE_TIMEOUT_SECONDS
-    from app.utils.video_utils.progress import run_ffmpeg_with_progress
+    from app.media.probe.limits import FFMPEG_NORMALIZE_TIMEOUT_SECONDS
+    from app.media.rendition.progress import run_ffmpeg_with_progress
 
     output = None
     db = SessionLocal()

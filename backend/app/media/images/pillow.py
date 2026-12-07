@@ -7,7 +7,7 @@ from functools import cache
 from pathlib import Path
 from typing import IO, Iterator
 
-from app.utils import media_formats
+from app.media import media_formats
 
 Source = Path | bytes
 

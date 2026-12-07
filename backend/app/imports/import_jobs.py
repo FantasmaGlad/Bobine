@@ -165,7 +165,7 @@ def update_job(job_id: str | None, **fields) -> None:
         job.update(fields)
         if fields.get("stage") == "error" and fields.get("error"):
             from app.api.errors import redact_paths
-            from app.utils.ffmpeg_binaries import classify_error
+            from app.media.ffmpeg_binaries import classify_error
 
             classified = classify_error(str(fields["error"]))
             if classified:

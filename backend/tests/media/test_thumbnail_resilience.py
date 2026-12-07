@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from app.utils.video_utils import thumbnails
+from app.media.rendition import thumbnails
 
 
 @pytest.fixture(autouse=True)

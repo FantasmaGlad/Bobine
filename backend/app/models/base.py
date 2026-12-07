@@ -12,7 +12,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from app.catalog.fold import fold
 from app.paths.names import file_name
 from app.storage.availability import media_available
-from app.utils.media_formats import BACKGROUND_IMAGE
+from app.media.media_formats import BACKGROUND_IMAGE
 
 
 def utcnow() -> datetime:

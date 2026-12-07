@@ -1,6 +1,6 @@
 """Extensions acceptées à l'import (vidéos, fonds)."""
 from pathlib import Path
-from app.utils import media_formats
+from app.media import media_formats
 
 
 SUPPORTED_EXTENSIONS = media_formats.VIDEO

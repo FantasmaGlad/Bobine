@@ -6,11 +6,11 @@ from pathlib import Path
 
 from app.config import settings
 from app.models import ImportSource
-from app.utils import images
+from app.media import images
 from app.imports.import_jobs import update_job
 from app.imports.media.formats import IMAGE_EXTENSIONS, is_image_background
 from app.imports.media.pipeline import Target, import_media, save, thumbnail_or_placeholder, wait_if_watched
-from app.utils.media_formats import PLATFORM_DECODED_IMAGE as PLATFORM_DECODED
+from app.media.media_formats import PLATFORM_DECODED_IMAGE as PLATFORM_DECODED
 
 from .collection import AssetCollection
 

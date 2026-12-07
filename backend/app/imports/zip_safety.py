@@ -7,7 +7,7 @@ import tarfile
 import zipfile
 from pathlib import Path
 from app import host
-from app.utils import media_formats
+from app.media import media_formats
 
 logger = logging.getLogger(__name__)
 

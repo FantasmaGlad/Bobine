@@ -1,6 +1,6 @@
 """Ce qu'il faut faire d'un média importé pour qu'il soit lisible partout (aucun, remux, transcodage)."""
 from pathlib import Path
-from app.utils.video_utils.container import is_faststart_mp4
+from app.media.probe.container import is_faststart_mp4
 
 
 COMPATIBLE_VIDEO_CODECS = {"h264"}

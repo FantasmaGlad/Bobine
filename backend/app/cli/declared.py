@@ -10,7 +10,7 @@ from typing import Any
 
 from app.api.contract import FINISHED_IMPORT_STAGES
 from app.cli.specs import COMMAND_HELP, SPECS, Spec, UsageError
-from app.utils.media_formats import ARCHIVE as ARCHIVE_EXTENSIONS
+from app.media.media_formats import ARCHIVE as ARCHIVE_EXTENSIONS
 
 from .client import Client
 from .core import EXIT_ERROR, EXIT_OK, EXIT_USAGE, CliError, Output

@@ -12,8 +12,8 @@ from app.api.bounded_copy import copy_bounded
 from app.utils.executors import MediaPriority, media_executor
 from app.imports.import_jobs import create_job, register_job_future
 from app.imports.staged_uploads import receive_single_upload
-from app.utils.media_formats import SUBTITLE as SUBTITLE_EXTENSIONS
-from app.utils.subtitles import MAX_SUBTITLE_BYTES
+from app.media.media_formats import SUBTITLE as SUBTITLE_EXTENSIONS
+from app.media.subtitles import MAX_SUBTITLE_BYTES
 from app.videos.import_jobs import remove_import_temps, run_video_archive_job, run_video_import_job
 
 from .schemas import ImportJobAccepted

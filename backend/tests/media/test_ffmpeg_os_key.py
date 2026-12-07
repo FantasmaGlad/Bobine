@@ -3,7 +3,7 @@ import sys
 import pytest
 
 from app.host import android_runtime
-from app.utils import ffmpeg_binaries
+from app.media import ffmpeg_binaries
 
 
 @pytest.fixture

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from app.utils.video_utils import progress
+from app.media.rendition import progress
 
 pytestmark = pytest.mark.skipif(os.name == "nt", reason="faux ffmpeg en script exécutable POSIX")
 

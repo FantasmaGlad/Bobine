@@ -47,7 +47,7 @@ class Video(UidMixin, CatalogKeysMixin, ExternalMediaMixin, StoredFileMixin, Bas
 
     @property
     def web_issues(self) -> list[str]:
-        from app.utils.web_profile import web_playback_issues
+        from app.media.rendition.web_profile import web_playback_issues
 
         return web_playback_issues(self.codec, self.pix_fmt, self.width, self.height, self.fps)
 

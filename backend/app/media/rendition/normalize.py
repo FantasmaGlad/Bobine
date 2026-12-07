@@ -2,12 +2,12 @@
 import os
 import logging
 from pathlib import Path
-from app.utils.ffmpeg_binaries import (
+from app.media.ffmpeg_binaries import (
     FFMPEG_BIN,
 )
 from app.videos.encoding import get_encoder_args, get_transcode_pipeline
-from app.utils.video_utils.probe import extract_metadata
-from app.utils.video_utils.progress import run_ffmpeg_with_progress
+from app.media.probe.probe import extract_metadata
+from app.media.rendition.progress import run_ffmpeg_with_progress
 
 
 logger = logging.getLogger(__name__)
@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 def estimate_normalize_seconds(source_metadata: dict) -> float | None:
     """Estimation de la durée de réencodage AVANT le démarrage de ffmpeg."""
     from app.host.deployment import get_deployment_profile
-    from app.utils.encode_speed_stats import get_estimated_speed, resolution_bucket
+    from app.media.rendition.encode_speed_stats import get_estimated_speed, resolution_bucket
 
     duration = source_metadata.get("duration_seconds")
     if not duration or duration <= 0:

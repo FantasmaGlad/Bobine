@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from app.utils.video_utils import normalize
+from app.media.rendition import normalize
 
 TIERS = [
     {"name": "android_mediacodec_hybrid", "encoder_name": "h264_mediacodec", "hw_in": [], "enc_args": ["-c:v", "h264_mediacodec"]},

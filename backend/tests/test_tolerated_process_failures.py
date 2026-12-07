@@ -3,7 +3,7 @@ import subprocess
 
 from app.updates import local_build
 from app.host import version
-from app.utils import ffmpeg_binaries
+from app.media import ffmpeg_binaries
 
 
 def _refuse(*args, **kwargs):

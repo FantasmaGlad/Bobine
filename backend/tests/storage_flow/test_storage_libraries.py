@@ -38,7 +38,7 @@ def _index_course(env, vol, first_mount):
 
 @needs_ffmpeg
 def test_a_failed_compatibility_check_is_reported_as_unknown(env, media, monkeypatch, caplog):
-    from app.utils.video_utils import compatibility
+    from app.media.rendition import compatibility
 
     def broken(*_args, **_kwargs):
         raise RuntimeError("probe failed")

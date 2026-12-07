@@ -19,7 +19,7 @@ from app.database import get_db
 from app.settings.logo import _activate_custom_logo, _remove_custom_logo, _write_logo
 from app.settings.model import SettingsUpdate
 from app.settings.values import _store_settings, publish_settings_change, read_settings, settings_updates
-from app.utils import media_native
+from app.media.sidecar import media_native
 from app.events.ws_manager import manager as ws_manager
 
 from .core import router

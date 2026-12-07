@@ -16,9 +16,9 @@ from app.api.responses import Message
 from app.database import get_db
 from app.utils._pydantic_compat import pattern_arg
 from app.utils.executors import MediaPriority, media_executor
-from app.utils.video_utils.compatibility import check_compatibility
-from app.utils.video_utils.probe import extract_metadata
-from app.utils.web_rendition import remove_web_file, request_web_rendition
+from app.media.rendition.compatibility import check_compatibility
+from app.media.probe.probe import extract_metadata
+from app.media.rendition.web_rendition import remove_web_file, request_web_rendition
 from app.videos.events import notify_library
 from app.videos.files import delete_video as remove_video
 from app.videos.files import rename_video_file, replace_thumbnail, write_manual_thumbnail

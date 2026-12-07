@@ -9,8 +9,8 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.models import VideoSubtitle
-from app.utils.media_formats import SUBTITLE as SUBTITLE_EXTENSIONS
-from app.utils.subtitles import (
+from app.media.media_formats import SUBTITLE as SUBTITLE_EXTENSIONS
+from app.media.subtitles import (
     LANGUAGE_MAP,
     MAX_SUBTITLE_BYTES,
     convert_srt_to_vtt,

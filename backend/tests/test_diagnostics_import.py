@@ -12,7 +12,7 @@ os.environ.setdefault("BOBINE_WATCH_DIR", "data/test_watched")
 os.environ.setdefault("BOBINE_THUMBNAILS_DIR", "data/test_thumbnails")
 
 from app.imports import import_jobs, staged_uploads as staged
-from app.utils import ffmpeg_binaries
+from app.media import ffmpeg_binaries
 
 
 @pytest.fixture

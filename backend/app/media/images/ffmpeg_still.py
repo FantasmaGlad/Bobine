@@ -5,8 +5,8 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from app.utils.ffmpeg_binaries import FFMPEG_BIN, run_ffmpeg
-from app.utils.video_utils.limits import FFMPEG_THUMBNAIL_TIMEOUT_SECONDS
+from app.media.ffmpeg_binaries import FFMPEG_BIN, run_ffmpeg
+from app.media.probe.limits import FFMPEG_THUMBNAIL_TIMEOUT_SECONDS
 
 HEIF = frozenset({".heic", ".heif"})
 

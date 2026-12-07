@@ -10,9 +10,9 @@ from pathlib import Path
 from app.config import settings
 from app.database import SessionLocal
 from app.models import Video
-from app.utils.video_utils.normalize import normalize_video
-from app.utils.video_utils.probe import extract_metadata
-from app.utils.video_utils.thumbnails import generate_thumbnail
+from app.media.rendition.normalize import normalize_video
+from app.media.probe.probe import extract_metadata
+from app.media.rendition.thumbnails import generate_thumbnail
 
 logger = logging.getLogger(__name__)
 

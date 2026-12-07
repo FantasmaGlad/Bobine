@@ -84,7 +84,7 @@ def test_une_tache_en_attente_s_annule_et_une_erreur_remonte():
 
 
 def test_un_seul_encodage_a_la_fois(monkeypatch):
-    from app.utils.video_utils import progress
+    from app.media.rendition import progress
 
     spans = []
 

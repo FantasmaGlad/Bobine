@@ -1,6 +1,6 @@
 import pytest
 
-from app.utils import chapters as ch
+from app.media import chapters as ch
 
 
 def test_horodatages():

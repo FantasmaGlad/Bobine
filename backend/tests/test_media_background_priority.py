@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from app.utils import ffmpeg_binaries
+from app.media import ffmpeg_binaries
 from app.videos import storyboard
 
 pytestmark = pytest.mark.skipif(os.name == "nt", reason="priorité POSIX lue par os.nice dans un faux ffmpeg")

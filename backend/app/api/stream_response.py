@@ -7,7 +7,7 @@ from fastapi.responses import Response
 
 from app.storage import availability as storage_availability
 from app.storage.service import service as storage_service
-from app.utils.media_response import build_media_response
+from app.media.media_response import build_media_response
 
 
 def storage_unavailable() -> HTTPException:
