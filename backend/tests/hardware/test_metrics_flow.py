@@ -5,7 +5,7 @@ from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 os.environ["BOBINE_DATABASE_URL"] = "sqlite:///data/test_metrics_database.db"
 os.environ["BOBINE_MEDIA_DIR"] = "data/test_metrics_videos"
