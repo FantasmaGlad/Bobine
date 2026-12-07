@@ -68,6 +68,10 @@ fn bluetooth_kind(minor: &str) -> &'static str {
     }
 }
 
+pub fn discovered(json_text: &str) -> Option<Vec<Value>> {
+    serde_json::from_str(json_text).ok()
+}
+
 pub fn bluetooth(json_text: &str) -> Option<(bool, Vec<Value>)> {
     let root: Value = serde_json::from_str(json_text).ok()?;
     let block = root["SPBluetoothDataType"].get(0)?;

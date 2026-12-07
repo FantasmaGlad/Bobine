@@ -40,3 +40,15 @@ fn powershell_json_and_bluetooth() {
     assert_eq!(devices[0]["address"], "88:B2:CC:9C:41:0E");
     assert_eq!(devices[0]["connected"], true);
 }
+
+#[test]
+fn a_bluetooth_scan_that_is_not_a_list_is_not_read_as_empty() {
+    assert_eq!(macos::discovered("[]"), Some(Vec::new()));
+    assert_eq!(
+        macos::discovered(r#"[{"address":"88-b2-cc-9c-41-0e"}]"#).map(|found| found.len()),
+        Some(1)
+    );
+    for text in ["", "Failed to start inquiry", r#"{"address":"x"}"#] {
+        assert_eq!(macos::discovered(text), None, "{text}");
+    }
+}
