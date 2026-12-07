@@ -18,6 +18,27 @@ from .constants import POLL_SECONDS, POLL_SAFETY_SECONDS, SETTLE_SECONDS, MOUNT_
 logger = logging.getLogger(__name__)
 
 
+def _registered_libraries() -> list[dict[str, Any]]:
+    from app.database import SessionLocal
+
+    with SessionLocal() as db:
+        return [
+            {"id": lib.id, "uuid": lib.fs_uuid, "enabled": lib.enabled, "settings": library.settings_of(db, lib)}
+            for lib in library.all_libraries(db)
+        ]
+
+
+def _unique_volumes(volumes: list[Volume]) -> dict[str, Volume]:
+    duplicates = duplicate_uuids(volumes)
+    return {v.fs_uuid.lower(): v for v in volumes if v.fs_uuid and v.fs_uuid.lower() not in duplicates}
+
+
+def _library_notifications(previous: dict[int, str], online: dict[int, str]) -> list[str]:
+    arrived = [i for i in online if i not in previous]
+    gone = [i for i in previous if i not in online]
+    return (["library_online"] * len(arrived)) + (["library_offline"] * len(gone))
+
+
 class MonitorMixin:
     async def start(self) -> None:
         self._loop = asyncio.get_running_loop()
@@ -136,37 +157,42 @@ class MonitorMixin:
             self.notify("volumes", changes)
 
     async def _sync_libraries(self) -> None:
-        from app.database import SessionLocal
-
-        def _libs() -> list[dict[str, Any]]:
-            with SessionLocal() as db:
-                return [
-                    {"id": lib.id, "uuid": lib.fs_uuid, "enabled": lib.enabled, "settings": library.settings_of(db, lib)}
-                    for lib in library.all_libraries(db)
-                ]
-
-        libs = await asyncio.to_thread(_libs)
+        libs = await asyncio.to_thread(_registered_libraries)
         if not libs:
             return
-        duplicates = duplicate_uuids(self._inventory.volumes)
-        by_uuid = {v.fs_uuid.lower(): v for v in self._inventory.volumes if v.fs_uuid and v.fs_uuid.lower() not in duplicates}
+        by_uuid = _unique_volumes(self._inventory.volumes)
         online: dict[int, str] = {}
         for lib in libs:
             vol = by_uuid.get((lib["uuid"] or "").lower())
             if vol is None or not lib["enabled"]:
                 continue
-            settings = lib["settings"]
-            mountpoint = vol.mountpoint if vol.mounted else None
-            if vol.mounted and settings.get("read_only") and vol.mounted_read_only is False and vol.key not in self._rw_lease and vol.key not in self._busy and vol.dev_type != "loop":
-                mountpoint = await self._attempt(self._remount(vol, writable=False, settings=settings)) or mountpoint
-            elif not vol.mounted and settings.get("auto_mount_library") and time.monotonic() - self._mount_failures.get(vol.key, -MOUNT_RETRY) >= MOUNT_RETRY:
-                mountpoint = await self._attempt(self._mount_volume(vol, writable=False, settings=settings))
-                if mountpoint is None:
-                    self._mount_failures[vol.key] = time.monotonic()
+            mountpoint = await self._library_mountpoint(vol, lib["settings"])
             if mountpoint:
                 online[lib["id"]] = mountpoint
-        if online == self._online:
-            return
+        if online != self._online:
+            await self._publish_online(online)
+
+    def _must_return_read_only(self, vol: Volume, settings: dict[str, Any]) -> bool:
+        if not (vol.mounted and settings.get("read_only") and vol.mounted_read_only is False):
+            return False
+        return vol.key not in self._rw_lease and vol.key not in self._busy and vol.dev_type != "loop"
+
+    def _mount_retry_due(self, key: str) -> bool:
+        return time.monotonic() - self._mount_failures.get(key, -MOUNT_RETRY) >= MOUNT_RETRY
+
+    async def _library_mountpoint(self, vol: Volume, settings: dict[str, Any]) -> str | None:
+        mountpoint = vol.mountpoint if vol.mounted else None
+        if self._must_return_read_only(vol, settings):
+            return await self._attempt(self._remount(vol, writable=False, settings=settings)) or mountpoint
+        if not vol.mounted and settings.get("auto_mount_library") and self._mount_retry_due(vol.key):
+            mountpoint = await self._attempt(self._mount_volume(vol, writable=False, settings=settings))
+            if mountpoint is None:
+                self._mount_failures[vol.key] = time.monotonic()
+        return mountpoint
+
+    async def _publish_online(self, online: dict[int, str]) -> None:
+        from app.database import SessionLocal
+
         previous = self._online
         availability.set_online({i: p for i, p in online.items() if previous.get(i) == p})
 
@@ -180,9 +206,7 @@ class MonitorMixin:
         from app.events.ws_manager import manager as ws_manager
 
         ws_manager.broadcast_threadsafe({"event": "library_change", "reason": "storage_availability"})
-        arrived = [i for i in online if i not in previous]
-        gone = [i for i in previous if i not in online]
-        self.notify("library", (["library_online"] * len(arrived)) + (["library_offline"] * len(gone)))
+        self.notify("library", _library_notifications(previous, online))
 
     async def _attempt(self, coro: Any) -> str | None:
         try:
