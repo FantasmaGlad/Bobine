@@ -38,10 +38,6 @@ def open_folder(path: str) -> None:
     _current().open_folder(path)
 
 
-def prepare_console() -> None:
-    _current().prepare_console()
-
-
 def bundle_resources(executable: Path) -> Path:
     """Dossier des ressources d'une application figée (`Contents/Resources` d'un paquet macOS)."""
     return _current().bundle_resources(executable)

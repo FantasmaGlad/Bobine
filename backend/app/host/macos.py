@@ -3,9 +3,7 @@ from pathlib import Path
 
 from app.process.spawn import system_command
 
-from .other import prepare_console
-
-__all__ = ["KEY", "bundle_resources", "open_folder", "prepare_console"]
+__all__ = ["KEY", "bundle_resources", "open_folder"]
 
 KEY = "macos"
 

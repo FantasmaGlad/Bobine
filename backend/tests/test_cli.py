@@ -56,6 +56,15 @@ def test_invalid_ports_are_usage_errors(monkeypatch, capsys):
     assert cli.main(["status", "--port", "70000"]) == cli.EXIT_USAGE
 
 
+def test_status_prints_accents_on_an_ascii_console(recorder, monkeypatch):
+    raw_out, raw_err = io.BytesIO(), io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw_out, encoding="ascii"))
+    monkeypatch.setattr(sys, "stderr", io.TextIOWrapper(raw_err, encoding="ascii"))
+    assert cli.main(["status"]) == cli.EXIT_OK
+    sys.stdout.flush()
+    assert b"C\\xe2bl\\xe9" in raw_out.getvalue()
+
+
 def test_exit_codes(recorder, capsys):
     assert cli.main(["diagnose"]) == cli.EXIT_ERROR
     assert cli.main(["update", "apply"]) == cli.EXIT_USAGE

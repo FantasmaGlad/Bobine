@@ -2,9 +2,9 @@ import subprocess
 
 from app.process.spawn import system_command
 
-from .other import KEY, bundle_resources, prepare_console
+from .other import KEY, bundle_resources
 
-__all__ = ["KEY", "bundle_resources", "open_folder", "prepare_console"]
+__all__ = ["KEY", "bundle_resources", "open_folder"]
 
 
 def open_folder(path: str) -> None:
