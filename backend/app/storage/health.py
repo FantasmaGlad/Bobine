@@ -92,37 +92,39 @@ def _ata_wear(table: list[dict]) -> float | None:
     return None
 
 
-def parse_smartctl(output: str | dict[str, Any]) -> dict[str, Any]:
-    """Résume la sortie JSON de smartctl en rapport de santé (voir `unavailable` pour les échecs)."""
-    try:
-        report = json.loads(output) if isinstance(output, str) else output
-    except ValueError:
-        return unavailable("no_smart", "Sortie smartctl illisible.")
-    if not isinstance(report, dict):
-        return unavailable("no_smart")
-    refusal = _refusal(report)
-    if refusal:
-        return refusal
-    found = _Findings()
-    passed = (report.get("smart_status") or {}).get("passed")
-    if passed is False:
-        found.add("smart_failed", True)
-    nvme = report.get("nvme_smart_health_information_log") or {}
-    temperature = (report.get("temperature") or {}).get("current")
-    if temperature is None:
-        temperature = nvme.get("temperature")
-    hours = (report.get("power_on_time") or {}).get("hours")
-    table = (report.get("ata_smart_attributes") or {}).get("table") or []
+def _wear(nvme: dict, table: list[dict], found: _Findings) -> dict[str, Any]:
+    if nvme:
+        return _nvme_health(nvme, found)
+    return {"wear_percent_used": _ata_wear(table), "spare_percent": None, "media_errors": None, "bytes_written_device": None}
+
+
+def _sectors(table: list[dict], found: _Findings) -> dict[str, int | None]:
     reallocated, pending, uncorrectable = _raw(table, 5), _raw(table, 197), _raw(table, 198)
-    wear = _nvme_health(nvme, found) if nvme else {
-        "wear_percent_used": _ata_wear(table), "spare_percent": None, "media_errors": None, "bytes_written_device": None,
-    }
     if reallocated:
         found.add("reallocated_sectors", reallocated >= REALLOCATED_CRIT)
     if pending:
         found.add("pending_sectors")
     if uncorrectable:
         found.add("uncorrectable_sectors", True)
+    return {"reallocated_sectors": reallocated, "pending_sectors": pending, "uncorrectable_sectors": uncorrectable}
+
+
+def _temperature(report: dict, nvme: dict):
+    temperature = (report.get("temperature") or {}).get("current")
+    return nvme.get("temperature") if temperature is None else temperature
+
+
+def _health(report: dict) -> dict[str, Any]:
+    found = _Findings()
+    passed = (report.get("smart_status") or {}).get("passed")
+    if passed is False:
+        found.add("smart_failed", True)
+    nvme = report.get("nvme_smart_health_information_log") or {}
+    table = (report.get("ata_smart_attributes") or {}).get("table") or []
+    wear = _wear(nvme, table, found)
+    sectors = _sectors(table, found)
+    temperature = _temperature(report, nvme)
+    hours = (report.get("power_on_time") or {}).get("hours")
     found.level(wear["wear_percent_used"], "wear", WEAR_WARN_PERCENT, WEAR_CRIT_PERCENT)
     found.level(temperature, "temperature", TEMP_WARN_C, TEMP_CRIT_C)
     return {
@@ -133,14 +135,23 @@ def parse_smartctl(output: str | dict[str, Any]) -> dict[str, Any]:
         "passed": passed,
         "temperature_c": temperature if isinstance(temperature, (int, float)) else None,
         "power_on_hours": hours if isinstance(hours, (int, float)) else None,
-        "reallocated_sectors": reallocated,
-        "pending_sectors": pending,
-        "uncorrectable_sectors": uncorrectable,
+        **sectors,
         **wear,
         "model": report.get("model_name"),
         "protocol": (report.get("device") or {}).get("protocol"),
         "warnings": found.warnings,
     }
+
+
+def parse_smartctl(output: str | dict[str, Any]) -> dict[str, Any]:
+    """Résume la sortie JSON de smartctl en rapport de santé (voir `unavailable` pour les échecs)."""
+    try:
+        report = json.loads(output) if isinstance(output, str) else output
+    except ValueError:
+        return unavailable("no_smart", "Sortie smartctl illisible.")
+    if not isinstance(report, dict):
+        return unavailable("no_smart")
+    return _refusal(report) or _health(report)
 
 
 GIB = 1024**3
