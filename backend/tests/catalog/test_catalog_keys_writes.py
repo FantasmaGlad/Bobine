@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-APP = Path(__file__).resolve().parents[1] / "app"
+APP = Path(__file__).resolve().parents[2] / "app"
 MODELS = "Video|Playlist|AudioCourse|AudioPlaylist|Background|RadioTrack|RadioPlaylist|model"
 FIELDS = re.compile(r"[\"'.](title|name|program|artist)\b")
 BULK = re.compile(rf"query\((?:{MODELS})\b[^\n]*\.update\(\s*\{{[^}}]*\}}|\bupdate\((?:{MODELS})\)[^\n]*|bulk_update_mappings\([^\n]*")

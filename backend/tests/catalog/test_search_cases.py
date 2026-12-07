@@ -12,7 +12,7 @@ from app.catalog.highlight import segments
 from app.database import SessionLocal, init_db
 from app.models import ImportSource, Video
 
-CASES = json.loads((Path(__file__).resolve().parents[2] / "frontend" / "tests" / "search-cases.json").read_text(encoding="utf-8"))
+CASES = json.loads((Path(__file__).resolve().parents[3] / "frontend" / "tests" / "search-cases.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize(("text", "expected"), CASES["words"])
