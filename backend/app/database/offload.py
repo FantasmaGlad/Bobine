@@ -4,7 +4,7 @@ from typing import AsyncIterator, Callable, TypeVar
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
-from app.database import SessionLocal
+from app.database import SessionLocal, release_session
 
 T = TypeVar("T")
 
@@ -25,4 +25,4 @@ async def session_off_loop() -> AsyncIterator[Session]:
     try:
         yield db
     finally:
-        await run_in_threadpool(db.close)
+        await release_session(db)
