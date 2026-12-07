@@ -5,8 +5,8 @@ import { thumbnailUrl, type CinemaVideo } from "@/lib/media/cinemaCatalog";
 import { formatMinutes } from "@/lib/format";
 import Icon from "@/components/Icon";
 import MarqueeText from "@/components/MarqueeText";
-import { entryDelayMs } from "@/lib/entryDelay";
-import { useGridWindow } from "@/lib/useGridWindow";
+import { entryDelayMs } from "@/lib/lists/entryDelay";
+import { useGridWindow } from "@/lib/lists/useGridWindow";
 
 const CinemaAllList = React.memo(function CinemaAllList({
   videos,

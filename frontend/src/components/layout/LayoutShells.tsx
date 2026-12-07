@@ -9,7 +9,7 @@ import PageTransition from "@/components/layout/PageTransition";
 import { activeNavInfoFor, isEntryActive } from "@/components/layout/navActive";
 import { type useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { type visibleNavEntries } from "@/lib/navLinks";
-import { entryDelayMs } from "@/lib/entryDelay";
+import { entryDelayMs } from "@/lib/lists/entryDelay";
 
 type FooterEntry = { href: string; iconName: string; label: string; labelKey: string };
 

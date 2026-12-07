@@ -4,7 +4,7 @@ import ResponsiveSelect from "@/components/ResponsiveSelect";
 import SearchBox from "@/components/SearchBox";
 import WindowedRows from "@/components/WindowedRows";
 import { matchesQuery } from "@/lib/media/searchText";
-import { useListWindow } from "@/lib/useListWindow";
+import { useListWindow } from "@/lib/lists/useListWindow";
 import PickerVideoCard from "./PickerVideoCard";
 import type { Sequencer, Video } from "./types";
 

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { dropIndex, visibleRange } from "../src/lib/listWindow.ts";
-import { gridSlice, stablePitch } from "../src/lib/useGridWindow.ts";
+import { dropIndex, visibleRange } from "../src/lib/lists/listWindow.ts";
+import { gridSlice, stablePitch } from "../src/lib/lists/useGridWindow.ts";
 
 test("la fenêtre couvre la vue et une marge de chaque côté", () => {
   assert.deepEqual(visibleRange(0, 420, 72, 3000, 8), [0, 14]);

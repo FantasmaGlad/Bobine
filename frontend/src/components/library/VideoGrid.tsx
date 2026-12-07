@@ -4,7 +4,7 @@ import { useRef } from "react";
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { useGridWindow } from "@/lib/useGridWindow";
+import { useGridWindow } from "@/lib/lists/useGridWindow";
 
 import { thumbnailUrl } from "@/lib/media/thumbnail";
 import { formatDuration, programGroups } from "./media";

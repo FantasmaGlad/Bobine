@@ -4,7 +4,7 @@ import { useRef } from "react";
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { useGridWindow } from "@/lib/useGridWindow";
+import { useGridWindow } from "@/lib/lists/useGridWindow";
 
 import SelectionBar from "./SelectionBar";
 import { TrackCard, TrackRow } from "./TrackItems";

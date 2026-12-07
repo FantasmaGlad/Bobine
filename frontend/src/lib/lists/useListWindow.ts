@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { visibleRange } from "@/lib/listWindow";
+import { visibleRange } from "@/lib/lists/listWindow";
 
 const DEFAULT_PITCH = 72;
 const DEFAULT_VIEWPORT = 600;

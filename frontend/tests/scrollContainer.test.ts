@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { edgeFallbackIndex, scrollContainerOf, type ScrollNode } from "../src/lib/scrollContainer.ts";
+import { edgeFallbackIndex, scrollContainerOf, type ScrollNode } from "../src/lib/lists/scrollContainer.ts";
 
 interface Node extends ScrollNode { name: string; overflow: string; parentElement: Node | null }
 const node = (name: string, overflow: string, parent: Node | null, scrollHeight = 100, clientHeight = 100): Node =>

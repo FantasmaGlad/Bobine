@@ -2,7 +2,7 @@
 
 import React, { memo, useEffect, useRef } from "react";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { useListWindow } from "@/lib/useListWindow";
+import { useListWindow } from "@/lib/lists/useListWindow";
 import type { RadioTrackInfo } from "@/lib/radio/useRadioSocket";
 import QueueRow from "./radio-queue/QueueRow";
 import { dragOffset, useQueueDrag } from "./radio-queue/useQueueDrag";

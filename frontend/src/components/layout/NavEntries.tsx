@@ -6,7 +6,7 @@ import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { isNavGroup, type NavEntry, type NavGroupConfig } from "@/lib/navLinks";
 import { activeChildHref, isEntryActive } from "./navActive";
-import { entryDelayMs } from "@/lib/entryDelay";
+import { entryDelayMs } from "@/lib/lists/entryDelay";
 
 
 interface NavEntriesProps {

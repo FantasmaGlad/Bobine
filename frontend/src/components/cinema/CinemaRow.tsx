@@ -6,8 +6,8 @@ import { thumbnailUrl, type CinemaVideo } from "@/lib/media/cinemaCatalog";
 import { formatMinutes } from "@/lib/format";
 import Icon from "@/components/Icon";
 import MarqueeText from "@/components/MarqueeText";
-import { entryDelayMs } from "@/lib/entryDelay";
-import { useListWindow } from "@/lib/useListWindow";
+import { entryDelayMs } from "@/lib/lists/entryDelay";
+import { useListWindow } from "@/lib/lists/useListWindow";
 
 const ROW_SCROLL_FRACTION = 0.85;
 
