@@ -32,6 +32,11 @@ def data_root(root_dir: Path) -> Path:
     return (implementation.data_root() if implementation else None) or root_dir
 
 
+def internal_root() -> Path | None:
+    """Stockage interne de l'application sur Android (miniatures, journaux, base), absent ailleurs."""
+    return android.internal_root() if is_android() else None
+
+
 def global_config_path() -> Path:
     """Fichier de configuration globale de la plateforme, sinon `/etc/bobine/config.toml`."""
     system = _system()

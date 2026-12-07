@@ -11,8 +11,7 @@ except ImportError:
     SettingsConfigDict = None
 
 from app.api.contract import CONFIG_FILE_MAX_BYTES, DEFAULT_PORT
-from app.paths import ROOT_DIR, data_root, global_config_path
-from app.utils.android_runtime import is_android
+from app.paths import ROOT_DIR, data_root, global_config_path, internal_root
 
 logger = logging.getLogger(__name__)
 
@@ -21,20 +20,6 @@ def _data_root() -> Path:
 
 
 DATA_ROOT = _data_root()
-
-
-def _android_internal_root() -> Path | None:
-    if not is_android():
-        return None
-    android_internal_dir = os.environ.get("BOBINE_ANDROID_INTERNAL_DIR")
-    if not android_internal_dir:
-        return None
-    target = Path(android_internal_dir)
-    try:
-        target.mkdir(parents=True, exist_ok=True)
-    except Exception:
-        return None
-    return target
 
 
 _ANDROID_INTERNAL_ROOT_FIELDS = {"thumbnails_dir", "branding_dir", "logs_dir", "radio_covers_dir"}
@@ -139,12 +124,12 @@ def _anchor_paths(settings: Settings) -> None:
             continue
         root = DATA_ROOT
         if path_attr in _ANDROID_INTERNAL_ROOT_FIELDS:
-            root = _android_internal_root() or DATA_ROOT
+            root = internal_root() or DATA_ROOT
         setattr(settings, path_attr, str((root / path).resolve()))
     if settings.database_url.startswith("sqlite:///"):
         db_path = Path(settings.database_url[len("sqlite:///"):])
         if not db_path.is_absolute():
-            db_root = _android_internal_root() or DATA_ROOT
+            db_root = internal_root() or DATA_ROOT
             settings.database_url = f"sqlite:///{(db_root / db_path).resolve()}"
 
 

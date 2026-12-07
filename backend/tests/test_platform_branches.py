@@ -20,7 +20,7 @@ REGISTRIES = {
 }
 PENDING: dict[str, int] = {}
 ANDROID_BRANCH = re.compile(r"\bis_android\(\)")
-PENDING_ANDROID = {"app/config.py": 1}
+PENDING_ANDROID: dict[str, int] = {}
 
 
 def _branches(pattern: re.Pattern[str] = BRANCH) -> dict[str, int]:
