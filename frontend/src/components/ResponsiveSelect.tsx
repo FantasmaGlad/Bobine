@@ -9,7 +9,7 @@ import { SelectSearchField, SelectTrigger } from "@/components/select/SelectPart
 import { POPOVER_MAX_HEIGHT } from "@/components/select/usePopoverAnchor";
 import { useSelectState } from "@/components/select/useSelectState";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { useIsMobile } from "@/lib/useIsMobile";
+import { useIsMobile } from "@/lib/ui/useIsMobile";
 
 interface ResponsiveSelectProps {
   value: string;

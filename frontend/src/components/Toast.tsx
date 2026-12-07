@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import type { ToastState } from "@/lib/useToast";
+import type { ToastState } from "@/lib/ui/useToast";
 
 export default function Toast({ toast }: { toast: ToastState | null }) {
   if (!toast) return null;

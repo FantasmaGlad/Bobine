@@ -2,7 +2,7 @@
 
 import React from "react";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
-import { formatMediaDuration } from "@/lib/format";
+import { formatMediaDuration } from "@/lib/ui/format";
 import type { BackgroundSummary, PlaylistDraftItem } from "./types";
 
 export default function SequencerTrackInfo({ t, item, backgrounds, onBackground }: {

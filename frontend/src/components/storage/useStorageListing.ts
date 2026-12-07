@@ -6,7 +6,7 @@ import { type DevicesStatus } from "@/lib/devices/types";
 import { diffVolumes } from "@/lib/storage/display";
 import { storageRequest } from "@/lib/storage/request";
 import { type PortableListing, type StorageVolume, type VolumeListing } from "@/lib/storage/types";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import { storageErrorText } from "./common";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

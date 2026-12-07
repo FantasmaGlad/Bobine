@@ -15,7 +15,7 @@ import { useVolumeOpeners } from "@/components/storage/useVolumeOpeners";
 import { storageRequest } from "@/lib/storage/request";
 import { type FormatJob } from "@/lib/storage/format";
 import { useStorageEvents } from "@/lib/storage/useStorageEvents";
-import { useToast } from "@/lib/useToast";
+import { useToast } from "@/lib/ui/useToast";
 
 export default function StoragePage() {
   const { t, language } = useAppSettings();

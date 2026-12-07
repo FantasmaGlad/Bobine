@@ -1,5 +1,5 @@
 import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import type { Translate } from "./types";
 import type { PlaybackCommand } from "@/lib/playback/playbackCommands.generated";
 

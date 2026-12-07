@@ -7,7 +7,7 @@ import Icon from "@/components/Icon";
 import SearchBox from "@/components/SearchBox";
 import WindowedRows from "@/components/WindowedRows";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { formatMinutes } from "@/lib/format";
+import { formatMinutes } from "@/lib/ui/format";
 import { matchesQuery } from "@/lib/media/searchText";
 import { useListWindow } from "@/lib/lists/useListWindow";
 import type { RadioPlaylistSummary } from "@/lib/schedule/scheduleTime";

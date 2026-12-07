@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import type { useToast } from "@/lib/useToast";
+import type { useToast } from "@/lib/ui/useToast";
 
 type Toast = NonNullable<ReturnType<typeof useToast>["toast"]>;
 

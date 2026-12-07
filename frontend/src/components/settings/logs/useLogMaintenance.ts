@@ -5,7 +5,7 @@ import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { errorMessage } from "@/lib/api/apiError";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { putSettings } from "@/lib/settings/payload";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 export function useLogMaintenance(initialDays: number, showToast: ShowToast) {
   const { t } = useAppSettings();

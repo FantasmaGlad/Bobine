@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { encodeKey, storageRequest } from "@/lib/storage/request";
 import { type StorageVolume } from "@/lib/storage/types";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import { storageErrorText } from "./common";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

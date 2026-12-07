@@ -2,7 +2,7 @@
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 import StudioForm from "./StudioForm";
 import StudioMedia from "./StudioMedia";

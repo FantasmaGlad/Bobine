@@ -3,7 +3,7 @@ import React from "react";
 import AppLogo from "@/components/AppLogo";
 import Icon from "@/components/Icon";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { formatTime, formatWallClock } from "@/lib/format";
+import { formatTime, formatWallClock } from "@/lib/ui/format";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import type { RadioState } from "@/lib/radio/useRadioSocket";
 import { useServerClock } from "@/lib/server/useServerClock";

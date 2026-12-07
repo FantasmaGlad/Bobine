@@ -5,7 +5,7 @@ import RadioQueueList from "@/components/RadioQueueList";
 import SearchBox from "@/components/SearchBox";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { formatMinutes } from "@/lib/format";
+import { formatMinutes } from "@/lib/ui/format";
 import { rankByQuery } from "@/lib/media/searchText";
 import type { OutputId } from "@/lib/outputs/outputs";
 import { useRadioQueue } from "@/lib/radio/useRadioQueue";

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { formatMinutes } from "@/lib/format";
+import { formatMinutes } from "@/lib/ui/format";
 import type { PlaylistEditorLayoutProps } from "./PlaylistEditorLayout";
 
 const ACTION: React.CSSProperties = { height: "36px", padding: "0 16px", fontSize: "0.85rem" };

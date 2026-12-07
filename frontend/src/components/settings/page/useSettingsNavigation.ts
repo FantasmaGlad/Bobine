@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DEFAULT_SETTINGS_CATEGORY, SETTINGS_CATEGORIES, categoryOfSection, matchCategories, type SettingsCategoryId } from "@/lib/settings/settingsCategories";
-import { useUrlView } from "@/lib/useUrlView";
-import { useClientSnapshot } from "@/lib/useClientSnapshot";
+import { useUrlView } from "@/lib/ui/useUrlView";
+import { useClientSnapshot } from "@/lib/ui/useClientSnapshot";
 
 const CATEGORY_IDS: readonly string[] = SETTINGS_CATEGORIES.map((category) => category.id);
 const parseCategory = (raw: string | null): SettingsCategoryId | "" => (raw !== null && CATEGORY_IDS.includes(raw) ? (raw as SettingsCategoryId) : "");

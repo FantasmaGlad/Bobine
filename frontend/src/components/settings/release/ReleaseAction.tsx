@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import { formatBinarySize } from "@/lib/format";
+import { formatBinarySize } from "@/lib/ui/format";
 import type { UpdateInfo } from "../types";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

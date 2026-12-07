@@ -3,7 +3,7 @@
 import AppLogo from "@/components/AppLogo";
 import Icon from "@/components/Icon";
 import { formatCleanDescription } from "@/lib/media/formatDescription";
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/ui/format";
 import { getAudioQualityBadge, getResolutionBadge } from "@/lib/media/videoBadges";
 
 export interface PauseMedia {

@@ -7,7 +7,7 @@ import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { devicesRequest } from "@/lib/devices/request";
 import { type DevicesStatus } from "@/lib/devices/types";
 import { useServerEvent } from "@/lib/server/useServerEvent";
-import { useToast } from "@/lib/useToast";
+import { useToast } from "@/lib/ui/useToast";
 
 export default function DevicesPage() {
   const { t } = useAppSettings();

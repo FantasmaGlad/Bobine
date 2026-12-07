@@ -2,7 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import { footerNavLinks, navLinks } from "@/lib/navLinks";
+import { footerNavLinks, navLinks } from "@/lib/ui/navLinks";
 
 export default function CoachNavSheet({ t, onClose }: { t: (key: string, vars?: Record<string, string | number>) => string; onClose: () => void }) {
   return (

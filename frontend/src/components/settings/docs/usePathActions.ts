@@ -3,8 +3,8 @@
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { errorMessage } from "@/lib/api/apiError";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { copyText } from "@/lib/clipboard";
-import type { ShowToast } from "@/lib/useToast";
+import { copyText } from "@/lib/ui/clipboard";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 export function usePathActions(showToast: ShowToast) {
   const { t } = useAppSettings();

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CHART, PLOT_H, PLOT_W, chartGeometry } from "../src/lib/telemetryChart.ts";
+import { CHART, PLOT_H, PLOT_W, chartGeometry } from "../src/lib/ui/telemetryChart.ts";
 
 test("un pourcentage est borné entre 0 et 100 avec une marge de 5", () => {
   const g = chartGeometry([{ timestamp: "a", value: 2 }, { timestamp: "b", value: 98 }], 2, 98, "%");

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Icon from "@/components/Icon";
-import { formatMediaDuration } from "@/lib/format";
+import { formatMediaDuration } from "@/lib/ui/format";
 import type { AudioTrackSummary, Sequencer } from "./types";
 
 export default function PickerTrackRow({ t, isMobile, track, sequencer, onAdd }: {

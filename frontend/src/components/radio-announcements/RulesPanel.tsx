@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import AddRuleForm from "./rules/AddRuleForm";
 import RuleRow, { useRuleActions } from "./rules/RuleRow";
 import { useNewRule } from "./rules/useNewRule";

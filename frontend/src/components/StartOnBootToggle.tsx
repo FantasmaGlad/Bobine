@@ -1,6 +1,6 @@
 "use client";
 
-import { useClientChoice, useClientSnapshot } from "@/lib/useClientSnapshot";
+import { useClientChoice, useClientSnapshot } from "@/lib/ui/useClientSnapshot";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getNativeBridge } from "@/lib/nativeBridge";

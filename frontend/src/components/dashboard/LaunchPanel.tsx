@@ -8,7 +8,7 @@ import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { LockedOutput } from "@/lib/outputs/displayChannel";
 import { outputById, type OutputId } from "@/lib/outputs/outputs";
 import { courseThumbSrc, formatClock } from "@/lib/media/courseMeta";
-import { formatMinutes } from "@/lib/format";
+import { formatMinutes } from "@/lib/ui/format";
 
 import type { PlaylistSummary, VideoSummary } from "./types";
 import type { SendPlayback } from "@/lib/playback/sendCommand";

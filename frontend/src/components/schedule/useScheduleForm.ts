@@ -6,7 +6,7 @@ import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { toDatetimeLocalValue, type ChannelValue, type ScheduleDetail, type ScheduleTypeValue, type TargetType } from "@/lib/schedule/scheduleTime";
 import { scheduleSaveError } from "@/lib/schedule/scheduleErrors";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 export interface ScheduleForm {
   targetType: TargetType;

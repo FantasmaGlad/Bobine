@@ -2,7 +2,7 @@
 import React from "react";
 import AppLogo from "@/components/AppLogo";
 import Icon from "@/components/Icon";
-import { formatTime, formatWallClock } from "@/lib/format";
+import { formatTime, formatWallClock } from "@/lib/ui/format";
 
 interface GridStandbyProps {
   t: (key: string, vars?: Record<string, string | number>) => string;

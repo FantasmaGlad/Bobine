@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/ui/format";
 
 interface TrackListSheetProps {
   t: (key: string, vars?: Record<string, string | number>) => string;

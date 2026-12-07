@@ -23,8 +23,8 @@ import { useSettingsNavigation } from "@/components/settings/page/useSettingsNav
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { availableCategories, type SettingsCapability } from "@/lib/settings/settingsCategories";
 import { getNativeBridge } from "@/lib/nativeBridge";
-import { useClientSnapshot } from "@/lib/useClientSnapshot";
-import { useToast } from "@/lib/useToast";
+import { useClientSnapshot } from "@/lib/ui/useClientSnapshot";
+import { useToast } from "@/lib/ui/useToast";
 
 export default function SettingsPage() {
   const { t } = useAppSettings();

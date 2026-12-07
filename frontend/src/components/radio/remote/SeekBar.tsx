@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/ui/format";
 import type { SendRadio } from "@/lib/playback/sendCommand";
 
 export default function SeekBar({ position, duration, sendCommand }: { position: number; duration: number; sendCommand: SendRadio }) {

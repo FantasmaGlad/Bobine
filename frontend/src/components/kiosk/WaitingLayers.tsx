@@ -2,7 +2,7 @@
 import React from "react";
 import AppLogo from "@/components/AppLogo";
 import UpcomingCourse from "@/components/UpcomingCourse";
-import { formatWallClock } from "@/lib/format";
+import { formatWallClock } from "@/lib/ui/format";
 import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
 import { formatDuration } from "./media";
 import { useKioskClock } from "./useKioskClock";

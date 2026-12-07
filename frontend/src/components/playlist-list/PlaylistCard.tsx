@@ -3,7 +3,7 @@
 import React from "react";
 import Icon from "@/components/Icon";
 import type { PlaylistSummary } from "@/components/PlaylistList";
-import { formatMinutes } from "@/lib/format";
+import { formatMinutes } from "@/lib/ui/format";
 
 interface CardProps {
   playlist: PlaylistSummary;

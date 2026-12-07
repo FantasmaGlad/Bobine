@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { thumbnailUrl, type CinemaVideo } from "@/lib/media/cinemaCatalog";
-import { formatMinutes } from "@/lib/format";
+import { formatMinutes } from "@/lib/ui/format";
 import Icon from "@/components/Icon";
 import MarqueeText from "@/components/MarqueeText";
 import { entryDelayMs } from "@/lib/lists/entryDelay";

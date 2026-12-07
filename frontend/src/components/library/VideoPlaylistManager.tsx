@@ -6,9 +6,9 @@ import { usePlaylistEditor } from "@/components/playlist-editor/usePlaylistEdito
 import { usePlaylistLaunch } from "@/components/playlist-editor/usePlaylistLaunch";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { useIsMobile } from "@/lib/useIsMobile";
+import { useIsMobile } from "@/lib/ui/useIsMobile";
 import { usePlaylistSequencer } from "@/lib/playback/usePlaylistSequencer";
-import { useToast } from "@/lib/useToast";
+import { useToast } from "@/lib/ui/useToast";
 import VideoPicker from "./playlist/VideoPicker";
 import VideoSequencer from "./playlist/VideoSequencer";
 import type { PlaylistDetail, PlaylistItemInput, Video } from "./playlist/types";

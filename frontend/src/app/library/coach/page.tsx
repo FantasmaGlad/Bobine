@@ -9,10 +9,10 @@ import { useAudioCourses } from "@/components/audio/useAudioCourses";
 import { useAudioUpload } from "@/components/audio/useAudioUpload";
 import BackgroundsLibrary from "@/components/backgrounds/BackgroundsLibrary";
 import PageNav from "@/components/PageNav";
-import { oneOf } from "@/lib/urlView";
-import { useUrlView } from "@/lib/useUrlView";
+import { oneOf } from "@/lib/ui/urlView";
+import { useUrlView } from "@/lib/ui/useUrlView";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { useToast } from "@/lib/useToast";
+import { useToast } from "@/lib/ui/useToast";
 
 const COACH_VIEWS = oneOf(["courses", "playlists", "backgrounds"] as const, "courses");
 

@@ -7,7 +7,7 @@ import SeekPreview from "@/components/SeekPreview";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { chapterIndexAt, type Chapter } from "@/lib/media/chapters";
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/ui/format";
 import type { Storyboard } from "@/lib/player/storyboard";
 import type { SubtitleTrack } from "@/lib/media/subtitles";
 

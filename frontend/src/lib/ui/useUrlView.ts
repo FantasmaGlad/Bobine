@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import { readUrlView, withUrlView, type ViewParser } from "@/lib/urlView";
+import { readUrlView, withUrlView, type ViewParser } from "@/lib/ui/urlView";
 
 const URL_VIEW_EVENT = "bobine:url-view";
 

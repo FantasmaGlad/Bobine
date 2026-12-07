@@ -10,7 +10,7 @@ import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { useVideoChapters } from "@/lib/media/chapters";
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/ui/format";
 
 import { THUMB_STYLE, type VideoSummary } from "./types";
 import type { SendPlayback } from "@/lib/playback/sendCommand";

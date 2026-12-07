@@ -13,9 +13,9 @@ import { useAnnouncementImport } from "@/components/radio-announcements/useAnnou
 import { useAnnouncements } from "@/components/radio-announcements/useAnnouncements";
 import { usePlayNow } from "@/components/radio-announcements/usePlayNow";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { oneOf } from "@/lib/urlView";
-import { useUrlView } from "@/lib/useUrlView";
-import { useToast } from "@/lib/useToast";
+import { oneOf } from "@/lib/ui/urlView";
+import { useUrlView } from "@/lib/ui/useUrlView";
+import { useToast } from "@/lib/ui/useToast";
 import { RADIO_CHANNELS } from "@/lib/outputs/outputs";
 
 const VIEWS = oneOf(["announcements", "rules"] as const, "announcements");

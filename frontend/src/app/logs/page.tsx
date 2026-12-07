@@ -1,7 +1,7 @@
 "use client";
 import PageNav from "@/components/PageNav";
-import { oneOf } from "@/lib/urlView";
-import { useUrlView } from "@/lib/useUrlView";
+import { oneOf } from "@/lib/ui/urlView";
+import { useUrlView } from "@/lib/ui/useUrlView";
 import React, { useState } from "react";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import ActivityTable from "@/components/logs/ActivityTable";

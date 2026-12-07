@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { errorMessage } from "@/lib/api/apiError";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 function useBackupExport() {
   const [exportingBackup, setExportingBackup] = useState(false);

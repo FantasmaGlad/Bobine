@@ -2,7 +2,7 @@
 
 import React, { useId } from "react";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { CHART, PLOT_H, PLOT_W, chartGeometry, type MetricPoint } from "@/lib/telemetryChart";
+import { CHART, PLOT_H, PLOT_W, chartGeometry, type MetricPoint } from "@/lib/ui/telemetryChart";
 
 interface TelemetryChartProps {
   points: MetricPoint[];

@@ -9,13 +9,13 @@ import { usePlugNotice, useUpdateNotice } from "@/components/layout/useLayoutNot
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { desktopShell, mobileShell } from "@/components/layout/LayoutShells";
 import { isFullscreenPath } from "@/lib/outputs/fullscreenRoutes";
-import { visibleFooterLinks, visibleNavEntries } from "@/lib/navLinks";
+import { visibleFooterLinks, visibleNavEntries } from "@/lib/ui/navLinks";
 import { useAutoFullscreen } from "@/lib/outputs/useAutoFullscreen";
 import { useClickSound } from "@/lib/effects/useClickSound";
 import { useDpadNavigation } from "@/lib/input/useDpadNavigation";
-import { useIsMobile } from "@/lib/useIsMobile";
-import { useScreenSafeMargin } from "@/lib/useScreenSafeMargin";
-import { useScreenWakeLock } from "@/lib/useScreenWakeLock";
+import { useIsMobile } from "@/lib/ui/useIsMobile";
+import { useScreenSafeMargin } from "@/lib/ui/useScreenSafeMargin";
+import { useScreenWakeLock } from "@/lib/ui/useScreenWakeLock";
 
 interface ClientLayoutProps {
   children: React.ReactNode;

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 import { fetchJson, sendJson } from "./api";
 import type { RadioChannelId } from "@/lib/outputs/outputs";

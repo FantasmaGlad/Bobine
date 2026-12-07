@@ -4,7 +4,7 @@ import React from "react";
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { formatMinutes } from "@/lib/format";
+import { formatMinutes } from "@/lib/ui/format";
 import { formatOccurrenceTime, getOccurrenceWindow, occurrenceKey, type Occurrence } from "@/lib/schedule/scheduleTime";
 
 import { occurrenceThumb } from "./media";

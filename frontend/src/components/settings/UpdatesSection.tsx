@@ -10,7 +10,7 @@ import { useUpdateCheck } from "./updates/useUpdateCheck";
 import { useApplyUpdate, useSettingsUpdates } from "./updates/useUpdateActions";
 import ReleaseBanner from "./ReleaseBanner";
 import StoreUpdatePanel from "./StoreUpdatePanel";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import type { SettingsData } from "./types";
 
 interface UpdatesSectionProps {

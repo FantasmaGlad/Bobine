@@ -2,7 +2,7 @@
 import React from "react";
 import Icon from "@/components/Icon";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/ui/format";
 import { progressPercent, useTrackPosition, type TrackClock } from "./trackPosition";
 
 interface CoachStageMonitorProps {
