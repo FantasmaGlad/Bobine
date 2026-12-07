@@ -1,5 +1,5 @@
-import { setParam } from "./audio/params.ts";
-import { createSafetyLimiter } from "./audio/safetyLimiter.ts";
+import { setParam } from "../audio/params.ts";
+import { createSafetyLimiter } from "../audio/safetyLimiter.ts";
 import { meterLevel, toMixerParams, type MeterId, type RadioMix } from "./radioMix.ts";
 import { createSoundChain, type SoundChain } from "./radioSoundGraph.ts";
 

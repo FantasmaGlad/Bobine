@@ -3,7 +3,7 @@
 import React from "react";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import type { RadioRepeatMode } from "@/lib/useRadioSocket";
+import type { RadioRepeatMode } from "@/lib/radio/useRadioSocket";
 import type { SendRadio } from "@/lib/sendCommand";
 
 const REPEAT_CYCLE: RadioRepeatMode[] = ["off", "playlist", "track"];

@@ -1,4 +1,4 @@
-import type { RadioAnnouncementInfo } from "@/lib/useRadioSocket";
+import type { RadioAnnouncementInfo } from "@/lib/radio/useRadioSocket";
 
 export type ActiveAnnouncement = Pick<RadioAnnouncementInfo, "id" | "mode">;
 

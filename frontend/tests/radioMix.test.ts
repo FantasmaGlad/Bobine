@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   clampMix, dbToGain, defaultMix, effectiveGains, formatDb, GAIN_MAX_DB, GAIN_MIN_DB, hasSolo, meterLevel, smoothLevel, stripAudible, toMixerParams,
-} from "../src/lib/radioMix.ts";
-import { LIMITER_OFF, LIMITER_ON } from "../src/lib/radioSound.ts";
+} from "../src/lib/radio/radioMix.ts";
+import { LIMITER_OFF, LIMITER_ON } from "../src/lib/radio/radioSound.ts";
 
 test("réglages neutres : tout à 0 dB, rien de coupé, aucun solo", () => {
   const mix = defaultMix();

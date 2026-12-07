@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } fr
 import { devicesRequest } from "@/lib/devices/request";
 import { type MixerView } from "@/lib/devices/routing";
 import { RADIO_CHANNELS, type RadioChannelId } from "@/lib/outputs";
-import { type RadioMix } from "@/lib/radioMix";
-import { type RadioSoundSettings } from "@/lib/radioSound";
+import { type RadioMix } from "@/lib/radio/radioMix";
+import { type RadioSoundSettings } from "@/lib/radio/radioSound";
 import { errorText, type SectionProps } from "../shared/section";
 import { type MixPatch } from "./mixPatch";
 

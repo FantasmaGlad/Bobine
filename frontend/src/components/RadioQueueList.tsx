@@ -3,7 +3,7 @@
 import React, { memo, useEffect, useRef } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { useListWindow } from "@/lib/useListWindow";
-import type { RadioTrackInfo } from "@/lib/useRadioSocket";
+import type { RadioTrackInfo } from "@/lib/radio/useRadioSocket";
 import QueueRow from "./radio-queue/QueueRow";
 import { dragOffset, useQueueDrag } from "./radio-queue/useQueueDrag";
 import { useQueueOrder } from "./radio-queue/useQueueOrder";

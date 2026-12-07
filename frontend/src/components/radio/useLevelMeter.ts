@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from "react";
-import type { MixStage } from "@/lib/radioMixGraph";
+import type { MixStage } from "@/lib/radio/radioMixGraph";
 import type { SendRadio } from "@/lib/sendCommand";
 
 export function useLevelMeter(

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createMixStage } from "../src/lib/radioMixGraph.ts";
-import { clampMix, defaultMix, dbToGain } from "../src/lib/radioMix.ts";
+import { createMixStage } from "../src/lib/radio/radioMixGraph.ts";
+import { clampMix, defaultMix, dbToGain } from "../src/lib/radio/radioMix.ts";
 
 class FakeParam {
   value = 0;

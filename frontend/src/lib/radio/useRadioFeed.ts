@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { RADIO_CHANNELS, type RadioChannelId } from "@/lib/outputs";
-import { getPlaybackWsUrl } from "./apiUrl.ts";
-import { readSocketMessage } from "./socketMessage.ts";
+import { getPlaybackWsUrl } from "../apiUrl.ts";
+import { readSocketMessage } from "../socketMessage.ts";
 import { decayLevels, feedChannel, type LevelStamps, type RadioFeed } from "./radioFeedState.ts";
 
 const METER_RENEW_MS = 5000;

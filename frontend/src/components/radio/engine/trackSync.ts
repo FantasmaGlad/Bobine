@@ -1,4 +1,4 @@
-import type { RadioAnnouncementInfo } from "@/lib/useRadioSocket";
+import type { RadioAnnouncementInfo } from "@/lib/radio/useRadioSocket";
 import type { DuckSettings } from "./announcements";
 
 export type Slot = 0 | 1;

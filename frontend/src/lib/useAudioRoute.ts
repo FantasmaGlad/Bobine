@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, type MutableRefObject } from "react";
 import { applyRoute, type OutputDevice, type RadioRoute, type RouteStatus, type SinkContext } from "@/lib/audioRoute";
-import type { MixStage } from "@/lib/radioMixGraph";
+import type { MixStage } from "@/lib/radio/radioMixGraph";
 import type { SendRadio } from "@/lib/sendCommand";
 
 async function listBrowserOutputs(): Promise<OutputDevice[]> {

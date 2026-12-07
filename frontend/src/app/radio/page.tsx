@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { useRadioSocket, type RadioEvent } from "@/lib/useRadioSocket";
+import { useRadioSocket, type RadioEvent } from "@/lib/radio/useRadioSocket";
 import { radioChannelId } from "@/lib/displayChannel";
 import UpcomingCourse from "@/components/UpcomingCourse";
 import { UI_LANGUAGE } from "@/lib/i18n";

@@ -1,5 +1,5 @@
-import type { RadioRoute } from "./audioRoute.ts";
-import { RADIO_CHANNELS, type RadioChannelId } from "./outputs.ts";
+import type { RadioRoute } from "../audioRoute.ts";
+import { RADIO_CHANNELS, type RadioChannelId } from "../outputs.ts";
 import { clampMix, smoothLevel, type MeterId, type RadioMix } from "./radioMix.ts";
 import { clampSound, type RadioSoundSettings } from "./radioSound.ts";
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { videoSoundSavePath } from "@/lib/audio/videoSound";
 import { getDevicesApiUrl } from "@/lib/devices/request";
 import { OUTPUT_IDS, type OutputId } from "@/lib/outputs";
-import { clampSound, defaultSound, type RadioSoundSettings } from "@/lib/radioSound";
+import { clampSound, defaultSound, type RadioSoundSettings } from "@/lib/radio/radioSound";
 import { type SectionProps } from "../shared/section";
 
 

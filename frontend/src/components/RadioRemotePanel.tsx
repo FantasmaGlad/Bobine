@@ -8,7 +8,7 @@ import NowPlayingCard from "@/components/radio/remote/NowPlayingCard";
 import PlaylistLauncher from "@/components/radio/remote/PlaylistLauncher";
 import QueuePanel from "@/components/radio/remote/QueuePanel";
 import { outputOfRadio, type RadioChannelId } from "@/lib/outputs";
-import { RadioEvent, useRadioSocket } from "@/lib/useRadioSocket";
+import { RadioEvent, useRadioSocket } from "@/lib/radio/useRadioSocket";
 
 interface RadioRemotePanelProps {
   channel: RadioChannelId;

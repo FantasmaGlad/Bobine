@@ -19,7 +19,7 @@ import {
   limiterMakeupDb,
   limiterTrim,
   toGraphParams,
-} from "../src/lib/radioSound.ts";
+} from "../src/lib/radio/radioSound.ts";
 
 test("réglages neutres : une copie indépendante à chaque appel", () => {
   const a = defaultSound();
@@ -131,7 +131,7 @@ test("un ancien identifiant de préréglage disparu n'est plus reconnu", () => {
 });
 
 test("isNeutralSound : contournement ou tout à plat sans loudness", async () => {
-  const { isNeutralSound, defaultSound } = await import("../src/lib/radioSound.ts");
+  const { isNeutralSound, defaultSound } = await import("../src/lib/radio/radioSound.ts");
   assert.equal(isNeutralSound(defaultSound()), true);
   assert.equal(isNeutralSound({ ...defaultSound(), enabled: false, bass_boost: 9 }), true);
   assert.equal(isNeutralSound({ ...defaultSound(), bands: [0, 0, -3, 0, 0] }), false);

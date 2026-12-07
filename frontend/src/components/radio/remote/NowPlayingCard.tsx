@@ -5,7 +5,7 @@ import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
-import type { RadioState } from "@/lib/useRadioSocket";
+import type { RadioState } from "@/lib/radio/useRadioSocket";
 import SeekBar from "./SeekBar";
 import TrackSummary from "./TrackSummary";
 import TransportControls from "./TransportControls";

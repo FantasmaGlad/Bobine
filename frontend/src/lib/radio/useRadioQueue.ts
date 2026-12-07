@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getApiUrl } from "@/lib/apiUrl";
 import type { OutputId } from "@/lib/outputs";
-import { keptTracks, missingPage, QUEUE_PAGE, QUEUE_RETRY_MS, reachedEnd, type LoadedQueue } from "@/lib/radioQueue";
-import type { RadioState, RadioTrackInfo } from "@/lib/useRadioSocket";
+import { keptTracks, missingPage, QUEUE_PAGE, QUEUE_RETRY_MS, reachedEnd, type LoadedQueue } from "@/lib/radio/radioQueue";
+import type { RadioState, RadioTrackInfo } from "@/lib/radio/useRadioSocket";
 
 const NOTHING: LoadedQueue<RadioTrackInfo> = { revision: -1, first: 0, tracks: [], ended: false };
 

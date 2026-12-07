@@ -1,4 +1,4 @@
-import { BAND_FREQUENCIES, BAND_GAIN_MAX_DB, BAND_GAIN_MIN_DB, BASS_BOOST_MAX_DB, PRESETS, applyPreset, defaultSound, type RadioSoundSettings } from "@/lib/radioSound";
+import { BAND_FREQUENCIES, BAND_GAIN_MAX_DB, BAND_GAIN_MIN_DB, BASS_BOOST_MAX_DB, PRESETS, applyPreset, defaultSound, type RadioSoundSettings } from "@/lib/radio/radioSound";
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 
