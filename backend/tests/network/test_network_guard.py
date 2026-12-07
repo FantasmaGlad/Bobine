@@ -122,7 +122,7 @@ def test_uvicorn_does_not_rewrite_peer():
 
     import app.main  # noqa: F401  (le point d'entrée lance uvicorn depuis run_backend.py)
 
-    source = (Path(__file__).resolve().parents[1] / "run_backend.py").read_text(encoding="utf-8")
+    source = (Path(__file__).resolve().parents[2] / "run_backend.py").read_text(encoding="utf-8")
     assert "proxy_headers=False" in source
 
 
