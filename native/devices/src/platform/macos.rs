@@ -112,8 +112,8 @@ impl MacOs {
             &["--format", "json", "--inquiry", "6"],
             Duration::from_secs(30),
         )?;
-        let found: Vec<Value> = serde_json::from_str::<Vec<Value>>(&out.stdout)
-            .unwrap_or_default()
+        let found: Vec<Value> = parse::macos::discovered(&out.stdout)
+            .ok_or_else(|| RpcError::app("parse_failed", "Réponse blueutil illisible."))?
             .iter()
             .map(discovered_device)
             .collect();
