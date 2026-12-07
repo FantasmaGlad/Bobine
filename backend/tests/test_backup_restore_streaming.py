@@ -8,7 +8,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.api.routes import settings as settings_router
-from app.utils import import_jobs
+from app.imports import import_jobs
 
 
 def _archive(path, db_path=None, bad_header=False):

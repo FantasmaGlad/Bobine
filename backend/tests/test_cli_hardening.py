@@ -5,8 +5,8 @@ import pytest
 
 from app import cli
 from app.cli import config as cli_config
-from app.utils import zip_safety
-from app.utils.zip_safety import UnsafeZipError, safe_extract_archive
+from app.imports import zip_safety
+from app.imports.zip_safety import UnsafeZipError, safe_extract_archive
 
 
 @pytest.mark.parametrize("name", ["../x.json", "/etc/passwd", "a/../../b", "C:\\x.json", "a\x00b", "..\\x"])

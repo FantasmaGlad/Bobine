@@ -12,7 +12,7 @@ from app.catalog.programs import audio_programs, video_programs
 from app.catalog.search import catalog
 from app.database import get_db
 from app.utils._pydantic_compat import list_max_items, pattern_arg
-from app.utils.importer.naming import parse_media_name
+from app.imports.media.naming import parse_media_name
 
 router = APIRouter(prefix="/api/media", tags=["media"])
 

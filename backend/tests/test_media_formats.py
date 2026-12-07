@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from app.utils import media_formats
-from app.utils.archive_import import import_media_archive
+from app.imports.archive_import import import_media_archive
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend/src/lib/mediaFiles.ts"
 
@@ -29,9 +29,9 @@ def test_frontend_lists_equal_the_backend_lists():
 
 def test_importers_share_the_single_lists():
     from app.storage import paths
-    from app.utils import audio_importer, zip_safety
+    from app.imports import audio_importer, zip_safety
     from app.radio import track_files
-    from app.utils.importer import formats as importer
+    from app.imports.media import formats as importer
     assert track_files.AUDIO_EXTENSIONS is media_formats.RADIO_AUDIO
     assert audio_importer.AUDIO_EXTENSIONS is media_formats.COURSE_AUDIO
     assert importer.SUPPORTED_EXTENSIONS is media_formats.VIDEO
@@ -102,15 +102,15 @@ def test_archive_without_media_or_with_only_failures_is_an_error(tmp_path):
 def test_archive_cancelled_between_files_stops(tmp_path, monkeypatch):
     archive = tmp_path / "lot.zip"
     make_zip(archive)
-    from app.utils import archive_import
-    from app.utils.import_jobs import JobCancelledError
+    from app.imports import archive_import
+    from app.imports.import_jobs import JobCancelledError
     monkeypatch.setattr(archive_import, "is_job_cancelled", lambda job_id: True)
     with pytest.raises(JobCancelledError):
         import_media_archive(str(archive), "job", media_formats.VIDEO, lambda p, n: object(), "vidéo")
 
 
 def test_7z_is_refused_with_an_explicit_message(tmp_path):
-    from app.utils.zip_safety import InvalidArchiveError, safe_extract_archive
+    from app.imports.zip_safety import InvalidArchiveError, safe_extract_archive
     archive = tmp_path / "lot.7z"
     archive.write_bytes(b"7z\xbc\xaf\x27\x1c" + b"\x00" * 20)
     with pytest.raises(InvalidArchiveError, match="7z"):

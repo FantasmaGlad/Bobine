@@ -3,7 +3,7 @@ import tarfile
 
 import pytest
 
-from app.utils import zip_safety
+from app.imports import zip_safety
 
 
 def _tar(name: str) -> tarfile.TarFile:

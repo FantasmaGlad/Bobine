@@ -80,7 +80,7 @@ def normalize_video(
 ) -> str:
     """Normalise le conteneur ou la piste audio/vidéo d'une vidéo de manière optimisée."""
     from app.utils.deployment import get_deployment_profile
-    from app.utils.import_jobs import is_job_cancelled, JobCancelledError
+    from app.imports.import_jobs import is_job_cancelled, JobCancelledError
 
     if is_job_cancelled(job_id):
         raise JobCancelledError(f"Job {job_id} annulé")

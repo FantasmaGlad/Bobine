@@ -13,7 +13,7 @@ from app.api.body_guard import BoundedReceive, upload_routes
 from app.api.contract import IN_MEMORY_BODY_MAX_BYTES
 from app.api.routes.settings import values
 from app.main import app
-from app.utils import staged_uploads
+from app.imports import staged_uploads
 
 
 def _refusal():

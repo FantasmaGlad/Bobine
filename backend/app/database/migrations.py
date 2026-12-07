@@ -314,7 +314,7 @@ def migrate_backfill_audio_duration():
         return
     try:
         from app.models import AudioTrack, RadioTrack
-        from app.utils.audio_utils import extract_audio_duration
+        from app.imports.audio_utils import extract_audio_duration
 
         with database.SessionLocal() as db:
             tracks = db.query(AudioTrack).filter(AudioTrack.duration_seconds.is_(None)).all()

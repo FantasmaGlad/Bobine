@@ -86,7 +86,7 @@ class TransferMixin:
 
     async def start_import(self, key: str, entries: list[dict[str, str]], kind: str, force: bool = False) -> dict[str, Any]:
         from app.database import SessionLocal
-        from app.utils.import_jobs import create_job, register_job_future
+        from app.imports.import_jobs import create_job, register_job_future
 
         source = self._source(key)
         if not entries:
@@ -115,7 +115,7 @@ class TransferMixin:
         """« Utiliser comme extension » : enregistre les médias du support en base, sans copie (lecture directe, lecture seule)."""
         from app.database import SessionLocal
         from app.storage import indexer
-        from app.utils.import_jobs import create_job, register_job_future
+        from app.imports.import_jobs import create_job, register_job_future
 
         if key.startswith("p-"):
             raise DeviceError("portable_no_direct", "Un téléphone ou une tablette ne peut pas servir d'extension de stockage (MTP n'est pas fiable pour la lecture directe) : importez les fichiers.", 409)
@@ -163,7 +163,7 @@ class TransferMixin:
             try:
                 await self._remount(vol, writable=True, settings=settings)
             except DeviceError:
-                from app.utils.import_jobs import cancel_job
+                from app.imports.import_jobs import cancel_job
 
                 cancel_job(job_id)
                 raise
@@ -189,7 +189,7 @@ class TransferMixin:
 
     async def start_export(self, key: str, kind: str, ids: list[int], dest: str | None) -> dict[str, Any]:
         """Copie des médias LOCAUX vers le support : écriture temporaire, explicite ; remonte ensuite en lecture seule."""
-        from app.utils.import_jobs import create_job, register_job_future
+        from app.imports.import_jobs import create_job, register_job_future
 
         source, vol = self._check_export_target(key, ids, dest)
         items = await asyncio.to_thread(_export_items, kind, ids)
@@ -221,7 +221,7 @@ class TransferMixin:
 
     def _run_export(self, job_id: str, key: str, vol: Volume, root: str, dest: str | None, items: list[tuple[str, str]], total: int) -> None:
         from app.database import SessionLocal
-        from app.utils.import_jobs import JobCancelledError, is_job_cancelled, update_job
+        from app.imports.import_jobs import JobCancelledError, is_job_cancelled, update_job
 
         written = {"n": 0}
         summary: dict[str, Any] = {"exported": 0, "failed": [], "bytes": 0}

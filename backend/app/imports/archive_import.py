@@ -7,8 +7,8 @@ import tempfile
 from pathlib import Path
 from typing import Callable
 
-from app.utils.import_jobs import JobCancelledError, is_job_cancelled, update_job
-from app.utils.zip_safety import InvalidArchiveError, UnsafeZipError, safe_extract_archive
+from app.imports.import_jobs import JobCancelledError, is_job_cancelled, update_job
+from app.imports.zip_safety import InvalidArchiveError, UnsafeZipError, safe_extract_archive
 
 logger = logging.getLogger(__name__)
 

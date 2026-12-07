@@ -83,7 +83,7 @@ def executor_state() -> dict:
 
 
 def jobs_state() -> dict:
-    from app.utils.import_jobs import list_jobs
+    from app.imports.import_jobs import list_jobs
 
     now = time.time()
     finished = FINISHED_IMPORT_STAGES
@@ -107,7 +107,7 @@ def jobs_state() -> dict:
 
 
 def staging_state() -> dict:
-    from app.utils import staged_uploads
+    from app.imports import staged_uploads
 
     base = directory_state(staged_uploads.staging_dir())
     parts = list(Path(base["path"]).glob("*.part"))

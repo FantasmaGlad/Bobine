@@ -10,8 +10,8 @@ from app.config import settings
 from app.database import SessionLocal
 from app.models import ImportSource, RadioAnnouncement, RadioCoverSource, RadioTrack
 from app.events.activity_log import log_activity
-from app.utils.import_jobs import update_job
-from app.utils.zip_safety import InvalidArchiveError, UnsafeZipError, safe_extract_archive
+from app.imports.import_jobs import update_job
+from app.imports.zip_safety import InvalidArchiveError, UnsafeZipError, safe_extract_archive
 from app.utils.media_metadata import extract_embedded_cover, extract_radio_metadata
 from app.radio.track_files import (
     AUDIO_EXTENSIONS,

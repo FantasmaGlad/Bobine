@@ -144,7 +144,7 @@ def _stop(proc: subprocess.Popen) -> None:
 
 
 def _follow(proc: subprocess.Popen, job_id: str | None, progress: _Progress, is_cancelled) -> None:
-    from app.utils.import_jobs import JobCancelledError
+    from app.imports.import_jobs import JobCancelledError
 
     if proc.stdout is None:
         return
@@ -189,7 +189,7 @@ def run_ffmpeg_with_progress(
     height: int | None = None,
 ) -> tuple[int, str]:
     """Exécute FFmpeg en sous-processus Popen avec télémétrie en direct, arrêté s'il n'avance plus ; un encodage à la fois."""
-    from app.utils.import_jobs import JobCancelledError, is_job_cancelled
+    from app.imports.import_jobs import JobCancelledError, is_job_cancelled
 
     full_cmd = with_nostdin(cmd)
     if "-progress" not in full_cmd:
@@ -202,7 +202,7 @@ def run_ffmpeg_with_progress(
 
 def _encode(full_cmd: list[str], job_id: str | None, duration_seconds: float | None, timeout: int,
             encoder_name: str | None, width: int | None, height: int | None) -> tuple[int, str]:
-    from app.utils.import_jobs import JobCancelledError, is_job_cancelled, register_job_process, unregister_job_process, update_job
+    from app.imports.import_jobs import JobCancelledError, is_job_cancelled, register_job_process, unregister_job_process, update_job
 
     proc = _spawn(full_cmd)
     if job_id:

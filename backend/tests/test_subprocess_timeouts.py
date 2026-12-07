@@ -12,7 +12,7 @@ import sys
 import pytest
 
 from app.hardware import lid
-from app.utils import audio_utils
+from app.imports import audio_utils
 from app.radio import track_files
 
 

@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from app.api.responses import CancelledJob
 from app.api.paging import Window, window
-from app.utils.import_jobs import list_jobs, cancel_job
+from app.imports.import_jobs import list_jobs, cancel_job
 
 router = APIRouter(prefix="/api/import-jobs", tags=["import-jobs"])
 

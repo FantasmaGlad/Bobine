@@ -22,7 +22,7 @@ from app.utils.video_utils.probe import extract_metadata
 from app.utils.video_utils.compatibility import check_compatibility
 from app.utils.video_utils.thumbnails import generate_thumbnail
 from app.utils.video_utils.container import read_mp4_duration_seconds
-from app.utils.importer.video import import_video
+from app.imports.media.video import import_video
 from app.api.routes.videos.library import update_video, upload_video_thumbnail
 from app.api.routes.videos.schemas import VideoUpdate
 
@@ -182,10 +182,10 @@ class TestVideoFlow(unittest.TestCase):
         shutil.copy(self.dummy_compatible_path, temp_src)
 
         with patch(
-            "app.utils.importer.metadata.extract_metadata",
+            "app.imports.media.metadata.extract_metadata",
             side_effect=FileNotFoundError(2, "No such file or directory", "ffprobe"),
         ), patch(
-            "app.utils.importer.pipeline.generate_thumbnail",
+            "app.imports.media.pipeline.generate_thumbnail",
             side_effect=FileNotFoundError(2, "No such file or directory", "ffmpeg"),
         ):
             video = import_video(temp_src, "RPM 108.mp4", ImportSource.upload)
@@ -261,7 +261,7 @@ class TestVideoFlow(unittest.TestCase):
         self.assertIn("nv12", args_android)
 
     def test_12_cancel_import_job(self):
-        from app.utils.import_jobs import create_job, cancel_job, is_job_cancelled, get_job, JobCancelledError
+        from app.imports.import_jobs import create_job, cancel_job, is_job_cancelled, get_job, JobCancelledError
         job_id = create_job("video", "cancel_test.mp4")
         self.assertFalse(is_job_cancelled(job_id))
         

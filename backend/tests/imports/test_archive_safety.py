@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from app.utils.zip_safety import InvalidArchiveError, UnsafeZipError, safe_extract_archive
+from app.imports.zip_safety import InvalidArchiveError, UnsafeZipError, safe_extract_archive
 
 
 def _tar(path: Path, mode: str, members: list[tuple[tarfile.TarInfo, bytes | None]]) -> Path:

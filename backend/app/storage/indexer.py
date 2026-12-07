@@ -27,7 +27,7 @@ def plan_index(root: str, entries: list[dict[str, str]], kind: str) -> Plan:
 def run_index_job(job_id: str, lib_id: int, root: str, plan: Plan, on_finished=lambda: None) -> dict[str, Any]:
     from app.database import SessionLocal
     from app.utils.executors import MediaPriority, media_executor
-    from app.utils.import_jobs import JobCancelledError, is_job_cancelled, update_job
+    from app.imports.import_jobs import JobCancelledError, is_job_cancelled, update_job
     from app.events.ws_manager import manager as ws_manager
 
     summary: dict[str, Any] = {"indexed": 0, "skipped": list(plan.skipped), "failed": [], "needs_conversion": 0, "compatibility_unknown": 0}
@@ -88,9 +88,9 @@ def _needs_conversion(meta: dict[str, Any], path: str, name: str) -> bool | None
 def _index_video(db, lib_id: int, root: str, unit: Unit):
     from app.config import settings
     from app.models import ImportSource, Video
-    from app.utils.importer.metadata import extract_metadata_or_unknown
+    from app.imports.media.metadata import extract_metadata_or_unknown
     from app.catalog.programs import video_programs
-    from app.utils.importer.naming import parse_media_name
+    from app.imports.media.naming import parse_media_name
     from app.utils.video_utils.thumbnails import generate_thumbnail
 
     f = unit.files[0]
@@ -125,8 +125,8 @@ def _index_video(db, lib_id: int, root: str, unit: Unit):
 def _index_audio_course(db, lib_id: int, root: str, unit: Unit):
     from app.models import AudioCourse, AudioTrack
     from app.catalog.programs import audio_programs
-    from app.utils.importer.naming import parse_media_name
-    from app.utils.audio_utils import parse_track_number_and_title
+    from app.imports.media.naming import parse_media_name
+    from app.imports.audio_utils import parse_track_number_and_title
     from app.utils.media_metadata import extract_audio_duration
 
     fresh = [f for f in unit.files if not db.query(AudioTrack.id).filter(AudioTrack.storage_id == lib_id, AudioTrack.rel_path == f.rel).first()]

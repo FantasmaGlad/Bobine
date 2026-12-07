@@ -8,10 +8,10 @@ from typing import List
 from fastapi import APIRouter, File, Form, UploadFile
 
 from app.utils.executors import io_executor
-from app.utils.import_jobs import create_job, run_import_job
+from app.imports.import_jobs import create_job, run_import_job
 from app.radio.importer import import_radio_tracks_from_files, import_radio_tracks_from_zip
 from app.api.contract import AUDIO_UPLOAD_MAX_BYTES
-from app.utils.staged_uploads import receive_multiple_uploads, receive_single_upload
+from app.imports.staged_uploads import receive_multiple_uploads, receive_single_upload
 
 from .schemas import ImportJobAccepted
 

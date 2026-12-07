@@ -42,7 +42,7 @@ from app.utils.version import get_app_version
 from app.scheduling.jobs import start_scheduler, stop_scheduler
 from app.scheduling.radio import autostart_default_radio_playlist
 from app.scheduling.resume import cancel_pending_resume, resume_running_schedules
-from app.utils.importer.reconcile import reconcile_orphaned_media
+from app.imports.media.reconcile import reconcile_orphaned_media
 from app.network.mdns import start_mdns_responder, stop_mdns_responder
 from app.radio.announcement_scheduler import (
     start_radio_announcement_scheduler,
@@ -86,7 +86,7 @@ async def lifespan(app: FastAPI):
     with SessionLocal() as language_db:
         ui_language.set_served(stored_language(language_db))
     load_persisted_state_at_startup()
-    from app.utils.staged_uploads import purge_stale
+    from app.imports.staged_uploads import purge_stale
     purge_stale()
     reset_stale_web_rendition_status()
     reconcile_orphaned_media()
