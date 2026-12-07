@@ -1,6 +1,6 @@
 """Horloges des cours lancés sur les écrans cinéma d'un canal."""
 
-from app.utils.playback_clock import PlaybackClock
+from app.playback.clock import PlaybackClock
 
 _cinema_clocks: dict[str, PlaybackClock] = {}
 _cinema_launched_video: dict[str, int] = {}

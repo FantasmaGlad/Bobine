@@ -31,7 +31,7 @@ from app.hardware.gpu import get_gpu_info
 from app.hardware.memory import get_ram_info
 from app.hardware.power import get_power_watts
 from app.hardware.telemetry import get_runtime_info, purge_expired_logs_and_metrics, record_hardware_snapshot
-from app.utils.playback_session_tracker import (
+from app.playback.session_tracker import (
     close_playback_session,
     start_playback_session,
     update_playback_session_progress,

@@ -2,7 +2,7 @@ import asyncio
 
 from app.playback.constants import AUDIO_END_GRACE_SECONDS
 from app.playback.manager import PlaybackManager
-from app.utils.playback_clock import PlaybackClock
+from app.playback.clock import PlaybackClock
 
 TRACKS = [
     {"id": 1, "number": 1, "title": "Warm Up", "duration_seconds": 30.0},

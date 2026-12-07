@@ -16,7 +16,7 @@ from app.metrics.events import metrics_changed
 from app.metrics.history import hardware_history
 from app.utils.activity_log import log_activity
 from app.utils._pydantic_compat import pattern_arg
-from app.utils.playback_session_tracker import (
+from app.playback.session_tracker import (
     close_playback_session,
     start_playback_session,
 )

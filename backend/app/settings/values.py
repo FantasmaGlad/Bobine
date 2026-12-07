@@ -14,7 +14,7 @@ from app.database.settings_store import get_setting, put_setting, settings_batch
 from app.outputs import WIRED_OUTPUT
 from app.utils import media_native
 from app.utils.deployment import get_deployment_profile, get_profile_handler, resolve_update_channel
-from app.utils.display_state import VALID_DISPLAY_MODE_SETTINGS, get_hardware_state
+from app.outputs.display_state import VALID_DISPLAY_MODE_SETTINGS, get_hardware_state
 from app.utils.mdns import get_status as get_mdns_status
 from app.utils.network import lan_addresses
 from app.utils.port import active_port

@@ -22,7 +22,7 @@ def literal(path: Path, name: str):
 
 def render_kotlin() -> str:
     registry = load_module("bobine_outputs", APP_DIR / "outputs" / "registry.py")
-    display_state = APP_DIR / "utils" / "display_state.py"
+    display_state = APP_DIR / "outputs" / "display_state.py"
     automatic = literal(display_state, "DEFAULT_DISPLAY_MODE_SETTING")
     wired_modes = [mode for mode in literal(display_state, "VALID_DISPLAY_MODE_SETTINGS") if mode != automatic]
     lines = [
