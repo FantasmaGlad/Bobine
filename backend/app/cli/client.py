@@ -19,6 +19,30 @@ from app.api.contract import DEFAULT_PORT
 from .core import _REFUSAL_STATUSES, DEFAULT_TIMEOUT, EXIT_ERROR, EXIT_NOT_FOUND, EXIT_REFUSED, EXIT_UNREACHABLE, EXIT_USAGE, CliError, Output
 
 
+def _structured_message(detail: dict[str, Any], status: int) -> str:
+    message = detail.get("message") or detail.get("code") or f"réponse {status}"
+    if detail.get("allowed"):
+        message += " Admis : " + ", ".join(map(str, detail["allowed"]))
+    errors = [e for e in detail.get("errors") or [] if isinstance(e, str)]
+    return message + "\n" + "\n".join(f"  - {e}" for e in errors) if errors else message
+
+
+def _refusal_message(detail: Any, status: int) -> str:
+    if isinstance(detail, dict):
+        return _structured_message(detail, status)
+    if isinstance(detail, list):
+        return " ; ".join(str(item.get("msg", item)) if isinstance(item, dict) else str(item) for item in detail)
+    return str(detail) if detail else f"réponse {status}"
+
+
+def _exit_code(status: int) -> int:
+    if status == 404:
+        return EXIT_NOT_FOUND
+    if status in _REFUSAL_STATUSES:
+        return EXIT_REFUSED
+    return EXIT_USAGE if status in (400, 422) else EXIT_ERROR
+
+
 class Client:
     def __init__(self, host: str, port: int, out: Output, timeout: float = DEFAULT_TIMEOUT) -> None:
         self.base = f"http://{host}:{port}"
@@ -55,20 +79,7 @@ class Client:
             payload = raw.decode("utf-8", "replace")
         if status >= 400 and status not in accept_status:
             detail = payload.get("detail") if isinstance(payload, dict) else payload
-            if isinstance(detail, dict):
-                message = detail.get("message") or detail.get("code") or f"réponse {status}"
-            elif isinstance(detail, list):
-                message = " ; ".join(str(item.get("msg", item)) if isinstance(item, dict) else str(item) for item in detail)
-            else:
-                message = str(detail) if detail else f"réponse {status}"
-            if isinstance(detail, dict) and detail.get("allowed"):
-                message += " Admis : " + ", ".join(map(str, detail["allowed"]))
-            errors = [e for e in detail.get("errors") or [] if isinstance(e, str)] if isinstance(detail, dict) else []
-            if errors:
-                message = message + "\n" + "\n".join(f"  - {e}" for e in errors)
-            code = (EXIT_NOT_FOUND if status == 404 else EXIT_REFUSED if status in _REFUSAL_STATUSES
-                    else EXIT_USAGE if status in (400, 422) else EXIT_ERROR)
-            raise CliError(f"Refusé ({status}) : {message}", code, payload)
+            raise CliError(f"Refusé ({status}) : {_refusal_message(detail, status)}", _exit_code(status), payload)
         if payload is not None and not isinstance(payload, (dict, list)):
             raise CliError(f"réponse non JSON ({status}) de {url} : {raw[:200]!r}", EXIT_ERROR, payload)
         return payload
