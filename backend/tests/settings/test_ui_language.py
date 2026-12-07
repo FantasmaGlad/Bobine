@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from starlette.staticfiles import StaticFiles
 
 from app.main import app
-from app.utils import ui_language
+from app.settings import ui_language
 from app.utils.deployment import get_profile_handler
 
 

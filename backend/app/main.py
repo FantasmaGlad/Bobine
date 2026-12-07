@@ -24,7 +24,7 @@ from app.api.errors import install_error_handlers
 from app.api.http_compression import (
     ApiCompressionMiddleware,
 )
-from app.utils import ui_language
+from app.settings import ui_language
 from app.settings.model import stored_language
 from app.api.network_guard import LocalNetworkGuard
 from app.api.origin_guard import SameOriginGuard, dev_origins

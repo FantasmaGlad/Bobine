@@ -5,7 +5,7 @@ from app.api.contract import CHANNELS
 from typing import Any
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
-from app.utils import ui_language
+from app.settings import ui_language
 from app import config_files
 from app import config_builders
 from app.config_apply.context import _Context

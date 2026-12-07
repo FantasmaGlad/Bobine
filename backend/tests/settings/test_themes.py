@@ -8,9 +8,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.utils import themes
+from app.settings import themes
 
-PALETTES = Path(__file__).resolve().parents[2] / "frontend/src/lib/themePalettes.ts"
+PALETTES = Path(__file__).resolve().parents[3] / "frontend/src/lib/themePalettes.ts"
 
 
 def _ts():
