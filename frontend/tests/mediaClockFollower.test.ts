@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createClockFollower, type ClockTarget, type FollowerDeps } from "../src/lib/mediaClockFollower.ts";
+import { createClockFollower, type ClockTarget, type FollowerDeps } from "../src/lib/playback/mediaClockFollower.ts";
 
 (globalThis as unknown as { HTMLMediaElement: object }).HTMLMediaElement = { HAVE_METADATA: 1, HAVE_FUTURE_DATA: 3 };
 

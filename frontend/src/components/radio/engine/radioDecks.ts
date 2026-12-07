@@ -6,7 +6,7 @@ import { planAnnouncement, type ActiveAnnouncement, type DuckSettings } from "./
 import { crossfadeDurationMs, crossfadeSeconds, crossfadeTarget } from "./crossfade";
 import { RECOVERY_POLL_MS, recoveryOutcome, stalled } from "./recovery";
 import { decideTrack, otherSlot, shouldSyncSameTrackGain, targetGain, transportAction, type Slot } from "./trackSync";
-import type { SendRadio } from "@/lib/sendCommand";
+import type { SendRadio } from "@/lib/playback/sendCommand";
 
 const REPORT_INTERVAL_MS = 900;
 

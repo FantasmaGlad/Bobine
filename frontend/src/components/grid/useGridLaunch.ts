@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CinemaVideo } from "@/lib/cinemaCatalog";
 import type { DisplayOutput } from "@/lib/displayChannel";
-import type { SendPlayback } from "@/lib/sendCommand";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 const LAUNCH_DEBOUNCE_MS = 1500;
 const WARNING_MS = 6000;

@@ -6,9 +6,9 @@ import Icon from "@/components/Icon";
 import type { VideoSummary } from "@/components/dashboard/LaunchSheet";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { Chapter } from "@/lib/chapters";
-import type { CinemaRemoteState } from "@/lib/usePlaybackSocket";
+import type { CinemaRemoteState } from "@/lib/playback/usePlaybackSocket";
 import RemoteSeek from "./RemoteSeek";
-import type { SendPlayback } from "@/lib/sendCommand";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 interface CinemaNowCardProps {
   cinemaLive: CinemaRemoteState;

@@ -3,8 +3,8 @@ import { createPageClientId, lockedOutput, type DisplayOutput, type DisplayOutpu
 import { DEFAULT_OUTPUT, type OutputId } from "@/lib/outputs";
 import type { ServerClockSync } from "@/lib/server/serverClockSync";
 import { getApiUrl, getPlaybackWsUrl } from "@/lib/api/apiUrl";
-import { flushPending, handleControlMessage, openLink, type PendingCommand } from "@/lib/playbackLink";
-import type { CinemaCommandAction, CinemaCommandExtra, CinemaRemoteState, PlaybackEvent, PlaybackState } from "@/lib/usePlaybackSocket";
+import { flushPending, handleControlMessage, openLink, type PendingCommand } from "@/lib/playback/playbackLink";
+import type { CinemaCommandAction, CinemaCommandExtra, CinemaRemoteState, PlaybackEvent, PlaybackState } from "@/lib/playback/usePlaybackSocket";
 
 const LOCKED_NOTICE_MS = 5000;
 const STALE_ACTIVE_MS = 5000;

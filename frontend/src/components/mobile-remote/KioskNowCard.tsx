@@ -5,10 +5,10 @@ import CourseCard from "@/components/CourseCard";
 import SubtitlePicker from "@/components/SubtitlePicker";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import type { Chapter } from "@/lib/chapters";
-import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
-import type { PlaybackState } from "@/lib/usePlaybackSocket";
+import { useInterpolatedPosition, type PositionFeed } from "@/lib/playback/useInterpolatedPosition";
+import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
 import RemoteSeek from "./RemoteSeek";
-import type { SendPlayback } from "@/lib/sendCommand";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 interface KioskNowCardProps {
   state: PlaybackState;

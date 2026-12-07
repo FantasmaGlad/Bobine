@@ -12,7 +12,7 @@ import { useRadioQueue } from "@/lib/radio/useRadioQueue";
 import type { RadioState } from "@/lib/radio/useRadioSocket";
 import QueueSearchResult from "./QueueSearchResult";
 import type { RadioTrackSearchResult } from "./types";
-import type { SendRadio } from "@/lib/sendCommand";
+import type { SendRadio } from "@/lib/playback/sendCommand";
 
 function useTrackSearch() {
   const [allTracks, setAllTracks] = useState<RadioTrackSearchResult[]>([]);

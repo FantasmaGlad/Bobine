@@ -3,9 +3,9 @@
 import { useEffect, useMemo } from "react";
 import { seekWhenReady } from "@/components/cinema/media";
 import type { CinemaVideo } from "@/lib/cinemaCatalog";
-import type { ClockTarget } from "@/lib/mediaClockFollower";
-import { useMediaClockFollower } from "@/lib/useMediaClockFollower";
-import type { CinemaCommandExtra } from "@/lib/usePlaybackSocket";
+import type { ClockTarget } from "@/lib/playback/mediaClockFollower";
+import { useMediaClockFollower } from "@/lib/playback/useMediaClockFollower";
+import type { CinemaCommandExtra } from "@/lib/playback/usePlaybackSocket";
 import type { useCinemaDecks } from "./useCinemaDecks";
 import type { CinemaSync, useCinemaSession } from "./useCinemaSession";
 

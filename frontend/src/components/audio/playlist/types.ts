@@ -56,4 +56,4 @@ export interface PlaylistDraftItem {
   backgroundId: number | null;
 }
 
-export type Sequencer = ReturnType<typeof import("@/lib/usePlaylistSequencer").usePlaylistSequencer<PlaylistDraftItem>>;
+export type Sequencer = ReturnType<typeof import("@/lib/playback/usePlaylistSequencer").usePlaylistSequencer<PlaylistDraftItem>>;

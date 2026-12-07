@@ -6,8 +6,8 @@ import { chapterJumpTarget, type Chapter } from "@/lib/chapters";
 import { useScrubber } from "@/lib/useScrubber";
 import { adjustMediaVolume, VOLUME_STEP, type VolumeState } from "@/lib/volumeHud";
 import type { SeekHud } from "@/lib/kioskFeedback";
-import type { PlaybackState } from "@/lib/usePlaybackSocket";
-import type { SendPlayback } from "@/lib/sendCommand";
+import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 interface KioskControls {
   state: PlaybackState;

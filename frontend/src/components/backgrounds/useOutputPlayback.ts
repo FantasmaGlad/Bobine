@@ -1,4 +1,4 @@
-import { usePlaybackSocket } from "@/lib/usePlaybackSocket";
+import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
 import { OUTPUTS, type OutputId } from "@/lib/outputs";
 
 type Playback = ReturnType<typeof usePlaybackSocket>;

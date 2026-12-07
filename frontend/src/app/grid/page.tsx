@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { usePlaybackSocket } from "@/lib/usePlaybackSocket";
+import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { useHoverSound } from "@/lib/useHoverSound";
 import { useThemeAccentForeground } from "@/lib/useThemeAccentForeground";

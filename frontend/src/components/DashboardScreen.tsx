@@ -17,7 +17,7 @@ import RadioRemotePanel from "@/components/RadioRemotePanel";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { hasMode, outputById, type OutputId } from "@/lib/outputs";
-import { usePlaybackSocket } from "@/lib/usePlaybackSocket";
+import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
 
 export default function DashboardScreen({ channel }: { channel: OutputId }) {
   const isMobile = useIsMobile();

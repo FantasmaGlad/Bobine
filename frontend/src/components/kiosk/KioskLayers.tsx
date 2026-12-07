@@ -3,8 +3,8 @@
 import type { RefObject } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { subtitleSrc, type SubtitleTrack } from "@/lib/subtitles";
-import type { PlaybackState } from "@/lib/usePlaybackSocket";
-import type { SendPlayback } from "@/lib/sendCommand";
+import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 export function KioskVideoLayer({
   state,

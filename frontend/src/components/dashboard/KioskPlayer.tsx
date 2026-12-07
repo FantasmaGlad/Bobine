@@ -10,13 +10,13 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { useVideoChapters } from "@/lib/chapters";
 import { formatTime } from "@/lib/format";
-import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
+import { useInterpolatedPosition, type PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import { VOLUME_PRESETS } from "@/lib/volumeHud";
-import type { PlaybackState } from "@/lib/usePlaybackSocket";
+import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
 
 import { THUMB_STYLE } from "./types";
 import { thumbnailUrl } from "@/lib/thumbnail";
-import type { SendPlayback } from "@/lib/sendCommand";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 const SPEED_OPTIONS = [0.5, 1, 1.25, 1.5, 2];
 

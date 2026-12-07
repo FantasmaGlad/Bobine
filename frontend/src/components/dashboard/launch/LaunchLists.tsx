@@ -2,7 +2,7 @@ import CourseCard from "@/components/CourseCard";
 import Icon from "@/components/Icon";
 import { courseThumbSrc } from "@/lib/courseMeta";
 import type { BackgroundSummary, PlaylistSummary, VideoSummary } from "../LaunchSheet";
-import type { PlaybackCommand } from "@/lib/playbackCommands.generated";
+import type { PlaybackCommand } from "@/lib/playback/playbackCommands.generated";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
 

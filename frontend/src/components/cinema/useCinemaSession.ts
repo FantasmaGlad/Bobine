@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { UP_NEXT_AUTOPLAY_SECONDS } from "@/components/cinema/UpNextLayer";
 import type { CinemaVideo } from "@/lib/cinemaCatalog";
 import { unloadMedia } from "@/lib/mediaElement";
-import type { ClockAnchor } from "@/lib/playbackClock";
+import type { ClockAnchor } from "@/lib/playback/playbackClock";
 import type { useCinemaDecks } from "./useCinemaDecks";
 
 export type Phase = "grid" | "playing" | "ended";

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { clampSound, matchingPreset, type RadioSoundSettings } from "@/lib/radio/radioSound";
-import type { SendRadio } from "@/lib/sendCommand";
+import type { SendRadio } from "@/lib/playback/sendCommand";
 
 const SEND_DELAY_MS = 120;
 const DRAFT_HOLD_MS = 600;

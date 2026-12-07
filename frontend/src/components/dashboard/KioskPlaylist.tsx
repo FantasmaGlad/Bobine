@@ -2,8 +2,8 @@
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import type { PlaybackState } from "@/lib/usePlaybackSocket";
-import type { SendPlayback } from "@/lib/sendCommand";
+import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 
 type Item = { title: string } | null | undefined;

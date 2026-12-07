@@ -7,7 +7,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatMinutes } from "@/lib/format";
 import type { RadioPlaylistSummary } from "./types";
-import type { SendRadio } from "@/lib/sendCommand";
+import type { SendRadio } from "@/lib/playback/sendCommand";
 
 export default function PlaylistLauncher({ sendCommand }: { sendCommand: SendRadio }) {
   const { t } = useAppSettings();

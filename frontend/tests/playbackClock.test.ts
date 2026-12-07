@@ -11,7 +11,7 @@ import {
   lateStartNeedsSeek,
   msUntilStart,
   planDrift,
-} from "../src/lib/playbackClock.ts";
+} from "../src/lib/playback/playbackClock.ts";
 
 const anchor = { pos: 10, at_ms: 1_000_000, rate: 1, running: true };
 

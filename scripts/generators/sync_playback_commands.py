@@ -8,7 +8,7 @@ import sys
 
 from generated_files import REPO_DIR, run
 
-FRONTEND_TS = REPO_DIR / "frontend" / "src" / "lib" / "playbackCommands.generated.ts"
+FRONTEND_TS = REPO_DIR / "frontend" / "src" / "lib" / "playback" / "playbackCommands.generated.ts"
 
 
 def _names(values: tuple[str, ...]) -> str:
