@@ -59,6 +59,7 @@ def delete_subtitle(video_id: RowId, subtitle_id: RowId, db: Session = Depends(g
 def get_subtitle_vtt(video_id: RowId, subtitle_id: RowId, db: Session = Depends(get_db)):
     """Sert le fichier WebVTT pour les balises HTML5 <track> avec les bons en-têtes CORS et Content-Type."""
     path = Path(subtitle_or_404(db, video_id, subtitle_id).file_path)
+    db.close()
     if not path.exists():
         raise HTTPException(status_code=404, detail="Fichier de sous-titres manquant sur disque")
     return FileResponse(

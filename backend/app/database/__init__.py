@@ -93,7 +93,7 @@ _release_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="db-rel
 
 
 async def release_session(db: Session) -> None:
-    """Rend la connexion d'une session hors de la boucle, sur des fils que les requêtes n'occupent jamais."""
+    """Rend la connexion d'une session sur des fils réservés ; avant un flux, sinon elle reste prise tant que le client lit."""
     await asyncio.get_running_loop().run_in_executor(_release_executor, db.close)
 
 
