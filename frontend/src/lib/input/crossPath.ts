@@ -1,4 +1,4 @@
-import type { RemoteAction } from "../remoteBindings.ts";
+import type { RemoteAction } from "./bindings/remoteBindings.ts";
 
 export const CROSS_PATH_WINDOW_MS = 150;
 

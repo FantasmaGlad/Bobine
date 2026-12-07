@@ -12,7 +12,7 @@ import {
   subscribeWindowInputs,
 } from "../src/lib/input/native.ts";
 import { REPEAT_DELAY_MS, REPEAT_RATE_MS } from "../src/lib/input/repeat.ts";
-import { DEFAULT_REMOTE_BINDINGS } from "../src/lib/remoteBindings.ts";
+import { DEFAULT_REMOTE_BINDINGS } from "../src/lib/input/bindings/remoteBindings.ts";
 import type { ServerListener } from "../src/lib/server/serverBus.ts";
 
 const bindings = () => DEFAULT_REMOTE_BINDINGS;

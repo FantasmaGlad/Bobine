@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { currentRemoteBindings, loadRemoteBindings } from "../remoteBindingsStore.ts";
+import { currentRemoteBindings, loadRemoteBindings } from "./bindings/remoteBindingsStore.ts";
 import { actionHandlers, createFire, type RemoteHandlers } from "./dispatch.ts";
 import { listenGamepads } from "./gamepad.ts";
 import { listenKeyboard } from "./keyboard.ts";

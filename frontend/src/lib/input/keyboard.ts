@@ -1,5 +1,5 @@
-import { keyBinding } from "../remoteBindings.ts";
-import { currentRemoteBindings } from "../remoteBindingsStore.ts";
+import { keyBinding } from "./bindings/remoteBindings.ts";
+import { currentRemoteBindings } from "./bindings/remoteBindingsStore.ts";
 import type { Fire } from "./dispatch.ts";
 
 function isTextTarget(target: EventTarget | null): boolean {

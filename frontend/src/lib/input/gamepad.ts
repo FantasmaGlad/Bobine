@@ -1,5 +1,5 @@
-import { ANALOG_TRIGGERS, GAMEPAD_DIRECTIONS, gamepadBindings } from "../remoteBindings.ts";
-import { currentRemoteBindings } from "../remoteBindingsStore.ts";
+import { ANALOG_TRIGGERS, GAMEPAD_DIRECTIONS, gamepadBindings } from "./bindings/remoteBindings.ts";
+import { currentRemoteBindings } from "./bindings/remoteBindingsStore.ts";
 import type { Fire } from "./dispatch.ts";
 import { ButtonRepeat } from "./repeat.ts";
 

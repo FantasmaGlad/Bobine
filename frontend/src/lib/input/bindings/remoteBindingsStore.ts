@@ -1,5 +1,5 @@
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { DEFAULT_REMOTE_BINDINGS, parseRemoteBindings, type RemoteBindings } from "@/lib/remoteBindings";
+import { DEFAULT_REMOTE_BINDINGS, parseRemoteBindings, type RemoteBindings } from "@/lib/input/bindings/remoteBindings";
 
 let current: RemoteBindings = DEFAULT_REMOTE_BINDINGS;
 let loading: Promise<void> | null = null;
