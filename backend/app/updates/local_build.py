@@ -5,12 +5,12 @@ import subprocess
 from pathlib import Path
 from typing import Any
 from sqlalchemy.orm import Session
-from app.utils.deployment import (
+from app.host.deployment import (
     get_profile_handler,
     resolve_update_channel,
 )
 from app import release_channel
-from app.utils.version import (
+from app.host.version import (
     get_app_commit,
     get_app_tag,
     get_app_version,

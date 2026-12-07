@@ -2,7 +2,7 @@
 
 from sqlalchemy.orm import Session
 
-from app.utils.deployment import (
+from app.host.deployment import (
     get_deployment_profile,
 )
 from app.outputs.display_state import (

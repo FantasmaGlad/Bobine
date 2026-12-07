@@ -5,7 +5,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Callable
 
-from app.utils.deployment import get_deployment_profile
+from app.host.deployment import get_deployment_profile
 
 Decoder = Callable[[Path, Path, str], None]
 

@@ -32,7 +32,7 @@ EXCEPTIONS = {
     ("SQL construit par chaîne", "backend/app/database/foreign_keys.py"): "PRAGMA et DDL sur des identifiants du schéma passés par _quote",
     ("SQL construit par chaîne", "backend/app/database/migrations.py"): "DDL sur les noms de tables et de colonnes du modèle",
     ("SQL construit par chaîne", "backend/tests/test_foreign_keys.py"): "PRAGMA sur un nom de table du modèle",
-    ("commande passée à un interpréteur", "backend/app/utils/deployment_profiles/linux_desktop.py"): "pkexec lance un script constant dont la sentinelle distingue le refus d'authentification de l'échec de la commande",
+    ("commande passée à un interpréteur", "backend/app/host/deployment_profiles/linux_desktop.py"): "pkexec lance un script constant dont la sentinelle distingue le refus d'authentification de l'échec de la commande",
     ("eval, exec ou new Function", "backend/tests/test_channel_icons_wiring.py"): "préambule d'un fichier .spec PyInstaller du dépôt",
     ("HTML injecté hors constante", "frontend/src/components/InlineScript.tsx"): "ne reçoit que des constantes, vérifié par test_inline_script_receives_constants",
 }

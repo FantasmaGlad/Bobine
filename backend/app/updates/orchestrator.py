@@ -15,8 +15,8 @@ from typing import Any, Callable
 
 from app.api.errors import redact_paths
 from app.updates.bounded_read import ResponseTooLarge
-from app.utils.deployment import UpdateUnsupported, get_profile_handler
-from app.utils.version import get_build_fingerprint
+from app.host.deployment import UpdateUnsupported, get_profile_handler
+from app.host.version import get_build_fingerprint
 from app.events.ws_manager import manager as ws_manager
 
 logger = logging.getLogger(__name__)

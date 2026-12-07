@@ -11,7 +11,7 @@ from starlette.staticfiles import StaticFiles
 
 from app.main import app
 from app.settings import ui_language
-from app.utils.deployment import get_profile_handler
+from app.host.deployment import get_profile_handler
 
 
 def _export(root, language=None, text="x"):
@@ -134,8 +134,8 @@ def test_restart_endpoint_is_logged(client, monkeypatch):
 
 
 def test_restart_reports_whether_a_relaunch_is_guaranteed(client, monkeypatch):
-    from app.utils.deployment_profiles.android import AndroidHandler
-    from app.utils.deployment_profiles.linux_desktop import LinuxDesktopHandler
+    from app.host.deployment_profiles.android import AndroidHandler
+    from app.host.deployment_profiles.linux_desktop import LinuxDesktopHandler
 
     assert LinuxDesktopHandler().restart_is_guaranteed() is True
     assert AndroidHandler().restart_is_guaranteed() is False

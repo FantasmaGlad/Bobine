@@ -4,7 +4,7 @@ import platform
 from typing import Callable, Literal
 
 from app import release_channel
-from app.utils.android_runtime import is_android
+from app.host.android_runtime import is_android
 
 DeploymentProfile = Literal["linux-desktop", "windows", "macos", "android"]
 
@@ -118,16 +118,16 @@ def get_profile_handler() -> ProfileHandler:
     if _handler is None:
         profile = get_deployment_profile()
         if profile == "windows":
-            from app.utils.deployment_profiles.windows import WindowsHandler
+            from app.host.deployment_profiles.windows import WindowsHandler
             _handler = WindowsHandler()
         elif profile == "macos":
-            from app.utils.deployment_profiles.macos import MacOSHandler
+            from app.host.deployment_profiles.macos import MacOSHandler
             _handler = MacOSHandler()
         elif profile == "android":
-            from app.utils.deployment_profiles.android import AndroidHandler
+            from app.host.deployment_profiles.android import AndroidHandler
             _handler = AndroidHandler()
         else:
-            from app.utils.deployment_profiles.linux_desktop import LinuxDesktopHandler
+            from app.host.deployment_profiles.linux_desktop import LinuxDesktopHandler
             _handler = LinuxDesktopHandler()
     return _handler
 

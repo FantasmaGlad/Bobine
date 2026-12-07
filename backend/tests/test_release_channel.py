@@ -200,7 +200,7 @@ class _StoreProfile:
 
 @pytest.fixture()
 def store_build(monkeypatch):
-    from app.utils import deployment
+    from app.host import deployment
 
     monkeypatch.setattr(deployment, "get_profile_handler", lambda: _StoreProfile())
     monkeypatch.setattr(settings_values, "get_profile_handler", lambda: _StoreProfile())
@@ -225,7 +225,7 @@ def test_build_boutique_refuse_de_rejoindre_un_autre_canal(db, store_build):
 
 
 def test_verrou_inactif_hors_boutique(db, installed_as_canary, monkeypatch):
-    from app.utils import deployment
+    from app.host import deployment
 
     class _Direct:
         @staticmethod

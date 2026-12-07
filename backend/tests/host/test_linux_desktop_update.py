@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from app.utils.deployment_profiles import linux_desktop
-from app.utils.deployment_profiles.linux_desktop import LinuxDesktopHandler
+from app.host.deployment_profiles import linux_desktop
+from app.host.deployment_profiles.linux_desktop import LinuxDesktopHandler
 
 
 @pytest.fixture()

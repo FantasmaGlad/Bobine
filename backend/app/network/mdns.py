@@ -83,7 +83,7 @@ def _disabled_by_environment() -> bool:
 
 
 def _should_self_publish() -> bool:
-    from app.utils.deployment import get_deployment_profile
+    from app.host.deployment import get_deployment_profile
 
     if _disabled_by_environment():
         return False

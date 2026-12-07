@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from app.database import init_db
 from app.main import app
 from app.network import network, port80
-from app.utils.deployment import ProfileHandler
+from app.host.deployment import ProfileHandler
 from app.network.network import LanAddress
 
 
@@ -129,7 +129,7 @@ def test_linux_desktop_with_system_avahi_links_the_machine_name(client, monkeypa
 
 
 def test_profiles_that_never_try_port_80():
-    from app.utils.deployment_profiles.android import AndroidHandler
+    from app.host.deployment_profiles.android import AndroidHandler
 
     assert DesktopHandler().tries_port80_redirect()
     assert not AndroidHandler().tries_port80_redirect()
