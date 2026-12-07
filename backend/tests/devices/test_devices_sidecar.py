@@ -184,7 +184,7 @@ def test_hung_sidecar_times_out_and_is_killed(fake_script, monkeypatch):
     run(scenario())
 
 
-REAL = Path(__file__).resolve().parents[2] / "native" / "target" / "release-size" / "bobine-devices"
+REAL = Path(__file__).resolve().parents[3] / "native" / "target" / "release-size" / "bobine-devices"
 
 
 @pytest.mark.skipif(not REAL.is_file() or os.name == "nt", reason="binaire bobine-devices non compilé")
