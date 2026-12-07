@@ -1,5 +1,5 @@
 use crate::audio::{corrupt, cover_error, insert, limit, unsupported, Layout, Picture, Result};
-use crate::image;
+use crate::base64;
 use crate::COVER_BYTES;
 
 fn take<'a>(content: &mut &'a [u8], size: usize) -> Result<&'a [u8]> {
@@ -76,7 +76,7 @@ pub(crate) fn read(
             "encoder" | "comment" | "description" | "copyright" => {}
             "metadata_block_picture" if pictures == Pictures::Base64Comment => {
                 layout.add_picture(want_cover, || {
-                    let block = image::base64_decode(value.as_bytes())
+                    let block = base64::decode(value.as_bytes())
                         .ok_or_else(|| cover_error(unsupported()))?;
                     flac_picture(&block).map_err(cover_error)
                 })?;
@@ -154,7 +154,7 @@ mod tests {
         }
         picture.extend_from_slice(&3_u32.to_be_bytes());
         picture.extend_from_slice(&[0xff, 0xd8, 0xff]);
-        let comment = format!("METADATA_BLOCK_PICTURE={}", image::base64_encode(&picture));
+        let comment = format!("METADATA_BLOCK_PICTURE={}", base64::encode(&picture));
         let mut layout = Layout::default();
         read(
             &block(&[&comment]),

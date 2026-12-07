@@ -1,3 +1,4 @@
+use crate::base64;
 use crate::image;
 use crate::{aiff, flac, mp3, mp4, ogg, wav};
 use lofty::config::{apply_global_options, GlobalOptions, ParseOptions, ParsingMode};
@@ -176,7 +177,7 @@ fn cover(layout: &Layout) -> Result<Value> {
         (1, Some(picture)) => {
             let mime = image::classify(&picture.data, picture.declared.as_deref())?;
             Ok(
-                json!({"mime":mime,"bytes":picture.data.len(),"data_base64":image::base64_encode(&picture.data)}),
+                json!({"mime":mime,"bytes":picture.data.len(),"data_base64":base64::encode(&picture.data)}),
             )
         }
         _ => Err(ambiguous_cover()),
