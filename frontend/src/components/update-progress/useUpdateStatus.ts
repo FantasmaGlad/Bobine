@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { useServerEvent } from "@/lib/useServerEvent";
+import { useServerEvent } from "@/lib/server/useServerEvent";
 import { type UpdateStatus } from "./updateStatus";
 
 export function useUpdateStatus() {

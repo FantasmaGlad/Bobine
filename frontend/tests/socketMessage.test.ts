@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readSocketMessage } from "../src/lib/socketMessage.ts";
+import { readSocketMessage } from "../src/lib/server/socketMessage.ts";
 
 function capture(run: () => void): unknown[][] {
   const logged: unknown[][] = [];

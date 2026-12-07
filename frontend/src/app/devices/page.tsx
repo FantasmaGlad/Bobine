@@ -6,7 +6,7 @@ import type { SectionProps } from "@/components/devices/shared/section";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { devicesRequest } from "@/lib/devices/request";
 import { type DevicesStatus } from "@/lib/devices/types";
-import { useServerEvent } from "@/lib/useServerEvent";
+import { useServerEvent } from "@/lib/server/useServerEvent";
 import { useToast } from "@/lib/useToast";
 
 export default function DevicesPage() {

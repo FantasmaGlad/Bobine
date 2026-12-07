@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { ClockAnchor } from "@/lib/playbackClock";
-import { ServerClockSync } from "@/lib/serverClockSync";
+import { ServerClockSync } from "@/lib/server/serverClockSync";
 import { parseDisplayOutputs, type DisplayOutput, type DisplayOutputs } from "@/lib/displayChannel";
 import { DEFAULT_RADIO_CHANNEL, outputOfRadio, type OutputId, type RadioChannelId } from "@/lib/outputs";
 import { defaultSound, type RadioSoundSettings } from "@/lib/radio/radioSound";

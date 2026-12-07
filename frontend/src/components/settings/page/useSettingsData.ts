@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { fetchSettings } from "@/lib/settings/payload";
-import { useServerEvent } from "@/lib/useServerEvent";
+import { useServerEvent } from "@/lib/server/useServerEvent";
 import type { SettingsData } from "../types";
 
 export function useSettingsData() {

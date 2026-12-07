@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { clearCachesAndReload } from "@/lib/api/cacheReload";
-import { subscribeServerEvents, type ServerMessage } from "@/lib/serverBus";
+import { subscribeServerEvents, type ServerMessage } from "@/lib/server/serverBus";
 import { readLook, type SettingsPatch } from "./payload";
 import type { WiredDisplayMode } from "./types";
 

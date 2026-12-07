@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { useServerEvent, type ServerMessage } from "./useServerEvent.ts";
+import { useServerEvent, type ServerMessage } from "./server/useServerEvent.ts";
 
 export interface StorageEvent {
   scope: string;

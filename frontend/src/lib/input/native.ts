@@ -1,6 +1,6 @@
 import { pushNativeRemoteToNative } from "../nativeBridge.ts";
 import { GAMEPAD_DIRECTIONS, type RemoteBindings } from "../remoteBindings.ts";
-import { BROWSER_TIMERS, subscribeServerEvents, type ServerListener, type ServerMessage, type Timers } from "../serverBus.ts";
+import { BROWSER_TIMERS, subscribeServerEvents, type ServerListener, type ServerMessage, type Timers } from "../server/serverBus.ts";
 import type { Fire } from "./dispatch.ts";
 import { REPEAT_DELAY_MS, REPEAT_RATE_MS } from "./repeat.ts";
 
