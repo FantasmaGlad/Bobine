@@ -44,41 +44,49 @@ def audio_kind(node: dict[str, Any], device: dict[str, Any]) -> str:
     return "other"
 
 
+_DEFAULT_SINK_KEYS = ("default.audio.sink", "default.configured.audio.sink")
+
+
+def _of_type(data: list[dict[str, Any]], suffix: str) -> list[dict[str, Any]]:
+    return [obj for obj in data if str(obj.get("type", "")).endswith(suffix)]
+
+
+def _default_sink_name(data: list[dict[str, Any]]) -> str | None:
+    default_name: str | None = None
+    for obj in _of_type(data, "Interface:Metadata"):
+        for entry in obj.get("metadata") or []:
+            if entry.get("key") not in _DEFAULT_SINK_KEYS:
+                continue
+            value = entry.get("value")
+            name = value.get("name") if isinstance(value, dict) else value
+            if isinstance(name, str) and (default_name is None or entry.get("key") == "default.audio.sink"):
+                default_name = name
+    return default_name
+
+
+def _sink(obj: dict[str, Any], props: dict[str, Any], device: dict[str, Any], default_name: str | None) -> dict[str, Any]:
+    name = str(props.get("node.name") or obj["id"])
+    return {
+        "id": name,
+        "pw_id": obj["id"],
+        "name": str(props.get("node.description") or props.get("node.nick") or name),
+        "description": str(device.get("device.description") or device.get("device.product.name") or ""),
+        "manufacturer": str(device.get("device.vendor.name") or ""),
+        "kind": audio_kind(props, device),
+        "is_default": name == default_name,
+        "available": True,
+    }
+
+
 def parse_pw_dump(data: list[dict[str, Any]]) -> dict[str, Any]:
     """Sorties audio (sinks) d'un `pw-dump`, avec l'identifiant numérique PipeWire (pour wpctl)."""
-    devices = {obj["id"]: _props(obj) for obj in data if str(obj.get("type", "")).endswith("Interface:Device")}
-    default_name: str | None = None
-    for obj in data:
-        if not str(obj.get("type", "")).endswith("Interface:Metadata"):
-            continue
-        for entry in obj.get("metadata") or []:
-            if entry.get("key") in ("default.audio.sink", "default.configured.audio.sink"):
-                value = entry.get("value")
-                name = value.get("name") if isinstance(value, dict) else value
-                if isinstance(name, str) and (default_name is None or entry.get("key") == "default.audio.sink"):
-                    default_name = name
+    devices = {obj["id"]: _props(obj) for obj in _of_type(data, "Interface:Device")}
+    default_name = _default_sink_name(data)
     sinks: list[dict[str, Any]] = []
-    for obj in data:
-        if not str(obj.get("type", "")).endswith("Interface:Node"):
-            continue
+    for obj in _of_type(data, "Interface:Node"):
         props = _props(obj)
-        if props.get("media.class") != "Audio/Sink":
-            continue
-        device = devices.get(props.get("device.id"), {})
-        name = str(props.get("node.name") or obj["id"])
-        description = str(props.get("node.description") or props.get("node.nick") or name)
-        sinks.append(
-            {
-                "id": name,
-                "pw_id": obj["id"],
-                "name": description,
-                "description": str(device.get("device.description") or device.get("device.product.name") or ""),
-                "manufacturer": str(device.get("device.vendor.name") or ""),
-                "kind": audio_kind(props, device),
-                "is_default": name == default_name,
-                "available": True,
-            }
-        )
+        if props.get("media.class") == "Audio/Sink":
+            sinks.append(_sink(obj, props, devices.get(props.get("device.id"), {}), default_name))
     return {"sinks": sinks, "default_id": default_name}
 
 
