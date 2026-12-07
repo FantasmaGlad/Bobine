@@ -1,4 +1,4 @@
-import { readLocal, writeLocal } from "./api/localStore.ts";
+import { readLocal, writeLocal } from "../api/localStore.ts";
 
 export type VideoProfilePreference = "auto" | "web" | "original";
 

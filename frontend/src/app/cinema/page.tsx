@@ -20,10 +20,10 @@ import { useVideoChapters } from "@/lib/chapters";
 import { buildOutputUrl } from "@/lib/displayChannel";
 import { useApplySubtitleMode, useVideoSubtitles } from "@/lib/subtitles";
 import { getDisplayChannel, isWiredDisplay, useDisplayOutputRedirect } from "@/lib/useDisplayOutputRedirect";
-import { useMediaSound } from "@/lib/useMediaSound";
-import { useStoryboard } from "@/lib/useStoryboard";
+import { useMediaSound } from "@/lib/player/useMediaSound";
+import { useStoryboard } from "@/lib/player/useStoryboard";
 import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
-import { useVolumeHud } from "@/lib/volumeHud";
+import { useVolumeHud } from "@/lib/player/volumeHud";
 import type { OutputId } from "@/lib/outputs";
 
 const CONTROLS_HIDE_MS = 3000;

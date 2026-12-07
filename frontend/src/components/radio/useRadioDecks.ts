@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRadioAudioEngine, type RadioAudioEngine } from "@/lib/audio/radioAudioEngine";
-import { detectAutoplayAllowed } from "@/lib/autoplayProbe";
-import { unloadMedia } from "@/lib/mediaElement";
+import { detectAutoplayAllowed } from "@/lib/player/autoplayProbe";
+import { unloadMedia } from "@/lib/player/mediaElement";
 import { type MixStage } from "@/lib/radio/radioMixGraph";
 import { selectRadioTarget, type RadioState, type useRadioSocket } from "@/lib/radio/useRadioSocket";
 import { clampMix } from "@/lib/radio/radioMix";

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isLockedByEnvironment, parseMediaNativeStatus, stateKey } from "../src/lib/mediaNative.ts";
+import { isLockedByEnvironment, parseMediaNativeStatus, stateKey } from "../src/lib/player/mediaNative.ts";
 import { dictionaries as translations } from "../src/lib/i18n/all.ts";
 
 const base = {

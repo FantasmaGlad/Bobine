@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tileAt, type Storyboard } from "../src/lib/storyboard.ts";
+import { tileAt, type Storyboard } from "../src/lib/player/storyboard.ts";
 
 const board: Storyboard = { sheets: ["/0.jpg", "/1.jpg", "/2.jpg"], interval_seconds: 14, count: 231, columns: 10, rows: 10, tile_width: 320, tile_height: 180 };
 

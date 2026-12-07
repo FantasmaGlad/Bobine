@@ -11,7 +11,7 @@ import { getApiUrl } from "@/lib/api/apiUrl";
 import { useVideoChapters } from "@/lib/chapters";
 import { formatTime } from "@/lib/format";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/playback/useInterpolatedPosition";
-import { VOLUME_PRESETS } from "@/lib/volumeHud";
+import { VOLUME_PRESETS } from "@/lib/player/volumeHud";
 import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
 
 import { THUMB_STYLE } from "./types";

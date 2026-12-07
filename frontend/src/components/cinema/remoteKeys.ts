@@ -1,5 +1,5 @@
 import { activateDomFocus, moveDomFocus2D, selectRemoteTarget } from "@/lib/input/focusNavigation";
-import { VOLUME_STEP } from "@/lib/volumeHud";
+import { VOLUME_STEP } from "@/lib/player/volumeHud";
 
 export const CINEMA_GRID_CARDS = ".cinema-grid-layer .cinema-hero-play, .cinema-grid-layer .cinema-card, .cinema-grid-layer .cinema-all-item";
 

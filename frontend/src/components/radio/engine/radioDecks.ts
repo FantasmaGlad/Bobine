@@ -1,6 +1,6 @@
 import { getApiUrl } from "@/lib/api/apiUrl";
 import type { RadioAudioEngine } from "@/lib/audio/radioAudioEngine";
-import { unloadMedia } from "@/lib/mediaElement";
+import { unloadMedia } from "@/lib/player/mediaElement";
 import type { RadioEvent, RadioState, RadioTrackInfo } from "@/lib/radio/useRadioSocket";
 import { planAnnouncement, type ActiveAnnouncement, type DuckSettings } from "./announcements";
 import { crossfadeDurationMs, crossfadeSeconds, crossfadeTarget } from "./crossfade";

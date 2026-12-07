@@ -5,8 +5,8 @@ import type { Chapter } from "@/lib/chapters";
 import { chapterIndexAt } from "@/lib/chapters";
 import ChapterTicks from "@/components/ChapterTicks";
 import SeekPreview from "@/components/SeekPreview";
-import type { Storyboard } from "@/lib/storyboard";
-import type { SeekHud } from "@/lib/kioskFeedback";
+import type { Storyboard } from "@/lib/player/storyboard";
+import type { SeekHud } from "@/lib/player/kioskFeedback";
 
 
 const SEEK_HUD_MS = 2800;

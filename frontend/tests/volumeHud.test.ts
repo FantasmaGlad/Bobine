@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adjustMediaVolume, stepVolume, VOLUME_STEP } from "../src/lib/volumeHud.ts";
+import { adjustMediaVolume, stepVolume, VOLUME_STEP } from "../src/lib/player/volumeHud.ts";
 
 test("pas de volume : borné à [0, 1] et sans dérive de flottants", () => {
   let level = 0.5;

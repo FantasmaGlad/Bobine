@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { unloadMedia } from "@/lib/mediaElement";
+import { unloadMedia } from "@/lib/player/mediaElement";
 import { outputById, type OutputId } from "@/lib/outputs";
-import type { OsdContent } from "@/lib/kioskFeedback";
+import type { OsdContent } from "@/lib/player/kioskFeedback";
 
 const OSD_MS = 3000;
 const REPORT_INTERVAL_MS = 1000;

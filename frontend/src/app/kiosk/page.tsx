@@ -8,7 +8,7 @@ import { chapterToastPlacement } from "@/lib/chapters";
 import SeekOsd, { useSeekHud } from "@/components/SeekOsd";
 import ChapterToast from "@/components/ChapterToast";
 import VolumeOsd from "@/components/VolumeOsd";
-import { useVolumeHud } from "@/lib/volumeHud";
+import { useVolumeHud } from "@/lib/player/volumeHud";
 import CoachStage from "@/components/kiosk/CoachStage";
 import PauseScreen from "@/components/PauseScreen";
 import { thumbnailUrl } from "@/lib/thumbnail";

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { UP_NEXT_AUTOPLAY_SECONDS } from "@/components/cinema/UpNextLayer";
 import type { CinemaVideo } from "@/lib/cinemaCatalog";
-import { unloadMedia } from "@/lib/mediaElement";
+import { unloadMedia } from "@/lib/player/mediaElement";
 import type { ClockAnchor } from "@/lib/playback/playbackClock";
 import type { useCinemaDecks } from "./useCinemaDecks";
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DOUBLE_TAP_MS, SCRUB_COMMIT_DELAY_MS, Scrubber, scrubStep } from "../src/lib/scrub.ts";
+import { DOUBLE_TAP_MS, SCRUB_COMMIT_DELAY_MS, Scrubber, scrubStep } from "../src/lib/player/scrub.ts";
 
 function harness() {
   let now = 0;

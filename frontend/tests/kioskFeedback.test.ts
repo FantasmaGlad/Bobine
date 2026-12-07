@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { kioskFeedback } from "../src/lib/kioskFeedback.ts";
+import { kioskFeedback } from "../src/lib/player/kioskFeedback.ts";
 
 test("un saut affiche la barre de lecture seule, sans second bandeau", () => {
   const feedback = kioskFeedback("seek", { position_seconds: 1550, current_video: { duration_seconds: 3230 } });
