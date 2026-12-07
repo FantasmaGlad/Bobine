@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GLASS_STEPS, MIN_SAMPLE, nextStep, scaleForMode } from "../src/lib/glassQuality.ts";
+import { GLASS_STEPS, MIN_SAMPLE, nextStep, scaleForMode } from "../src/lib/effects/glassQuality.ts";
 
 const frames = (ms: number, n = MIN_SAMPLE) => Array.from({ length: n }, () => ms);
 
@@ -32,7 +32,7 @@ test("les modes explicites ignorent le palier automatique", () => {
 });
 
 test("un appareil à peu de mémoire ou de cœurs démarre en verre réduit", async () => {
-  const { initialStepForDevice } = await import("../src/lib/glassQuality.ts");
+  const { initialStepForDevice } = await import("../src/lib/effects/glassQuality.ts");
   assert.equal(initialStepForDevice(2, 8), 1);
   assert.equal(initialStepForDevice(1, undefined), 1);
   assert.equal(initialStepForDevice(8, 2), 1);

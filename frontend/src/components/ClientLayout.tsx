@@ -11,7 +11,7 @@ import { desktopShell, mobileShell } from "@/components/layout/LayoutShells";
 import { isFullscreenPath } from "@/lib/outputs/fullscreenRoutes";
 import { visibleFooterLinks, visibleNavEntries } from "@/lib/navLinks";
 import { useAutoFullscreen } from "@/lib/outputs/useAutoFullscreen";
-import { useClickSound } from "@/lib/useClickSound";
+import { useClickSound } from "@/lib/effects/useClickSound";
 import { useDpadNavigation } from "@/lib/input/useDpadNavigation";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { useScreenSafeMargin } from "@/lib/useScreenSafeMargin";

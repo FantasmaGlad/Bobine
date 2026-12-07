@@ -4,7 +4,7 @@ import React from "react";
 import Icon from "@/components/Icon";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { loadMode, saveMode, type GlassMode } from "@/lib/glassQuality";
+import { loadMode, saveMode, type GlassMode } from "@/lib/effects/glassQuality";
 import type { SettingsData } from "./types";
 import LanguageSetting from "./appearance/LanguageSetting";
 import SimplifiedUiToggle from "./appearance/SimplifiedUiToggle";

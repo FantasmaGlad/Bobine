@@ -20,7 +20,7 @@ import {
 } from "@/lib/settings/types";
 import { useSettingsSocket } from "@/lib/settings/useSettingsSocket";
 import { useThemeDocument } from "@/lib/settings/useThemeDocument";
-import { useGlassGovernor } from "@/lib/useGlassGovernor";
+import { useGlassGovernor } from "@/lib/effects/useGlassGovernor";
 import { DEFAULT_MODE, DEFAULT_THEME, resolveStored, type ThemeMode } from "@/lib/settings/themePalettes";
 
 const AppSettingsContext = createContext<AppSettingsContextValue>({
