@@ -2,7 +2,7 @@
 
 import React from "react";
 import Icon from "@/components/Icon";
-import type { usePlaylistSequencer } from "@/lib/usePlaylistSequencer";
+import type { usePlaylistSequencer } from "@/lib/playback/usePlaylistSequencer";
 import SequenceItemActions from "./SequenceItemActions";
 
 type Sequencer<Item> = ReturnType<typeof usePlaylistSequencer<Item>>;

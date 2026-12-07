@@ -5,7 +5,7 @@ import { useState } from "react";
 import ChapterList from "@/components/ChapterList";
 import ChapterTicks from "@/components/ChapterTicks";
 import type { NowPlaying } from "@/components/cinema/useNowPlaying";
-import type { CinemaRemoteState } from "@/lib/usePlaybackSocket";
+import type { CinemaRemoteState } from "@/lib/playback/usePlaybackSocket";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
@@ -13,7 +13,7 @@ import { useVideoChapters } from "@/lib/chapters";
 import { formatTime } from "@/lib/format";
 
 import { THUMB_STYLE, type VideoSummary } from "./types";
-import type { SendPlayback } from "@/lib/sendCommand";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 interface Props {
   remote: NowPlaying<CinemaRemoteState>;

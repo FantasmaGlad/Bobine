@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { usePlaybackSocket, PlaybackEvent } from "@/lib/usePlaybackSocket";
-import { useAudioClockFollower } from "@/lib/useAudioClockFollower";
-import { useVideoClockFollower } from "@/lib/useVideoClockFollower";
+import { usePlaybackSocket, PlaybackEvent } from "@/lib/playback/usePlaybackSocket";
+import { useAudioClockFollower } from "@/lib/playback/useAudioClockFollower";
+import { useVideoClockFollower } from "@/lib/playback/useVideoClockFollower";
 import { useDisplayOutputRedirect } from "@/lib/useDisplayOutputRedirect";
 import { useApplySubtitleMode, useVideoSubtitles } from "@/lib/subtitles";
 import { useVideoChapters } from "@/lib/chapters";

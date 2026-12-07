@@ -28,7 +28,7 @@ export interface PlaylistDetail {
 
 export type { PlaylistSummary } from "@/components/PlaylistList";
 
-export type Sequencer = ReturnType<typeof import("@/lib/usePlaylistSequencer").usePlaylistSequencer<Video>>;
+export type Sequencer = ReturnType<typeof import("@/lib/playback/usePlaylistSequencer").usePlaylistSequencer<Video>>;
 
 export function formatItemDuration(seconds: number | null): string {
   if (seconds === null || seconds === undefined) return "--:--";

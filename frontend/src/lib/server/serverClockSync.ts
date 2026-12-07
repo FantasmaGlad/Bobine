@@ -1,4 +1,4 @@
-import { ClockOffsetEstimator } from "@/lib/playbackClock";
+import { ClockOffsetEstimator } from "@/lib/playback/playbackClock";
 
 const BURST_DELAYS_MS = [0, 150, 300, 450, 600];
 const REFRESH_INTERVAL_MS = 30000;

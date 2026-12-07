@@ -2,7 +2,7 @@
 
 import type React from "react";
 import { useState } from "react";
-import { insertItem, moveItem, reorderItem } from "./sequenceOps";
+import { insertItem, moveItem, reorderItem } from "../sequenceOps";
 
 type DragSource = "sequencer" | "library";
 

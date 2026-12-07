@@ -5,7 +5,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { knownPresetId, matchingPreset, type RadioSoundSettings } from "@/lib/radio/radioSound";
 import { BandSliders, BassSlider, PresetChips, SoundToggles } from "./radio-sound/SoundControls";
 import { useSoundDraft } from "./radio-sound/useSoundDraft";
-import type { SendRadio } from "@/lib/sendCommand";
+import type { SendRadio } from "@/lib/playback/sendCommand";
 
 interface RadioSoundPanelProps {
   sound: RadioSoundSettings;

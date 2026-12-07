@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { parseDisplayOutputs, type DisplayOutputs, type LockedOutput } from "@/lib/displayChannel";
 import { DEFAULT_OUTPUT, type OutputId } from "@/lib/outputs";
-import { type ClockAnchor } from "@/lib/playbackClock";
+import { type ClockAnchor } from "@/lib/playback/playbackClock";
 import type { RadioSoundSettings } from "@/lib/radio/radioSound";
 import { ServerClockSync } from "@/lib/server/serverClockSync";
-import { loadDisplayOutputs, sendOrQueue, type PendingCommand } from "@/lib/playbackLink";
-import { bindPlaybackResync, connectPlayback, type CinemaCommandHandler } from "@/lib/playbackConnection";
-import type { PlaybackCommand } from "@/lib/playbackCommands.generated";
+import { loadDisplayOutputs, sendOrQueue, type PendingCommand } from "@/lib/playback/playbackLink";
+import { bindPlaybackResync, connectPlayback, type CinemaCommandHandler } from "@/lib/playback/playbackConnection";
+import type { PlaybackCommand } from "@/lib/playback/playbackCommands.generated";
 
 export type PlaybackStateValue =
   | "waiting"

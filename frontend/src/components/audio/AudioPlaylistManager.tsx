@@ -7,7 +7,7 @@ import { usePlaylistLaunch } from "@/components/playlist-editor/usePlaylistLaunc
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { useIsMobile } from "@/lib/useIsMobile";
-import { usePlaylistSequencer } from "@/lib/usePlaylistSequencer";
+import { usePlaylistSequencer } from "@/lib/playback/usePlaylistSequencer";
 import { useToast } from "@/lib/useToast";
 import AudioSequencer from "./playlist/AudioSequencer";
 import AudioTrackPicker from "./playlist/AudioTrackPicker";

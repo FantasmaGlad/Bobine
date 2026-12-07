@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { errorMessage } from "@/lib/api/apiError";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { usePlaybackSocket } from "@/lib/usePlaybackSocket";
+import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
 
 export interface VideoWebState {
   web_issues: string[];

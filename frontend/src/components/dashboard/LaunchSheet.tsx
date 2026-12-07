@@ -5,8 +5,8 @@ import { matchesQuery } from "@/lib/searchText";
 import LaunchHeader from "./launch/LaunchHeader";
 import LaunchLists, { type LaunchTab } from "./launch/LaunchLists";
 import { LaunchPreview, PreviewFooter } from "./launch/LaunchPreview";
-import type { SendPlayback } from "@/lib/sendCommand";
-import type { PlaybackCommand } from "@/lib/playbackCommands.generated";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
+import type { PlaybackCommand } from "@/lib/playback/playbackCommands.generated";
 
 export interface VideoSummary {
   id: number;

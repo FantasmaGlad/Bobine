@@ -4,10 +4,10 @@ import AppLogo from "@/components/AppLogo";
 import Icon from "@/components/Icon";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatTime, formatWallClock } from "@/lib/format";
-import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
+import { useInterpolatedPosition, type PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import type { RadioState } from "@/lib/radio/useRadioSocket";
 import { useServerClock } from "@/lib/server/useServerClock";
-import type { SendRadio } from "@/lib/sendCommand";
+import type { SendRadio } from "@/lib/playback/sendCommand";
 
 function RadioClock() {
   return <span className="radio-screen-clock">{formatWallClock(useServerClock())}</span>;

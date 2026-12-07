@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { usePlaybackSocket, type PlaybackState } from "@/lib/usePlaybackSocket";
+import { usePlaybackSocket, type PlaybackState } from "@/lib/playback/usePlaybackSocket";
 import type { AudioCourseSummary, AudioPlaylistSummary, BackgroundSummary } from "./types";
 import { WIRED_OUTPUT } from "@/lib/outputs";
 

@@ -4,14 +4,14 @@ import React from "react";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { useInterpolatedPosition, type PositionFeed } from "@/lib/useInterpolatedPosition";
+import { useInterpolatedPosition, type PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import type { RadioState } from "@/lib/radio/useRadioSocket";
 import SeekBar from "./SeekBar";
 import TrackSummary from "./TrackSummary";
 import TransportControls from "./TransportControls";
 
 import VolumeControl from "./VolumeControl";
-import type { SendRadio } from "@/lib/sendCommand";
+import type { SendRadio } from "@/lib/playback/sendCommand";
 
 interface NowPlayingCardProps {
   state: RadioState;

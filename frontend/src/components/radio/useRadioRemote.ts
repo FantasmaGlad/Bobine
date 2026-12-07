@@ -1,5 +1,5 @@
 import { useKioskRemote } from "@/lib/input/useKioskRemote";
-import type { SendRadio } from "@/lib/sendCommand";
+import type { SendRadio } from "@/lib/playback/sendCommand";
 
 interface RadioRemoteOptions {
   unlocked: boolean;

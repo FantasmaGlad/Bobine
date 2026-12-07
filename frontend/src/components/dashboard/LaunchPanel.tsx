@@ -11,7 +11,7 @@ import { courseThumbSrc, formatClock } from "@/lib/courseMeta";
 import { formatMinutes } from "@/lib/format";
 
 import type { PlaylistSummary, VideoSummary } from "./types";
-import type { SendPlayback } from "@/lib/sendCommand";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 interface Props {
   channel: OutputId;

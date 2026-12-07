@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { displayedPosition, seekSettled, type RemoteCinema, type Seek } from "./nowPlayingClock";
-import type { SendPlayback } from "@/lib/sendCommand";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 const TICK_MS = 250;
 const STALE_MS = 8000;

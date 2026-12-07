@@ -4,15 +4,15 @@ import type { NowPlaying } from "@/components/cinema/useNowPlaying";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { outputById, type OutputId } from "@/lib/outputs";
-import type { PositionFeed } from "@/lib/useInterpolatedPosition";
-import type { CinemaRemoteState, PlaybackState } from "@/lib/usePlaybackSocket";
+import type { PositionFeed } from "@/lib/playback/useInterpolatedPosition";
+import type { CinemaRemoteState, PlaybackState } from "@/lib/playback/usePlaybackSocket";
 
 import { PlaylistBar, PlaylistWaiting } from "./KioskPlaylist";
 import KioskPlayer from "./KioskPlayer";
 import LiveCinema from "./LiveCinema";
 import { thumbnailUrl } from "@/lib/thumbnail";
 import type { BackgroundSummary, VideoSummary } from "./types";
-import type { SendPlayback } from "@/lib/sendCommand";
+import type { SendPlayback } from "@/lib/playback/sendCommand";
 
 interface Props {
   channel: OutputId;

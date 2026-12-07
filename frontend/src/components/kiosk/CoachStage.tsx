@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { formatTime } from "@/lib/format";
-import type { PlaybackState } from "@/lib/usePlaybackSocket";
+import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
 
 interface CoachStageProps {
   t: (key: string, vars?: Record<string, string | number>) => string;

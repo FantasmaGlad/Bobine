@@ -9,7 +9,7 @@ import { selectRadioTarget, type RadioState, type useRadioSocket } from "@/lib/r
 import { clampMix } from "@/lib/radio/radioMix";
 import { useAudioRoute } from "@/lib/useAudioRoute";
 import { useDisplayOutputRedirect } from "@/lib/useDisplayOutputRedirect";
-import { useMediaClockFollower } from "@/lib/useMediaClockFollower";
+import { useMediaClockFollower } from "@/lib/playback/useMediaClockFollower";
 import { useAudioContextKeepAlive } from "@/components/radio/useAudioContextKeepAlive";
 import { useLevelMeter } from "@/components/radio/useLevelMeter";
 import { STALL_CHECK_MS } from "@/components/radio/engine/recovery";

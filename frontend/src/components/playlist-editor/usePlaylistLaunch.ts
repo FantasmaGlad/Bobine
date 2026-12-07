@@ -1,7 +1,7 @@
-import { usePlaybackSocket } from "@/lib/usePlaybackSocket";
+import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
 import type { ShowToast } from "@/lib/useToast";
 import type { Translate } from "./types";
-import type { PlaybackCommand } from "@/lib/playbackCommands.generated";
+import type { PlaybackCommand } from "@/lib/playback/playbackCommands.generated";
 
 export function usePlaylistLaunch(prefix: string, t: Translate, showToast: ShowToast, command: PlaybackCommand, param: string) {
   const { connected, sendCommand } = usePlaybackSocket();

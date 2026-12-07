@@ -1,7 +1,7 @@
 import { videoStreamUrl } from "@/lib/clientCodecSupport";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { unloadMedia } from "@/lib/mediaElement";
-import type { PlaybackAudioTrack, PlaybackEvent, PlaybackState } from "@/lib/usePlaybackSocket";
+import type { PlaybackAudioTrack, PlaybackEvent, PlaybackState } from "@/lib/playback/usePlaybackSocket";
 import { kioskFeedback, type OsdContent, type SeekHud } from "@/lib/kioskFeedback";
 
 export interface KioskMedia {

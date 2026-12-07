@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { VOLUME_PRESETS } from "@/lib/volumeHud";
-import type { SendRadio } from "@/lib/sendCommand";
+import type { SendRadio } from "@/lib/playback/sendCommand";
 
 
 export default function VolumeControl({ volume, sendCommand }: { volume: number; sendCommand: SendRadio }) {

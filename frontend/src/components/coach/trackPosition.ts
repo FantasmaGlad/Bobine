@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { anchorPosition, type ClockAnchor } from "@/lib/playbackClock";
+import { anchorPosition, type ClockAnchor } from "@/lib/playback/playbackClock";
 
 export interface TrackClock {
   anchor: ClockAnchor | null | undefined;

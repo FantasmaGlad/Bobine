@@ -22,7 +22,7 @@ import { useApplySubtitleMode, useVideoSubtitles } from "@/lib/subtitles";
 import { getDisplayChannel, isWiredDisplay, useDisplayOutputRedirect } from "@/lib/useDisplayOutputRedirect";
 import { useMediaSound } from "@/lib/useMediaSound";
 import { useStoryboard } from "@/lib/useStoryboard";
-import { usePlaybackSocket } from "@/lib/usePlaybackSocket";
+import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
 import { useVolumeHud } from "@/lib/volumeHud";
 import type { OutputId } from "@/lib/outputs";
 

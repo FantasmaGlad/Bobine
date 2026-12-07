@@ -7,7 +7,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatTime } from "@/lib/format";
 import type { RadioTrackSearchResult } from "./types";
-import type { SendRadio } from "@/lib/sendCommand";
+import type { SendRadio } from "@/lib/playback/sendCommand";
 
 const SMALL_BUTTON: React.CSSProperties = { height: "30px", padding: "0 10px", fontSize: "0.75rem" };
 
