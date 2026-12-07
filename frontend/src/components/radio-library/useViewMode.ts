@@ -1,6 +1,6 @@
 "use client";
 
-import { useClientChoice } from "@/lib/useClientSnapshot";
+import { useClientChoice } from "@/lib/ui/useClientSnapshot";
 import { readLocal, writeLocal } from "@/lib/api/localStore";
 
 import type { ViewMode } from "./types";

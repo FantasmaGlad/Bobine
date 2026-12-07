@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { oneOf, readUrlView, withUrlView } from "../src/lib/urlView.ts";
+import { oneOf, readUrlView, withUrlView } from "../src/lib/ui/urlView.ts";
 
 const VIEWS = oneOf(["media", "playlists"] as const, "media");
 

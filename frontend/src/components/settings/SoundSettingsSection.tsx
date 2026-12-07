@@ -6,7 +6,7 @@ import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { devicesRequest } from "@/lib/devices/request";
 import type { DevicesStatus } from "@/lib/devices/types";
 import { useRadioFeed } from "@/lib/radio/useRadioFeed";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 export default function SoundSettingsSection({ hidden, showToast }: { hidden: boolean; showToast: ShowToast }) {
   const { t } = useAppSettings();

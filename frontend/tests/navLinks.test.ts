@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { activeChildHref } from "../src/components/layout/navActive.ts";
-import { dashboardHref, isNavGroup, navEntries, visibleNavEntries } from "../src/lib/navLinks.ts";
+import { dashboardHref, isNavGroup, navEntries, visibleNavEntries } from "../src/lib/ui/navLinks.ts";
 import { OUTPUT_IDS } from "../src/lib/outputs/outputs.ts";
 
 const library = navEntries.find((entry) => isNavGroup(entry) && entry.groupKey === "nav.libraryGroup");

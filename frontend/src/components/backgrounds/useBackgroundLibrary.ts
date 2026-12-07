@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { fetchSettings, putSettings } from "@/lib/settings/payload";
 import type { useUploadManager } from "@/lib/uploads/UploadManager";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import type { BackgroundItem } from "./types";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

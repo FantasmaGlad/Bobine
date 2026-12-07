@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import ChapterList from "@/components/ChapterList";
 import ChapterTicks from "@/components/ChapterTicks";
 import type { Chapter } from "@/lib/media/chapters";
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/ui/format";
 
 interface RemoteSeekProps {
   position: number;

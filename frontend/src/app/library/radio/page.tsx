@@ -21,7 +21,7 @@ import { useTrackFilter } from "@/components/radio-library/useTrackFilter";
 import { useTrackSelection } from "@/components/radio-library/useTrackSelection";
 import SegmentedTabs from "@/components/SegmentedTabs";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { useToast } from "@/lib/useToast";
+import { useToast } from "@/lib/ui/useToast";
 
 export default function RadioLibraryPage() {
   const { t } = useAppSettings();

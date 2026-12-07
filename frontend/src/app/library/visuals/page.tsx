@@ -7,7 +7,7 @@ import ImportVisualsButton from "@/components/visuals/ImportVisualsButton";
 import { useVisualLibrary } from "@/components/visuals/useVisualLibrary";
 import VisualsLibrary from "@/components/visuals/VisualsLibrary";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { useToast } from "@/lib/useToast";
+import { useToast } from "@/lib/ui/useToast";
 
 export default function VisualsLibraryPage() {
   const { t } = useAppSettings();

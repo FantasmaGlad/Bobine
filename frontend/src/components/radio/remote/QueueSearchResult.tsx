@@ -5,7 +5,7 @@ import Highlight from "@/components/Highlight";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/ui/format";
 import type { RadioTrackSearchResult } from "./types";
 import type { SendRadio } from "@/lib/playback/sendCommand";
 

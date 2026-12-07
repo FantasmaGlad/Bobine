@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { isNavGroup, type NavEntry, type NavGroupConfig } from "@/lib/navLinks";
+import { isNavGroup, type NavEntry, type NavGroupConfig } from "@/lib/ui/navLinks";
 import { activeChildHref, isEntryActive } from "./navActive";
 import { entryDelayMs } from "@/lib/lists/entryDelay";
 

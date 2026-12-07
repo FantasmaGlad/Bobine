@@ -3,7 +3,7 @@
 import React from "react";
 import Icon from "@/components/Icon";
 import { type PortableListing, type StorageVolume, type VolumeListing } from "@/lib/storage/types";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import { PortableRow, VolumeRow } from "./VolumeRow";
 
 type Ctx = { t: (key: string, vars?: Record<string, string | number>) => string; lang: "fr" | "en"; notify: ShowToast };

@@ -3,7 +3,7 @@
 import React from "react";
 import Icon from "@/components/Icon";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import type { Rule, RuleTarget, RuleType } from "../types";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

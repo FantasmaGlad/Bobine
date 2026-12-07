@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { formatMediaDuration } from "@/lib/format";
+import { formatMediaDuration } from "@/lib/ui/format";
 import { thumbnailUrl } from "@/lib/media/thumbnail";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import type { VisualItem } from "./useVisualLibrary";
 
 interface Props {

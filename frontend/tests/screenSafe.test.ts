@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseSafeMargin, safeMarginCss, SAFE_MARGIN_MAX } from "../src/lib/screenSafe.ts";
+import { parseSafeMargin, safeMarginCss, SAFE_MARGIN_MAX } from "../src/lib/ui/screenSafe.ts";
 
 test("parseSafeMargin accepte les nombres et borne à [0, max]", () => {
   assert.equal(parseSafeMargin("3"), 3);

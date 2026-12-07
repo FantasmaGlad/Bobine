@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { errorMessage } from "@/lib/api/apiError";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import type { UpdateInfo } from "../types";
 import { announceUpdate } from "./announceUpdate";
 

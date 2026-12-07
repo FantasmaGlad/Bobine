@@ -4,7 +4,7 @@ import { useState } from "react";
 import { errorMessage } from "@/lib/api/apiError";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { DEFAULT_RADIO_CHANNEL } from "@/lib/outputs/outputs";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import type { RuleTarget, RuleType } from "../types";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

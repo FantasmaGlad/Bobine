@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { formatMediaDuration } from "@/lib/format";
+import { formatMediaDuration } from "@/lib/ui/format";
 
 import type { OutputDefaults, PlaylistSummary } from "./types";
 import type { RadioCatalog } from "./useRadioCatalog";

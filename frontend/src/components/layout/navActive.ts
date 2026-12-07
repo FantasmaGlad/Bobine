@@ -1,4 +1,4 @@
-import { isNavGroup, type NavEntry, type NavLinkConfig } from "../../lib/navLinks.ts";
+import { isNavGroup, type NavEntry, type NavLinkConfig } from "../../lib/ui/navLinks.ts";
 
 export function isNavLinkActive(pathname: string, href: string): boolean {
   return pathname === href || pathname === `${href}/` || pathname.startsWith(`${href}/`);

@@ -2,7 +2,7 @@
 
 import AppLogo from "@/components/AppLogo";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { formatWallClock } from "@/lib/format";
+import { formatWallClock } from "@/lib/ui/format";
 import { useTicker } from "./useCinemaVideos";
 
 function WallClock({ className }: { className: string }) {

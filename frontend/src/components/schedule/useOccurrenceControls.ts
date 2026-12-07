@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { toOccurrenceDateString, type Occurrence } from "@/lib/schedule/scheduleTime";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 export function useOccurrenceControls(showToast: ShowToast, onChanged: () => void, onEdit: (scheduleId: number) => void) {
   const { t } = useAppSettings();

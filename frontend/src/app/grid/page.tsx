@@ -9,7 +9,7 @@ import { useThemeAccentForeground } from "@/lib/settings/useThemeAccentForegroun
 import { useKioskRemote } from "@/lib/input/useKioskRemote";
 import { useCinemaVideos, useFeatured, useProgramRows } from "@/components/cinema/useCinemaVideos";
 import AppLogo from "@/components/AppLogo";
-import { formatWallClock } from "@/lib/format";
+import { formatWallClock } from "@/lib/ui/format";
 import GridCatalogue from "@/components/grid/GridCatalogue";
 import GridRadioActive from "@/components/grid/GridRadioActive";
 import GridStandby from "@/components/grid/GridStandby";

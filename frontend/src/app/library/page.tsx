@@ -6,12 +6,12 @@ import Icon from "@/components/Icon";
 import LibraryMedia from "@/components/library/LibraryMedia";
 import { useLibraryUploads } from "@/components/library/useLibraryUploads";
 import PageNav from "@/components/PageNav";
-import { oneOf } from "@/lib/urlView";
-import { useUrlView } from "@/lib/useUrlView";
+import { oneOf } from "@/lib/ui/urlView";
+import { useUrlView } from "@/lib/ui/useUrlView";
 import VideoPlaylistManager from "@/components/library/VideoPlaylistManager";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { ARCHIVE_ACCEPT, VIDEO_ACCEPT } from "@/lib/media/mediaFiles";
-import { useToast } from "@/lib/useToast";
+import { useToast } from "@/lib/ui/useToast";
 
 const LIBRARY_VIEWS = oneOf(["media", "playlists"] as const, "media");
 

@@ -3,7 +3,7 @@
 import React from "react";
 import Icon from "@/components/Icon";
 import PlaylistList from "@/components/PlaylistList";
-import type { ToastState } from "@/lib/useToast";
+import type { ToastState } from "@/lib/ui/useToast";
 import PlaylistDeleteDialog from "./PlaylistDeleteDialog";
 import PlaylistForm from "./PlaylistForm";
 import type { Translate } from "./types";

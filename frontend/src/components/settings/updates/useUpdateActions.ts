@@ -5,7 +5,7 @@ import { errorMessage } from "@/lib/api/apiError";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { putSettings } from "@/lib/settings/payload";
 import { channelI18nSuffix, isRollingReleaseChannel, type UpdateChannel } from "@/lib/settings/releaseChannel";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import type { SettingsData } from "../types";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

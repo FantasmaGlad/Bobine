@@ -6,7 +6,7 @@ import { useSignageLoop, type SignageDraft } from "@/components/signage/useSigna
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { DisplayChannel } from "@/lib/outputs/displayChannel";
 import { moved } from "@/lib/outputs/signageLoop";
-import { useToast } from "@/lib/useToast";
+import { useToast } from "@/lib/ui/useToast";
 import ImportVisualsButton from "@/components/visuals/ImportVisualsButton";
 import { useVisualLibrary } from "@/components/visuals/useVisualLibrary";
 

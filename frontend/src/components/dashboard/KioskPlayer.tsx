@@ -9,7 +9,7 @@ import SubtitlePicker from "@/components/SubtitlePicker";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { useVideoChapters } from "@/lib/media/chapters";
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/ui/format";
 import { useInterpolatedPosition, type PositionFeed } from "@/lib/playback/useInterpolatedPosition";
 import { VOLUME_PRESETS } from "@/lib/player/volumeHud";
 import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";

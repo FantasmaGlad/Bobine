@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { errorMessage } from "@/lib/api/apiError";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 export function useLogo(showToast: ShowToast) {
   const { t, refreshBranding } = useAppSettings();

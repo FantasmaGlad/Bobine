@@ -2,7 +2,7 @@ import { useState, type RefObject } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { isRadioAudioName } from "@/lib/media/mediaFiles";
 import { useUploadManager } from "@/lib/uploads/UploadManager";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 

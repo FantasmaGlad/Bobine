@@ -2,7 +2,7 @@
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { formatBinarySize } from "@/lib/format";
+import { formatBinarySize } from "@/lib/ui/format";
 
 export default function RestoreConfirmModal({ file, busy, onCancel, onConfirm }: {
   file: File; busy: boolean; onCancel: () => void; onConfirm: () => void;

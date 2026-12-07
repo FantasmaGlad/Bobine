@@ -1,5 +1,5 @@
 import type { PlaylistSummary } from "@/components/PlaylistList";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 export type Translate = (key: string, vars?: Record<string, string | number>) => string;
 

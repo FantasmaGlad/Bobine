@@ -1,6 +1,6 @@
 "use client";
 
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/ui/format";
 import { progressPercent, useTrackPosition, type TrackClock } from "./trackPosition";
 
 export default function CoachTrackBlock({ label, title, clock, accent }: {

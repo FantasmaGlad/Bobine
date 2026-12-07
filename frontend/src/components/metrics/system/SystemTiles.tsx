@@ -1,7 +1,7 @@
 "use client";
 
 import TelemetryTile from "@/components/metrics/TelemetryTile";
-import { formatBinarySize } from "@/lib/format";
+import { formatBinarySize } from "@/lib/ui/format";
 import { energyLabel, percentText, ramLabel, storageFigures, type SystemTelemetry } from "./systemTelemetry";
 
 type T = (key: string, params?: Record<string, string | number>) => string;

@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useUploadManager } from "@/lib/uploads/UploadManager";
-import { useToast } from "@/lib/useToast";
+import { useToast } from "@/lib/ui/useToast";
 import ActiveBackgroundBanner from "@/components/backgrounds/ActiveBackgroundBanner";
 import BackgroundGrid from "@/components/backgrounds/BackgroundGrid";
 import BackgroundInspector from "@/components/backgrounds/BackgroundInspector";

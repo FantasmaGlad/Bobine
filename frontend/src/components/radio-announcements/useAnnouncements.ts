@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { useUploadManager } from "@/lib/uploads/UploadManager";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 import type { Announcement, Rule } from "./types";
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

@@ -2,7 +2,7 @@
 
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
-import { formatMediaDuration } from "@/lib/format";
+import { formatMediaDuration } from "@/lib/ui/format";
 
 import { thumbnailUrl } from "@/lib/media/thumbnail";
 import type { AudioCourseSummary } from "./types";

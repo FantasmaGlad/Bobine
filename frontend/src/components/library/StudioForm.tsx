@@ -4,7 +4,7 @@ import ChapterEditor from "@/components/ChapterEditor";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 import StudioSubtitles from "./StudioSubtitles";
 import { PROGRAMS_LIST_ID, type Video } from "./types";

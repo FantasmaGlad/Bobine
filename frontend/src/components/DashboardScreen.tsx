@@ -15,7 +15,7 @@ import { setDisplayOutput, useDashboardData } from "@/components/dashboard/useDa
 import MobileRemote from "@/components/MobileRemote";
 import RadioRemotePanel from "@/components/RadioRemotePanel";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { useIsMobile } from "@/lib/useIsMobile";
+import { useIsMobile } from "@/lib/ui/useIsMobile";
 import { hasMode, outputById, type OutputId } from "@/lib/outputs/outputs";
 import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
 

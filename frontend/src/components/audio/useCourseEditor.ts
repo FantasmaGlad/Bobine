@@ -4,7 +4,7 @@ import React, { useState } from "react";
 
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 import type { AudioCourseDetail, AudioCourseSummary, AudioTrack } from "./types";
 import type { AudioCourses } from "./useAudioCourses";

@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import Icon from "@/components/Icon";
 import MarqueeText from "@/components/MarqueeText";
-import { formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/ui/format";
 
 interface NowPlayingCardProps {
   t: (key: string, vars?: Record<string, string | number>) => string;

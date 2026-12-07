@@ -7,7 +7,7 @@ import LidSetting from "@/components/settings/display/LidSetting";
 import ScreenSleepNote from "@/components/settings/display/ScreenSleepNote";
 import type { SettingsData } from "@/components/settings/types";
 import type { DisplayModeSetting } from "@/lib/settings/types";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 interface DisplaySectionProps {
   hidden: boolean;

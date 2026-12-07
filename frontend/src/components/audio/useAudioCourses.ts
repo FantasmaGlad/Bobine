@@ -6,7 +6,7 @@ import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { fetchSettings } from "@/lib/settings/payload";
 import { useApiList } from "@/lib/api/useApiResource";
 import { useUploadManager } from "@/lib/uploads/UploadManager";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 import type { AudioCourseSummary, BackgroundOption } from "./types";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import { formatMinutes } from "@/lib/format";
+import { formatMinutes } from "@/lib/ui/format";
 import { thumbnailUrl } from "@/lib/media/thumbnail";
 import type { UpcomingOccurrence } from "@/lib/schedule/upcoming";
 

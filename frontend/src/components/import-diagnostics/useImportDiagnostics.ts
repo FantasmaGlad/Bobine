@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import { copyText } from "@/lib/clipboard";
+import { copyText } from "@/lib/ui/clipboard";
 import { reportAsText, type ImportDiagnostics } from "@/lib/uploads/importDiagnostics";
 
 export function useImportDiagnostics() {

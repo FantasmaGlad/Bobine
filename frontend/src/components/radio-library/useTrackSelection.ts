@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 import { fetchJson, sendJson } from "./api";
 import { mergedIds, tagStateOf, toggledAll, toggledSet } from "./selectionOps";

@@ -5,7 +5,7 @@ import { useSignageLoop } from "@/components/signage/useSignageLoop";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { DisplayChannel } from "@/lib/outputs/displayChannel";
 import { DEFAULT_OUTPUT } from "@/lib/outputs/outputs";
-import { useClientSnapshot } from "@/lib/useClientSnapshot";
+import { useClientSnapshot } from "@/lib/ui/useClientSnapshot";
 import { getDisplayChannel, useDisplayOutputRedirect } from "@/lib/outputs/useDisplayOutputRedirect";
 import { useDisplayOutputs } from "@/lib/outputs/useDisplayOutputs";
 

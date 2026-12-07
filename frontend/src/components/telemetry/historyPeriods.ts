@@ -1,4 +1,4 @@
-import type { MetricPoint } from "@/lib/telemetryChart";
+import type { MetricPoint } from "@/lib/ui/telemetryChart";
 
 export type RangePeriod = "7d" | "30d" | "this_month" | "all";
 export type ApiPeriod = "1h" | "6h" | "24h" | RangePeriod;

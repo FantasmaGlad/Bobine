@@ -1,5 +1,5 @@
 "use client";
-import { useClientChoice } from "@/lib/useClientSnapshot";
+import { useClientChoice } from "@/lib/ui/useClientSnapshot";
 import React from "react";
 import Icon from "@/components/Icon";
 import ResponsiveSelect from "@/components/ResponsiveSelect";

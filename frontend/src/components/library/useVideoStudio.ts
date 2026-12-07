@@ -6,7 +6,7 @@ import { errorMessage } from "@/lib/api/apiError";
 import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatCleanDescription } from "@/lib/media/formatDescription";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 import type { Video, VideoSubtitleItem } from "./types";
 

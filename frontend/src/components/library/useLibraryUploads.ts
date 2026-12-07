@@ -8,7 +8,7 @@ import { isArchiveName, partitionVideoFiles } from "@/lib/media/mediaFiles";
 import { proposeNames } from "@/lib/media/mediaNames";
 import { useUploadManager } from "@/lib/uploads/UploadManager";
 import type { PendingUploadSpec } from "@/lib/uploads/types";
-import type { ShowToast } from "@/lib/useToast";
+import type { ShowToast } from "@/lib/ui/useToast";
 
 import type { PendingSpec } from "./types";
 
