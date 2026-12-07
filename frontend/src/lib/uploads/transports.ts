@@ -6,7 +6,7 @@ import {
   UploadNoticeError,
   cancelChunkedUpload,
   uploadFileInChunks,
-} from "@/lib/chunkedUpload";
+} from "@/lib/uploads/chunkedUpload";
 import { translate } from "@/lib/i18n";
 import { progressReporter } from "./progress";
 import { UPLOAD_ENDPOINTS, buildFormData } from "./request";

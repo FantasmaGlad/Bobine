@@ -2,8 +2,8 @@
 
 import React from "react";
 import Icon from "@/components/Icon";
-import type { useUploadManager } from "@/lib/UploadManager";
-import { formatNotice } from "@/lib/uploadFlow";
+import type { useUploadManager } from "@/lib/uploads/UploadManager";
+import { formatNotice } from "@/lib/uploads/uploadFlow";
 import UploadTaskBars from "./UploadTaskBars";
 import UploadTaskDetail from "./UploadTaskDetail";
 import { formatEta, STAGE_ICONS } from "./uploadText";

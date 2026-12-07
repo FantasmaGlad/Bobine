@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { useUploadManager } from "@/lib/UploadManager";
+import { useUploadManager } from "@/lib/uploads/UploadManager";
 import { useToast } from "@/lib/useToast";
 import ActiveBackgroundBanner from "@/components/backgrounds/ActiveBackgroundBanner";
 import BackgroundGrid from "@/components/backgrounds/BackgroundGrid";

@@ -1,4 +1,4 @@
-import { errorMessage } from "./api/apiError.ts";
+import { errorMessage } from "../api/apiError.ts";
 import { backoffMs, retryNotice, type UploadNotice, type UploadPhase } from "./uploadFlow.ts";
 
 export const MAX_ATTEMPTS = 8;

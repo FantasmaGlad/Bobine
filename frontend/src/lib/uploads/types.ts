@@ -1,4 +1,4 @@
-import type { UploadNotice, UploadPhase } from "@/lib/uploadFlow";
+import type { UploadNotice, UploadPhase } from "@/lib/uploads/uploadFlow";
 
 export type UploadKind =
   | "video" | "background" | "video_zip" | "background_zip" | "audio_files" | "audio_zip"

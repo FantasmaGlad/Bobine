@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import type { useUploadManager } from "@/lib/UploadManager";
+import type { useUploadManager } from "@/lib/uploads/UploadManager";
 
 type Task = ReturnType<typeof useUploadManager>["uploads"][number];
 

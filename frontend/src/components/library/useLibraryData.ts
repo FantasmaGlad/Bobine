@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { singleFlight } from "@/lib/api/singleFlight";
 import { NO_EVENTS, useApiList } from "@/lib/api/useApiResource";
-import { useUploadManager } from "@/lib/UploadManager";
+import { useUploadManager } from "@/lib/uploads/UploadManager";
 import { usePlaybackSocket } from "@/lib/playback/usePlaybackSocket";
 import type { ShowToast } from "@/lib/useToast";
 

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {
   ChunkedUnsupportedError, MAX_ATTEMPTS, SESSION_TIMEOUT_MS, UploadAbortedError, UploadNoticeError, uploadFileInChunks,
   type ChunkedUploadOptions,
-} from "../src/lib/chunkedUpload.ts";
-import type { UploadNotice, UploadPhase } from "../src/lib/uploadFlow.ts";
+} from "../src/lib/uploads/chunkedUpload.ts";
+import type { UploadNotice, UploadPhase } from "../src/lib/uploads/uploadFlow.ts";
 
 const CHUNK = 10;
 const file = (size: number) => new File([new Uint8Array(size)], "cours.mov");

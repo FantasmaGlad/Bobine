@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import type { useUploadManager } from "@/lib/UploadManager";
-import { phaseLabelKey } from "@/lib/uploadFlow";
+import type { useUploadManager } from "@/lib/uploads/UploadManager";
+import { phaseLabelKey } from "@/lib/uploads/uploadFlow";
 import { formatEta, formatQueueSuffix, KIND_LABEL_KEYS } from "./uploadText";
 
 type Task = ReturnType<typeof useUploadManager>["uploads"][number];

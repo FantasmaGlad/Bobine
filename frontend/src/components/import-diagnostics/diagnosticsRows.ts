@@ -1,4 +1,4 @@
-import { formatBytes, installHintKey, isBlockError, type DirectoryState, type ImportDiagnostics, type ToolState } from "@/lib/importDiagnostics";
+import { formatBytes, installHintKey, isBlockError, type DirectoryState, type ImportDiagnostics, type ToolState } from "@/lib/uploads/importDiagnostics";
 
 export type Row = { ok: boolean; label: string; value: string; hint?: string };
 type T = (key: string, params?: Record<string, string | number>) => string;
