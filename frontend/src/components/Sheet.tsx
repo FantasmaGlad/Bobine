@@ -15,6 +15,16 @@ interface SheetProps {
   tall?: boolean;
 }
 
+function trapFocus(event: KeyboardEvent, panel: HTMLElement) {
+  const controls = Array.from(panel.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,[tabindex]'))
+    .filter((el) => !el.matches(':disabled,[tabindex="-1"],[hidden]') && el.getClientRects().length > 0);
+  const first = controls[0];
+  const last = controls.at(-1);
+  if (!first) { event.preventDefault(); panel.focus(); }
+  else if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) { event.preventDefault(); last?.focus(); }
+  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+}
+
 export default function Sheet({ open, onClose, title, header, footer, children, closeLabel = "Fermer", tall = false }: SheetProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
@@ -28,16 +38,7 @@ export default function Sheet({ open, onClose, title, header, footer, children, 
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") { event.preventDefault(); closeRef.current(); }
-      if (event.key !== "Tab") return;
-      const panel = panelRef.current;
-      if (!panel) return;
-      const controls = Array.from(panel.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,[tabindex]'))
-        .filter((el) => !el.matches(':disabled,[tabindex="-1"],[hidden]') && el.getClientRects().length > 0);
-      const first = controls[0];
-      const last = controls.at(-1);
-      if (!first) { event.preventDefault(); panel.focus(); }
-      else if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      if (event.key === "Tab" && panelRef.current) trapFocus(event, panelRef.current);
     };
     window.addEventListener("keydown", onKey);
     panelRef.current?.focus();
