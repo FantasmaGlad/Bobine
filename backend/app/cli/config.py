@@ -52,38 +52,44 @@ def _checked_export_name(name: object) -> str:
     return text
 
 
-def cmd_config(client: Client, out: Output, args: argparse.Namespace) -> int:
-    if args.config_action == "export":
-        if args.name:
-            document = client.request("GET", "/api/config/export/" + urllib.parse.quote(args.name.replace("\\", "/"), safe="/"),
-                                      accept_status=frozenset({404}))
-            if not isinstance(document, dict) or "kind" not in document:
-                raise CliError(f"fichier inconnu : {args.name}", EXIT_USAGE)
-            exported = {args.name: document}
-        else:
-            exported = client.request("GET", "/api/config/export")["files"]
-        if not isinstance(exported, dict):
-            raise CliError("réponse d'export invalide : objet « files » attendu.", EXIT_ERROR)
-        if args.directory:
-            target = Path(args.directory)
-            try:
-                target.mkdir(parents=True, exist_ok=True)
-                for name, document in exported.items():
-                    relative = name if args.name else _checked_export_name(name)
-                    path = target / relative
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            except OSError as exc:
-                raise CliError(f"écriture impossible dans {target} : {exc}", EXIT_ERROR) from exc
-            out.result({"written": sorted(exported), "directory": str(target)}, f"{len(exported)} fichier(s) écrit(s) dans {target}")
-        else:
-            out.json = True
-            out.result(exported if not args.name else exported[args.name])
-        return EXIT_OK
-    files = _read_documents(args.paths)
-    result = client.request("POST", "/api/config/apply", query={
-        "dry_run": "false" if args.yes else "true", "include_machine": "true" if args.include_machine else "false",
-    }, body={"files": files})
+def _exported(client: Client, name: str | None) -> dict[str, Any]:
+    if name:
+        document = client.request("GET", "/api/config/export/" + urllib.parse.quote(name.replace("\\", "/"), safe="/"),
+                                  accept_status=frozenset({404}))
+        if not isinstance(document, dict) or "kind" not in document:
+            raise CliError(f"fichier inconnu : {name}", EXIT_USAGE)
+        return {name: document}
+    exported = client.request("GET", "/api/config/export")["files"]
+    if not isinstance(exported, dict):
+        raise CliError("réponse d'export invalide : objet « files » attendu.", EXIT_ERROR)
+    return exported
+
+
+def _write_export(target: Path, exported: dict[str, Any], server_named: bool) -> None:
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+        for name, document in exported.items():
+            relative = _checked_export_name(name) if server_named else name
+            path = target / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except OSError as exc:
+        raise CliError(f"écriture impossible dans {target} : {exc}", EXIT_ERROR) from exc
+
+
+def _export(client: Client, out: Output, args: argparse.Namespace) -> int:
+    exported = _exported(client, args.name)
+    if args.directory:
+        target = Path(args.directory)
+        _write_export(target, exported, server_named=not args.name)
+        out.result({"written": sorted(exported), "directory": str(target)}, f"{len(exported)} fichier(s) écrit(s) dans {target}")
+    else:
+        out.json = True
+        out.result(exported if not args.name else exported[args.name])
+    return EXIT_OK
+
+
+def _apply_summary(out: Output, result: dict[str, Any]) -> str:
     lines = []
     for name, diff in result["changes"].items():
         lines.append(out.paint(f"{name} :", "yellow"))
@@ -94,8 +100,22 @@ def cmd_config(client: Client, out: Output, args: argparse.Namespace) -> int:
     if result["restart_required"]:
         lines.append("redémarrage requis pour : " + ", ".join(result["restart_required"]))
     lines.append("Appliqué." if result["applied"] else "Essai à blanc : rien n'a été écrit (--yes pour appliquer).")
-    out.result(result, "\n".join(lines))
+    return "\n".join(lines)
+
+
+def _apply(client: Client, out: Output, args: argparse.Namespace) -> int:
+    files = _read_documents(args.paths)
+    result = client.request("POST", "/api/config/apply", query={
+        "dry_run": "false" if args.yes else "true", "include_machine": "true" if args.include_machine else "false",
+    }, body={"files": files})
+    out.result(result, _apply_summary(out, result))
     return EXIT_OK
+
+
+def cmd_config(client: Client, out: Output, args: argparse.Namespace) -> int:
+    if args.config_action == "export":
+        return _export(client, out, args)
+    return _apply(client, out, args)
 
 
 def cmd_settings(client: Client, out: Output, args: argparse.Namespace) -> int:
