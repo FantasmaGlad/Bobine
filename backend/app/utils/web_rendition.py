@@ -11,7 +11,7 @@ from app.database import SessionLocal
 from app.models import Video
 from app.utils.executors import MediaPriority, media_executor
 from app.utils.ffmpeg_binaries import FFMPEG_BIN
-from app.utils.import_jobs import JobCancelledError, create_job, register_job_future, update_job
+from app.imports.import_jobs import JobCancelledError, create_job, register_job_future, update_job
 from app.utils.web_profile import build_web_rendition_command
 from app.events.ws_manager import manager as ws_manager
 

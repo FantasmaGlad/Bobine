@@ -1,4 +1,4 @@
-"""Téléversement par morceaux reprenable — voir `app/utils/staged_uploads.py` pour le protocole et la justification."""
+"""Téléversement par morceaux reprenable — voir `app/imports/staged_uploads.py` pour le protocole et la justification."""
 
 import logging
 import time
@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.api.responses import UploadState
-from app.utils import staged_uploads as staged
+from app.imports import staged_uploads as staged
 
 logger = logging.getLogger(__name__)
 

@@ -12,7 +12,7 @@ from starlette.routing import compile_path
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.contract import IN_MEMORY_BODY_MAX_BYTES, MEBIBYTE
-from app.utils.staged_uploads import FREE_SPACE_FACTOR
+from app.imports.staged_uploads import FREE_SPACE_FACTOR
 
 logger = logging.getLogger(__name__)
 

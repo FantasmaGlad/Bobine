@@ -4,7 +4,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.models import AudioCourse, Background
-from app.utils.importer.formats import is_image_background
+from app.imports.media.formats import is_image_background
 from app.database.settings_store import get_setting
 
 

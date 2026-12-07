@@ -5,8 +5,8 @@ from app.config import settings
 from app.models import ImportSource, Video
 from app.catalog.programs import video_programs
 from app.database import SessionLocal
-from app.utils.importer.naming import parse_media_name
-from app.utils.importer.pipeline import Target, import_media, wait_if_watched
+from app.imports.media.naming import parse_media_name
+from app.imports.media.pipeline import Target, import_media, wait_if_watched
 
 _VIDEO = Target(directory=lambda: settings.media_dir, prefix="video", label="Vidéo")
 _META_FIELDS = ("width", "height", "codec", "description", "audio_channels", "audio_codec", "fps", "bitrate_kbps", "pix_fmt")

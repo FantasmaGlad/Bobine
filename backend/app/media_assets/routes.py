@@ -18,11 +18,11 @@ from app.api.stream_response import range_stream_response
 from app.database import SessionLocal, get_db
 from app.models import ImportSource
 from app.utils._pydantic_compat import FileName, OrmModel, _ComputedFieldsCompatMixin, computed_field
-from app.utils.archive_import import import_media_archive
+from app.imports.archive_import import import_media_archive
 from app.utils.executors import MediaPriority, media_executor
-from app.utils.import_jobs import JobCancelledError, create_job, register_job_future, update_job
-from app.utils.importer.formats import BACKGROUND_SUPPORTED_EXTENSIONS, is_image_background
-from app.utils.staged_uploads import receive_single_upload
+from app.imports.import_jobs import JobCancelledError, create_job, register_job_future, update_job
+from app.imports.media.formats import BACKGROUND_SUPPORTED_EXTENSIONS, is_image_background
+from app.imports.staged_uploads import receive_single_upload
 
 from .collection import AssetCollection
 from .importer import import_asset

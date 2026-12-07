@@ -12,7 +12,7 @@ os.environ.setdefault("BOBINE_MEDIA_DIR", "data/test_videos")
 os.environ.setdefault("BOBINE_WATCH_DIR", "data/test_watched")
 os.environ.setdefault("BOBINE_THUMBNAILS_DIR", "data/test_thumbnails")
 
-from app.utils import staged_uploads as staged
+from app.imports import staged_uploads as staged
 
 DATA = bytes(range(256)) * 100
 SECRET_NAME = "Cours-Secret-Dupont.mov"
@@ -28,7 +28,7 @@ def client(tmp_path, monkeypatch):
 
 
 def _messages(caplog):
-    return [r.getMessage() for r in caplog.records if r.name in ("app.api.routes.uploads", "app.utils.staged_uploads")]
+    return [r.getMessage() for r in caplog.records if r.name in ("app.api.routes.uploads", "app.imports.staged_uploads")]
 
 
 def test_upload_lifecycle_is_logged_without_sensitive_data(client, caplog):

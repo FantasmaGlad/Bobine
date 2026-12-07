@@ -11,12 +11,12 @@ from app.config import settings
 from app.database import SessionLocal
 from app.models import AudioCourse, AudioTrack
 from app.catalog.programs import audio_programs
-from app.utils.importer.naming import parse_media_name
+from app.imports.media.naming import parse_media_name
 from app.events.activity_log import log_activity
-from app.utils.audio_utils import parse_track_number_and_title
+from app.imports.audio_utils import parse_track_number_and_title
 from app.utils.media_metadata import extract_audio_duration
-from app.utils.import_jobs import update_job
-from app.utils.zip_safety import InvalidArchiveError, UnsafeZipError, safe_extract_archive
+from app.imports.import_jobs import update_job
+from app.imports.zip_safety import InvalidArchiveError, UnsafeZipError, safe_extract_archive
 
 logger = logging.getLogger(__name__)
 

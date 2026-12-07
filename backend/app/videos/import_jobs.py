@@ -7,10 +7,10 @@ import os
 
 from app.database import SessionLocal
 from app.models import ImportSource, Video
-from app.utils.archive_import import import_media_archive
-from app.utils.import_jobs import JobCancelledError, update_job
-from app.utils.importer.formats import SUPPORTED_EXTENSIONS
-from app.utils.importer.video import import_video
+from app.imports.archive_import import import_media_archive
+from app.imports.import_jobs import JobCancelledError, update_job
+from app.imports.media.formats import SUPPORTED_EXTENSIONS
+from app.imports.media.video import import_video
 
 from .events import notify_library
 from .subtitles import attach_imported_subtitle

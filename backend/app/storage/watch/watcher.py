@@ -8,14 +8,14 @@ except ImportError:
 
 from app.config import settings
 from app.models import ImportSource
-from app.utils.importer.video import import_video
-from app.utils.importer.staging import wait_for_file_to_copy
-from app.utils.importer.formats import SUPPORTED_EXTENSIONS, BACKGROUND_SUPPORTED_EXTENSIONS
-from app.utils.audio_importer import import_audio_course_from_watched_folder, wait_for_folder_to_stabilize
+from app.imports.media.video import import_video
+from app.imports.media.staging import wait_for_file_to_copy
+from app.imports.media.formats import SUPPORTED_EXTENSIONS, BACKGROUND_SUPPORTED_EXTENSIONS
+from app.imports.audio_importer import import_audio_course_from_watched_folder, wait_for_folder_to_stabilize
 from app.radio.importer import import_radio_track_from_watched_file
 from app.radio.track_files import AUDIO_EXTENSIONS as RADIO_AUDIO_EXTENSIONS
 from app.utils.executors import MediaPriority, io_executor as _io_executor, media_executor
-from app.utils.import_jobs import create_job, update_job
+from app.imports.import_jobs import create_job, update_job
 from app.events.ws_manager import manager as ws_manager
 
 logger = logging.getLogger(__name__)

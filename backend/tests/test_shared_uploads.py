@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from app.utils import import_jobs
-from app.utils import staged_uploads
-from app.utils.staged_uploads import receive_multiple_uploads, receive_single_upload
+from app.imports import import_jobs
+from app.imports import staged_uploads
+from app.imports.staged_uploads import receive_multiple_uploads, receive_single_upload
 
 
 class Upload:

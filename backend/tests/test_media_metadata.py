@@ -154,7 +154,7 @@ def test_radio_ingest_reads_source_before_move_and_keeps_existing_model_contract
 
 def test_course_import_preserves_filename_titles_order_and_ignores_tag_numbers(tmp_path, monkeypatch):
     monkeypatch.setenv("BOBINE_MEDIA_NATIVE", "1")
-    importer = importlib.import_module("app.utils.audio_importer")
+    importer = importlib.import_module("app.imports.audio_importer")
     from app.models import AudioTrack
 
     source_a, source_b = tmp_path / "02 - Climb.mp3", tmp_path / "01_Warm_Up.mp3"

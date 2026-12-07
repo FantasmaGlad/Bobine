@@ -15,8 +15,8 @@ os.environ["BOBINE_AUDIO_WATCH_DIR"] = "data/test_audio_watched"
 from app.config import settings
 from app.database import init_db, SessionLocal
 from app.models import AudioCourse, AudioTrack, PlaybackState, Playlist, PlaylistItem, Schedule, ScheduleTargetType, ScheduleType, Video, ImportSource
-from app.utils.audio_utils import parse_track_number_and_title
-from app.utils.audio_importer import (
+from app.imports.audio_utils import parse_track_number_and_title
+from app.imports.audio_importer import (
     import_audio_course_from_files,
     import_audio_course_from_zip,
     import_audio_course_from_watched_folder,

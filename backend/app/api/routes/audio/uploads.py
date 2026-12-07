@@ -7,11 +7,11 @@ from typing import List
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
-from app.utils.audio_importer import import_audio_course_from_files, import_audio_course_from_zip
+from app.imports.audio_importer import import_audio_course_from_files, import_audio_course_from_zip
 from app.utils.executors import io_executor
-from app.utils.import_jobs import create_job, run_import_job
+from app.imports.import_jobs import create_job, run_import_job
 from app.api.contract import AUDIO_UPLOAD_MAX_BYTES
-from app.utils.staged_uploads import receive_multiple_uploads, receive_single_upload
+from app.imports.staged_uploads import receive_multiple_uploads, receive_single_upload
 
 from .schemas import ImportJobAccepted
 

@@ -26,9 +26,9 @@ def _safe_staged_name(name: str) -> str:
 
 def _run_importer(unit, staged: list[str], job_id: str) -> int | None:
     from app.models import ImportSource
-    from app.utils.audio_importer import import_audio_course_from_files
+    from app.imports.audio_importer import import_audio_course_from_files
     from app.utils.executors import MediaPriority, media_executor
-    from app.utils.importer.video import import_video
+    from app.imports.media.video import import_video
     from app.radio.importer import import_radio_tracks_from_files
 
     if unit.kind == "video":
@@ -62,7 +62,7 @@ def _record_unit(source_id: str, unit, local_id: int | None) -> None:
 
 
 def _finish_job(job_id: str, summary: dict[str, Any], first_result: int | None, units: int) -> None:
-    from app.utils.import_jobs import update_job
+    from app.imports.import_jobs import update_job
 
     if summary["imported"] == 0 and summary["failed"]:
         first = summary["failed"][0]
@@ -88,19 +88,19 @@ class _ImportRun:
         self.work_dir = staging_root() / job_id
 
     def bump(self, n: int) -> None:
-        from app.utils.import_jobs import update_job
+        from app.imports.import_jobs import update_job
 
         self.bytes += n
         total = self.plan.total_bytes
         update_job(self.job_id, bytes_done=self.bytes, progress_percent=round(100.0 * self.bytes / total, 1) if total else None)
 
     def cancelled(self) -> bool:
-        from app.utils.import_jobs import is_job_cancelled
+        from app.imports.import_jobs import is_job_cancelled
 
         return is_job_cancelled(self.job_id)
 
     def _copy_and_import(self, index: int, unit, staged: list[str]) -> None:
-        from app.utils.import_jobs import JobCancelledError, update_job
+        from app.imports.import_jobs import JobCancelledError, update_job
 
         _stage_unit(unit, self.work_dir / f"{index:04d}", self.source_id, staged, self.verify_source, self.resume, self.cancelled, self.bump)
         if self.cancelled():
@@ -113,7 +113,7 @@ class _ImportRun:
 
     def unit(self, index: int, unit) -> bool:
         """Importe une unité ; False si l'erreur rend la suite inutile."""
-        from app.utils.import_jobs import JobCancelledError, update_job
+        from app.imports.import_jobs import JobCancelledError, update_job
 
         if self.cancelled():
             raise JobCancelledError(self.job_id)
@@ -146,7 +146,7 @@ def run_import_job(
     on_finished: Callable[[], None] = lambda: None,
 ) -> dict[str, Any]:
     """Exécute le plan : copie vérifiée de chaque unité puis importeur existant."""
-    from app.utils.import_jobs import JobCancelledError, update_job
+    from app.imports.import_jobs import JobCancelledError, update_job
 
     run = _ImportRun(job_id, source_id, plan, verify_source, resume)
     run.work_dir.mkdir(parents=True, exist_ok=True)

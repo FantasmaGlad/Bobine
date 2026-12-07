@@ -9,7 +9,7 @@ import time
 
 import pytest
 
-from app.utils import audio_utils
+from app.imports import audio_utils
 from app.utils import media_sidecar as media
 
 REPO = Path(__file__).resolve().parents[2]

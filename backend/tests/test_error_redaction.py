@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException
 from starlette.testclient import TestClient
 
 from app.api.errors import install_error_handlers, redact_paths
-from app.utils import import_jobs
+from app.imports import import_jobs
 
 
 @pytest.mark.parametrize(

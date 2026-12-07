@@ -93,7 +93,7 @@ class TestBackgroundFlow(unittest.IsolatedAsyncioTestCase):
 
     def test_02b_import_animated_gif_keeps_animation(self):
         from PIL import Image
-        from app.utils.importer.formats import is_image_background
+        from app.imports.media.formats import is_image_background
 
         temp_src = str(Path(settings.backgrounds_watch_dir) / "temp_loop.gif")
         frames = [Image.new("RGB", (64, 36), color) for color in ("red", "blue", "green")]

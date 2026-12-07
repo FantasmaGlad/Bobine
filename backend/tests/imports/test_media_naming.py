@@ -7,7 +7,7 @@ os.environ["BOBINE_THUMBNAILS_DIR"] = "data/test_thumbnails"
 
 import pytest
 
-from app.utils.importer.naming import MediaName, parse_media_name
+from app.imports.media.naming import MediaName, parse_media_name
 
 CASES = [
     ("rpm_40_final.mp4", [], MediaName("Rpm 40", "Rpm", "40")),
