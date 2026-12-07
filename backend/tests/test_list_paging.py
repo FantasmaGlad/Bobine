@@ -77,3 +77,10 @@ def test_activity_log_keeps_its_default_page_and_reports_the_total():
         with SessionLocal() as db:
             db.query(ActivityLog).filter(ActivityLog.id.in_(ids)).delete(synchronize_session=False)
             db.commit()
+
+
+def test_activity_log_purge_refuses_a_count_no_table_can_hold():
+    client = TestClient(app, raise_server_exceptions=False)
+    answer = client.delete("/api/logs/activity", params={"limit": 99999999999999999999})
+    assert answer.status_code == 422
+    assert answer.json()["detail"]["code"] == "invalid"

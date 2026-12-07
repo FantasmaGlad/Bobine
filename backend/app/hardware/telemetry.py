@@ -153,9 +153,12 @@ def record_hardware_snapshot(db, extra: dict[str, Any] | None = None) -> None:
 def purge_expired_logs_and_metrics(db, retention_days: int = 7) -> dict[str, int]:
     """Supprime les logs d'activité et métriques système plus anciens que retention_days."""
     from app.models import ActivityLog, SystemMetricsHistory
-    cutoff = datetime.now(timezone.utc) - timedelta(days=max(1, retention_days))
     purged_logs = 0
     purged_metrics = 0
+    try:
+        cutoff = datetime.now(timezone.utc) - timedelta(days=max(1, retention_days))
+    except OverflowError:
+        return {"purged_logs": purged_logs, "purged_metrics": purged_metrics}
     try:
         purged_logs = db.query(ActivityLog).filter(ActivityLog.timestamp < cutoff).delete()
         purged_metrics = db.query(SystemMetricsHistory).filter(SystemMetricsHistory.timestamp < cutoff).delete()

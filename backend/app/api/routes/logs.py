@@ -211,7 +211,7 @@ def download_technical_log():
 @router.delete("/activity", response_model=DeletedEntries)
 def delete_activity_logs(
     ids: List[RowId] | None = Query(None),
-    limit: int | None = Query(None, gt=0),
+    limit: int | None = Query(None, gt=0, le=MAX_OFFSET),
     db: Session = Depends(get_db),
 ):
     """Supprime des logs d'activité : par identifiants précis (sélection dans le tableau), les `limit` plus récents (purge), ou tout si aucun des deux n'est fourni (bouton "vider")."""
