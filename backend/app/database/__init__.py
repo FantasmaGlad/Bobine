@@ -1,5 +1,7 @@
+import asyncio
 import logging
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
@@ -87,14 +89,20 @@ def release_sqlite_files(db_path: Path) -> None:
         Path(f"{db_path}{suffix}").unlink(missing_ok=True)
 
 
-async def get_db():
-    from fastapi.concurrency import run_in_threadpool
+_release_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="db-release")
 
+
+async def release_session(db: Session) -> None:
+    """Rend la connexion d'une session hors de la boucle, sur des fils que les requêtes n'occupent jamais."""
+    await asyncio.get_running_loop().run_in_executor(_release_executor, db.close)
+
+
+async def get_db():
     db = SessionLocal()
     try:
         yield db
     finally:
-        await run_in_threadpool(db.close)
+        await release_session(db)
 
 
 def init_db():
