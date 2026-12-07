@@ -12,7 +12,7 @@ import pytest
 from app.imports import audio_utils
 from app.media.sidecar import media_sidecar as media
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 NATIVE = REPO / "native" / "target" / "release" / ("bobine-media.exe" if sys.platform == "win32" else "bobine-media")
 needs_binary = pytest.mark.skipif(not NATIVE.is_file(), reason="native release binary has not been built")
 
