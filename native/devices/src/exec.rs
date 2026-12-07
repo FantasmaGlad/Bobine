@@ -87,18 +87,35 @@ pub fn run_with_env(
     let status = wait_within(&mut child, program, timeout)?;
     Ok(Output {
         code: status.code().unwrap_or(-1),
-        stdout: out_reader.join().unwrap_or_default(),
-        stderr: err_reader.join().unwrap_or_default(),
+        stdout: collected(out_reader.join(), program)?,
+        stderr: collected(err_reader.join(), program)?,
     })
 }
 
-fn read_all<R: Read>(reader: Option<&mut R>) -> String {
+fn read_all<R: Read>(reader: Option<&mut R>) -> std::io::Result<String> {
     let mut buffer = Vec::new();
     if let Some(r) = reader {
-        let _ = r.take(OUTPUT_CAP).read_to_end(&mut buffer);
-        let _ = std::io::copy(r, &mut std::io::sink());
+        r.take(OUTPUT_CAP).read_to_end(&mut buffer)?;
+        std::io::copy(r, &mut std::io::sink())?;
     }
-    String::from_utf8_lossy(&buffer).into_owned()
+    Ok(String::from_utf8_lossy(&buffer).into_owned())
+}
+
+fn collected(
+    read: thread::Result<std::io::Result<String>>,
+    program: &str,
+) -> Result<String, RpcError> {
+    match read {
+        Ok(Ok(text)) => Ok(text),
+        Ok(Err(error)) => Err(RpcError::app(
+            "tool_failed",
+            format!("Sortie de {program} illisible : {error}"),
+        )),
+        Err(_) => Err(RpcError::app(
+            "tool_failed",
+            format!("Lecture de la sortie de {program} interrompue."),
+        )),
+    }
 }
 
 pub fn require_success(out: Output, what: &str) -> Result<Output, RpcError> {
@@ -168,6 +185,26 @@ mod tests {
         );
         let silent = require_success(output(1, ""), "outil").err().unwrap();
         assert_eq!(silent.message, "outil a échoué.");
+    }
+
+    struct Broken;
+
+    impl Read for Broken {
+        fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+            Err(std::io::Error::other("coupure"))
+        }
+    }
+
+    #[test]
+    fn output_that_cannot_be_read_is_an_error_and_not_an_empty_output() {
+        let read = read_all(Some(&mut Broken));
+        assert!(read.is_err());
+        let error = collected(Ok(read), "outil").err().unwrap();
+        assert_eq!(error.message, "Sortie de outil illisible : coupure");
+        assert_eq!(error.data.unwrap()["code"], "tool_failed");
+        let interrupted = collected(Err(Box::new("panique")), "outil").err().unwrap();
+        assert_eq!(interrupted.message, "Lecture de la sortie de outil interrompue.");
+        assert_eq!(collected(Ok(Ok("texte".into())), "outil").ok().unwrap(), "texte");
     }
 
     #[cfg(unix)]
