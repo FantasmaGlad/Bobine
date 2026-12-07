@@ -10,7 +10,7 @@ from PIL import Image
 from app import release_channel
 from app.desktop import channel_icon
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 CHANNELS = list(release_channel.CHANNEL_IDS)
 
 def _read(relative: str) -> str:
