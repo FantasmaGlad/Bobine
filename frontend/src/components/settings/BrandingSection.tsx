@@ -2,7 +2,7 @@
 import React from "react";
 import AppLogo from "@/components/AppLogo";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { ShowToast } from "@/lib/useToast";
 import ActiveLogoPicker from "./branding/ActiveLogoPicker";
 import LogoActions from "./branding/LogoActions";

@@ -4,11 +4,11 @@ import React, { useState } from "react";
 
 import AppLogo from "@/components/AppLogo";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { thumbnailUrl, type CinemaVideo } from "@/lib/media/cinemaCatalog";
 import { formatCleanDescription } from "@/lib/media/formatDescription";
 import { formatMinutes } from "@/lib/format";
-import { useThemeAccentForeground } from "@/lib/useThemeAccentForeground";
+import { useThemeAccentForeground } from "@/lib/settings/useThemeAccentForeground";
 import { getAudioQualityBadge, getResolutionBadge } from "@/lib/media/videoBadges";
 
 interface Props {

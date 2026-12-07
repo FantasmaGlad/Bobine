@@ -3,7 +3,7 @@ import PageNav from "@/components/PageNav";
 import { oneOf } from "@/lib/urlView";
 import { useUrlView } from "@/lib/useUrlView";
 import React, { useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import ActivityTable from "@/components/logs/ActivityTable";
 import ActivityToolbar from "@/components/logs/ActivityToolbar";
 import { eventTypeLabel } from "@/components/logs/events";

@@ -3,7 +3,7 @@
 import React from "react";
 
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { computeCutsPrevious, getOccurrenceWindow, isSameLocalDay, minutesToHHMM, MIN_BLOCK_MINUTES, MINUTES_PER_DAY, occurrenceKey, type Occurrence } from "@/lib/schedule/scheduleTime";
 
 import { hourLabel } from "./media";

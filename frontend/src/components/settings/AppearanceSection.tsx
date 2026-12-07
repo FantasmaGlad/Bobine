@@ -3,7 +3,7 @@ import { useClientChoice } from "@/lib/useClientSnapshot";
 import React from "react";
 import Icon from "@/components/Icon";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { loadMode, saveMode, type GlassMode } from "@/lib/glassQuality";
 import type { SettingsData } from "./types";
 import LanguageSetting from "./appearance/LanguageSetting";

@@ -19,7 +19,7 @@ def _default_light_tokens() -> dict[str, str]:
 
 def test_theme_par_defaut_du_serveur_et_de_l_interface():
     assert settings_model._DEFAULTS["theme"] == themes.DEFAULT_THEME and settings_model._DEFAULTS["theme_mode"] == themes.DEFAULT_MODE
-    palettes = _read("frontend/src/lib/themePalettes.ts")
+    palettes = _read("frontend/src/lib/settings/themePalettes.ts")
     assert f'DEFAULT_THEME: ThemeId = "{themes.DEFAULT_THEME}"' in palettes
     assert f'DEFAULT_MODE: ThemeMode = "{themes.DEFAULT_MODE}"' in palettes
     layout = _read("frontend/src/app/layout.tsx")

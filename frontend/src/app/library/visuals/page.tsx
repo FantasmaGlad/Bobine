@@ -6,7 +6,7 @@ import PageNav from "@/components/PageNav";
 import ImportVisualsButton from "@/components/visuals/ImportVisualsButton";
 import { useVisualLibrary } from "@/components/visuals/useVisualLibrary";
 import VisualsLibrary from "@/components/visuals/VisualsLibrary";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useToast } from "@/lib/useToast";
 
 export default function VisualsLibraryPage() {

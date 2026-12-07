@@ -8,7 +8,7 @@ import json
 from generated_files import REPO_DIR, load_module, run
 
 ANDROID_JSON = REPO_DIR / "android" / "release-channels.json"
-FRONTEND_TS = REPO_DIR / "frontend" / "src" / "lib" / "releaseChannels.generated.ts"
+FRONTEND_TS = REPO_DIR / "frontend" / "src" / "lib" / "settings" / "releaseChannels.generated.ts"
 REGISTRY_PATH = REPO_DIR / "backend" / "app" / "release_channel.py"
 QUICK_ACTIONS_PATH = REPO_DIR / "backend" / "app" / "quick_actions.py"
 PUBLIC_DIR = REPO_DIR / "frontend" / "public"

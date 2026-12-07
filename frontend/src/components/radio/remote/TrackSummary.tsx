@@ -2,7 +2,7 @@
 
 import React from "react";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { RadioTrackInfo } from "@/lib/radio/useRadioSocket";
 
 const COVER: React.CSSProperties = {

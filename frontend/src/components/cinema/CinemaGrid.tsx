@@ -2,7 +2,7 @@
 
 import CinemaAllList from "@/components/cinema/CinemaAllList";
 import CinemaRow from "@/components/cinema/CinemaRow";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { CinemaVideo } from "@/lib/media/cinemaCatalog";
 import { useHoverSound } from "@/lib/useHoverSound";
 

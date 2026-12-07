@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { useUploadManager } from "@/lib/uploads/UploadManager";
 import UploadTaskRow from "./UploadTaskRow";
 

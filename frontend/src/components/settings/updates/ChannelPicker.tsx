@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { channelI18nSuffix, channelLogoUrl, RELEASE_CHANNELS, type UpdateChannel } from "@/lib/releaseChannel";
+import { channelI18nSuffix, channelLogoUrl, RELEASE_CHANNELS, type UpdateChannel } from "@/lib/settings/releaseChannel";
 
 interface ChannelPickerProps {
   t: (key: string) => string;

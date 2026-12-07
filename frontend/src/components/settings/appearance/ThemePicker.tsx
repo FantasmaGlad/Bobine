@@ -1,8 +1,8 @@
 "use client";
 
 import SegmentedTabs from "@/components/SegmentedTabs";
-import { useAppSettings } from "@/lib/AppSettingsContext";
-import { paletteOf, THEME_MODES, THEMES, type ThemeMode } from "@/lib/themePalettes";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
+import { paletteOf, THEME_MODES, THEMES, type ThemeMode } from "@/lib/settings/themePalettes";
 
 export default function ThemePicker() {
   const { theme, themeMode, resolvedMode, setTheme, setThemeMode, t } = useAppSettings();

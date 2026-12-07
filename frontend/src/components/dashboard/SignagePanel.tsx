@@ -3,7 +3,7 @@
 import Icon from "@/components/Icon";
 import LoopEditor from "@/components/signage/LoopEditor";
 import { useSignageLoop, type SignageDraft } from "@/components/signage/useSignageLoop";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { DisplayChannel } from "@/lib/outputs/displayChannel";
 import { moved } from "@/lib/outputs/signageLoop";
 import { useToast } from "@/lib/useToast";

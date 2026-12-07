@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { errorMessage } from "@/lib/api/apiError";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { copyText } from "@/lib/clipboard";

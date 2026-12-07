@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import PlaylistEditorLayout from "@/components/playlist-editor/PlaylistEditorLayout";
 import { usePlaylistEditor } from "@/components/playlist-editor/usePlaylistEditor";
 import { usePlaylistLaunch } from "@/components/playlist-editor/usePlaylistLaunch";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { usePlaylistSequencer } from "@/lib/playback/usePlaylistSequencer";

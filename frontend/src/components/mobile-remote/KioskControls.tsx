@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
 import { DEFAULT_OUTPUT, outputById, type OutputId } from "@/lib/outputs/outputs";
 import type { SendPlayback } from "@/lib/playback/sendCommand";

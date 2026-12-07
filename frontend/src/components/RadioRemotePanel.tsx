@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import NowPlayingCard from "@/components/radio/remote/NowPlayingCard";
 import PlaylistLauncher from "@/components/radio/remote/PlaylistLauncher";
 import QueuePanel from "@/components/radio/remote/QueuePanel";

@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
-import { useThemeAccentForeground } from "@/lib/useThemeAccentForeground";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
+import { useThemeAccentForeground } from "@/lib/settings/useThemeAccentForeground";
 import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
 import Icon from "@/components/Icon";
 import AmbiancePalette from "@/components/coach/AmbiancePalette";

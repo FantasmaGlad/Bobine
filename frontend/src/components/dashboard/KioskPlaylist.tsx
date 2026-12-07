@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { PlaybackState } from "@/lib/playback/usePlaybackSocket";
 import type { SendPlayback } from "@/lib/playback/sendCommand";
 

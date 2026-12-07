@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { translate, translateList, UI_LANGUAGE, type Language } from "@/lib/i18n";
 import { readLocal } from "@/lib/api/localStore";
 import { pushUpdateChannelToNative, pushWiredDisplayModeToNative } from "@/lib/nativeBridge";
-import { DEFAULT_RELEASE_CHANNEL, type UpdateChannel } from "@/lib/releaseChannel";
+import { DEFAULT_RELEASE_CHANNEL, type UpdateChannel } from "@/lib/settings/releaseChannel";
 import { logoNeedsReload, sameNetwork } from "@/lib/settings/apply";
 import { readBranding, readSettings, fetchSettings, persistSettings, type SettingsPatch } from "@/lib/settings/payload";
 import {
@@ -21,7 +21,7 @@ import {
 import { useSettingsSocket } from "@/lib/settings/useSettingsSocket";
 import { useThemeDocument } from "@/lib/settings/useThemeDocument";
 import { useGlassGovernor } from "@/lib/useGlassGovernor";
-import { DEFAULT_MODE, DEFAULT_THEME, resolveStored, type ThemeMode } from "@/lib/themePalettes";
+import { DEFAULT_MODE, DEFAULT_THEME, resolveStored, type ThemeMode } from "@/lib/settings/themePalettes";
 
 const AppSettingsContext = createContext<AppSettingsContextValue>({
   theme: DEFAULT_THEME,

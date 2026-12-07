@@ -1,5 +1,5 @@
 "use client";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import Icon from "@/components/Icon";
 import DisplayLinkCard from "@/components/settings/display/DisplayLinkCard";
 import DisplayModeCard from "@/components/settings/display/DisplayModeCard";

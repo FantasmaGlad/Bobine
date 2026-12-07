@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { singleFlight } from "@/lib/api/singleFlight";
 import { NO_EVENTS, useApiList } from "@/lib/api/useApiResource";
 import { useUploadManager } from "@/lib/uploads/UploadManager";

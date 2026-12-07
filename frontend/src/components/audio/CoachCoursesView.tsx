@@ -11,7 +11,7 @@ import type { AudioCourses } from "@/components/audio/useAudioCourses";
 import type { AudioUpload } from "@/components/audio/useAudioUpload";
 import { useCourseEditor } from "@/components/audio/useCourseEditor";
 import ConfirmDialog from "@/components/ConfirmDialog";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { ShowToast, ToastState } from "@/lib/useToast";
 
 type Picker = { trackId: number | null } | null;

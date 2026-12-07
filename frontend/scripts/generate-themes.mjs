@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_THEME, SEMANTIC_COLORS, THEMES, deriveTokens, paletteOf } from "../src/lib/themePalettes.ts";
+import { DEFAULT_THEME, SEMANTIC_COLORS, THEMES, deriveTokens, paletteOf } from "../src/lib/settings/themePalettes.ts";
 
 const target = fileURLToPath(new URL("../src/app/themes.css", import.meta.url));
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { formatBitrate, formatFps, getAudioQualityBadge, getResolutionBadge } from "@/lib/media/videoBadges";
 
 import type { Video } from "./types";

@@ -4,7 +4,7 @@ import React from "react";
 import CourseCard from "@/components/CourseCard";
 import Icon from "@/components/Icon";
 import type { VideoSummary } from "@/components/dashboard/LaunchSheet";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { Chapter } from "@/lib/media/chapters";
 import type { CinemaRemoteState } from "@/lib/playback/usePlaybackSocket";
 import RemoteSeek from "./RemoteSeek";

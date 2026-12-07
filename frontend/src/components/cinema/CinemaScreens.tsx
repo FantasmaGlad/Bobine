@@ -1,7 +1,7 @@
 "use client";
 
 import AppLogo from "@/components/AppLogo";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { formatWallClock } from "@/lib/format";
 import { useTicker } from "./useCinemaVideos";
 

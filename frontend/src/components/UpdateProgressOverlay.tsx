@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { isHidden } from "./update-progress/updateStatus";
 import UpdateToast from "./update-progress/UpdateToast";
 import { useUpdateStatus } from "./update-progress/useUpdateStatus";

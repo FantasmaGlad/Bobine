@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import CourseRow from "./CourseRow";
 import type { CourseStat } from "./types";
 

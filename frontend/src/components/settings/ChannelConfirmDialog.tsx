@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { channelI18nSuffix, channelLogoUrl, type UpdateChannel } from "@/lib/releaseChannel";
+import { channelI18nSuffix, channelLogoUrl, type UpdateChannel } from "@/lib/settings/releaseChannel";
 
 interface ChannelConfirmDialogProps {
   t: (key: string, vars?: Record<string, string | number>) => string;

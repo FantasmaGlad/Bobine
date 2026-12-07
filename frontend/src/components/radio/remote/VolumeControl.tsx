@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { VOLUME_PRESETS } from "@/lib/player/volumeHud";
 import type { SendRadio } from "@/lib/playback/sendCommand";
 

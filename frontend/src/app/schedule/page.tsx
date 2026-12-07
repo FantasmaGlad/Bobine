@@ -12,7 +12,7 @@ import { useOccurrenceControls } from "@/components/schedule/useOccurrenceContro
 import { useOccurrences, useOutputMode, useScheduleCatalog } from "@/components/schedule/useScheduleData";
 import { useScheduleForm } from "@/components/schedule/useScheduleForm";
 import { useScheduleNavigation, ZOOM_LEVELS } from "@/components/schedule/useScheduleNavigation";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { parseScheduleChannel } from "@/lib/schedule/scheduleChannels";
 import { useUrlView } from "@/lib/useUrlView";
 import type { ChannelValue } from "@/lib/schedule/scheduleTime";

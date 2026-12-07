@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { formatMinutes } from "@/lib/format";
 import type { RadioPlaylistSummary } from "./types";

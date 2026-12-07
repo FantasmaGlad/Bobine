@@ -3,7 +3,7 @@
 import React from "react";
 
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import type { PendingUploadSpec } from "@/lib/uploads/types";
 
 import PendingSpecCard from "./PendingSpecCard";

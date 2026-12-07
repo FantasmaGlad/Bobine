@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getDisplayChannel } from "@/lib/outputs/useDisplayOutputRedirect";
 import Icon from "@/components/Icon";
 import { chapterToastPlacement } from "@/lib/media/chapters";

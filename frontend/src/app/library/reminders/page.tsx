@@ -12,7 +12,7 @@ import type { RuleTarget } from "@/components/radio-announcements/types";
 import { useAnnouncementImport } from "@/components/radio-announcements/useAnnouncementImport";
 import { useAnnouncements } from "@/components/radio-announcements/useAnnouncements";
 import { usePlayNow } from "@/components/radio-announcements/usePlayNow";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { oneOf } from "@/lib/urlView";
 import { useUrlView } from "@/lib/useUrlView";
 import { useToast } from "@/lib/useToast";

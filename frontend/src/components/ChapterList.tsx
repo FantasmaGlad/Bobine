@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { chapterIndexAt, type Chapter } from "@/lib/media/chapters";
 import { formatClock } from "@/lib/media/courseMeta";
 

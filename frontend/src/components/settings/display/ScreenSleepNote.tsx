@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { screenSleepMessage, type ScreenSleepInfo } from "./screenSleep";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { toDraft, useChapterDrafts, useChapterRequests } from "./chapter-editor/chapterDrafts";
 import { ChapterActions, ChapterRows } from "./chapter-editor/ChapterParts";
 

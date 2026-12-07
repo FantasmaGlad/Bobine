@@ -6,7 +6,7 @@ const STYLES = new URL("../src/styles/", import.meta.url);
 const css = [...readFileSync(new URL("index.css", STYLES), "utf8").matchAll(/@import "([^"]+)";/g)]
   .map((m) => readFileSync(new URL(m[1], STYLES), "utf8"))
   .join("\n");
-import { THEME_IDS } from "../src/lib/themePalettes.ts";
+import { THEME_IDS } from "../src/lib/settings/themePalettes.ts";
 
 type Rgba = { r: number; g: number; b: number; a: number };
 

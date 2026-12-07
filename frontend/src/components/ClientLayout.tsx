@@ -6,7 +6,7 @@ import UpdateProgressOverlay from "@/components/UpdateProgressOverlay";
 import LayoutToasts from "@/components/layout/LayoutToasts";
 import { groupOfPath } from "@/components/layout/navActive";
 import { usePlugNotice, useUpdateNotice } from "@/components/layout/useLayoutNotices";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import { desktopShell, mobileShell } from "@/components/layout/LayoutShells";
 import { isFullscreenPath } from "@/lib/outputs/fullscreenRoutes";
 import { visibleFooterLinks, visibleNavEntries } from "@/lib/navLinks";

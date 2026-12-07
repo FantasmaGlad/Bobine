@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import { useAppSettings } from "@/lib/AppSettingsContext";
+import { useAppSettings } from "@/lib/settings/AppSettingsContext";
 import DiagnosticsReport from "./import-diagnostics/DiagnosticsReport";
 import { useImportDiagnostics } from "./import-diagnostics/useImportDiagnostics";
 
