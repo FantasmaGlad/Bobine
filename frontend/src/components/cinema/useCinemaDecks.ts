@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import type { CinemaVideo } from "@/lib/cinemaCatalog";
-import { videoStreamUrl } from "@/lib/clientCodecSupport";
-import { unloadMedia } from "@/lib/mediaElement";
+import { videoStreamUrl } from "@/lib/player/clientCodecSupport";
+import { unloadMedia } from "@/lib/player/mediaElement";
 
 export type Deck = "A" | "B";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Scrubber } from "@/lib/scrub";
+import { Scrubber } from "@/lib/player/scrub";
 
 export function useScrubber(): Scrubber {
   const [scrubber] = useState(() => new Scrubber({

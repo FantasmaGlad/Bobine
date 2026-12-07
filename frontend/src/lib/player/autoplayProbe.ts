@@ -1,4 +1,4 @@
-import { createPlaybackAudioContext } from "./audio/context";
+import { createPlaybackAudioContext } from "../audio/context";
 
 export function detectAutoplayAllowed(timeoutMs = 600): Promise<boolean> {
   return new Promise((resolve) => {

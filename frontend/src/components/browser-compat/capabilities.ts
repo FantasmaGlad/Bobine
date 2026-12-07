@@ -1,4 +1,4 @@
-import { getAcceptedCodecs } from "@/lib/clientCodecSupport";
+import { getAcceptedCodecs } from "@/lib/player/clientCodecSupport";
 
 const CODEC_ROWS: ReadonlyArray<readonly [string, string, string]> = [
   ["H.264 (AVC)", "h264", 'video/mp4; codecs="avc1.640028"'],

@@ -8,7 +8,7 @@ import {
   parseMediaNativeStatus,
   stateKey,
   type MediaNativeStatus,
-} from "@/lib/mediaNative";
+} from "@/lib/player/mediaNative";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { putSettings } from "@/lib/settings/payload";
 

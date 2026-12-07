@@ -1,6 +1,6 @@
 "use client";
 
-import { tileAt, type Storyboard } from "@/lib/storyboard";
+import { tileAt, type Storyboard } from "@/lib/player/storyboard";
 
 export default function SeekPreview({ ratio, seconds, title, board }: { ratio: number; seconds: number; title: string; board: Storyboard | null }) {
   if (!title && !board) return null;

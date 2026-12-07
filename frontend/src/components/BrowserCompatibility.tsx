@@ -5,7 +5,7 @@ import { useState } from "react";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { copyText } from "@/lib/clipboard";
-import { VideoProfilePreference, getVideoProfilePreference, setVideoProfilePreference } from "@/lib/clientCodecSupport";
+import { VideoProfilePreference, getVideoProfilePreference, setVideoProfilePreference } from "@/lib/player/clientCodecSupport";
 import { compatReport, readCapabilities, type Capabilities } from "./browser-compat/capabilities";
 import { CompatActions, CompatTips, ProfileChooser } from "./browser-compat/CompatControls";
 import CompatLists from "./browser-compat/CompatLists";

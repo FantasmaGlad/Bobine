@@ -9,7 +9,7 @@ import PauseScreen from "@/components/PauseScreen";
 import type { useAppSettings } from "@/lib/AppSettingsContext";
 import { chapterToastPlacement, type Chapter } from "@/lib/chapters";
 import { thumbnailUrl, type CinemaVideo } from "@/lib/cinemaCatalog";
-import type { Storyboard } from "@/lib/storyboard";
+import type { Storyboard } from "@/lib/player/storyboard";
 import type { SubtitleTrack } from "@/lib/subtitles";
 import type { Deck, useCinemaDecks } from "./useCinemaDecks";
 

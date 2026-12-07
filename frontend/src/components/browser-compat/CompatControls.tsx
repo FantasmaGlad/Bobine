@@ -1,5 +1,5 @@
 import Icon from "@/components/Icon";
-import { type VideoProfilePreference } from "@/lib/clientCodecSupport";
+import { type VideoProfilePreference } from "@/lib/player/clientCodecSupport";
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 

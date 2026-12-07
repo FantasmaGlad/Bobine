@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
-import { createPlaybackAudioContext } from "./audio/context";
-import { createSoundChain, type SoundChain } from "./radio/radioSoundGraph";
-import { isNeutralSound, type RadioSoundSettings } from "./radio/radioSound";
+import { createPlaybackAudioContext } from "../audio/context";
+import { createSoundChain, type SoundChain } from "../radio/radioSoundGraph";
+import { isNeutralSound, type RadioSoundSettings } from "../radio/radioSound";
 
 const RUNNING_WAIT_MS = 1000;
 

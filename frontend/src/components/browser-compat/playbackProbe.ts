@@ -18,7 +18,7 @@ export async function runPlaybackProbe(t: T): Promise<string> {
     const res = await fetch(getApiUrl("/videos?limit=1&sort_by=imported_at"), { cache: "no-store" });
     const videos = res.ok ? await res.json() : [];
     if (!videos.length) return t("browserCompat.testNoVideo");
-    const { videoStreamUrl } = await import("@/lib/clientCodecSupport");
+    const { videoStreamUrl } = await import("@/lib/player/clientCodecSupport");
     element = hiddenVideo();
     element.src = videoStreamUrl(getApiUrl, videos[0].id);
     await element.play();

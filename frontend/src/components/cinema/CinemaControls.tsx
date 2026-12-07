@@ -8,7 +8,7 @@ import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { chapterIndexAt, type Chapter } from "@/lib/chapters";
 import { formatTime } from "@/lib/format";
-import type { Storyboard } from "@/lib/storyboard";
+import type { Storyboard } from "@/lib/player/storyboard";
 import type { SubtitleTrack } from "@/lib/subtitles";
 
 interface Props {
