@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 
 from app.devices.service import service
-from app.utils.deployment import get_deployment_profile
+from app.host.deployment import get_deployment_profile
 
 from . import audio, bluetooth, radio
 from .access import Access, fail, guard, is_local_request, require_access

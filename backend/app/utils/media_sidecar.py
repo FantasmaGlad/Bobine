@@ -71,6 +71,31 @@ def _video_probe(probe) -> bool:
             and all(_audio_stream(stream) for stream in streams[1:]))
 
 
+_HELLO_CAPABILITIES = ("probe_audio", "extract_cover", "experimental")
+_HELLO_LIMITS = (("request_bytes", MAX_REQUEST_BYTES), ("response_bytes", MAX_RESPONSE_BYTES), ("cover_bytes", MAX_COVER_BYTES))
+
+
+def _hello_identity(result: dict) -> bool:
+    version, binary = result.get("protocol_version"), result.get("binary_version")
+    return type(version) is int and version == PROTOCOL_VERSION and isinstance(binary, str) and bool(binary)
+
+
+def _hello_profiles(profiles) -> bool:
+    return isinstance(profiles, list) and all(isinstance(item, str) for item in profiles) and PROFILES.issubset(profiles)
+
+
+def _hello_formats(formats) -> bool:
+    return isinstance(formats, list) and bool(formats) and all(isinstance(item, str) and bool(item) for item in formats)
+
+
+def _hello_capabilities(capabilities) -> bool:
+    return isinstance(capabilities, dict) and all(capabilities.get(key) is True for key in _HELLO_CAPABILITIES)
+
+
+def _hello_limits(limits) -> bool:
+    return isinstance(limits, dict) and all(type(limits.get(key)) is int and limits[key] == expected for key, expected in _HELLO_LIMITS)
+
+
 @dataclass(frozen=True)
 class CoverResult:
     """available=True and data=None means a proven absence, not a failure."""
@@ -235,16 +260,9 @@ class MediaClient:
 
     @staticmethod
     def _hello(result: dict) -> frozenset[str]:
-        limits = result.get("limits")
-        capabilities = result.get("capabilities")
-        profiles, formats = result.get("profiles"), result.get("formats")
-        if (type(result.get("protocol_version")) is not int or result["protocol_version"] != PROTOCOL_VERSION
-                or not isinstance(result.get("binary_version"), str) or not result["binary_version"]
-                or not isinstance(profiles, list) or any(not isinstance(item, str) for item in profiles) or not PROFILES.issubset(profiles)
-                or not isinstance(formats, list) or not formats or any(not isinstance(item, str) or not item for item in formats)
-                or not isinstance(capabilities, dict) or any(capabilities.get(key) is not True for key in ("probe_audio", "extract_cover", "experimental"))
-                or not isinstance(limits, dict)
-                or any(type(limits.get(key)) is not int or limits[key] != expected for key, expected in (("request_bytes", MAX_REQUEST_BYTES), ("response_bytes", MAX_RESPONSE_BYTES), ("cover_bytes", MAX_COVER_BYTES)))):
+        formats = result.get("formats")
+        if not (_hello_identity(result) and _hello_profiles(result.get("profiles")) and _hello_formats(formats)
+                and _hello_capabilities(result.get("capabilities")) and _hello_limits(result.get("limits"))):
             raise Failure("handshake")
         return frozenset(formats)
 

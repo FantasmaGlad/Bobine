@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Callable
 
 from app.process.spawn.windows import system_directories
-from app.utils.deployment import ProfileHandler, UpdateUnsupported
+from app.host.deployment import ProfileHandler, UpdateUnsupported
 from app.updates.orchestrator import download_with_progress, status_file_path
 
 logger = logging.getLogger(__name__)

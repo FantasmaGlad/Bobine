@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 def estimate_normalize_seconds(source_metadata: dict) -> float | None:
     """Estimation de la durée de réencodage AVANT le démarrage de ffmpeg."""
-    from app.utils.deployment import get_deployment_profile
+    from app.host.deployment import get_deployment_profile
     from app.utils.encode_speed_stats import get_estimated_speed, resolution_bucket
 
     duration = source_metadata.get("duration_seconds")
@@ -79,7 +79,7 @@ def normalize_video(
     job_id: str | None = None,
 ) -> str:
     """Normalise le conteneur ou la piste audio/vidéo d'une vidéo de manière optimisée."""
-    from app.utils.deployment import get_deployment_profile
+    from app.host.deployment import get_deployment_profile
     from app.imports.import_jobs import is_job_cancelled, JobCancelledError
 
     if is_job_cancelled(job_id):

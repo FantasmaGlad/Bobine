@@ -12,7 +12,7 @@ from app.database import get_db
 from app.playback.manager import get_playback_manager
 from app.radio.channels import is_radio_channel
 from app.radio.manager import get_all_radio_managers
-from app.utils.boot_state import current_boot_id
+from app.host.boot_state import current_boot_id
 from app.events.ws_manager import manager as ws_manager
 
 from .commands import execute_command

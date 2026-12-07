@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from app.utils.deployment import UpdateUnsupported
-from app.utils.deployment_profiles import windows
+from app.host.deployment import UpdateUnsupported
+from app.host.deployment_profiles import windows
 
 
 @pytest.fixture

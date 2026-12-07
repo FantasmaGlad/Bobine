@@ -265,7 +265,7 @@ def instance_uid(db: Session) -> str | None:
 
 
 def build_manifest(db: Session, documents: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    from app.utils.version import get_app_version
+    from app.host.version import get_app_version
 
     def count(document: dict[str, Any]) -> int | None:
         lists = [value for key, value in document.items() if isinstance(value, list) and key != "warnings"]

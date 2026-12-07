@@ -2,7 +2,8 @@ import sys
 
 import pytest
 
-from app.utils import android_runtime, ffmpeg_binaries
+from app.host import android_runtime
+from app.utils import ffmpeg_binaries
 
 
 @pytest.fixture

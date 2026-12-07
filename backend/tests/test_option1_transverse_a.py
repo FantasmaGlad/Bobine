@@ -28,7 +28,7 @@ from app.models import Video, ImportSource
 from app.api.routes.settings.backup import ResetDataRequest, export_backup, restore_backup, reset_data_system
 from app.api.routes.settings.maintenance import get_system_usage
 from app.api.routes.updates import check_updates
-from app.utils.version import get_app_version
+from app.host.version import get_app_version
 
 
 class TestOption1TransverseA(unittest.IsolatedAsyncioTestCase):

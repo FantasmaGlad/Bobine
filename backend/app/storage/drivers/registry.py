@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from app.utils.deployment import get_deployment_profile
+from app.host.deployment import get_deployment_profile
 
 from .base import NullStorageDriver, StorageDriver
 

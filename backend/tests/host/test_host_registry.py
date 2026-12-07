@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from app import host
-from app.utils import android_runtime
+from app.host import android_runtime
 
 
 @pytest.fixture

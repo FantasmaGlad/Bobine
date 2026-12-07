@@ -14,8 +14,8 @@ REGISTRIES = {
     "app/process/lifecycle/registry.py",
     "app/process/priority/registry.py",
     "app/process/spawn/registry.py",
-    "app/utils/android_runtime.py",
-    "app/utils/deployment.py",
+    "app/host/android_runtime.py",
+    "app/host/deployment.py",
     "app/videos/encoding/registry.py",
 }
 PENDING: dict[str, int] = {}

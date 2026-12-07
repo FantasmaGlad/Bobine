@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from app.utils.deployment import ProfileHandler, UpdateUnsupported
+from app.host.deployment import ProfileHandler, UpdateUnsupported
 from app.updates.orchestrator import clean_subprocess_env, download_with_progress, run_checked
 
 logger = logging.getLogger(__name__)

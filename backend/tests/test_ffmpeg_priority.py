@@ -22,12 +22,12 @@ def _nice_of(pid: int) -> int:
     ("android", False),
 ])
 def test_shares_machine_profiles(monkeypatch, profile, expected_lower):
-    monkeypatch.setattr("app.utils.deployment.get_deployment_profile", lambda: profile)
+    monkeypatch.setattr("app.host.deployment.get_deployment_profile", lambda: profile)
     assert priority.shares_machine_with_browser() is expected_lower
 
 
 def test_desktop_profile_lowers_the_child_priority(monkeypatch):
-    monkeypatch.setattr("app.utils.deployment.get_deployment_profile", lambda: "linux-desktop")
+    monkeypatch.setattr("app.host.deployment.get_deployment_profile", lambda: "linux-desktop")
     child = subprocess.Popen(["sleep", "5"])
     try:
         before = _nice_of(child.pid)
@@ -38,7 +38,7 @@ def test_desktop_profile_lowers_the_child_priority(monkeypatch):
 
 
 def test_android_keeps_full_priority(monkeypatch):
-    monkeypatch.setattr("app.utils.deployment.get_deployment_profile", lambda: "android")
+    monkeypatch.setattr("app.host.deployment.get_deployment_profile", lambda: "android")
     child = subprocess.Popen(["sleep", "5"])
     try:
         before = _nice_of(child.pid)
@@ -49,5 +49,5 @@ def test_android_keeps_full_priority(monkeypatch):
 
 
 def test_invalid_pid_never_raises(monkeypatch):
-    monkeypatch.setattr("app.utils.deployment.get_deployment_profile", lambda: "linux-desktop")
+    monkeypatch.setattr("app.host.deployment.get_deployment_profile", lambda: "linux-desktop")
     priority.lower_process_priority(2**22 + 12345)

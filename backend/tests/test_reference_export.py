@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.utils.version import get_app_version
+from app.host.version import get_app_version
 
 REPO = Path(__file__).resolve().parents[2]
 

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.api.contract import CHANNELS, DISPLAY_OUTPUTS_BY_CHANNEL
 from app.database.settings_store import get_setting, put_setting
 from app.outputs import WIRED_OUTPUT, get_output
-from app.utils.deployment import get_deployment_profile
+from app.host.deployment import get_deployment_profile
 
 from .display_mode import get_effective_wired_display_mode
 

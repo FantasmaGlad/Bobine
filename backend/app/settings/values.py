@@ -13,7 +13,7 @@ from app.config import SHOWN_DATA_DIRS, settings as runtime_settings
 from app.database.settings_store import get_setting, put_setting, settings_batch
 from app.outputs import WIRED_OUTPUT
 from app.utils import media_native
-from app.utils.deployment import get_deployment_profile, get_profile_handler, resolve_update_channel
+from app.host.deployment import get_deployment_profile, get_profile_handler, resolve_update_channel
 from app.outputs.display_state import VALID_DISPLAY_MODE_SETTINGS, get_hardware_state
 from app.network.mdns import get_status as get_mdns_status
 from app.network.network import lan_addresses
