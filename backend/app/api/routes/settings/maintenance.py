@@ -25,7 +25,6 @@ from app import host
 from app.hardware.disk import get_storage_model
 from app.hardware.telemetry import get_system_telemetry_payload, purge_expired_logs_and_metrics
 from app.utils.activity_log import log_activity
-from app.utils.android_runtime import is_android
 from app.utils.deployment import get_profile_handler
 from app.utils.ws_manager import manager as ws_manager
 
@@ -198,7 +197,7 @@ def open_path(payload: OpenPathRequest):
     if not target.is_dir():
         raise HTTPException(status_code=404, detail="Dossier introuvable")
 
-    if is_android():
+    if not host.opens_folders():
         return {
             "status": "android",
             "message": "Chemin système Android copié. Accessible via une application de gestion de fichiers ou connexion USB (MTP).",

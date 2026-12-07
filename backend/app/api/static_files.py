@@ -2,7 +2,6 @@
 
 import hashlib
 import logging
-import sys
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -14,7 +13,6 @@ from starlette.staticfiles import NotModifiedResponse
 from app import host
 from app.config import settings
 from app.utils import ui_language
-from app.utils.android_runtime import is_android
 from app.api.http_compression import (
     MIN_COMPRESSIBLE_SIZE,
     add_vary_accept_encoding,
@@ -24,9 +22,6 @@ from app.api.http_compression import (
 )
 
 logger = logging.getLogger(__name__)
-
-_IS_ANDROID = is_android()
-
 
 class _EnsuredDirStaticFiles(StaticFiles):
 
@@ -53,12 +48,7 @@ class _EnsuredDirStaticFiles(StaticFiles):
             await PlainTextResponse("Introuvable", status_code=404)(scope, receive, send)
 
 
-if _IS_ANDROID:
-    frontend_out = Path(__file__).resolve().parent.parent.parent / "frontend_out"
-elif getattr(sys, "frozen", False):
-    frontend_out = host.bundle_resources(Path(sys.executable).resolve()) / "frontend" / "out"
-else:
-    frontend_out = Path(__file__).resolve().parent.parent.parent.parent / "frontend" / "out"
+frontend_out = host.frontend_directory(Path(__file__).resolve().parent.parent.parent)
 
 
 IMMUTABLE_CACHE = "public, max-age=31536000, immutable"
