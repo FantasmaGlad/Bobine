@@ -6,7 +6,7 @@ import InputRowView from "@/components/settings/inputs/InputRowView";
 import { useInputCapture } from "@/components/settings/inputs/useInputCapture";
 import { useRemoteInputs } from "@/components/settings/inputs/useRemoteInputs";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { inputRows, type InputKind } from "@/lib/inputSource";
+import { inputRows, type InputKind } from "@/lib/input/inputSource";
 import type { ShowToast } from "@/lib/useToast";
 
 const GROUPS: readonly InputKind[] = ["key", "code", "pad"];

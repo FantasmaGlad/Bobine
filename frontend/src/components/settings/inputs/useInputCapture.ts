@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { pressedButton, sourceFromKey } from "@/lib/inputSource";
+import { pressedButton, sourceFromKey } from "@/lib/input/inputSource";
 
 function buttonStates(): boolean[] {
   const pads = typeof navigator.getGamepads === "function" ? navigator.getGamepads() : [];

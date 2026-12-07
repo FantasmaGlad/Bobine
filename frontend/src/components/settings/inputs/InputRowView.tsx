@@ -1,7 +1,7 @@
 "use client";
 
-import type { InputRow } from "@/lib/inputSource";
-import { PAD_BUTTONS } from "@/lib/inputSource";
+import type { InputRow } from "@/lib/input/inputSource";
+import { PAD_BUTTONS } from "@/lib/input/inputSource";
 import type { RemoteAction } from "@/lib/input/bindings/remoteBindings";
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;

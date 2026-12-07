@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { inputRows, pressedButton, sourceFromKey, splitSource } from "../src/lib/inputSource.ts";
+import { inputRows, pressedButton, sourceFromKey, splitSource } from "../src/lib/input/inputSource.ts";
 
 test("une touche nommée donne key:, une touche inconnue son code Android", () => {
   assert.equal(sourceFromKey("ArrowLeft", 37), "key:ArrowLeft");
