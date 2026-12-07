@@ -14,7 +14,7 @@ from app.models import Visual
 from app.signage import store
 from app.signage.playlist import SignageItem, parse_items, resolved_seconds
 from app.utils._pydantic_compat import pattern_arg
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 router = APIRouter(prefix="/api/signage", tags=["signage"])
 

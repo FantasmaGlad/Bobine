@@ -6,7 +6,7 @@ import types
 
 from app.inputs import native, native_watch
 from app.inputs.bindings import DEFAULT_BINDINGS
-from app.utils.ws_manager import ConnectionManager
+from app.events.ws_manager import ConnectionManager
 
 
 def test_every_remote_key_has_a_default_binding():

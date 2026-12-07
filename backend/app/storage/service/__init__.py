@@ -72,7 +72,7 @@ class StorageService(MonitorMixin, MountMixin, ViewMixin, TransferMixin, Library
 
     def notify(self, scope: str, changes: list[str] | None = None) -> None:
         """Évènement WebSocket sans donnée sensible (portée + nature)."""
-        from app.utils.ws_manager import manager as ws_manager
+        from app.events.ws_manager import manager as ws_manager
 
         now = time.monotonic()
         if not changes and now - self._last_event.get(scope, 0.0) < _EVENT_MIN_GAP:
@@ -86,7 +86,7 @@ class StorageService(MonitorMixin, MountMixin, ViewMixin, TransferMixin, Library
     @staticmethod
     def _log(event: str, detail: str | None = None) -> None:
         from app.database import SessionLocal
-        from app.utils.activity_log import log_activity
+        from app.events.activity_log import log_activity
 
         try:
             with SessionLocal() as db:

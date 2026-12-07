@@ -1,5 +1,5 @@
 """Signal aux écrans que les métriques des cours ont changé."""
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 METRICS_CHANGE = "metrics_change"
 

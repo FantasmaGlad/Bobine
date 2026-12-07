@@ -115,7 +115,7 @@ def test_invalid_parameters_are_refused(client):
 
 def test_activity_log_shares_the_same_shape(client):
     from app.database import SessionLocal
-    from app.utils.activity_log import log_activity
+    from app.events.activity_log import log_activity
 
     with SessionLocal() as db:
         log_activity(db, "playlist_started", "Lundi soir")

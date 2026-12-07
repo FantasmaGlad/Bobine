@@ -14,7 +14,7 @@ from app.main import app
 from app.api.contract import RADIO_CHANNELS
 from app.radio.channels import is_radio_channel, normalize_radio_channel
 from app.radio.manager import RadioPlaybackManager, get_all_radio_managers, get_radio_manager
-from app.utils.ws_manager import ConnectionManager
+from app.events.ws_manager import ConnectionManager
 
 TRACKS = [
     {"id": 11, "title": "A", "duration_seconds": 30.0},

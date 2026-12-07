@@ -9,7 +9,7 @@ from app.playback.session_tracker import (
     start_playback_session,
     update_playback_session_progress,
 )
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 from .cinema import _apply_cinema_command_to_clock, _cinema_clock_for, _cinema_launched_video
 from .context import Command

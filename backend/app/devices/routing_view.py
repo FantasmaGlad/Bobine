@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.api.contract import RADIO_CHANNELS
 from app.radio.manager import get_all_radio_managers
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 from . import locality
 from .audio_meta import load_audio_meta, with_meta

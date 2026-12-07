@@ -33,7 +33,7 @@ def routing_env():
     with SessionLocal() as db:
         db.query(Setting).filter(Setting.key.in_(KEYS)).delete(synchronize_session=False)
         db.commit()
-    from app.utils.ws_manager import manager as ws
+    from app.events.ws_manager import manager as ws
 
     ws._kiosk_connections["radio_cable"].clear()
     ws._kiosk_connections["radio_network"].clear()

@@ -72,7 +72,7 @@ class LibraryMixin:
         self._online.pop(target["id"], None)
         availability.set_online(dict(self._online))
         self._log("storage_library_removed", target["label"])
-        from app.utils.ws_manager import manager as ws_manager
+        from app.events.ws_manager import manager as ws_manager
 
         ws_manager.broadcast_threadsafe({"event": "library_change", "reason": "storage_availability"})
         self.notify("library", ["library_removed"])

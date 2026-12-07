@@ -9,7 +9,7 @@ import logging
 import time
 from typing import Any, Callable
 
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 from . import locality
 from .base import DeviceDriver, DeviceError

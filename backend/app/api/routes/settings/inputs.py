@@ -10,7 +10,7 @@ from app.database import get_db
 from app.inputs import store
 from app.inputs.bindings import DEFAULT_BINDINGS, REMOTE_ACTIONS
 from app.inputs.overrides import Overrides, effective_bindings, with_override
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 from .core import router
 

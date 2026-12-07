@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.api.network_guard import has_forwarding_headers
 from app.devices import locality
 from app.devices.base import DeviceError
-from app.utils.activity_log import log_activity
+from app.events.activity_log import log_activity
 
 logger = logging.getLogger(__name__)
 

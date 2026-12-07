@@ -10,8 +10,8 @@ from app.outputs import get_output
 from app.playback.manager import get_playback_manager
 from app.radio.manager import get_radio_manager
 from app.scheduling.radio import activate_radio_output
-from app.utils.activity_log import log_activity
-from app.utils.ws_manager import manager as ws_manager
+from app.events.activity_log import log_activity
+from app.events.ws_manager import manager as ws_manager
 
 from .display_output import persist_display_output
 

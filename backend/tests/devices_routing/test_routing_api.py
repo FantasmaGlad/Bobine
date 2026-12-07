@@ -108,6 +108,6 @@ def test_un_client_non_identifie_ne_peut_pas_poser_de_rapport(api, monkeypatch):
     with client.websocket_connect("/ws/playback") as ws:
         ws.send_json({"command": "radio_report_route", "params": {"channel": "radio_cable", "status": "applied"}})
         ws.send_json({"command": "pong"})
-    from app.utils.ws_manager import manager as manager_ws
+    from app.events.ws_manager import manager as manager_ws
 
     assert not manager_ws._route_reports

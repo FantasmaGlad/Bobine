@@ -12,7 +12,7 @@ from app.playback.manager import get_playback_manager
 from app.radio.channels import is_radio_channel
 from app.utils import video_sound
 from app.utils.importer.formats import is_image_background
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 from app.videos.describe import playlist_video_items, video_details
 
 from . import audio_commands, cinema_commands

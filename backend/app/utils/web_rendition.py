@@ -13,7 +13,7 @@ from app.utils.executors import MediaPriority, media_executor
 from app.utils.ffmpeg_binaries import FFMPEG_BIN
 from app.utils.import_jobs import JobCancelledError, create_job, register_job_future, update_job
 from app.utils.web_profile import build_web_rendition_command
-from app.utils.ws_manager import manager as ws_manager
+from app.events.ws_manager import manager as ws_manager
 
 logger = logging.getLogger(__name__)
 

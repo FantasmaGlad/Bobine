@@ -11,8 +11,8 @@ from sqlalchemy.orm import Session
 from app.api.contract import LOCKED_OUTPUTS
 from app.settings.display_output import get_display_output_value
 from app.outputs import get_output
-from app.utils.activity_log import log_activity
-from app.utils.ws_manager import manager as ws_manager
+from app.events.activity_log import log_activity
+from app.events.ws_manager import manager as ws_manager
 
 from .core import CommandRejected, _not_found
 

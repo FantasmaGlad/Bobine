@@ -54,7 +54,7 @@ def _stage_unit(unit, unit_dir: Path, source_id: str, staged: list[str], verify_
 
 def _record_unit(source_id: str, unit, local_id: int | None) -> None:
     from app.database import SessionLocal
-    from app.utils.ws_manager import manager as ws_manager
+    from app.events.ws_manager import manager as ws_manager
 
     with SessionLocal() as db:
         library.record_import(db, source_id, unit.key, unit.total, max(f.mtime_ns for f in unit.files), unit.kind, local_id)

@@ -3,8 +3,8 @@ import json
 import threading
 import time
 
-from app.utils import ws_manager as ws_manager_module
-from app.utils.ws_manager import ConnectionManager
+from app.events import ws_manager as ws_manager_module
+from app.events.ws_manager import ConnectionManager
 
 
 def test_broadcast_threadsafe_without_bound_loop_is_a_safe_noop():

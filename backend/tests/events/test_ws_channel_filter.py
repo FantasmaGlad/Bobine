@@ -1,7 +1,7 @@
 import asyncio
 import json
 
-from app.utils.ws_manager import ConnectionManager
+from app.events.ws_manager import ConnectionManager
 
 
 class FakeWS:
