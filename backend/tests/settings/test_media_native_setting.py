@@ -19,7 +19,7 @@ from app.main import app
 from app.media.sidecar import media_metadata, media_native
 from app.media.sidecar.media_sidecar import CoverResult, close_current_media_client
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 BINARY = ROOT / "native" / "target" / "release" / ("bobine-media.exe" if os.name == "nt" else "bobine-media")
 
 
