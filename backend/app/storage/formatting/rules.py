@@ -60,49 +60,77 @@ def _check(cid: str, ok: bool, code: str | None = None, actions: tuple[dict[str,
     return Check(cid, ok, None if ok else code, actions if not ok else ())
 
 
-def evaluate(ctx: GuardContext) -> list[Check]:
-    """Toutes les vérifications, dans l'ordre de la cascade."""
-    checks: list[Check] = []
-    disk = ctx.disk
-    checks.append(_check("platform", ctx.supported, "format_unsupported_platform"))
-    checks.append(_check("present", disk is not None, "format_not_found"))
-    if disk is None:
-        return checks
+def _allowed(ctx: GuardContext, disk: DiskInfo) -> Check:
+    return _check("allowed", ctx.allowlist is None or disk.path in ctx.allowlist, "format_not_allowed")
 
-    checks.append(_check("allowed", ctx.allowlist is None or disk.path in ctx.allowlist, "format_not_allowed"))
 
-    system = False
-    for part in disk.partitions:
-        if (part.fstype or "") in SWAP_FILESYSTEMS or any(is_system_mount(m) or m.startswith("[SWAP") for m in part.mountpoints):
-            system = True
-    checks.append(_check("not_system", not system, "format_system_disk"))
+def _not_system(ctx: GuardContext, disk: DiskInfo) -> Check:
+    system = any([
+        (part.fstype or "") in SWAP_FILESYSTEMS or any(is_system_mount(m) or m.startswith("[SWAP") for m in part.mountpoints)
+        for part in disk.partitions
+    ])
+    return _check("not_system", not system, "format_system_disk")
 
+
+def _removable(ctx: GuardContext, disk: DiskInfo) -> Check:
     if disk.dev_type == "loop":
-        removable_ok, removable_code = ctx.allow_images, "format_image_not_allowed"
-    else:
-        removable_ok, removable_code = is_external(disk), "format_internal_disk" if (disk.hotplug or disk.transport in ("sata", "nvme", "ata", "sas")) else "format_not_removable"
-    checks.append(_check("removable", removable_ok, removable_code))
+        return _check("removable", ctx.allow_images, "format_image_not_allowed")
+    internal = disk.hotplug or disk.transport in ("sata", "nvme", "ata", "sas")
+    return _check("removable", is_external(disk), "format_internal_disk" if internal else "format_not_removable")
 
+
+def _not_bobine_data(ctx: GuardContext, disk: DiskInfo) -> Check:
     mounts = list(disk.mountpoints)
-    data = any(overlaps_protected(m, ctx.protected_paths) for m in mounts) or any(ctx.mount_devs.get(m) in ctx.protected_devs for m in mounts if ctx.mount_devs.get(m) is not None)
-    checks.append(_check("not_bobine_data", not data, "format_bobine_data"))
+    data = any(overlaps_protected(m, ctx.protected_paths) for m in mounts) or any(
+        ctx.mount_devs.get(m) in ctx.protected_devs for m in mounts if ctx.mount_devs.get(m) is not None
+    )
+    return _check("not_bobine_data", not data, "format_bobine_data")
 
+
+def _not_registered(ctx: GuardContext, disk: DiskInfo) -> Check:
     registered = [p for p in disk.partitions if p.uuid and p.uuid.lower() in ctx.registered_uuids]
     actions = tuple({"id": "unregister", "uuid_known": True} for _ in registered[:1])
-    checks.append(_check("not_registered", not registered, "format_library_registered", actions))
+    return _check("not_registered", not registered, "format_library_registered", actions)
 
-    checks.append(_check("not_in_use", not ctx.in_use, "format_in_use"))
 
-    checks.append(_check("single_operation", not ctx.other_format_active, "format_busy_operation"))
+def _not_in_use(ctx: GuardContext, disk: DiskInfo) -> Check:
+    return _check("not_in_use", not ctx.in_use, "format_in_use")
 
+
+def _single_operation(ctx: GuardContext, disk: DiskInfo) -> Check:
+    return _check("single_operation", not ctx.other_format_active, "format_busy_operation")
+
+
+def _writable(ctx: GuardContext, disk: DiskInfo) -> Check:
     read_only = disk.read_only or any(p.read_only for p in disk.partitions)
-    checks.append(_check("writable", not read_only, "format_read_only"))
+    return _check("writable", not read_only, "format_read_only")
 
+
+def _not_stacked(ctx: GuardContext, disk: DiskInfo) -> Check:
     stacked = any((p.fstype or "") in STACK_FILESYSTEMS for p in disk.partitions)
-    checks.append(_check("not_stacked", not stacked, "format_encrypted_stack"))
+    return _check("not_stacked", not stacked, "format_encrypted_stack")
 
-    checks.append(_check("size", disk.size_bytes >= MIN_SIZE, "format_too_small"))
-    return checks
+
+def _size(ctx: GuardContext, disk: DiskInfo) -> Check:
+    return _check("size", disk.size_bytes >= MIN_SIZE, "format_too_small")
+
+
+_DISK_RULES = (
+    _allowed, _not_system, _removable, _not_bobine_data, _not_registered, _not_in_use, _single_operation, _writable,
+    _not_stacked, _size,
+)
+
+
+def evaluate(ctx: GuardContext) -> list[Check]:
+    """Toutes les vérifications, dans l'ordre de la cascade."""
+    disk = ctx.disk
+    checks = [
+        _check("platform", ctx.supported, "format_unsupported_platform"),
+        _check("present", disk is not None, "format_not_found"),
+    ]
+    if disk is None:
+        return checks
+    return checks + [rule(ctx, disk) for rule in _DISK_RULES]
 
 
 def first_refusal(checks: Iterable[Check]) -> Check | None:
