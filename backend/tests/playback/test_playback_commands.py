@@ -12,7 +12,7 @@ from app.api import contract
 from app.api.routes.playback import commands, radio_commands
 from app.main import app
 
-GENERATOR = Path(__file__).resolve().parents[2] / "scripts" / "generators" / "sync_playback_commands.py"
+GENERATOR = Path(__file__).resolve().parents[3] / "scripts" / "generators" / "sync_playback_commands.py"
 
 
 def test_every_socket_command_is_a_command_of_the_api_or_a_player_report():
