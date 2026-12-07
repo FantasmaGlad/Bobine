@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import Icon from "@/components/Icon";
 import { useAppSettings } from "@/lib/AppSettingsContext";
-import { useUploadManager } from "@/lib/UploadManager";
+import { useUploadManager } from "@/lib/uploads/UploadManager";
 import UploadTaskRow from "./UploadTaskRow";
 
 const PANEL_STYLE = {

@@ -1,5 +1,5 @@
 import Icon from "@/components/Icon";
-import { formatAge, isBlockError, problemKeys, type ImportDiagnostics } from "@/lib/importDiagnostics";
+import { formatAge, isBlockError, problemKeys, type ImportDiagnostics } from "@/lib/uploads/importDiagnostics";
 import { blockErrorText, diagnosticsRows, type Row } from "./diagnosticsRows";
 
 type T = (key: string, params?: Record<string, string | number>) => string;

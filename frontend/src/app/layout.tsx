@@ -7,7 +7,7 @@ import ClientLayout from "@/components/ClientLayout";
 import { translate, UI_LANGUAGE } from "@/lib/i18n";
 import { AppSettingsProvider } from "@/lib/AppSettingsContext";
 import { InlineScript } from "@/components/InlineScript";
-import { UploadManagerProvider } from "@/lib/UploadManager";
+import { UploadManagerProvider } from "@/lib/uploads/UploadManager";
 import { channelFaviconUrl, channelManifestUrl, DEFAULT_RELEASE_CHANNEL } from "@/lib/releaseChannel";
 import { DEFAULT_MODE, DEFAULT_THEME, LEGACY_THEMES, paletteOf, THEME_IDS } from "@/lib/themePalettes";
 

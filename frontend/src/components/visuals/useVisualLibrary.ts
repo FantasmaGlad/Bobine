@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { useApiList } from "@/lib/api/useApiResource";
 import { isArchiveName } from "@/lib/media/mediaFiles";
-import { useUploadManager } from "@/lib/UploadManager";
+import { useUploadManager } from "@/lib/uploads/UploadManager";
 
 export interface VisualItem {
   id: number;

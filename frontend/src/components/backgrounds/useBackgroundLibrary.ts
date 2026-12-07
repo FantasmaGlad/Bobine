@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getApiUrl } from "@/lib/api/apiUrl";
 import { fetchSettings, putSettings } from "@/lib/settings/payload";
-import type { useUploadManager } from "@/lib/UploadManager";
+import type { useUploadManager } from "@/lib/uploads/UploadManager";
 import type { ShowToast } from "@/lib/useToast";
 import type { BackgroundItem } from "./types";
 

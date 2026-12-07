@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   JOB_MISS_LIMIT, POLL_FAILURE_LIMIT, backoffMs, formatNotice, isJobLost, isServerSilent, jobErrorNotice,
   nextMissCount, nextPollFailures, phaseLabelKey, retryNotice,
-} from "../src/lib/uploadFlow.ts";
+} from "../src/lib/uploads/uploadFlow.ts";
 import { dictionaries, translate } from "../src/lib/i18n/all.ts";
 
 test("une tâche absente n'est perdue qu'après plusieurs sondages consécutifs", () => {

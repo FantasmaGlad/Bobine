@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import { useAppSettings } from "@/lib/AppSettingsContext";
 import { isArchiveName } from "@/lib/media/mediaFiles";
 import { proposeNames } from "@/lib/media/mediaNames";
-import { useUploadManager } from "@/lib/UploadManager";
+import { useUploadManager } from "@/lib/uploads/UploadManager";
 import type { ShowToast } from "@/lib/useToast";
 
 import { collectDroppedAudioFiles, folderOf, guessCourseName, isAudioFile, type CourseName } from "./files";

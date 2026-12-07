@@ -1,5 +1,5 @@
 import { translate } from "@/lib/i18n";
-import { jobErrorNotice } from "@/lib/uploadFlow";
+import { jobErrorNotice } from "@/lib/uploads/uploadFlow";
 import type { ImportJobStatus, UploadTask } from "./types";
 
 export function jobPatch(job: ImportJobStatus): Partial<UploadTask> | "remove" {

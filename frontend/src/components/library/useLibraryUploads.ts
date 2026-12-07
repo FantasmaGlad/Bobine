@@ -6,7 +6,7 @@ import { useAppSettings } from "@/lib/AppSettingsContext";
 import { formatCleanDescription } from "@/lib/media/formatDescription";
 import { isArchiveName, partitionVideoFiles } from "@/lib/media/mediaFiles";
 import { proposeNames } from "@/lib/media/mediaNames";
-import { useUploadManager } from "@/lib/UploadManager";
+import { useUploadManager } from "@/lib/uploads/UploadManager";
 import type { PendingUploadSpec } from "@/lib/uploads/types";
 import type { ShowToast } from "@/lib/useToast";
 
