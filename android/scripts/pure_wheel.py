@@ -13,6 +13,7 @@ SOURCE_URL = "https://files.pythonhosted.org/packages/source/{0}/{1}/{1}-{2}.tar
 MAX_SDIST_BYTES = 16 * 1024 * 1024
 COMPILED_SOURCES = (".c", ".pxd", ".pyx", ".so")
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
+PURE_TAG = "py3-none-any"
 
 
 def download(name: str, version: str, sha256: str) -> bytes:
@@ -55,10 +56,14 @@ def wheel_entries(sdist: bytes, name: str, version: str) -> dict[str, bytes]:
                 entries[f"{dist_info}/licenses/COPYING"] = content
     if f"{dist_info}/METADATA" not in entries or f"{name}/__init__.py" not in entries:
         raise SystemExit(f"{name} {version}: unexpected source layout")
-    entries[f"{dist_info}/WHEEL"] = (
-        b"Wheel-Version: 1.0\nGenerator: bobine-pure-wheel\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
-    )
+    entries[f"{dist_info}/WHEEL"] = wheel_metadata(PURE_TAG, purelib=True)
     return entries
+
+
+def wheel_metadata(tag: str, purelib: bool) -> bytes:
+    return (
+        f"Wheel-Version: 1.0\nGenerator: bobine-wheel\nRoot-Is-Purelib: {str(purelib).lower()}\nTag: {tag}\n"
+    ).encode()
 
 
 def record(entries: dict[str, bytes], record_path: str) -> bytes:
@@ -70,11 +75,11 @@ def record(entries: dict[str, bytes], record_path: str) -> bytes:
     return ("\n".join(lines) + "\n").encode()
 
 
-def write_wheel(entries: dict[str, bytes], name: str, version: str, out: Path) -> Path:
+def write_wheel(entries: dict[str, bytes], name: str, version: str, out: Path, tag: str = PURE_TAG) -> Path:
     record_path = f"{name}-{version}.dist-info/RECORD"
     entries = {**entries, record_path: record(entries, record_path)}
     out.mkdir(parents=True, exist_ok=True)
-    wheel = out / f"{name}-{version}-py3-none-any.whl"
+    wheel = out / f"{name}-{version}-{tag}.whl"
     with zipfile.ZipFile(wheel, "w", zipfile.ZIP_DEFLATED) as archive:
         for path, content in sorted(entries.items()):
             info = zipfile.ZipInfo(path, FIXED_TIME)
