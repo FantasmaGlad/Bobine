@@ -4,7 +4,7 @@ from pathlib import Path
 
 from app.inputs import bindings
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 
 
 def test_generated_frontend_table_is_up_to_date():
