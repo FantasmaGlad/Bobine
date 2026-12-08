@@ -65,6 +65,7 @@ jobs:
       media: ${{ steps.scope.outputs.media }}
       devices: ${{ steps.scope.outputs.devices }}
       workflows: ${{ steps.scope.outputs.workflows }}
+      codeql: ${{ steps.scope.outputs.codeql }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,7 +76,11 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
-          portee() { for cle in code frontend install packaging android media devices workflows; do echo "$cle=$1" >> "$GITHUB_OUTPUT"; done; }
+          portee() {
+            for cle in code frontend install packaging android media devices workflows; do echo "$cle=$1" >> "$GITHUB_OUTPUT"; done
+            if [ "$1" = true ]; then langues='["actions","python","javascript-typescript","rust","java-kotlin"]'; else langues='[]'; fi
+            echo "codeql=$langues" >> "$GITHUB_OUTPUT"
+          }
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [[ "$GITHUB_REF" == refs/tags/* ]] || [ -z "$BASE" ] \
              || [ "$BASE" = 0000000000000000000000000000000000000000 ] || ! git fetch -q --depth=1 origin "$BASE"; then
             portee true; exit 0
@@ -98,6 +103,13 @@ jobs:
             echo "media=$(touche "$ci|^native/(media/|protocol/|Cargo\.(toml|lock)$)|^rust-toolchain\.toml$|^scripts/ci/[^/]*media")"
             echo "devices=$(touche "$ci|^native/(devices/|protocol/|Cargo\.(toml|lock)$)|^rust-toolchain\.toml$")"
             echo "workflows=$(touche '^\.github/')"
+            langues=()
+            [ "$(touche '^\.github/')" = true ] && langues+=('"actions"')
+            [ "$(touche "$ci|\.py$")" = true ] && langues+=('"python"')
+            [ "$(touche "$ci|\.[cm]?[jt]sx?$")" = true ] && langues+=('"javascript-typescript"')
+            [ "$(touche "$ci|\.rs$")" = true ] && langues+=('"rust"')
+            [ "$(touche "$ci|^android/.*\.(kts?|java)$")" = true ] && langues+=('"java-kotlin"')
+            echo "codeql=[$(IFS=,; echo "${langues[*]}")]"
           } >> "$GITHUB_OUTPUT"
       - name: Vérifier les outils de publication sans réseau
         run: |
@@ -136,6 +148,58 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: zizmor --format plain .
+
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    needs: [version]
+    if: needs.version.outputs.codeql != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(needs.version.outputs.codeql) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: matrix.language == 'java-kotlin'
+        with:
+          python-version: |
+            3.13
+            3.11
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.language == 'java-kotlin'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        if: matrix.language == 'java-kotlin'
+        with:
+          packages: "platform-tools"
+      - name: Install the pinned Android platform and build tools
+        if: matrix.language == 'java-kotlin'
+        run: python scripts/ci/setup-android-sdk.py
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.language == 'java-kotlin' && 'manual' || 'none' }}
+      - name: Compile the Android sources
+        if: matrix.language == 'java-kotlin'
+        working-directory: android
+        run: >-
+          ./gradlew :app:compileMobilePlayKotlin :app:compileMobileDebugUnitTestKotlin
+          -x buildFrontendStatic -x stagePythonSources
+          -x installMobileDebugPythonRequirements -x installMobilePlayPythonRequirements
+          --no-daemon --no-build-cache -Pkotlin.compiler.execution.strategy=in-process
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}
 
   frontend:
     name: Frontend build (Next.js)
@@ -1357,7 +1421,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [version, workflow-checks, frontend, firefox-smoke, backend, backend-android-compat, android-startup, devices-sidecar, media-component, media-fuzz, dependency-audit, android-build, install-script, windows-build, windows-build-arm64, linux-deb, linux-deb-install, macos-build, linux-packages, linux-rpm-aarch64]
+    needs: [version, workflow-checks, codeql, frontend, firefox-smoke, backend, backend-android-compat, android-startup, devices-sidecar, media-component, media-fuzz, dependency-audit, android-build, install-script, windows-build, windows-build-arm64, linux-deb, linux-deb-install, macos-build, linux-packages, linux-rpm-aarch64]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -1371,6 +1435,7 @@ jobs:
           MEDIA: ${{ needs.version.outputs.media }}
           DEVICES: ${{ needs.version.outputs.devices }}
           WORKFLOWS: ${{ needs.version.outputs.workflows }}
+          CODEQL: ${{ needs.version.outputs.codeql != '[]' }}
         run: |
           set -eu
           [ "${{ needs.version.result }}" = success ] || { echo "::error::job version en échec"; exit 1; }
@@ -1379,6 +1444,7 @@ jobs:
             [ "$2" = success ] || { [ "$3" = false ] && [ "$2" = skipped ]; } || { echo "::error::$1 a échoué ou a été ignoré ($2)"; exit 1; }
           }
           controle workflow-checks "${{ needs.workflow-checks.result }}" "$WORKFLOWS"
+          controle codeql "${{ needs.codeql.result }}" "$CODEQL"
           controle frontend "${{ needs.frontend.result }}" "$FRONTEND"
           controle firefox-smoke "${{ needs.firefox-smoke.result }}" "$CODE"
           controle backend "${{ needs.backend.result }}" "$CODE"
