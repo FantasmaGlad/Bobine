@@ -1,9 +1,5 @@
-import sys
 import unittest
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.database import SessionLocal, init_db
 from app.models import (
@@ -176,6 +172,3 @@ class ResumeAfterRestartTests(unittest.IsolatedAsyncioTestCase):
         await resume_running_schedules()
         self.assertAlmostEqual(self._state("network")["position_seconds"], 300.0, delta=5.0)
 
-
-if __name__ == "__main__":
-    unittest.main()

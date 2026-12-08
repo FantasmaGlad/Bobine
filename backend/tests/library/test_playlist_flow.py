@@ -1,9 +1,6 @@
-import sys
 import unittest
 import asyncio
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.api.paging import whole
 from app.config import settings
@@ -187,6 +184,3 @@ class TestPlaylistFlow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(load_events[-1]["current_video"]["id"], self.video2.id)
         self.assertEqual(load_events[-1]["state"], "playing")
 
-
-if __name__ == "__main__":
-    unittest.main()

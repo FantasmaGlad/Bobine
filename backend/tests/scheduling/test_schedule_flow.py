@@ -1,10 +1,7 @@
 import asyncio
-import sys
 import unittest
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from fastapi import HTTPException
 
@@ -365,6 +362,3 @@ class TestScheduleFlow(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(manager.state["current_video"])
         self.assertEqual(manager.state["current_video"]["id"], self.video1.id)
 
-
-if __name__ == "__main__":
-    unittest.main()

@@ -1,12 +1,9 @@
 import importlib
 import sys
 import webbrowser
-from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 
 @pytest.fixture

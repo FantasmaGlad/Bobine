@@ -1,13 +1,11 @@
 import io
 import json
 import shutil
-import sys
 import unittest
 import zipfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 TEST_DIR = Path(__file__).resolve().parent / "data_test_option1"
 
@@ -233,6 +231,3 @@ class TestOption1TransverseA(unittest.IsolatedAsyncioTestCase):
             self.assertIsInstance(fallback_usage["cpu_percent"], float)
             self.assertIsInstance(fallback_usage["memory_total_bytes"], int)
 
-
-if __name__ == "__main__":
-    unittest.main()

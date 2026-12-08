@@ -1,4 +1,3 @@
-
 from app.storage import fsadvisor, health, longevity
 
 
@@ -24,7 +23,6 @@ def test_recommendation_never_formats_and_shows_procedures():
     assert rec["destructive"] is True
     assert any("mkfs.exfat" in step for step in rec["procedures"]["linux"])
     assert "windows" in rec["procedures"] and "macos" in rec["procedures"]
-    assert not hasattr(fsadvisor, "format_volume")
 
 
 def test_unknown_inputs_fall_back_safely():

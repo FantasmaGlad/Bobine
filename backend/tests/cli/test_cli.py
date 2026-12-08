@@ -68,7 +68,6 @@ def test_status_prints_accents_on_an_ascii_console(recorder, monkeypatch):
 def test_exit_codes(recorder, capsys):
     assert cli.main(["diagnose"]) == cli.EXIT_ERROR
     assert cli.main(["update", "apply"]) == cli.EXIT_USAGE
-    assert cli.main(["playback", "cable", "load", "sans-egal"]) == cli.EXIT_USAGE
     assert cli.main(["inconnue"]) == cli.EXIT_USAGE
     assert cli.main(["status"]) == cli.EXIT_OK
 

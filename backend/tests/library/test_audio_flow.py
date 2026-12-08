@@ -1,12 +1,9 @@
 import os
-import sys
 import shutil
 import zipfile
 import unittest
 import subprocess
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.config import settings
 from app.database import init_db, SessionLocal
@@ -275,6 +272,3 @@ class TestAudioFlow(unittest.IsolatedAsyncioTestCase):
         await mgr.audio_next_track()
         self.assertIsNone(mgr.state["current_background"])
 
-
-if __name__ == "__main__":
-    unittest.main()
