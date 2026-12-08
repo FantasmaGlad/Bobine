@@ -123,6 +123,16 @@ class DocumentationSeuleTests(unittest.TestCase):
         self.assertIn("refs/pull/${{ github.event.pull_request.number }}/merge", caches)
         self.assertIn("gh api -X DELETE \"repos/$GITHUB_REPOSITORY/actions/caches/$id\"", caches)
 
+    def test_codeql_n_analyse_que_les_langages_touches(self):
+        parts = jobs(CI)
+        self.assertIn("    if: needs.version.outputs.codeql != '[]'\n", parts["codeql"])
+        self.assertIn("        language: ${{ fromJSON(needs.version.outputs.codeql) }}\n", parts["codeql"])
+        self.assertIn("          CODEQL: ${{ needs.version.outputs.codeql != '[]' }}\n", parts["ci-ok"])
+        self.assertIn('controle codeql "${{ needs.codeql.result }}" "$CODEQL"', parts["ci-ok"])
+        for langue in ("actions", "python", "javascript-typescript", "rust", "java-kotlin"):
+            self.assertIn(f"langues+=('\"{langue}\"')", parts["version"])
+            self.assertIn(f'"{langue}"', parts["version"].split("portee() {", 1)[1].split("\n          }\n", 1)[0])
+
     def test_tag_et_declenchement_manuel_construisent_tout(self):
         version = jobs(CI)["version"]
         self.assertIn('[ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [[ "$GITHUB_REF" == refs/tags/* ]]', version)
