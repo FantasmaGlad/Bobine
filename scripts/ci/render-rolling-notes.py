@@ -37,7 +37,7 @@ FAMILIES = """\
 
 Signed repositories at [packages.bobine.fit](https://packages.bobine.fit), @L@ channel: updates arrive through the package manager of the distribution.
 
-The binaries require glibc @G@ or newer: Debian 12, Ubuntu 22.04 LTS and RHEL 9 and their derivatives are not supported. CI installs the packages on Ubuntu 24.04 (x86-64 and ARM64), Fedora and Arch Linux (x86-64); other distributions use the same packages and are not tested on their own.
+The binaries require glibc @G@ or newer: Debian 12, Ubuntu 22.04 LTS and RHEL 9 and their derivatives are not supported. CI installs the packages on Ubuntu 24.04 and Fedora (x86-64 and ARM64) and on Arch Linux (x86-64); other distributions use the same packages and are not tested on their own.
 
 | Family | Distributions | @L@ repository |
 | :--- | :--- | :--- |
