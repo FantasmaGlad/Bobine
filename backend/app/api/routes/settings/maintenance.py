@@ -174,12 +174,19 @@ class OpenPathRequest(BaseModel):
     path: str
 
 
-def _openable_roots() -> list[Path]:
-    roots = [Path(getattr(runtime_settings, field)).resolve() for field in SHOWN_DATA_DIRS]
+def _openable_roots() -> tuple[list[Path], list[Path]]:
+    configured = [Path(os.path.abspath(getattr(runtime_settings, field))) for field in SHOWN_DATA_DIRS]
+    resolved = [root.resolve() for root in configured]
     db_url = runtime_settings.database_url
     if db_url.startswith("sqlite:///"):
-        roots.append(Path(db_url[len("sqlite:///"):]).resolve().parent)
-    return roots
+        database = Path(os.path.abspath(db_url[len("sqlite:///"):]))
+        configured.append(database.parent)
+        resolved.append(database.resolve().parent)
+    return configured, resolved
+
+
+def _within(path: Path, roots: list[Path]) -> bool:
+    return any(path == root or root in path.parents for root in roots)
 
 
 @router.post("/open-path", response_model=OpenedPath)
@@ -188,11 +195,15 @@ def open_path(payload: OpenPathRequest):
     raw_path = payload.path.strip()
     if raw_path.startswith("sqlite:///"):
         raw_path = raw_path[len("sqlite:///"):]
-    target = Path(raw_path).expanduser().resolve()
+    candidate = Path(os.path.abspath(os.path.expanduser(raw_path)))
+    configured, resolved = _openable_roots()
+    if not _within(candidate, configured + resolved):
+        raise HTTPException(status_code=403, detail="Ce chemin n'est pas un dossier de données de Bobine")
+    target = candidate.resolve()
     if target.is_file():
         target = target.parent
 
-    if not any(target == root or root in target.parents for root in _openable_roots()):
+    if not _within(target, resolved):
         raise HTTPException(status_code=403, detail="Ce chemin n'est pas un dossier de données de Bobine")
     if not target.is_dir():
         raise HTTPException(status_code=404, detail="Dossier introuvable")
