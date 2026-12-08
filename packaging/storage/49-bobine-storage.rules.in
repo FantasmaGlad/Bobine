@@ -1,4 +1,4 @@
-// Le compte du service peut préparer les supports amovibles, jamais les disques système.
+// The service account may prepare removable media, never system disks.
 polkit.addRule(function(action, subject) {
     if (subject.user !== "@BOBINE_USER@" || action.lookup("drive.removable") !== "true") {
         return polkit.Result.NOT_HANDLED;
