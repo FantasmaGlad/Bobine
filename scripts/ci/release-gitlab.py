@@ -64,8 +64,11 @@ sha256sum --check --ignore-missing SHA256SUMS
 
 def main() -> None:
     tag, directory = sys.argv[1], Path(sys.argv[2])
-    if exists(f"{API}/releases/{urllib.parse.quote(tag, safe='')}"):
-        print(f"la release {tag} est déjà sur GitLab")
+    release_url = f"{API}/releases/{urllib.parse.quote(tag, safe='')}"
+    if exists(release_url):
+        call("PUT", release_url, json.dumps({
+            "name": os.environ["TITLE"], "description": notes(tag, os.environ["NOTES"])}).encode())
+        print(f"la release {tag} est déjà sur GitLab : titre et notes mis à jour")
         return
     wait_for_tag(tag)
     links = []

@@ -59,9 +59,14 @@ class ReleaseGitlabTests(unittest.TestCase):
         self.assertEqual(release["name"], "Bobine 6.0.0")
         self.assertEqual([link["url"] for link in release["assets"]["links"]], puts)
 
-    def test_a_release_already_on_gitlab_is_left_alone(self):
-        calls = self.run_main({f"{release_gitlab.API}/releases/V6.0.0"})
-        self.assertEqual(calls, [])
+    def test_a_release_already_on_gitlab_gets_its_title_and_notes_again_without_any_upload(self):
+        url = f"{release_gitlab.API}/releases/V6.0.0"
+        calls = self.run_main({url})
+        self.assertEqual([(method, target) for method, target, _ in calls], [("PUT", url)])
+        update = json.loads(calls[0][2])
+        self.assertEqual(update["name"], "Bobine 6.0.0")
+        self.assertTrue(update["description"].startswith("## Changes"))
+        self.assertNotIn("assets", update)
 
     def test_a_missing_tag_stops_before_any_upload(self):
         with mock.patch.object(release_gitlab, "TAG_POLL_SECONDS", 0), \
