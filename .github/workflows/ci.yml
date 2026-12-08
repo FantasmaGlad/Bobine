@@ -1469,7 +1469,7 @@ jobs:
         uses: ./.github/actions/publish-rolling-release
         with:
           channel: canary
-          title: "Bobine — Canary (build automatique)"
+          title: "Bobine Canary"
           commit-short: ${{ needs.version.outputs.commit_short }}
           base-version: ${{ needs.version.outputs.base_version }}
           require-tip: 'true'
@@ -1505,7 +1505,7 @@ jobs:
         uses: ./.github/actions/publish-rolling-release
         with:
           channel: beta
-          title: "Bobine — Bêta (lot curé)"
+          title: "Bobine Beta"
           commit-short: ${{ needs.version.outputs.commit_short }}
           base-version: ${{ needs.version.outputs.base_version }}
           require-tip: 'false'

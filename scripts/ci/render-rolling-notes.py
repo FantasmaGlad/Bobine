@@ -18,63 +18,71 @@ SPEC.loader.exec_module(registry)
 REPOSITORY = "FantasmaGlad/Bobine"
 PACKAGES = "https://packages.bobine.fit"
 SIGNING_FINGERPRINT = "B77D96D72F84F36ACAA3F8729CBF497D829EE15A"
-LABELS = {"canary": "Canary", "beta": "Bêta"}
+LABELS = {"canary": "Canary", "beta": "Beta"}
 
 
 def glibc_floor() -> str:
-    """Plancher de glibc annoncé des paquets (packaging/common/MIN_GLIBC) ; valeur courante tant que ce fichier n'existe pas."""
-    path = ROOT / "packaging/common/MIN_GLIBC"
-    return path.read_text(encoding="utf-8").strip()
+    return (ROOT / "packaging/common/MIN_GLIBC").read_text(encoding="utf-8").strip()
 
 
 ASSETS = f"https://raw.githubusercontent.com/{REPOSITORY}/main/Assets"
 
 
 def logo(path: str, alt: str) -> str:
-    """Logo officiel servi par le dépôt (même source que le README)."""
     return f'<img src="{ASSETS}/{path}" width="20" height="20" valign="middle" alt="{alt}">'
 
 
 FAMILIES = """\
-## Distributions Linux et méthodes d'installation
+## Linux distributions
 
-Dépôts signés GPG de [packages.bobine.fit](https://packages.bobine.fit), canal @L@ : les mises à jour arrivent par le gestionnaire de paquets de la distribution.
+Signed repositories at [packages.bobine.fit](https://packages.bobine.fit), @L@ channel: updates arrive through the package manager of the distribution.
 
-Les binaires exigent **glibc @G@ ou plus récente** : Debian 12, Ubuntu 22.04 LTS et RHEL 9 (et dérivés) ne sont pas pris en charge. La CI installe les paquets sur Ubuntu 24.04 (x86-64 et ARM64), Fedora et Arch Linux (x86-64) ; les autres distributions utilisent les mêmes paquets et ne sont pas testées séparément.
+The binaries require glibc @G@ or newer: Debian 12, Ubuntu 22.04 LTS and RHEL 9 and their derivatives are not supported. CI installs the packages on Ubuntu 24.04 (x86-64 and ARM64), Fedora and Arch Linux (x86-64); other distributions use the same packages and are not tested on their own.
 
-| Famille | Distributions | Dépôt du canal @L@ |
+| Family | Distributions | @L@ repository |
 | :--- | :--- | :--- |
-| Debian · APT | Debian 13+, Ubuntu 24.04+, Linux Mint, Pop!_OS, Zorin OS, Raspberry Pi OS | `packages.bobine.fit/debian/`, suite `@C@` (amd64, arm64) |
-| Fedora · DNF | Fedora, Nobara ; RHEL, AlmaLinux, Rocky Linux 10+ (non testés en CI) | `packages.bobine.fit/fedora/bobine-@C@.repo` (x86_64, aarch64) |
-| Arch · pacman | Arch Linux et Arch Linux ARM, EndeavourOS, CachyOS, Manjaro | `packages.bobine.fit/arch/@C@/$arch` (x86_64, aarch64) |
+| Debian (APT) | Debian 13+, Ubuntu 24.04+, Linux Mint, Pop!_OS, Zorin OS, Raspberry Pi OS | `packages.bobine.fit/debian/`, suite `@C@` (amd64, arm64) |
+| Fedora (DNF) | Fedora, Nobara; RHEL, AlmaLinux, Rocky Linux 10+ (not tested in CI) | `packages.bobine.fit/fedora/bobine-@C@.repo` (x86_64, aarch64) |
+| Arch (pacman) | Arch Linux and Arch Linux ARM, EndeavourOS, CachyOS, Manjaro | `packages.bobine.fit/arch/@C@/$arch` (x86_64, aarch64) |
 
-### Installer depuis le dépôt (méthode recommandée)
+### Install from the repository
 
-- **Debian 13+, Ubuntu 24.04+, Linux Mint, Pop!_OS, Zorin OS (APT)** :
-  ```bash
-  curl -fsSL https://packages.bobine.fit/bobine.gpg | sudo gpg --dearmor -o /etc/apt/keyrings/bobine.gpg
-  echo "deb [signed-by=/etc/apt/keyrings/bobine.gpg] https://packages.bobine.fit/debian/ @C@ main" | sudo tee /etc/apt/sources.list.d/bobine.list
-  sudo apt update && sudo apt install bobine
-  ```
-- **Fedora, Nobara, RHEL 10+, AlmaLinux 10+, Rocky Linux 10+ (DNF)** :
-  ```bash
-  sudo rpm --import https://packages.bobine.fit/bobine.gpg
-  # Fedora 41+ (DNF 5)
-  sudo dnf config-manager addrepo --from-repofile=https://packages.bobine.fit/fedora/bobine-@C@.repo
-  # Fedora 40 et antérieures, famille RHEL (DNF 4) : sudo dnf config-manager --add-repo https://packages.bobine.fit/fedora/bobine-@C@.repo
-  sudo dnf install bobine
-  ```
-- **Arch Linux, EndeavourOS, CachyOS, Manjaro (pacman)** :
-  ```bash
-  curl -fsSL https://packages.bobine.fit/bobine.gpg | sudo pacman-key --add -
-  sudo pacman-key --lsign-key @FINGERPRINT@
-  printf '\\n[bobine]\\nServer = https://packages.bobine.fit/arch/@C@/$arch\\n' | sudo tee -a /etc/pacman.conf
-  sudo pacman -Syu bobine
-  ```
+Debian 13+, Ubuntu 24.04+, Linux Mint, Pop!_OS, Zorin OS (APT):
 
-### Installer un paquet autonome (hors ligne)
+```bash
+curl -fsSL https://packages.bobine.fit/bobine.gpg | sudo gpg --dearmor -o /etc/apt/keyrings/bobine.gpg
+echo "deb [signed-by=/etc/apt/keyrings/bobine.gpg] https://packages.bobine.fit/debian/ @C@ main" | sudo tee /etc/apt/sources.list.d/bobine.list
+sudo apt update && sudo apt install bobine
+```
 
-Téléchargez le paquet de votre architecture dans le tableau ci-dessus, puis :
+Fedora 41+, Nobara (DNF 5):
+
+```bash
+sudo rpm --import https://packages.bobine.fit/bobine.gpg
+sudo dnf config-manager addrepo --from-repofile=https://packages.bobine.fit/fedora/bobine-@C@.repo
+sudo dnf install bobine
+```
+
+Fedora 40 and older, RHEL 10+, AlmaLinux 10+, Rocky Linux 10+ (DNF 4):
+
+```bash
+sudo rpm --import https://packages.bobine.fit/bobine.gpg
+sudo dnf config-manager --add-repo https://packages.bobine.fit/fedora/bobine-@C@.repo
+sudo dnf install bobine
+```
+
+Arch Linux, EndeavourOS, CachyOS, Manjaro (pacman):
+
+```bash
+curl -fsSL https://packages.bobine.fit/bobine.gpg | sudo pacman-key --add -
+sudo pacman-key --lsign-key @FINGERPRINT@
+printf '\\n[bobine]\\nServer = https://packages.bobine.fit/arch/@C@/$arch\\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Syu bobine
+```
+
+### Install a downloaded package
+
+Download the package for your architecture from the table above, then:
 
 ```bash
 sudo apt install ./bobine_@C@_amd64.deb
@@ -85,9 +93,9 @@ sudo pacman -U ./bobine-@C@-x86_64.pkg.tar.zst
 
 INTEGRITY = """\
 
-### Vérifier l'intégrité des fichiers téléchargés
+### Check the downloaded files
 
-`SHA256SUMS` liste l'empreinte de chaque fichier de la release ; `SHA256SUMS.asc` en est la signature détachée, faite avec la clé qui signe aussi les dépôts de paquets (empreinte `@SPACED@`).
+`SHA256SUMS` lists the checksum of every file of the release; `SHA256SUMS.asc` is its detached signature, made with the key that also signs the package repositories (fingerprint `@SPACED@`).
 
 ```bash
 curl -fsSL https://packages.bobine.fit/bobine.gpg | gpg --import
@@ -115,24 +123,24 @@ def render(channel: str) -> str:
     arch_x86, arch_arm = f"bobine-{channel}-x86_64.pkg.tar.zst", f"bobine-{channel}-aarch64.pkg.tar.zst"
     rows = [
         row("Icons/os/windows.svg", "Windows", "Windows 10+",
-            short(f"Bobine-Setup-{channel}.exe", "Installeur"), short(f"Bobine-Setup-{channel}-arm64.exe", "Installeur")),
+            short(f"Bobine-Setup-{channel}.exe", ".exe"), short(f"Bobine-Setup-{channel}-arm64.exe", ".exe")),
         row("Icons/os/apple.svg", "macOS", "macOS 11+",
             short(f"Bobine-Intel-{channel}.dmg", "Intel"), short(f"Bobine-{channel}.dmg", "Apple&nbsp;Silicon")),
         row("Icons/distros/debian.svg", "Debian", "Debian 13+, Ubuntu 24.04+",
             short(f"bobine_{channel}_amd64.deb", ".deb"), short(f"bobine_{channel}_arm64.deb", ".deb")),
         row("Icons/distros/fedora.svg", "Fedora", "Fedora 39+, RHEL 10+",
             short(f"bobine-{channel}.x86_64.rpm", ".rpm"), short(f"bobine-{channel}.aarch64.rpm", ".rpm")),
-        row("Icons/distros/arch.svg", "Arch Linux", "Arch Linux", short(arch_x86, "Paquet"), short(arch_arm, "Paquet")),
+        row("Icons/distros/arch.svg", "Arch Linux", "Arch Linux", short(arch_x86, "Package"), short(arch_arm, "Package")),
         row("Icons/os/android.svg", "Android", "Android 14+", "", short(f"Bobine-{channel}.apk", "APK")),
         row("Icons/os/androidtv.svg", "Android TV", "Android TV 14+", "", short(f"Bobine-TV-{channel}.apk", "APK")),
     ]
-    others = [f"script Windows {short('install.ps1', 'install.ps1')}",
-              f"signatures des paquets Arch {short(arch_x86 + '.sig', 'x86_64')} et {short(arch_arm + '.sig', 'aarch64')}"]
-    others.append(f"intégrité {short('SHA256SUMS', 'SHA256SUMS')} et sa {short('SHA256SUMS.asc', 'signature')}, voir plus bas")
+    others = [f"Windows script {short('install.ps1', 'install.ps1')}",
+              f"signatures of the Arch packages {short(arch_x86 + '.sig', 'x86_64')} and {short(arch_arm + '.sig', 'aarch64')}",
+              f"checksums {short('SHA256SUMS', 'SHA256SUMS')} and their {short('SHA256SUMS.asc', 'signature')}, described below"]
 
-    lines = ["## Téléchargement", "", f"Canal {label}. Commandes en une ligne : [README](https://github.com/{REPOSITORY}/blob/main/docs/fr/README.md#installer-depuis-un-terminal).", "",
-             "| Plateforme | Intel ou AMD, 64 bits | ARM |", "| :--- | :--- | :--- |", *rows, "",
-             f"Autres fichiers : {' ; '.join(others)}."]
+    lines = ["## Download", "", f"{label} channel. One-line commands: [README](https://github.com/{REPOSITORY}/blob/main/README.md#install-from-a-terminal).", "",
+             "| Platform | Intel or AMD, 64-bit | ARM |", "| :--- | :--- | :--- |", *rows, "",
+             f"Other files: {'; '.join(others)}."]
     text = "\n".join(lines) + "\n\n" + FAMILIES + INTEGRITY
     spaced = " ".join(SIGNING_FINGERPRINT[i:i + 4] for i in range(0, 40, 4))
     return (text.replace("@C@", channel).replace("@L@", label).replace("@G@", glibc_floor())

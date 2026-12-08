@@ -46,7 +46,7 @@ class RollingNotesTests(unittest.TestCase):
         for channel in self.channels:
             with self.subTest(channel=channel):
                 notes = renderer.render(channel)
-                self.assertIn(f"glibc {renderer.glibc_floor()} ou plus récente", notes)
+                self.assertIn(f"glibc {renderer.glibc_floor()} or newer", notes)
                 self.assertIn("--add-repo", notes, "DNF 4 needs its own command")
                 for promised in ("Debian 13 et 12", "24.04 et 22.04", "openSUSE", "Zypper"):
                     self.assertNotIn(promised, notes)

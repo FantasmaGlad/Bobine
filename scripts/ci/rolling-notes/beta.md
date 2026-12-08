@@ -3,16 +3,16 @@
 </p>
 
 <p align="center">
-  <img alt="Bobine — Canal Bêta" src="https://raw.githubusercontent.com/FantasmaGlad/Bobine/main/Assets/Images/Versions/Beta.png" width="220">
+  <img alt="Bobine Beta channel" src="https://raw.githubusercontent.com/FantasmaGlad/Bobine/main/Assets/Images/Versions/Beta.png" width="220">
 </p>
 
-# Bobine — Bêta (lot curé)
+# Bobine Beta
 
-> **Canal Bêta (accès anticipé).** Lots de fonctionnalités et correctifs curés et publiés manuellement **en place** sur le tag mobile `beta` (jamais un nouveau tag par itération) — plus testé que Canary, moins que Stable. Une version stable équivalente ou plus récente la remplace toujours automatiquement.
+Beta is published by hand from a chosen commit of main, in place under the beta tag, never under a new tag. It changes less often than Canary. A Stable release of the same or a newer version replaces it.
 
-Réservée aux utilisateurs ayant activé le canal Bêta (Paramètres → Mises à jour). Pour suivre chaque commit de main sans attendre un lot, voir le [canal Canary](https://github.com/FantasmaGlad/Bobine/releases/tag/canary).
+It reaches installations set to the Beta channel in Settings, Software Updates, Update channel. The [Canary channel](https://github.com/FantasmaGlad/Bobine/releases/tag/canary) follows every commit of main.
 
-**Basé sur** commit `__COMMIT__` · version à venir `__VERSION__`
+Built from commit `__COMMIT__`, next version `__VERSION__`.
 
 ---
 
