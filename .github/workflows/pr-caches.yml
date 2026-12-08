@@ -20,12 +20,15 @@ jobs:
     permissions:
       actions: write
     steps:
-      - name: Delete the caches of refs/pull/N/merge
+      - name: Delete the caches of the merge ref and of the head branch
         env:
           GH_TOKEN: ${{ github.token }}
-          REF: refs/pull/${{ github.event.pull_request.number }}/merge
+          MERGE_REF: refs/pull/${{ github.event.pull_request.number }}/merge
+          HEAD_REF: refs/heads/${{ github.event.pull_request.head.ref }}
         run: |
-          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches?ref=$REF&per_page=100" -q '.actions_caches[].id' \
-            | while read -r id; do
-              gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id"
-            done
+          for ref in "$MERGE_REF" "$HEAD_REF"; do
+            gh api --paginate -X GET "repos/$GITHUB_REPOSITORY/actions/caches" -f ref="$ref" -F per_page=100 \
+              -q '.actions_caches[].id' | while read -r id; do
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id"
+              done
+          done

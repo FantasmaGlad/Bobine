@@ -4,6 +4,7 @@ all-features = true
 [advisories]
 version = 2
 yanked = "deny"
+unmaintained = "all"
 ignore = [
     { id = "RUSTSEC-2024-0436", reason = "2026-12-07: paste is unmaintained, pulled in by tao and wry; reviewed at each maintenance pass" },
     { id = "RUSTSEC-2024-0370", reason = "2026-12-07: proc-macro-error is unmaintained, pulled in by tao and wry; reviewed at each maintenance pass" },
