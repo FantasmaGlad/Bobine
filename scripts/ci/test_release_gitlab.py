@@ -35,9 +35,11 @@ class ReleaseGitlabTests(unittest.TestCase):
 
         with mock.patch.object(release_gitlab, "exists", side_effect=lambda url: url in existing), \
                 mock.patch.object(release_gitlab, "call", side_effect=call), \
+                mock.patch.object(release_gitlab, "remove_older") as remove_older, \
                 mock.patch.object(sys, "argv", ["release-gitlab.py", "V6.0.0", str(self.files)]), \
                 mock.patch("builtins.print"):
             release_gitlab.main()
+        remove_older.assert_called_once_with("V6.0.0")
         return calls
 
     def test_package_files_go_to_the_version_without_its_prefix(self):
@@ -67,6 +69,28 @@ class ReleaseGitlabTests(unittest.TestCase):
         self.assertEqual(update["name"], "Bobine 6.0.0")
         self.assertTrue(update["description"].startswith("## Changes"))
         self.assertNotIn("assets", update)
+
+    def test_only_stable_tags_older_than_the_current_one_are_old(self):
+        tags = ["V5.2.2", "V6.0.0", "V6.0.10", "V7.0.0", "V7.1.0", "canary", "beta", "V6.0", "v5.0.0"]
+        self.assertEqual(release_gitlab.older_than("V6.0.2", tags), ["V5.2.2", "V6.0.0"])
+        self.assertEqual(release_gitlab.older_than("V5.2.2", tags), [])
+
+    def test_older_releases_and_their_packages_leave_gitlab_and_the_current_one_stays(self):
+        calls = []
+
+        def call(method, url, data=None, content_type="application/json"):
+            calls.append((method, url))
+            if "/releases?" in url:
+                return [{"tag_name": tag} for tag in ("V7.0.0", "V6.0.0", "V5.2.2")]
+            if "/packages?" in url:
+                return [{"id": 3, "name": "bobine", "version": "7.0.0"}, {"id": 2, "name": "bobine", "version": "6.0.0"},
+                        {"id": 1, "name": "bobine", "version": "5.2.2"}, {"id": 9, "name": "other", "version": "1.0.0"}]
+            return None
+
+        with mock.patch.object(release_gitlab, "call", side_effect=call), mock.patch("builtins.print"):
+            release_gitlab.remove_older("V7.0.0")
+        deleted = [url.removeprefix(release_gitlab.API) for method, url in calls if method == "DELETE"]
+        self.assertEqual(deleted, ["/releases/V6.0.0", "/releases/V5.2.2", "/packages/2", "/packages/1"])
 
     def test_a_missing_tag_stops_before_any_upload(self):
         with mock.patch.object(release_gitlab, "TAG_POLL_SECONDS", 0), \

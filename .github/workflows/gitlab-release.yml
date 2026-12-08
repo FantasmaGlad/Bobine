@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Stable tag already published on GitHub (e.g. V5.2.2)
+        description: Stable tag already published on GitHub (e.g. V7.0.0)
         required: true
 
 permissions:
