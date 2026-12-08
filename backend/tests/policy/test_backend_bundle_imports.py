@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-APP_DIR = Path(__file__).resolve().parents[1] / "app"
+APP_DIR = Path(__file__).resolve().parents[2] / "app"
 REPO_DIR = APP_DIR.parents[1]
 EXCLUDED = "app.desktop"
 

@@ -3,9 +3,9 @@ import re
 import subprocess
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 THIRD_PARTY = ("android/gradlew", "frontend/public/", "Assets/")
-SELF = "backend/tests/test_code_policy.py"
+SELF = "backend/tests/policy/test_code_policy.py"
 CODE = re.compile(r"\.(py|[cm]?[jt]sx?|rs|kts?|sh|bash|ya?ml|toml|ps1)$|^install\.sh$")
 PYTHON_JS = re.compile(r"\.(py|[cm]?[jt]sx?)$")
 JS = re.compile(r"\.[cm]?[jt]sx?$")

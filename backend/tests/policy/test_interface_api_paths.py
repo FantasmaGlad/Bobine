@@ -9,7 +9,7 @@ from starlette.routing import Mount
 
 from app.main import app
 
-SOURCES = Path(__file__).resolve().parents[2] / "frontend" / "src"
+SOURCES = Path(__file__).resolve().parents[3] / "frontend" / "src"
 CALL = re.compile(r"\b(getApiUrl|useApiList|sendJson|fetchJson)\(\s*([\"'`])(.*?)\2(?:\s*,\s*[\"']([A-Z]+)[\"'])?", re.S)
 PLACEHOLDER = re.compile(r"\$\{[^}]*\}")
 

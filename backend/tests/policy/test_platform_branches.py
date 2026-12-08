@@ -2,7 +2,7 @@ import re
 import subprocess
 from pathlib import Path
 
-BACKEND = Path(__file__).resolve().parents[1]
+BACKEND = Path(__file__).resolve().parents[2]
 BRANCH = re.compile(r"sys\.platform|platform\.system\(\)|os\.name\s*[!=]=")
 REGISTRIES = {
     "app/desktop/system/registry.py",

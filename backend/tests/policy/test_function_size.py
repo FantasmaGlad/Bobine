@@ -2,7 +2,7 @@ import ast
 from pathlib import Path
 
 MAX_LINES = 80
-APP = Path(__file__).resolve().parents[1] / "app"
+APP = Path(__file__).resolve().parents[2] / "app"
 
 
 def test_no_backend_function_exceeds_the_size_limit():
