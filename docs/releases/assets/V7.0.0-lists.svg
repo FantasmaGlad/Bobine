@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 672" width="760" height="672" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#000">
+<title>Catalog and lists, 6.0.0 against 7.0.0, lower is better</title><desc>Catalog, first page of 100: 57% lower; Catalog, page 30: 59% lower; Outputs list: 62% lower; Videos, first 100: 3% higher; Playlists: 10% lower; Schedule: 1% higher; Settings: 11% higher; Health check: 10% higher</desc>
+<rect width="760" height="672" fill="#fff"/>
+<text x="24" y="34" font-size="17" font-weight="700">Catalog and lists</text>
+<text x="24" y="54" font-size="12">Linux desktop, library of 3 000 tracks and 800 videos. Median of three alternating passes. Lower is better.</text>
+<rect x="24" y="68" width="11" height="11" fill="#fff" stroke="#000"/><text x="42" y="78" font-size="12">6.0.0</text>
+<rect x="100" y="68" width="11" height="11" fill="#000" stroke="#000"/><text x="118" y="78" font-size="12">7.0.0</text>
+<text x="24" y="116" font-size="13" font-weight="600">Catalog, first page of 100</text>
+<rect x="24" y="126" width="255.6" height="12" fill="#fff" stroke="#000"/><text x="287.6" y="137" font-size="12">14.2 ms</text>
+<rect x="24" y="142" width="109.8" height="12" fill="#000" stroke="#000"/><text x="141.8" y="153" font-size="12">6.1 ms</text>
+<text x="736" y="153" font-size="12" font-weight="600" text-anchor="end">57% lower</text>
+<text x="24" y="182" font-size="13" font-weight="600">Catalog, page 30</text>
+<rect x="24" y="192" width="284.4" height="12" fill="#fff" stroke="#000"/><text x="316.4" y="203" font-size="12">15.8 ms</text>
+<rect x="24" y="208" width="117.0" height="12" fill="#000" stroke="#000"/><text x="149.0" y="219" font-size="12">6.5 ms</text>
+<text x="736" y="219" font-size="12" font-weight="600" text-anchor="end">59% lower</text>
+<text x="24" y="248" font-size="13" font-weight="600">Outputs list</text>
+<rect x="24" y="258" width="100.8" height="12" fill="#fff" stroke="#000"/><text x="132.8" y="269" font-size="12">5.6 ms</text>
+<rect x="24" y="274" width="37.8" height="12" fill="#000" stroke="#000"/><text x="69.8" y="285" font-size="12">2.1 ms</text>
+<text x="736" y="285" font-size="12" font-weight="600" text-anchor="end">62% lower</text>
+<text x="24" y="314" font-size="13" font-weight="600">Videos, first 100</text>
+<rect x="24" y="324" width="108.0" height="12" fill="#fff" stroke="#000"/><text x="140.0" y="335" font-size="12">6 ms</text>
+<rect x="24" y="340" width="111.6" height="12" fill="#000" stroke="#000"/><text x="143.6" y="351" font-size="12">6.2 ms</text>
+<text x="736" y="351" font-size="12" font-weight="600" text-anchor="end">3% higher</text>
+<text x="24" y="380" font-size="13" font-weight="600">Playlists</text>
+<rect x="24" y="390" width="106.2" height="12" fill="#fff" stroke="#000"/><text x="138.2" y="401" font-size="12">5.9 ms</text>
+<rect x="24" y="406" width="95.4" height="12" fill="#000" stroke="#000"/><text x="127.4" y="417" font-size="12">5.3 ms</text>
+<text x="736" y="417" font-size="12" font-weight="600" text-anchor="end">10% lower</text>
+<text x="24" y="446" font-size="13" font-weight="600">Schedule</text>
+<rect x="24" y="456" width="464.4" height="12" fill="#fff" stroke="#000"/><text x="496.4" y="467" font-size="12">25.8 ms</text>
+<rect x="24" y="472" width="469.8" height="12" fill="#000" stroke="#000"/><text x="501.8" y="483" font-size="12">26.1 ms</text>
+<text x="736" y="483" font-size="12" font-weight="600" text-anchor="end">1% higher</text>
+<text x="24" y="512" font-size="13" font-weight="600">Settings</text>
+<rect x="24" y="522" width="64.8" height="12" fill="#fff" stroke="#000"/><text x="96.8" y="533" font-size="12">3.6 ms</text>
+<rect x="24" y="538" width="72.0" height="12" fill="#000" stroke="#000"/><text x="104.0" y="549" font-size="12">4 ms</text>
+<text x="736" y="549" font-size="12" font-weight="600" text-anchor="end">11% higher</text>
+<text x="24" y="578" font-size="13" font-weight="600">Health check</text>
+<rect x="24" y="588" width="225.0" height="12" fill="#fff" stroke="#000"/><text x="257.0" y="599" font-size="12">12.5 ms</text>
+<rect x="24" y="604" width="246.6" height="12" fill="#000" stroke="#000"/><text x="278.6" y="615" font-size="12">13.7 ms</text>
+<text x="736" y="615" font-size="12" font-weight="600" text-anchor="end">10% higher</text>
+<line x1="24" y1="632" x2="564" y2="632" stroke="#000"/>
+<line x1="24.0" y1="632" x2="24.0" y2="637" stroke="#000"/><text x="24.0" y="651" font-size="11" text-anchor="middle">0</text>
+<line x1="204.0" y1="632" x2="204.0" y2="637" stroke="#000"/><text x="204.0" y="651" font-size="11" text-anchor="middle">10</text>
+<line x1="384.0" y1="632" x2="384.0" y2="637" stroke="#000"/><text x="384.0" y="651" font-size="11" text-anchor="middle">20</text>
+<line x1="564.0" y1="632" x2="564.0" y2="637" stroke="#000"/><text x="564.0" y="651" font-size="11" text-anchor="middle">30</text>
+<text x="590" y="651" font-size="11">ms</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#000">
+<title>Memory, 6.0.0 against 7.0.0, lower is better</title><desc>Peak memory of the server: 3% higher</desc>
+<rect width="760" height="210" fill="#fff"/>
+<text x="24" y="34" font-size="17" font-weight="700">Memory</text>
+<text x="24" y="54" font-size="12">Linux desktop, library of 3 000 tracks and 800 videos. Median of three alternating passes. Lower is better.</text>
+<rect x="24" y="68" width="11" height="11" fill="#fff" stroke="#000"/><text x="42" y="78" font-size="12">6.0.0</text>
+<rect x="100" y="68" width="11" height="11" fill="#000" stroke="#000"/><text x="118" y="78" font-size="12">7.0.0</text>
+<text x="24" y="116" font-size="13" font-weight="600">Peak memory of the server</text>
+<rect x="24" y="126" width="521.3" height="12" fill="#fff" stroke="#000"/><text x="553.3" y="137" font-size="12">145 MB</text>
+<rect x="24" y="142" width="538.2" height="12" fill="#000" stroke="#000"/><text x="570.2" y="153" font-size="12">150 MB</text>
+<text x="736" y="153" font-size="12" font-weight="600" text-anchor="end">3% higher</text>
+<line x1="24" y1="170" x2="564" y2="170" stroke="#000"/>
+<line x1="24.0" y1="170" x2="24.0" y2="175" stroke="#000"/><text x="24.0" y="189" font-size="11" text-anchor="middle">0</text>
+<line x1="204.0" y1="170" x2="204.0" y2="175" stroke="#000"/><text x="204.0" y="189" font-size="11" text-anchor="middle">50</text>
+<line x1="384.0" y1="170" x2="384.0" y2="175" stroke="#000"/><text x="384.0" y="189" font-size="11" text-anchor="middle">100</text>
+<line x1="564.0" y1="170" x2="564.0" y2="175" stroke="#000"/><text x="564.0" y="189" font-size="11" text-anchor="middle">150</text>
+<text x="590" y="189" font-size="11">MB</text>
+</svg>

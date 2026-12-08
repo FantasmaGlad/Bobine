@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 342" width="760" height="342" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#000">
+<title>Start and metadata, 6.0.0 against 7.0.0, lower is better</title><desc>Server start: 1% lower; Android application start, time to bind: 94% lower; Reading the metadata of one MP4 video: 97% lower</desc>
+<rect width="760" height="342" fill="#fff"/>
+<text x="24" y="34" font-size="17" font-weight="700">Start and metadata</text>
+<text x="24" y="54" font-size="12">One line of context per measure. Lower is better.</text>
+<rect x="24" y="68" width="11" height="11" fill="#fff" stroke="#000"/><text x="42" y="78" font-size="12">6.0.0</text>
+<rect x="100" y="68" width="11" height="11" fill="#000" stroke="#000"/><text x="118" y="78" font-size="12">7.0.0</text>
+<text x="24" y="116" font-size="13" font-weight="600">Server start<tspan font-weight="400">. Linux desktop, library of 3 000 tracks and 800 videos. Median of three alternating passes.</tspan></text>
+<rect x="24" y="126" width="530.5" height="12" fill="#fff" stroke="#000"/><text x="562.5" y="137" font-size="12">1228 ms</text>
+<rect x="24" y="142" width="523.2" height="12" fill="#000" stroke="#000"/><text x="555.2" y="153" font-size="12">1211 ms</text>
+<text x="736" y="153" font-size="12" font-weight="600" text-anchor="end">1% lower</text>
+<text x="24" y="182" font-size="13" font-weight="600">Android application start, time to bind<tspan font-weight="400">. Android TV device. System trace, one run per version.</tspan></text>
+<rect x="24" y="192" width="455.3" height="12" fill="#fff" stroke="#000"/><text x="487.3" y="203" font-size="12">1054 ms</text>
+<rect x="24" y="208" width="28.5" height="12" fill="#000" stroke="#000"/><text x="60.5" y="219" font-size="12">66 ms</text>
+<text x="736" y="219" font-size="12" font-weight="600" text-anchor="end">94% lower</text>
+<text x="24" y="248" font-size="13" font-weight="600">Reading the metadata of one MP4 video<tspan font-weight="400">. Android TV device. Timed on the device, per call.</tspan></text>
+<rect x="24" y="258" width="216.0" height="12" fill="#fff" stroke="#000"/><text x="248.0" y="269" font-size="12">500 ms</text>
+<rect x="24" y="274" width="6.9" height="12" fill="#000" stroke="#000"/><text x="38.9" y="285" font-size="12">16 ms</text>
+<text x="736" y="285" font-size="12" font-weight="600" text-anchor="end">97% lower</text>
+<line x1="24" y1="302" x2="564" y2="302" stroke="#000"/>
+<line x1="24.0" y1="302" x2="24.0" y2="307" stroke="#000"/><text x="24.0" y="321" font-size="11" text-anchor="middle">0</text>
+<line x1="132.0" y1="302" x2="132.0" y2="307" stroke="#000"/><text x="132.0" y="321" font-size="11" text-anchor="middle">250</text>
+<line x1="240.0" y1="302" x2="240.0" y2="307" stroke="#000"/><text x="240.0" y="321" font-size="11" text-anchor="middle">500</text>
+<line x1="348.0" y1="302" x2="348.0" y2="307" stroke="#000"/><text x="348.0" y="321" font-size="11" text-anchor="middle">750</text>
+<line x1="456.0" y1="302" x2="456.0" y2="307" stroke="#000"/><text x="456.0" y="321" font-size="11" text-anchor="middle">1000</text>
+<line x1="564.0" y1="302" x2="564.0" y2="307" stroke="#000"/><text x="564.0" y="321" font-size="11" text-anchor="middle">1250</text>
+<text x="590" y="321" font-size="11">ms</text>
+</svg>
