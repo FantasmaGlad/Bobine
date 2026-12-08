@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 
 const SRC = join(import.meta.dirname, "..", "src");
 const SOCKET_OWNERS = /\buse(?:Radio|Playback)Socket\s*\(/;
@@ -13,7 +13,7 @@ const sources = (readdirSync(SRC, { recursive: true }) as string[])
 
 test("the interpolated position ticks only in the leaves that display it", () => {
   const offenders = sources
-    .filter(({ name, text }) => TICKING.test(text) && (SOCKET_OWNERS.test(text) || relative(SRC, join(SRC, name)).startsWith("app")))
+    .filter(({ name, text }) => TICKING.test(text) && (SOCKET_OWNERS.test(text) || name.startsWith("app")))
     .map(({ name }) => name);
   assert.deepEqual(offenders, []);
 });

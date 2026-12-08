@@ -11,10 +11,9 @@ const GENERATED = ["app/themes.css"];
 const OVERRIDE_SHEETS = new Set(["app/themes.css", "styles/components/button-states.css", "styles/layout/screen-safe.css"]);
 const IMPORT_ORDER_SHA256 = "fc40c2375cefb34bb287a38c41a7c74b6b23d1c9538b4cc8c49b282506252139";
 const BREAKPOINTS = new Set([
-  "max-width: 640px", "max-width: 720px", "max-width: 768px", "max-width: 820px", "max-width: 860px",
-  "max-width: 900px", "max-width: 960px", "max-width: 1120px", "max-width: 1440px",
-  "min-width: 700px", "min-width: 769px", "min-width: 821px", "min-width: 900px", "min-width: 901px",
-  "max-height: 480px", "max-height: 640px",
+  "max-width: 640px", "max-width: 720px", "max-width: 768px", "max-width: 860px", "max-width: 900px",
+  "max-width: 960px", "max-width: 1120px", "max-width: 1440px",
+  "min-width: 700px", "min-width: 769px", "min-width: 900px", "min-width: 901px",
 ]);
 
 function cssFiles(dir: string): string[] {

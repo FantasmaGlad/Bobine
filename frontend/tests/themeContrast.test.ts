@@ -256,11 +256,11 @@ for (const theme of THEMES) {
     assert.ok(ratio(c("var(--text-main)"), panel) >= MAIN_MIN, "texte principal");
     assert.ok(ratio(c("var(--text-muted)"), panel) >= AA, `aide et commandes : ${ratio(c("var(--text-muted)"), panel).toFixed(2)}`);
     assert.ok(ratio(dangerText, panel) >= AA, `titres rouges : ${ratio(dangerText, panel).toFixed(2)}`);
+    assert.ok(ratio(dangerText, panel) >= NON_TEXT, "bordure et focus sur le bloc");
     for (const selector of [".settings-danger .btn-danger", ".settings-danger .btn-danger:hover:not(:disabled)", ".settings-danger .btn-danger:active:not(:disabled)"]) {
       const bg = over(c(declaration(selector, "background")), panel);
       const fg = c(declaration(".settings-danger .btn-danger", "color"));
       assert.ok(ratio(fg, bg) >= AA, `${selector} : ${ratio(fg, bg).toFixed(2)}`);
-      assert.ok(ratio(dangerText, panel) >= NON_TEXT, "bordure et focus sur le bloc");
     }
   });
 }
