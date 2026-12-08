@@ -33,9 +33,7 @@ updates:
           - "*"
     ignore:
       - dependency-name: "pydantic"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "fastapi"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "pydantic-core"
       - dependency-name: "sqlalchemy"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "zeroconf"

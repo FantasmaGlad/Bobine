@@ -275,7 +275,7 @@ jobs:
           PYTHONPATH: backend
 
   backend-android-compat:
-    name: Backend Android (Pydantic v1, Python ${{ matrix.python }})
+    name: Backend Android (Python ${{ matrix.python }})
     needs: [version]
     if: needs.version.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -291,20 +291,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Installer le profil FastAPI/Pydantic Android
+      - name: Installer les versions épinglées pour Android
         run: |
-          python - <<'PYTHON'
-          from pathlib import Path
-          import os, re
-          requirements = Path("backend/requirements.txt").read_text().splitlines()
-          requirements = [line for line in requirements if line.strip() != "pydantic-settings" and not line.startswith(("-c ", "zeroconf"))]
-          android = Path("android/app/requirements.txt").read_text()
-          for package in ("pydantic", "fastapi", "zeroconf"):
-              requirements.append(re.search(r"(?m)^(" + package + r"==\S+)$", android).group(1))
-          requirements += ["httpx==0.24.1", "pytest==9.1.1"]
-          Path(os.environ["RUNNER_TEMP"], "android-backend.txt").write_text("\n".join(requirements))
-          PYTHON
-          python -m pip install -r "$RUNNER_TEMP/android-backend.txt"
+          grep -v '^-c ' backend/requirements.txt > "$RUNNER_TEMP/android-backend.txt"
+          python -m pip install -r "$RUNNER_TEMP/android-backend.txt" -r backend/requirements-test.txt -c android/app/requirements.txt
       - name: Image du runner
         id: image
         run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
@@ -704,9 +694,8 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: platform-tools
-      - run: python scripts/ci/setup-android-sdk.py ${{ matrix.flavor != 'mobile' && '--skip-ndk' || '' }}
+      - run: python scripts/ci/setup-android-sdk.py
       - name: Installer la toolchain Rust
-        if: matrix.flavor == 'mobile'
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
           rustup toolchain install

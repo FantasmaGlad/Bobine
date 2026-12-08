@@ -52,6 +52,9 @@ val androidToolchain = groovy.json.JsonSlurper()
 @Suppress("UNCHECKED_CAST")
 val flavorAbis = androidToolchain["abis"] as Map<String, List<String>>
 val emulatorAbis: List<String> = if (emulatorBuild) flavorAbis.getValue("emulator") else emptyList()
+@Suppress("UNCHECKED_CAST")
+val pythonTargets = androidToolchain["python"] as Map<String, String>
+fun pythonVersion(target: String): String = target.split(".").take(2).joinToString(".")
 
 android {
     namespace = "com.bobine.app"
@@ -207,6 +210,61 @@ val buildPureWheels = pureWheelSdistSha256.map { (name, sha256) ->
 tasks.matching { it.name.startsWith("install") && it.name.endsWith("PythonRequirements") }
     .configureEach { dependsOn(buildPureWheels) }
 
+val nativeWheelDir = layout.buildDirectory.dir("nativeWheels")
+val nativeWheelSdistSha256 = rootProject.file("scripts/native-wheels.txt").readLines()
+    .filter { it.isNotBlank() }
+    .associate { line -> line.split(" ").let { it[0] to it[1] } }
+val rustToolchain = Regex("channel = \"([^\"]+)\"")
+    .find(rootProject.file("../rust-toolchain.toml").readText())?.groupValues?.get(1)
+    ?: error("rust-toolchain.toml has no channel")
+val minSdk = (androidToolchain["min_sdk"] as Number).toInt()
+@Suppress("UNCHECKED_CAST")
+val ndkVersion = (androidToolchain["ndk"] as Map<String, Any?>)["version"] as String
+val ndkDirectory = androidComponents.sdkComponents.sdkDirectory.map { it.dir("ndk").dir(ndkVersion) }
+val buildNativeWheels = pythonTargets.flatMap { (flavor, target) ->
+    val python = pythonVersion(target)
+    (flavorAbis.getValue(flavor) + emulatorAbis).distinct().flatMap { abi ->
+        val targetZip = configurations.detachedConfiguration(
+            dependencies.create("com.chaquo.python:target:$target:$abi@zip")
+        )
+        nativeWheelSdistSha256.map { (name, sha256) ->
+            val version = Regex("(?m)^" + Regex.escape(name) + "==(\\S+)$").find(pythonRequirements)?.groupValues?.get(1)
+                ?: error("$name is not pinned in requirements.txt")
+            val module = name.replace("-", "_")
+            val tag = "cp${python.replace(".", "")}".let { "$it-$it-android_${minSdk}_${abi.replace("-", "_")}" }
+            val suffix = listOf(flavor, name, abi).joinToString("") { part ->
+                part.split("-", "_").joinToString("") { it.replaceFirstChar(Char::uppercase) }
+            }
+            flavor to tasks.register<Exec>("buildNativeWheel$suffix") {
+                inputs.file(rootProject.file("scripts/native_wheel.py"))
+                inputs.file(rootProject.file("scripts/pure_wheel.py"))
+                inputs.files(targetZip)
+                inputs.property("version", version)
+                inputs.property("sha256", sha256)
+                inputs.property("toolchain", rustToolchain)
+                outputs.file(nativeWheelDir.map { it.file("$module-$version-$tag.whl") })
+                val work = layout.buildDirectory.dir("nativeWheelWork")
+                doFirst {
+                    commandLine(
+                        "python3", rootProject.file("scripts/native_wheel.py").path, module, version, sha256,
+                        nativeWheelDir.get().asFile.path,
+                        "--python", python, "--abi", abi, "--api", minSdk.toString(),
+                        "--target-zip", targetZip.singleFile.path,
+                        "--ndk", ndkDirectory.get().asFile.path,
+                        "--toolchain", rustToolchain,
+                        "--work", work.get().asFile.path,
+                    )
+                }
+            }
+        }
+    }
+}
+pythonTargets.keys.forEach { flavor ->
+    val prefix = "install" + flavor.replaceFirstChar(Char::uppercase)
+    tasks.matching { it.name.startsWith(prefix) && it.name.endsWith("PythonRequirements") }
+        .configureEach { dependsOn(buildNativeWheels.filter { it.first == flavor }.map { it.second }) }
+}
+
 chaquopy {
     sourceSets {
         getByName("main") {
@@ -214,13 +272,12 @@ chaquopy {
         }
     }
     productFlavors {
-        getByName("tv") { version = "3.11" }
+        pythonTargets.forEach { (flavor, target) -> getByName(flavor) { version = pythonVersion(target) } }
     }
     defaultConfig {
-        version = "3.13"
-
         pip {
             options("--find-links", pureWheelDir.get().asFile.path)
+            options("--find-links", nativeWheelDir.get().asFile.path)
             install("-r", "requirements.txt")
         }
     }

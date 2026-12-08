@@ -142,7 +142,7 @@ def ensure_ndk(sdk: Path, spec: dict, check_only: bool = False) -> Path:
     return target
 
 
-def prepare(sdk: Path, config: dict, check_only: bool, skip_ndk: bool, ndk_only: bool) -> dict[str, str]:
+def prepare(sdk: Path, config: dict, check_only: bool, ndk_only: bool) -> dict[str, str]:
     if sys.platform != "linux":
         raise ValueError("This SDK preparation targets the Linux Android CI builders")
     build_tools = sdk / "build-tools" / config["build_tools"]
@@ -160,10 +160,10 @@ def prepare(sdk: Path, config: dict, check_only: bool, skip_ndk: bool, ndk_only:
                 raise ValueError(f"Pinned Android build tool missing: {name}")
         subprocess.run([str(build_tools / "aapt2"), "version"], check=True, capture_output=True, timeout=30)
         subprocess.run([str(build_tools / "apksigner"), "version"], check=True, capture_output=True, timeout=30)
-    result = {"BOBINE_ANDROID_BUILD_TOOLS": str(build_tools)}
-    if not skip_ndk:
-        result["ANDROID_NDK_HOME"] = str(ensure_ndk(sdk, config["ndk"], check_only))
-    return result
+    return {
+        "BOBINE_ANDROID_BUILD_TOOLS": str(build_tools),
+        "ANDROID_NDK_HOME": str(ensure_ndk(sdk, config["ndk"], check_only)),
+    }
 
 
 def main() -> None:
@@ -171,13 +171,11 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--sdk-root", type=Path, default=os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT"))
     parser.add_argument("--check", action="store_true")
-    group = parser.add_mutually_exclusive_group()
-    group.add_argument("--skip-ndk", action="store_true")
-    group.add_argument("--ndk-only", action="store_true")
+    parser.add_argument("--ndk-only", action="store_true")
     args = parser.parse_args()
     if args.sdk_root is None:
         parser.error("ANDROID_HOME or --sdk-root is required")
-    result = prepare(args.sdk_root.resolve(), read_config(args.config), args.check, args.skip_ndk, args.ndk_only)
+    result = prepare(args.sdk_root.resolve(), read_config(args.config), args.check, args.ndk_only)
     if env_file := os.environ.get("GITHUB_ENV"):
         with open(env_file, "a", encoding="utf-8") as output:
             for key, value in result.items():
