@@ -130,6 +130,10 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Types and lint
+        run: |
+          npx tsc --noEmit
+          npm run lint
       - name: Frontend and storage policy tests
         run: |
           npm test
@@ -357,7 +361,6 @@ jobs:
           key: cargo-devices-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'native/Cargo.toml', 'native/devices/Cargo.toml', 'native/Cargo.lock') }}
       - name: Clippy
         run: |
-          rustup component add clippy
           cargo clippy --locked --all-targets -- -D warnings
       - name: Clippy pour Windows et macOS (code natif propre à chaque système)
         run: |
@@ -402,8 +405,7 @@ jobs:
           key: cargo-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'native/Cargo.toml', 'native/media/Cargo.toml', 'native/Cargo.lock') }}
       - name: Format et Clippy
         run: |
-          rustup component add clippy rustfmt
-          cargo fmt --check -p bobine-media -p bobine-protocol
+          cargo fmt --all --check
           cargo clippy --locked --all-targets -p bobine-media -p bobine-protocol -- -D warnings
       - name: Tests
         run: cargo test --locked -p bobine-media -p bobine-protocol
@@ -1185,6 +1187,7 @@ jobs:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: |
+          cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
           cargo build --profile release-size --locked
           cp ../target/release-size/bobine-projector ../../backend/dist/Bobine.app/Contents/MacOS/bobine-projector
