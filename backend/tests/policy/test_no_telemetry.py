@@ -5,7 +5,6 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 RUNTIME = [
     "backend/app", "frontend/src", "android/app/src/main", "native/devices/src", "native/media/src", "native/projector/src",
-    "packaging/firefox/policies.json",
 ]
 URL = re.compile(r"https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 

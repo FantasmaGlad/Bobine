@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the download and installation sections of the rolling release notes (canary, beta).
 
-Usage: render-rolling-notes.py <canary|beta> [--without-manifests]
+Usage: render-rolling-notes.py <canary|beta>
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ LABELS = {"canary": "Canary", "beta": "Bêta"}
 def glibc_floor() -> str:
     """Plancher de glibc annoncé des paquets (packaging/common/MIN_GLIBC) ; valeur courante tant que ce fichier n'existe pas."""
     path = ROOT / "packaging/common/MIN_GLIBC"
-    return path.read_text(encoding="utf-8").strip() if path.exists() else "2.38"
+    return path.read_text(encoding="utf-8").strip()
 
 
 ASSETS = f"https://raw.githubusercontent.com/{REPOSITORY}/main/Assets"
@@ -97,7 +97,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 """
 
 
-def render(channel: str, manifests: bool = True) -> str:
+def render(channel: str) -> str:
     """Markdown of the download table and the installation sections for a rolling channel."""
     entry = registry.get(channel)
     if entry is None or not entry.rolling:
@@ -128,27 +128,23 @@ def render(channel: str, manifests: bool = True) -> str:
     ]
     others = [f"script Windows {short('install.ps1', 'install.ps1')}",
               f"signatures des paquets Arch {short(arch_x86 + '.sig', 'x86_64')} et {short(arch_arm + '.sig', 'aarch64')}"]
-    if manifests:
-        others.append(f"intégrité {short('SHA256SUMS', 'SHA256SUMS')} et sa {short('SHA256SUMS.asc', 'signature')}, voir plus bas")
+    others.append(f"intégrité {short('SHA256SUMS', 'SHA256SUMS')} et sa {short('SHA256SUMS.asc', 'signature')}, voir plus bas")
 
     lines = ["## Téléchargement", "", f"Canal {label}. Commandes en une ligne : [README](https://github.com/{REPOSITORY}/blob/main/docs/fr/README.md#installer-depuis-un-terminal).", "",
              "| Plateforme | Intel ou AMD, 64 bits | ARM |", "| :--- | :--- | :--- |", *rows, "",
              f"Autres fichiers : {' ; '.join(others)}."]
-    text = "\n".join(lines) + "\n\n" + FAMILIES
-    if manifests:
-        text += INTEGRITY
+    text = "\n".join(lines) + "\n\n" + FAMILIES + INTEGRITY
     spaced = " ".join(SIGNING_FINGERPRINT[i:i + 4] for i in range(0, 40, 4))
     return (text.replace("@C@", channel).replace("@L@", label).replace("@G@", glibc_floor())
             .replace("@FINGERPRINT@", SIGNING_FINGERPRINT).replace("@SPACED@", spaced))
 
 
 def main(argv: list[str]) -> int:
-    arguments = [a for a in argv if not a.startswith("--")]
-    if len(arguments) != 1 or set(argv) - {arguments[0], "--without-manifests"}:
+    if len(argv) != 1:
         print(__doc__.strip().splitlines()[-1], file=sys.stderr)
         return 2
     try:
-        sys.stdout.write(render(arguments[0], manifests="--without-manifests" not in argv))
+        sys.stdout.write(render(argv[0]))
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2

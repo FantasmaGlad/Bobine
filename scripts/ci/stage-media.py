@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build bobine-media for the host (or a target), check it, and stage it in a directory."""
+"""Build bobine-media for the host, check it, and stage it in a directory."""
 import argparse
 import hashlib
 import json
@@ -12,7 +12,6 @@ import sys
 import threading
 
 ROOT = Path(__file__).resolve().parents[2]
-EXE = "bobine-media.exe" if os.name == "nt" else "bobine-media"
 
 
 def smoke(binary, timeout=5.0):
@@ -46,9 +45,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", type=Path, help="start this executable, check hello and exit on EOF, print the summary")
     parser.add_argument("--dest", type=Path, help="existing directory that receives the executable")
-    parser.add_argument("--target", help="Rust target triple for a cross build")
-    parser.add_argument("--skip-build", action="store_true", help="stage the executable that is already built")
-    parser.add_argument("--no-smoke", action="store_true", help="do not run the staged executable (cross build)")
     args = parser.parse_args()
     if args.check is not None:
         hello = smoke(args.check)
@@ -58,23 +54,16 @@ def main():
     if args.dest is None or not args.dest.is_dir():
         parser.error("--dest must be an existing directory (or use --check)")
     manifest = ROOT / "native" / "media" / "Cargo.toml"
-    if not args.skip_build:
-        command = ["cargo", "build", "--release", "--locked", "--manifest-path", str(manifest)]
-        if args.target:
-            command += ["--target", args.target]
-        subprocess.run(command, check=True)
-    release = ROOT / "native" / "target" / (args.target or "") / "release"
-    built = release / ("bobine-media.exe" if (args.target or "").endswith("windows-msvc") or (not args.target and os.name == "nt") else "bobine-media")
+    subprocess.run(["cargo", "build", "--release", "--locked", "--manifest-path", str(manifest)], check=True)
+    built = ROOT / "native" / "target" / "release" / ("bobine-media.exe" if os.name == "nt" else "bobine-media")
     if not built.is_file():
         sys.exit(f"Executable not found: {built}")
     staged = args.dest / built.name
     shutil.copy2(built, staged)
     staged.chmod(0o755)
-    summary = {"path": str(staged), "bytes": staged.stat().st_size, "sha256": hashlib.sha256(staged.read_bytes()).hexdigest()}
-    if not args.no_smoke:
-        hello = smoke(staged)
-        summary.update({"protocol_version": hello["protocol_version"], "binary_version": hello["binary_version"],
-                        "formats": hello["formats"]})
+    hello = smoke(staged)
+    summary = {"path": str(staged), "bytes": staged.stat().st_size, "sha256": hashlib.sha256(staged.read_bytes()).hexdigest(),
+               "protocol_version": hello["protocol_version"], "binary_version": hello["binary_version"], "formats": hello["formats"]}
     print(json.dumps(summary, indent=2))
 
 

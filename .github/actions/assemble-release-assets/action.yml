@@ -88,10 +88,8 @@ runs:
       env:
         WINGET_TAG: ${{ inputs.winget-tag }}
       run: |
-        if [ -f scripts/ci/winget-manifests.py ]; then
-          (cd release-assets && sha256sum Bobine-Setup-*.exe) > "$RUNNER_TEMP/winget-SHA256SUMS"
-          python3 scripts/ci/winget-manifests.py "$RUNNER_TEMP/winget-SHA256SUMS" "$WINGET_TAG" release-assets
-        fi
+        (cd release-assets && sha256sum Bobine-Setup-*.exe) > "$RUNNER_TEMP/winget-SHA256SUMS"
+        python3 scripts/ci/winget-manifests.py "$RUNNER_TEMP/winget-SHA256SUMS" "$WINGET_TAG" release-assets
     - name: Signer la liste des empreintes (SHA256SUMS)
       shell: bash
       env:
@@ -101,7 +99,7 @@ runs:
         install -d -m 0700 "$GNUPGHOME"
         printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
         bash scripts/ci/sign-release-checksums.sh release-assets
-        if [ -f scripts/ci/test-install-signature.ps1 ]; then pwsh -NoProfile -File scripts/ci/test-install-signature.ps1 release-assets; fi
+        pwsh -NoProfile -File scripts/ci/test-install-signature.ps1 release-assets
     - name: Retirer la clé privée du runner
       if: always()
       shell: bash

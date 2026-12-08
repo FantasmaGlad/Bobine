@@ -8,7 +8,6 @@ SPEC = importlib.util.spec_from_file_location("render_rolling_notes", Path(__fil
 renderer = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(renderer)
 
-MANIFESTS = {"SHA256SUMS", "SHA256SUMS.asc"}
 
 
 def required_assets(channel):
@@ -31,13 +30,6 @@ class RollingNotesTests(unittest.TestCase):
         for channel in self.channels:
             with self.subTest(channel=channel):
                 self.assertEqual(linked_assets(renderer.render(channel), channel), required_assets(channel))
-
-    def test_without_manifests_drops_only_the_manifests(self):
-        for channel in self.channels:
-            with self.subTest(channel=channel):
-                notes = renderer.render(channel, manifests=False)
-                self.assertEqual(linked_assets(notes, channel), required_assets(channel) - MANIFESTS)
-                self.assertNotIn("gpg --verify", notes)
 
     def test_each_family_has_its_repository_method_for_the_channel(self):
         for channel in self.channels:
