@@ -1029,10 +1029,48 @@ jobs:
         run: |
           dpkg-deb -I dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
           dpkg-deb -c dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
-      - name: Tester l'installation réelle (${{ matrix.runner }})
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          retention-days: 1
+          name: ${{ matrix.artifact }}
+          path: dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
+          if-no-files-found: error
+
+  linux-deb-install:
+    name: Debian package installed and started (${{ matrix.deb_arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    needs: [linux-deb]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - deb_arch: amd64
+            runner: ubuntu-24.04
+            artifact: bobine-linux-deb
+          - deb_arch: arm64
+            runner: ubuntu-24.04-arm
+            artifact: bobine-linux-deb-arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist-deb
+      - name: Runner image
+        id: image
+        run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
+      - name: Cached package dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/deb-deps
+          key: deb-deps-${{ matrix.runner }}-${{ steps.image.outputs.version }}
+          restore-keys: deb-deps-${{ matrix.runner }}-
+      - name: Install the package (${{ matrix.runner }})
         run: |
-          sudo apt-get $APT_OPTIONS update -qq
-          sudo apt-get $APT_OPTIONS install -y --no-install-recommends ./dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
+          scripts/ci/apt-install-cached.sh ~/deb-deps ./dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
           test -x /usr/bin/bobine
           /usr/bin/bobine --version | grep -q '^bobine '
           test -f /usr/share/applications/com.bobine.app.desktop
@@ -1047,22 +1085,16 @@ jobs:
           { /usr/lib/bobine/bobine-devices displays || true; } | python3 -c 'import json, sys; report = json.load(sys.stdin); assert "displays" in report or "error" in report, report'
           test -f /usr/share/icons/hicolor/256x256/apps/bobine.png
           test -f /usr/share/pixmaps/bobine.png
-      - name: Vérifier la règle udev des télécommandes installée
+      - name: Check the installed remote control udev rule
         if: matrix.deb_arch == 'amd64'
         run: |
           sudo modprobe uinput
           sudo chown "$(id -u)" /dev/uinput
           python3 -I scripts/ci/check-remote-udev-rule.py
-      - name: Lancer l'application installée (BobineBackend, /api/health)
+      - name: Start the installed application (BobineBackend, /api/health)
         run: bash scripts/ci/smoke-installed-backend.sh
-      - name: Vérifier que apt refuse le paquet sur Debian 12 et Ubuntu 22.04 (plancher glibc)
+      - name: Check that apt refuses the package on Debian 12 and Ubuntu 22.04 (glibc floor)
         run: bash scripts/ci/test-glibc-floor.sh deb dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          retention-days: 1
-          name: ${{ matrix.artifact }}
-          path: dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
-          if-no-files-found: error
 
   macos-build:
     name: macOS packaging (${{ matrix.arch }}, PyInstaller + dmg)
@@ -1247,7 +1279,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [version, frontend, firefox-smoke, backend, backend-android-compat, android-startup, devices-sidecar, media-component, media-fuzz, dependency-audit, android-build, install-script, windows-build, windows-build-arm64, linux-deb, macos-build, linux-packages, linux-rpm-aarch64]
+    needs: [version, frontend, firefox-smoke, backend, backend-android-compat, android-startup, devices-sidecar, media-component, media-fuzz, dependency-audit, android-build, install-script, windows-build, windows-build-arm64, linux-deb, linux-deb-install, macos-build, linux-packages, linux-rpm-aarch64]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -1283,6 +1315,7 @@ jobs:
           controle windows-build "${{ needs.windows-build.result }}" "$PACKAGING"
           controle windows-build-arm64 "${{ needs.windows-build-arm64.result }}" "$PACKAGING"
           controle linux-deb "${{ needs.linux-deb.result }}" "$PACKAGING"
+          controle linux-deb-install "${{ needs.linux-deb-install.result }}" "$PACKAGING"
           controle macos-build "${{ needs.macos-build.result }}" "$PACKAGING"
           controle linux-packages "${{ needs.linux-packages.result }}" "$PACKAGING"
           controle linux-rpm-aarch64 "${{ needs.linux-rpm-aarch64.result }}" "$PACKAGING"
