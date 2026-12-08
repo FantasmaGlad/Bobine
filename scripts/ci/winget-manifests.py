@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 REPO = "FantasmaGlad/Bobine"
-MANIFEST_VERSION = "1.12.0"
+MANIFEST_VERSION = "1.28.0"
 PRODUCTS = {
     "bobine": {
         "identifier": "FantasmaGlad.Bobine", "name": "Bobine", "tag": r"V(\d+\.\d+\.\d+)",
