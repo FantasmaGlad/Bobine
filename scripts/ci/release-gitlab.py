@@ -2,6 +2,7 @@
 """Usage : release-gitlab.py <tag VX.Y.Z> <dossier des fichiers de la release GitHub>"""
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -13,6 +14,7 @@ PROJECT = "FantasmaGlad/Bobine"
 API = "https://gitlab.com/api/v4/projects/" + urllib.parse.quote(PROJECT, safe="")
 TAG_POLLS = 20
 TAG_POLL_SECONDS = 30
+STABLE = re.compile(r"V(\d+)\.(\d+)\.(\d+)")
 
 
 def call(method: str, url: str, data: bytes | None = None, content_type: str = "application/json"):
@@ -45,6 +47,24 @@ def package_url(tag: str, name: str) -> str:
     return f"{API}/packages/generic/bobine/{version}/{urllib.parse.quote(name, safe='')}"
 
 
+def older_than(current: str, tags: list[str]) -> list[str]:
+    limit = tuple(int(part) for part in STABLE.fullmatch(current).groups())
+    return [tag for tag in tags
+            if (match := STABLE.fullmatch(tag)) and tuple(int(part) for part in match.groups()) < limit]
+
+
+def remove_older(tag: str) -> None:
+    releases = call("GET", f"{API}/releases?per_page=100")
+    for old in older_than(tag, [release["tag_name"] for release in releases]):
+        call("DELETE", f"{API}/releases/{urllib.parse.quote(old, safe='')}")
+        print(f"release {old} retirée de GitLab, tag gardé")
+    packages = call("GET", f"{API}/packages?package_type=generic&package_name=bobine&per_page=100")
+    for package in packages:
+        if package["name"] == "bobine" and older_than(tag, [f"V{package['version']}"]):
+            call("DELETE", f"{API}/packages/{package['id']}")
+            print(f"paquet bobine {package['version']} retiré de GitLab")
+
+
 def notes(tag: str, body: str) -> str:
     return f"""{body.strip()}
 
@@ -69,6 +89,7 @@ def main() -> None:
         call("PUT", release_url, json.dumps({
             "name": os.environ["TITLE"], "description": notes(tag, os.environ["NOTES"])}).encode())
         print(f"la release {tag} est déjà sur GitLab : titre et notes mis à jour")
+        remove_older(tag)
         return
     wait_for_tag(tag)
     links = []
@@ -81,6 +102,7 @@ def main() -> None:
         "tag_name": tag, "name": os.environ["TITLE"], "description": notes(tag, os.environ["NOTES"]),
         "assets": {"links": links}}).encode())
     print("release", release["tag_name"], len(release["assets"]["links"]), "fichiers")
+    remove_older(tag)
 
 
 if __name__ == "__main__":

@@ -3,10 +3,11 @@ description: >-
   Publishes a Stable release already published on GitHub on gitlab.com/FantasmaGlad/Bobine with the same files
   (scripts/ci/release-gitlab.py). The files come from the given directory, else from the GitHub release, which
   adds one to each file's download count. A release already on GitLab only gets its title and notes again,
-  without any download. The repository must already be checked out.
+  without any download. Stable releases older than the tag, and their files, are then removed from GitLab;
+  their tags stay. The repository must already be checked out.
 inputs:
   tag:
-    description: Stable tag already published on GitHub (e.g. V5.2.2).
+    description: Stable tag already published on GitHub (e.g. V7.0.0).
     required: true
   directory:
     description: Directory holding the release files as published; empty to download them from the GitHub release.
