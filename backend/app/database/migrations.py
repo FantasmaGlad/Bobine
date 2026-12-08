@@ -153,29 +153,6 @@ def migrate_drop_devices_access_settings():
             logger.info(f"Migration : {result.rowcount} réglage(s) d'accès aux périphériques retiré(s)")
 
 
-def migrate_update_channel_beta_to_canary():
-    from sqlalchemy import text
-
-    if not database._IS_SQLITE:
-        return
-
-    with database.engine.connect() as conn:
-        tables = {row[0] for row in conn.execute(text(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name='settings'"
-        ))}
-        if "settings" not in tables:
-            return
-        result = conn.execute(text(
-            "UPDATE settings SET value='canary' WHERE key='update_channel' AND value='beta'"
-        ))
-        conn.commit()
-        if result.rowcount:
-            logger.info(
-                f"Migration : canal de mise à jour 'beta' (rolling) renommé 'canary' "
-                f"({result.rowcount} réglage(s))"
-            )
-
-
 def migrate_schedule_radio_channel_to_network():
     from sqlalchemy import text
 
