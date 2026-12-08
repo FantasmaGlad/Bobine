@@ -114,7 +114,6 @@ class WiringTests(unittest.TestCase):
     def test_the_declared_floor_is_a_plain_version(self):
         self.assertRegex(DECLARED, r"^\d+\.\d+$")
 
-    @unittest.skipUnless(NOTES_SCRIPT.exists(), "the rolling release notes are not on this branch yet")
     def test_rolling_notes_state_the_declared_floor(self):
         spec = importlib.util.spec_from_file_location("render_rolling_notes_for_floor", NOTES_SCRIPT)
         renderer = importlib.util.module_from_spec(spec)

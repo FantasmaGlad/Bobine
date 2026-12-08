@@ -1,8 +1,6 @@
 """Canal du build et icônes par canal, lus du registre backend/app/release_channel.py.
 
   channel.py channel-of-version <version>   canal d'une version
-  channel.py build-channel [dépôt]          canal de VERSION
-  channel.py split-version <version>        base, canal, numéro
   channel.py package-fields <version>       champs de version des paquets
   channel.py is-channel <nom>               code 0 si c'est un canal
   channel.py is-rolling <nom>               code 0 si le canal est glissant
@@ -70,17 +68,6 @@ def stage_icon(source: Path, work_dir: Path, fixed_name: str) -> str:
 def _main(argv: list[str]) -> int:
     if len(argv) == 3 and argv[1] == "channel-of-version":
         print(channel_of_version(argv[2]))
-        return 0
-    if argv[1:2] == ["build-channel"] and len(argv) in (2, 3):
-        print(build_channel(Path(argv[2]) if len(argv) == 3 else REPO_DIR))
-        return 0
-    if len(argv) == 3 and argv[1] == "split-version":
-        try:
-            parsed = _registry(str(REPO_DIR)).parse_package_version(argv[2])
-        except ValueError as exc:
-            print(f"Erreur: {exc}", file=sys.stderr)
-            return 1
-        print(parsed.base, parsed.channel, parsed.build or "")
         return 0
     if len(argv) == 3 and argv[1] == "package-fields":
         try:

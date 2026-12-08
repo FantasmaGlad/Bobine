@@ -14,7 +14,6 @@ class TagTriggerTests(unittest.TestCase):
     def test_ci_n_ecoute_que_les_tags_que_resolve_release_accepte(self):
         stable = re.search(r're\.fullmatch\(r"(V\\d\+\\\.\\d\+\\\.\\d\+)", stable_tag\)', RESOLVE)
         self.assertIsNotNone(stable, "motif des tags Stable introuvable dans resolve-release.py")
-        self.assertTrue(stable.group(1).startswith("V"))
         match = re.search(r"^    tags: \[(.*)\]$", CI, flags=re.M)
         self.assertIsNotNone(match)
         self.assertEqual(match.group(1).replace('"', "'"), "'V*'")

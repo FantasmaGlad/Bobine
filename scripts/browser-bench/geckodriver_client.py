@@ -1,6 +1,5 @@
 """Mini client WebDriver W3C (bibliothèque standard uniquement) pour piloter geckodriver/Firefox depuis les scripts de ce dossier — aucune dépendance (selenium/playwright) à installer."""
 
-import base64
 import json
 import os
 import urllib.request
@@ -31,11 +30,6 @@ def start(headless=True, width=1400, height=900):
     return value["capabilities"].get("browserVersion")
 
 
-def set_window_rect(width, height):
-    """Redimensionne la fenêtre (viewport ≈ taille demandée en mode headless)."""
-    _call("POST", f"/session/{_sid()}/window/rect", {"width": width, "height": height})
-
-
 def navigate(url):
     _call("POST", f"/session/{_sid()}/url", {"url": url})
 
@@ -54,10 +48,6 @@ def find(css):
 
 def send_keys(element, text):
     _call("POST", f"/session/{_sid()}/element/{element}/value", {"text": text})
-
-
-def screenshot(path):
-    open(path, "wb").write(base64.b64decode(_call("GET", f"/session/{_sid()}/screenshot")))
 
 
 def quit_session():

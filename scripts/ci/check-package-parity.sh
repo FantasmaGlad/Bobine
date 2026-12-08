@@ -21,7 +21,6 @@ fi
 python3 - "$T/rpm.all" "$T/rpm" <<'PY'
 import sys
 paths = [l.rstrip("\n") for l in open(sys.argv[1]) if l.strip()]
-dirs = {p for q in paths for p in [q.rsplit("/", 1)[0]] if p}
 parents = set()
 for q in paths:
     parent = q
