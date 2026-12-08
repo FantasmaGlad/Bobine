@@ -38,7 +38,7 @@ class WingetManifestTests(unittest.TestCase):
         for name, kind in (("FantasmaGlad.Bobine.yaml", "version"), ("FantasmaGlad.Bobine.installer.yaml", "installer"),
                            ("FantasmaGlad.Bobine.locale.en-US.yaml", "defaultLocale"),
                            ("FantasmaGlad.Bobine.locale.fr-FR.yaml", "locale")):
-            self.assertTrue(files[name].startswith(f"# yaml-language-server: $schema=https://aka.ms/winget-manifest.{kind}.1.12.0.schema.json\n"))
+            self.assertTrue(files[name].startswith(f"# yaml-language-server: $schema=https://aka.ms/winget-manifest.{kind}.1.28.0.schema.json\n"))
 
     def test_only_bobine_tags_are_accepted(self):
         with self.assertRaises(SystemExit):
