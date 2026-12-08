@@ -1,10 +1,7 @@
 import io
-import os
 import zipfile
 from pathlib import Path
 from types import SimpleNamespace
-
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
 
 import pytest
 from fastapi import HTTPException

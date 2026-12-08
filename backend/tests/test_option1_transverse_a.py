@@ -1,6 +1,5 @@
 import io
 import json
-import os
 import shutil
 import sys
 import unittest
@@ -11,15 +10,6 @@ from unittest.mock import MagicMock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 TEST_DIR = Path(__file__).resolve().parent / "data_test_option1"
-os.environ["BOBINE_DATABASE_URL"] = f"sqlite:///{TEST_DIR}/database.db"
-os.environ["BOBINE_MEDIA_DIR"] = str(TEST_DIR / "videos")
-os.environ["BOBINE_WATCH_DIR"] = str(TEST_DIR / "watched")
-os.environ["BOBINE_THUMBNAILS_DIR"] = str(TEST_DIR / "thumbnails")
-os.environ["BOBINE_BACKGROUNDS_DIR"] = str(TEST_DIR / "backgrounds")
-os.environ["BOBINE_AUDIO_DIR"] = str(TEST_DIR / "audio")
-os.environ["BOBINE_RADIO_DIR"] = str(TEST_DIR / "radio")
-os.environ["BOBINE_BRANDING_DIR"] = str(TEST_DIR / "branding")
-os.environ["BOBINE_LOGS_DIR"] = str(TEST_DIR / "logs")
 
 from fastapi import HTTPException, UploadFile
 from app.config import settings

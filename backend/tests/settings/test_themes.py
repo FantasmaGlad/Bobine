@@ -1,8 +1,5 @@
-import os
 import re
 from pathlib import Path
-
-os.environ["BOBINE_DATABASE_URL"] = "sqlite:///data/test_database.db"
 
 import pytest
 from fastapi.testclient import TestClient

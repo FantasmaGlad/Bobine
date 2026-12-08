@@ -1,7 +1,3 @@
-import os
-
-os.environ["BOBINE_DATABASE_URL"] = "sqlite:///data/test_database.db"
-
 import threading
 import time
 

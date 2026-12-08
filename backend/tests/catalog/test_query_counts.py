@@ -1,11 +1,5 @@
 import json
-import os
 from datetime import datetime, timedelta, timezone
-
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
-os.environ.setdefault("BOBINE_MEDIA_DIR", "data/test_videos")
-os.environ.setdefault("BOBINE_WATCH_DIR", "data/test_watched")
-os.environ.setdefault("BOBINE_THUMBNAILS_DIR", "data/test_thumbnails")
 
 import pytest
 from fastapi.testclient import TestClient

@@ -1,8 +1,5 @@
 import json
-import os
 from pathlib import Path
-
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
 
 import pytest
 

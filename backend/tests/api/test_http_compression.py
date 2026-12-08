@@ -1,11 +1,5 @@
 import hashlib
 import json
-import os
-
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
-os.environ.setdefault("BOBINE_MEDIA_DIR", "data/test_videos")
-os.environ.setdefault("BOBINE_WATCH_DIR", "data/test_watched")
-os.environ.setdefault("BOBINE_THUMBNAILS_DIR", "data/test_thumbnails")
 
 import pytest
 from fastapi import FastAPI, WebSocket
@@ -102,7 +96,6 @@ def _add_json_routes(api: FastAPI) -> None:
         return JSONResponse(BIG_ROWS)
 
 
-
 def _add_raw_routes(api: FastAPI) -> None:
     @api.get("/api/thumbnails/a.svg")
     def thumbnail():
@@ -123,7 +116,6 @@ def _add_raw_routes(api: FastAPI) -> None:
     @api.get("/api/download")
     def download():
         return JSONResponse(BIG_ROWS, headers={"Content-Disposition": 'attachment; filename="x.json"'})
-
 
 
 def _add_streaming_routes(api: FastAPI) -> None:

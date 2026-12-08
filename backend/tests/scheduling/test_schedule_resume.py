@@ -1,11 +1,9 @@
-import os
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_schedule_database.db")
 
 from app.database import SessionLocal, init_db
 from app.models import (

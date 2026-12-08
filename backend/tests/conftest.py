@@ -1,17 +1,31 @@
 import os
+import shutil
 import tempfile
 from pathlib import Path
 
 import pytest
 
-os.environ.setdefault("BOBINE_MDNS", "0")
 SYSTEM_TEMP = Path(tempfile.gettempdir())
+DATA_ROOT = Path(tempfile.mkdtemp(prefix="bobine-tests-"))
+DATA_DIRS = (
+    "media", "watch", "thumbnails", "backgrounds", "backgrounds_watch", "visuals", "visuals_watch", "audio",
+    "audio_watch", "radio", "radio_covers", "radio_announcements", "radio_watch", "branding", "logs", "subtitles",
+)
+os.environ.setdefault("BOBINE_MDNS", "0")
+os.environ["XDG_CONFIG_HOME"] = str(DATA_ROOT / "xdg-config")
+os.environ["BOBINE_DATABASE_URL"] = f"sqlite:///{DATA_ROOT / 'database.db'}"
+for _name in DATA_DIRS:
+    os.environ[f"BOBINE_{_name.upper()}_DIR"] = str(DATA_ROOT / _name)
 
 
 def pytest_configure(config):
     if getattr(config.option, "basetemp", None) is None:
         config.option.basetemp = SYSTEM_TEMP / "pytest-bobine"
     config.addinivalue_line("markers", "recent_stack: banc qui exige le client de test de Starlette recent")
+
+
+def pytest_unconfigure(config):
+    shutil.rmtree(DATA_ROOT, ignore_errors=True)
 
 
 def pytest_collection_modifyitems(config, items):
