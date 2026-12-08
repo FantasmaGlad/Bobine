@@ -262,13 +262,19 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             native/target
-          key: cargo-media-release-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'native/Cargo.toml', 'native/media/Cargo.toml', 'native/Cargo.lock') }}
+          key: cargo-media-release-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'native/Cargo.toml', 'native/media/Cargo.toml', 'native/devices/Cargo.toml', 'native/Cargo.lock') }}
       - name: Construire le composant média pour les tests qui l'appellent
         working-directory: native/media
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: cargo build --release --locked
+      - name: Construire le composant des périphériques pour le test qui l'appelle
+        working-directory: native/devices
+        env:
+          CARGO_NET_RETRY: "10"
+          CARGO_HTTP_TIMEOUT: "60"
+        run: cargo build --profile release-size --locked
       - name: Run test suite (pytest)
         run: python -m pytest backend/tests -q -W error::RuntimeWarning -W error::pytest.PytestUnraisableExceptionWarning
         env:
