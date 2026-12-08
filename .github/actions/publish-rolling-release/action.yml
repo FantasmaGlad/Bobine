@@ -1,37 +1,37 @@
-name: Publier une release mobile (Canary ou Bêta)
+name: Publish a rolling release (Canary or Beta)
 description: >-
-  Garde de monotonie (scripts/ci/rolling-guard.py), déplacement de l'étiquette mobile, notes (modèle de
-  scripts/ci/rolling-notes/<canal>.md, tableau de téléchargement, changelog depuis la dernière Stable) et publication en
-  place (scripts/ci/publish-rolling-release.sh). Le dépôt doit être récupéré avec tout son historique
-  (fetch-depth: 0) et release-assets/ déjà assemblé (action assemble-release-assets).
+  Monotonic guard (scripts/ci/rolling-guard.py), move of the rolling tag, notes (template
+  scripts/ci/rolling-notes/<channel>.md, download table, changes since the last Stable) and publication in place
+  (scripts/ci/publish-rolling-release.sh). The repository must be checked out with its full history
+  (fetch-depth: 0) and release-assets/ already assembled (action assemble-release-assets).
 inputs:
   channel:
-    description: canary ou beta
+    description: canary or beta
     required: true
   title:
-    description: Titre de la release.
+    description: Release title.
     required: true
   commit-short:
-    description: Commit court affiché dans les notes.
+    description: Short commit shown in the notes.
     required: true
   base-version:
-    description: Version à venir affichée dans les notes.
+    description: Next version shown in the notes.
     required: true
   require-tip:
-    description: "true : depuis main, le commit doit être la tête de main (Canary)."
+    description: "true: from main, the commit must be the tip of main (Canary)."
     required: false
     default: 'false'
   token:
-    description: Jeton de publication (github.token).
+    description: Publication token (github.token).
     required: true
 outputs:
   published:
-    description: true si la release a été publiée (false si la garde a refusé un build plus ancien).
+    description: true when the release was published (false when the guard refused an older build).
     value: ${{ steps.guard.outputs.publish }}
 runs:
   using: composite
   steps:
-    - name: Refuser de publier un build plus ancien que celui déjà publié
+    - name: Refuse a build older than the published one
       id: guard
       shell: bash
       env:
@@ -65,7 +65,7 @@ runs:
         git tag -f "$CHANNEL" "$SHA"
         git push origin ":refs/tags/$CHANNEL" || true
         git push origin "$CHANNEL"
-    - name: Generate rolling release notes (README-style layout + changelog since last Stable)
+    - name: Generate the rolling release notes
       id: notes
       if: steps.guard.outputs.publish == 'true'
       shell: bash
@@ -81,10 +81,10 @@ runs:
 
         LAST_STABLE="$(git tag --list 'V*' --sort=-v:refname | grep -E '^V[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)"
         if [ -n "${LAST_STABLE}" ]; then
-          CHANGELOG_HEADING="Changements depuis ${LAST_STABLE}"
+          CHANGELOG_HEADING="Changes since ${LAST_STABLE}"
           CHANGELOG="$(git log -n 50 --oneline --no-merges "${LAST_STABLE}..HEAD")"
         else
-          CHANGELOG_HEADING="Changements récents"
+          CHANGELOG_HEADING="Recent changes"
           CHANGELOG="$(git log -n 50 --oneline --no-merges)"
         fi
         {
@@ -98,7 +98,7 @@ runs:
           echo ""
           echo "---"
           echo ""
-          echo "Retour à la Stable à tout moment, sans perte de données : Réglages → Mises à jour logicielles → Canal de mise à jour → Stable."
+          echo "Back to Stable at any time, without losing data: Settings, Software Updates, Update channel, Stable."
         } >> "$notes"
         echo "notes_path=$notes" >> "$GITHUB_OUTPUT"
     - name: Publish release

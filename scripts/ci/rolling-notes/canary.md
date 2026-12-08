@@ -3,16 +3,16 @@
 </p>
 
 <p align="center">
-  <img alt="Bobine — Canal Canary" src="https://raw.githubusercontent.com/FantasmaGlad/Bobine/main/Assets/Images/Versions/Canary.png" width="220">
+  <img alt="Bobine Canary channel" src="https://raw.githubusercontent.com/FantasmaGlad/Bobine/main/Assets/Images/Versions/Canary.png" width="220">
 </p>
 
-# Bobine — Canary (build automatique)
+# Bobine Canary
 
-> **Canal Canary (rolling).** Pre-release construite automatiquement depuis le tout dernier commit de `main`, sans curation, republiée **en place** sur le tag mobile `canary` (jamais un nouveau tag par itération). Une version stable équivalente ou plus récente la remplace toujours automatiquement.
+Canary is built from main on every push that changes code, and published again in place under the canary tag, never under a new tag. A Stable release of the same or a newer version replaces it.
 
-Réservée aux utilisateurs ayant activé le canal Canary (Paramètres → Mises à jour). Pour un accès anticipé moins volatil, voir le [canal Bêta](https://github.com/FantasmaGlad/Bobine/releases/tag/beta) (lots curés, publication manuelle).
+It reaches installations set to the Canary channel in Settings, Software Updates, Update channel. The [Beta channel](https://github.com/FantasmaGlad/Bobine/releases/tag/beta) is published by hand from a chosen commit and changes less often.
 
-**Basé sur** commit `__COMMIT__` · version à venir `__VERSION__`
+Built from commit `__COMMIT__`, next version `__VERSION__`.
 
 ---
 

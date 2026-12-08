@@ -52,7 +52,7 @@ jobs:
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
-          bash scripts/ci/commit-package-repository.sh package-repo "chore(packages): rafraichir les fichiers Release du depot debian"
+          bash scripts/ci/commit-package-repository.sh package-repo "chore(packages): refresh the release files of the debian repository"
       - name: Retirer la clé privée du runner
         if: always()
         env:
