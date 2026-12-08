@@ -34,13 +34,13 @@ Stable 6.0.0. Other versions: [releases](https://github.com/FantasmaGlad/Bobine/
 
 | Platform | Intel or AMD, 64-bit | ARM |
 | :--- | :--- | :--- |
-| <img src="Assets/Icons/os/windows.svg" width="20" height="20" valign="middle" alt="Windows">&nbsp;**Windows&nbsp;10+** | [Installer](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0.exe) | [Installer](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0-arm64.exe) |
-| <img src="Assets/Icons/os/apple.svg" width="20" height="20" valign="middle" alt="macOS">&nbsp;**macOS&nbsp;11+** |  | [Apple&nbsp;Silicon](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-6.0.0.dmg) |
-| <img src="Assets/Icons/distros/debian.svg" width="20" height="20" valign="middle" alt="Debian">&nbsp;**Debian&nbsp;13+, Ubuntu&nbsp;24.04+** | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine_6.0.0_amd64.deb) | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine_6.0.0_arm64.deb) |
-| <img src="Assets/Icons/distros/fedora.svg" width="20" height="20" valign="middle" alt="Fedora">&nbsp;**Fedora&nbsp;39+, RHEL&nbsp;10+** | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1.x86_64.rpm) | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1.aarch64.rpm) |
-| <img src="Assets/Icons/distros/arch.svg" width="20" height="20" valign="middle" alt="Arch Linux">&nbsp;**Arch&nbsp;Linux** | [Package](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1-x86_64.pkg.tar.zst) | [Package](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1-aarch64.pkg.tar.zst) |
-| <img src="Assets/Icons/os/android.svg" width="20" height="20" valign="middle" alt="Android">&nbsp;**Android&nbsp;14+** |  | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-6.0.0.apk) |
-| <img src="Assets/Icons/os/androidtv.svg" width="20" height="20" valign="middle" alt="Android TV">&nbsp;**Android&nbsp;TV&nbsp;14+** |  | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-TV-6.0.0.apk) |
+| <img src="Assets/Icons/os/windows.svg" width="20" height="20" valign="middle" alt="Windows"> **Windows 10+** | [.exe](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0.exe) | [.exe](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0-arm64.exe) |
+| <img src="Assets/Icons/os/apple.svg" width="20" height="20" valign="middle" alt="macOS"> **macOS 11+** |  | [Apple Silicon](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-6.0.0.dmg) |
+| <img src="Assets/Icons/distros/debian.svg" width="20" height="20" valign="middle" alt="Debian"> **Debian 13+, Ubuntu 24.04+** | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine_6.0.0_amd64.deb) | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine_6.0.0_arm64.deb) |
+| <img src="Assets/Icons/distros/fedora.svg" width="20" height="20" valign="middle" alt="Fedora"> **Fedora 39+, RHEL 10+** | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1.x86_64.rpm) | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1.aarch64.rpm) |
+| <img src="Assets/Icons/distros/arch.svg" width="20" height="20" valign="middle" alt="Arch Linux"> **Arch Linux** | [Package](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1-x86_64.pkg.tar.zst) | [Package](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1-aarch64.pkg.tar.zst) |
+| <img src="Assets/Icons/os/android.svg" width="20" height="20" valign="middle" alt="Android"> **Android 14+** |  | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-6.0.0.apk) |
+| <img src="Assets/Icons/os/androidtv.svg" width="20" height="20" valign="middle" alt="Android TV"> **Android TV 14+** |  | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-TV-6.0.0.apk) |
 
 Also runs on recent versions of: <img src="Assets/Icons/distros/linuxmint.svg" width="16" height="16" valign="middle" alt="Linux Mint"> Linux Mint, <img src="Assets/Icons/distros/popos.svg" width="16" height="16" valign="middle" alt="Pop!_OS"> Pop!_OS, <img src="Assets/Icons/distros/zorin.svg" width="16" height="16" valign="middle" alt="Zorin OS"> Zorin OS, <img src="Assets/Icons/distros/raspberrypi.svg" width="16" height="16" valign="middle" alt="Raspberry Pi OS"> Raspberry Pi OS, <img src="Assets/Icons/distros/nobara.svg" width="16" height="16" valign="middle" alt="Nobara"> Nobara, <img src="Assets/Icons/distros/rhel.svg" width="16" height="16" valign="middle" alt="RHEL"> RHEL, <img src="Assets/Icons/distros/almalinux.svg" width="16" height="16" valign="middle" alt="AlmaLinux"> AlmaLinux, <img src="Assets/Icons/distros/rockylinux.svg" width="16" height="16" valign="middle" alt="Rocky Linux"> Rocky Linux, <img src="Assets/Icons/distros/endeavouros.svg" width="16" height="16" valign="middle" alt="EndeavourOS"> EndeavourOS, <img src="Assets/Icons/distros/cachyos.svg" width="16" height="16" valign="middle" alt="CachyOS"> CachyOS, <img src="Assets/Icons/distros/manjaro.svg" width="16" height="16" valign="middle" alt="Manjaro"> Manjaro.
 
@@ -48,11 +48,11 @@ Also runs on recent versions of: <img src="Assets/Icons/distros/linuxmint.svg" w
 
 Each command installs Stable.
 
-| System | Command |
-| :--- | :--- |
-| <img src="Assets/Icons/tools/powershell.svg" width="20" height="20" valign="middle" alt="PowerShell">&nbsp;**Windows** | `irm https://bobine.fit/install.ps1 \| iex` |
-| <img src="Assets/Icons/tools/homebrew.svg" width="20" height="20" valign="middle" alt="Homebrew">&nbsp;**macOS** | `brew install --cask fantasmaglad/bobine/bobine` |
-| <img src="Assets/Icons/os/linux.svg" width="20" height="20" valign="middle" alt="Linux">&nbsp;**Linux** | [packages.bobine.fit](https://packages.bobine.fit) |
+<img src="Assets/Icons/tools/powershell.svg" width="20" height="20" valign="middle" alt="PowerShell"> **Windows**: `irm https://bobine.fit/install.ps1 | iex`
+
+<img src="Assets/Icons/tools/homebrew.svg" width="20" height="20" valign="middle" alt="Homebrew"> **macOS**: `brew install --cask fantasmaglad/bobine/bobine`
+
+<img src="Assets/Icons/os/linux.svg" width="20" height="20" valign="middle" alt="Linux"> **Linux**: [packages.bobine.fit](https://packages.bobine.fit)
 
 Verifying a download: [SECURITY.md](docs/SECURITY.md#verification).
 
@@ -60,11 +60,11 @@ Verifying a download: [SECURITY.md](docs/SECURITY.md#verification).
 
 Switchable at any time in **Settings, Software Updates**.
 
-| Channel | Published | Use |
+| Channel | When | Use |
 | :--- | :--- | :--- |
-| <img src="Assets/Images/Versions/Stable-cropped-1024.png" width="20" height="20" valign="middle" alt="Stable">&nbsp;[**Stable**](https://github.com/FantasmaGlad/Bobine/releases/latest) | tagged releases (`V6.0.0`) | production |
-| <img src="Assets/Images/Versions/Beta-cropped-1024.png" width="20" height="20" valign="middle" alt="Beta">&nbsp;[**Beta**](https://github.com/FantasmaGlad/Bobine/releases/tag/beta) | curated batches | pre-release testing |
-| <img src="Assets/Images/Versions/Canary-cropped-1024.png" width="20" height="20" valign="middle" alt="Canary">&nbsp;[**Canary**](https://github.com/FantasmaGlad/Bobine/releases/tag/canary) | every push to `main` | latest changes |
+| <img src="Assets/Images/Versions/Stable-cropped-1024.png" width="20" height="20" valign="middle" alt="Stable"> [**Stable**](https://github.com/FantasmaGlad/Bobine/releases/latest) | tagged releases, `V6.0.0` | everyday use |
+| <img src="Assets/Images/Versions/Beta-cropped-1024.png" width="20" height="20" valign="middle" alt="Beta"> [**Beta**](https://github.com/FantasmaGlad/Bobine/releases/tag/beta) | curated batches | tests before Stable |
+| <img src="Assets/Images/Versions/Canary-cropped-1024.png" width="20" height="20" valign="middle" alt="Canary"> [**Canary**](https://github.com/FantasmaGlad/Bobine/releases/tag/canary) | every push to `main` | latest changes |
 
 ## License
 
@@ -76,18 +76,18 @@ Report a vulnerability as described in [SECURITY.md](docs/SECURITY.md). Contribu
 
 | Website | Content |
 | :--- | :--- |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="">&nbsp;**[bobine.fit](https://bobine.fit)** | website |
-| <img src="https://raw.githubusercontent.com/FantasmaGlad/bobine-collaboration/main/docs/icons/bobine-collaboration.png" width="20" height="20" valign="middle" alt="">&nbsp;**[docs.bobine.fit](https://docs.bobine.fit)** | documentation |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="">&nbsp;**[packages.bobine.fit](https://packages.bobine.fit)** | Linux packages |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="">&nbsp;**[security.bobine.fit](https://security.bobine.fit)** | security contact |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt=""> **[bobine.fit](https://bobine.fit)** | website |
+| <img src="https://raw.githubusercontent.com/FantasmaGlad/bobine-collaboration/main/docs/icons/bobine-collaboration.png" width="20" height="20" valign="middle" alt=""> **[docs.bobine.fit](https://docs.bobine.fit)** | docs |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt=""> **[packages.bobine.fit](https://packages.bobine.fit)** | Linux packages |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt=""> **[security.bobine.fit](https://security.bobine.fit)** | security contact |
 
 ## Related repositories
 
 | Repository | Content |
 | :--- | :--- |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="Bobine">&nbsp;**[Bobine](https://github.com/FantasmaGlad/Bobine)** | application |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="BobineWeb">&nbsp;**[BobineWeb](https://github.com/FantasmaGlad/BobineWeb)** | website |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-packages">&nbsp;**[bobine-packages](https://github.com/FantasmaGlad/bobine-packages)** | Linux package repositories |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="homebrew-bobine">&nbsp;**[homebrew-bobine](https://github.com/FantasmaGlad/homebrew-bobine)** | macOS Homebrew tap |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-security">&nbsp;**[bobine-security](https://github.com/FantasmaGlad/bobine-security)** | security contact page |
-| <img src="https://raw.githubusercontent.com/FantasmaGlad/bobine-collaboration/main/docs/icons/bobine-collaboration.png" width="20" height="20" valign="middle" alt="bobine-collaboration">&nbsp;**[bobine-collaboration](https://github.com/FantasmaGlad/bobine-collaboration)** | documentation and work tracking |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="Bobine"> **[Bobine](https://github.com/FantasmaGlad/Bobine)** | application |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="BobineWeb"> **[BobineWeb](https://github.com/FantasmaGlad/BobineWeb)** | website |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-packages"> **[bobine-packages](https://github.com/FantasmaGlad/bobine-packages)** | Linux package repositories |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="homebrew-bobine"> **[homebrew-bobine](https://github.com/FantasmaGlad/homebrew-bobine)** | macOS Homebrew tap |
+| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-security"> **[bobine-security](https://github.com/FantasmaGlad/bobine-security)** | security contact page |
+| <img src="https://raw.githubusercontent.com/FantasmaGlad/bobine-collaboration/main/docs/icons/bobine-collaboration.png" width="20" height="20" valign="middle" alt="bobine-collaboration"> **[bobine-collaboration](https://github.com/FantasmaGlad/bobine-collaboration)** | documentation and work tracking |
