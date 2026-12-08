@@ -50,7 +50,11 @@ fn spawn(
         })
 }
 
-fn wait_within(child: &mut Child, program: &str, timeout: Duration) -> Result<ExitStatus, RpcError> {
+fn wait_within(
+    child: &mut Child,
+    program: &str,
+    timeout: Duration,
+) -> Result<ExitStatus, RpcError> {
     let started = Instant::now();
     loop {
         match child.try_wait() {
@@ -203,8 +207,14 @@ mod tests {
         assert_eq!(error.message, "Sortie de outil illisible : coupure");
         assert_eq!(error.data.unwrap()["code"], "tool_failed");
         let interrupted = collected(Err(Box::new("panique")), "outil").err().unwrap();
-        assert_eq!(interrupted.message, "Lecture de la sortie de outil interrompue.");
-        assert_eq!(collected(Ok(Ok("texte".into())), "outil").ok().unwrap(), "texte");
+        assert_eq!(
+            interrupted.message,
+            "Lecture de la sortie de outil interrompue."
+        );
+        assert_eq!(
+            collected(Ok(Ok("texte".into())), "outil").ok().unwrap(),
+            "texte"
+        );
     }
 
     #[cfg(unix)]
