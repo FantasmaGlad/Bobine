@@ -4,11 +4,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
-os.environ.setdefault("BOBINE_MEDIA_DIR", "data/test_videos")
-os.environ.setdefault("BOBINE_WATCH_DIR", "data/test_watched")
-os.environ.setdefault("BOBINE_THUMBNAILS_DIR", "data/test_thumbnails")
-
 from starlette.staticfiles import NotModifiedResponse
 
 from app.api.static_files import RevalidateStaticFiles

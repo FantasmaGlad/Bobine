@@ -1,4 +1,3 @@
-import os
 import sys
 import unittest
 from unittest.mock import patch
@@ -6,11 +5,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-
-os.environ["BOBINE_DATABASE_URL"] = "sqlite:///data/test_metrics_database.db"
-os.environ["BOBINE_MEDIA_DIR"] = "data/test_metrics_videos"
-os.environ["BOBINE_WATCH_DIR"] = "data/test_metrics_watched"
-os.environ["BOBINE_THUMBNAILS_DIR"] = "data/test_metrics_thumbnails"
 
 from fastapi import HTTPException
 

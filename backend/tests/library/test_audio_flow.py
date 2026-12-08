@@ -8,10 +8,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-os.environ["BOBINE_DATABASE_URL"] = "sqlite:///data/test_audio_database.db"
-os.environ["BOBINE_AUDIO_DIR"] = "data/test_audio"
-os.environ["BOBINE_AUDIO_WATCH_DIR"] = "data/test_audio_watched"
-
 from app.config import settings
 from app.database import init_db, SessionLocal
 from app.models import AudioCourse, AudioTrack, PlaybackState, Playlist, PlaylistItem, Schedule, ScheduleTargetType, ScheduleType, Video, ImportSource

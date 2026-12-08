@@ -1,12 +1,10 @@
 import asyncio
-import os
 import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
 
 from app.database.admission import RequestAdmission
 from app.database import SessionLocal, init_db

@@ -1,4 +1,3 @@
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -7,10 +6,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
-os.environ.setdefault("BOBINE_MEDIA_DIR", "data/test_videos")
-os.environ.setdefault("BOBINE_WATCH_DIR", "data/test_watched")
-os.environ.setdefault("BOBINE_THUMBNAILS_DIR", "data/test_thumbnails")
 
 from app.imports import audio_utils, import_jobs, staged_uploads as staged
 from app.media import chapters, ffmpeg_binaries

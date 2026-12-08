@@ -1,8 +1,5 @@
 import asyncio
-import os
 from collections import namedtuple
-
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
 
 import pytest
 from fastapi import HTTPException

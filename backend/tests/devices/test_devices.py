@@ -1,13 +1,7 @@
 import io
-import os
 import sqlite3
 import tempfile
 import zipfile
-
-os.environ["BOBINE_DATABASE_URL"] = "sqlite:///data/test_database.db"
-os.environ["BOBINE_MEDIA_DIR"] = "data/test_videos"
-os.environ["BOBINE_WATCH_DIR"] = "data/test_watched"
-os.environ["BOBINE_THUMBNAILS_DIR"] = "data/test_thumbnails"
 
 import pytest
 from fastapi.testclient import TestClient
@@ -128,7 +122,6 @@ class FakeDriver(DeviceDriver):
 
     async def bluetooth_status(self):
         return {"supported": True, "powered": True, "discovering": False, "devices": [], "pending_pairing": None}
-
 
 
 @pytest.fixture()

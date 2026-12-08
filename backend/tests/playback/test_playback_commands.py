@@ -1,7 +1,3 @@
-import os
-
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
-
 import subprocess
 import sys
 from pathlib import Path

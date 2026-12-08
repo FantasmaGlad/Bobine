@@ -1,8 +1,3 @@
-import os
-
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
-os.environ.setdefault("BOBINE_MEDIA_DIR", "data/test_videos")
-
 from app import database
 from app.api.routes.radio.catalog import list_albums
 from app.models import ImportSource, RadioTrack

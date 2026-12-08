@@ -5,8 +5,6 @@ import shutil
 
 import pytest
 
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
-
 from app.devices.base import DeviceError
 
 from app.storage.drivers.linux.driver import LinuxStorageDriver

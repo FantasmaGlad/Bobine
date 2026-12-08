@@ -1,13 +1,8 @@
-import os
 import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-os.environ["BOBINE_DATABASE_URL"] = "sqlite:///data/test_visuals_database.db"
-os.environ["BOBINE_VISUALS_DIR"] = "data/test_visuals"
-os.environ["BOBINE_VISUALS_WATCH_DIR"] = "data/test_visuals_watched"
-os.environ["BOBINE_THUMBNAILS_DIR"] = "data/test_visuals_thumbnails"
 
 import pytest
 from fastapi.testclient import TestClient

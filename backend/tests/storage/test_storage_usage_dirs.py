@@ -1,9 +1,7 @@
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
 
 from app.api.routes.settings import maintenance
 from app.config import DATA_DIRS
