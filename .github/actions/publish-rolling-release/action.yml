@@ -59,6 +59,10 @@ runs:
       env:
         CHANNEL: ${{ inputs.channel }}
         SHA: ${{ github.sha }}
+        GH_TOKEN: ${{ inputs.token }}
+        GIT_CONFIG_COUNT: "1"
+        GIT_CONFIG_KEY_0: credential.https://github.com.helper
+        GIT_CONFIG_VALUE_0: '!f() { echo username=x-access-token; echo "password=${GH_TOKEN}"; }; f'
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"

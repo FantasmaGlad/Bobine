@@ -52,6 +52,7 @@ jobs:
         with:
           ref: ${{ inputs.source_ref || inputs.tag }}
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
@@ -113,7 +114,9 @@ jobs:
         run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bobine-release.keystore"
       - name: Identifiants de build (COMMIT bundlé)
         if: steps.check_secrets.outputs.configured == 'true'
-        run: echo "${{ steps.ref.outputs.commit_short }}" > COMMIT
+        env:
+          COMMIT_SHORT: ${{ steps.ref.outputs.commit_short }}
+        run: echo "$COMMIT_SHORT" > COMMIT
       - name: Cache des binaires ffmpeg/ffprobe Android
         if: steps.check_secrets.outputs.configured == 'true'
         id: ffmpeg_android_cache
@@ -125,7 +128,9 @@ jobs:
           key: android-ffmpeg-shipped-${{ hashFiles('android/scripts/provision_ffmpeg.sh', 'android/toolchain.json') }}
       - name: Installer nasm (assembleur de ffmpeg x86_64)
         if: steps.check_secrets.outputs.configured == 'true' && steps.ffmpeg_android_cache.outputs.cache-hit != 'true'
-        run: sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
+        run: |
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
+          sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
       - name: Fournir ffmpeg/ffprobe aux ABI Android (NDK r28c)
         if: steps.check_secrets.outputs.configured == 'true'
         run: android/scripts/provision_ffmpeg.sh
@@ -151,19 +156,22 @@ jobs:
         run: ./gradlew :app:bundleMobilePlay :app:bundleTvPlay :app:assembleMobilePlay :app:assembleTvPlay --no-daemon
       - name: Nommer et vérifier les bundles
         if: steps.check_secrets.outputs.configured == 'true'
+        env:
+          VERSION_NAME: ${{ steps.ref.outputs.version_name }}
+          VERSION_CODE: ${{ steps.ref.outputs.version_code }}
         run: |
           mkdir -p aab-out
-          cp android/app/build/outputs/bundle/mobilePlay/*.aab "aab-out/Bobine-${{ steps.ref.outputs.version_name }}.aab"
-          cp android/app/build/outputs/bundle/tvPlay/*.aab "aab-out/Bobine-TV-${{ steps.ref.outputs.version_name }}.aab"
-          cp android/app/build/outputs/apk/mobile/play/*.apk "aab-out/Bobine-${{ steps.ref.outputs.version_name }}-play.apk"
-          cp android/app/build/outputs/apk/tv/play/*.apk "aab-out/Bobine-TV-${{ steps.ref.outputs.version_name }}-play.apk"
+          cp android/app/build/outputs/bundle/mobilePlay/*.aab "aab-out/Bobine-${VERSION_NAME}.aab"
+          cp android/app/build/outputs/bundle/tvPlay/*.aab "aab-out/Bobine-TV-${VERSION_NAME}.aab"
+          cp android/app/build/outputs/apk/mobile/play/*.apk "aab-out/Bobine-${VERSION_NAME}-play.apk"
+          cp android/app/build/outputs/apk/tv/play/*.apk "aab-out/Bobine-TV-${VERSION_NAME}-play.apk"
           for AAB in aab-out/*.aab; do
             sha256sum "$AAB"
           done
           AAPT2="$BOBINE_ANDROID_BUILD_TOOLS/aapt2"
           python3 .workflow-tools/scripts/ci/check-play-manifest.py android/app/build/intermediates/merged_manifests/mobilePlay/processMobilePlayManifest/AndroidManifest.xml android/app/build/intermediates/merged_manifests/tvPlay/processTvPlayManifest/AndroidManifest.xml
-          python3 .workflow-tools/scripts/ci/verify-android-bundles.py "aab-out/Bobine-${{ steps.ref.outputs.version_name }}.aab"
-          python3 .workflow-tools/scripts/ci/verify-android-bundles.py "aab-out/Bobine-TV-${{ steps.ref.outputs.version_name }}.aab" --tv
+          python3 .workflow-tools/scripts/ci/verify-android-bundles.py "aab-out/Bobine-${VERSION_NAME}.aab"
+          python3 .workflow-tools/scripts/ci/verify-android-bundles.py "aab-out/Bobine-TV-${VERSION_NAME}.aab" --tv
           for APK in aab-out/*-play.apk; do
             "$BOBINE_ANDROID_BUILD_TOOLS/apksigner" verify --print-certs "$APK"
             "$BOBINE_ANDROID_BUILD_TOOLS/zipalign" -c -P 16 4 "$APK"
@@ -171,11 +179,11 @@ jobs:
             if grep -q REQUEST_INSTALL_PACKAGES <<< "$permissions"; then
               echo "::error::$APK contient REQUEST_INSTALL_PACKAGES"; exit 1
             fi
-            echo "$(sha256sum "$APK")"
+            sha256sum "$APK"
           done
           .workflow-tools/scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/mobile/play/*.apk)" mobile
           .workflow-tools/scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/tv/play/*.apk)" tv
-          echo "versionName=${{ steps.ref.outputs.version_name }} versionCode=${{ steps.ref.outputs.version_code }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "versionName=${VERSION_NAME} versionCode=${VERSION_CODE}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.check_secrets.outputs.configured == 'true'
         with:

@@ -82,7 +82,7 @@ class ToolchainRustTests(unittest.TestCase):
 class DocumentationSeuleTests(unittest.TestCase):
 
     PORTEES = {
-        "frontend": "frontend", "firefox-smoke": "code", "backend": "code", "backend-android-compat": "code",
+        "workflow-checks": "workflows", "frontend": "frontend", "firefox-smoke": "code", "backend": "code", "backend-android-compat": "code",
         "install-script": "install", "devices-sidecar": "devices", "media-component": "media",
         "android-build": "android", "android-startup": "android", "windows-build": "packaging",
         "windows-build-arm64": "packaging", "linux-deb": "packaging", "macos-build": "packaging",
@@ -96,7 +96,7 @@ class DocumentationSeuleTests(unittest.TestCase):
     def test_une_pull_request_ne_construit_aucun_paquet_sans_raison(self):
         version = jobs(CI)["version"]
         self.assertIn('if [ "$GITHUB_EVENT_NAME" != pull_request ]; then\n            portee true; exit 0', version)
-        for cle in ("frontend", "install", "packaging", "android", "media", "devices"):
+        for cle in ("frontend", "install", "packaging", "android", "media", "devices", "workflows"):
             self.assertIn(f'echo "{cle}=$(touche ', version)
 
     def test_chaque_artefact_a_une_retention_courte(self):

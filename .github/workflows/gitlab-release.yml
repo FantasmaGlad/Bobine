@@ -21,7 +21,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/copy-release-to-gitlab
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/copy-release-to-gitlab # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           tag: ${{ inputs.tag }}
           gitlab-token: ${{ secrets.GITLAB_TOKEN }}
