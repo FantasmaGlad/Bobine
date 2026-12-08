@@ -16,7 +16,7 @@ from app.radio.importer import import_radio_track_from_watched_file
 from app.radio.track_files import AUDIO_EXTENSIONS as RADIO_AUDIO_EXTENSIONS
 from app.utils.executors import MediaPriority, io_executor as _io_executor, media_executor
 from app.imports.import_jobs import create_job, update_job
-from app.events.ws_manager import manager as ws_manager
+from app.videos.events import notify_library
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +65,7 @@ class VideoWatchHandler(_BaseWatchHandler):
         try:
             logger.info(f"Watcher : Lancement de l'import pour {path.name}")
             video = import_video(file_path, path.name, ImportSource.watched_folder, job_id=job_id)
-            ws_manager.broadcast_threadsafe({"event": "library_change", "reason": "video_imported"})
+            notify_library("video_imported")
             update_job(job_id, stage="done", result_id=video.id)
         except Exception as e:
             logger.error(f"Watcher : Échec de l'import automatique pour {path.name} : {e}")
