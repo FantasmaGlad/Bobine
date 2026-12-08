@@ -59,12 +59,18 @@ runs:
       env:
         CHANNEL: ${{ inputs.channel }}
         SHA: ${{ github.sha }}
+        GH_TOKEN: ${{ inputs.token }}
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
         git tag -f "$CHANNEL" "$SHA"
-        git push origin ":refs/tags/$CHANNEL" || true
-        git push origin "$CHANNEL"
+        push() {
+          git -c credential.helper= \
+            -c credential.helper='!f() { test "$1" = get && printf "username=x-access-token\npassword=%s\n" "$GH_TOKEN"; }; f' \
+            push origin "$@"
+        }
+        push ":refs/tags/$CHANNEL" || true
+        push "$CHANNEL"
     - name: Generate the rolling release notes
       id: notes
       if: steps.guard.outputs.publish == 'true'

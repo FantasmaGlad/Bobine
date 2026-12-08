@@ -21,7 +21,7 @@ on:
           — un seul fichier de release Bêta sur GitHub, republié en place à
           chaque déclenchement plutôt qu'un nouveau tag par itération.
           Jamais automatique : seul un déclenchement manuel publie sur ce
-          canal (lots choisis par le mainteneur).
+          canal.
         type: boolean
         default: false
       publish_canary:
@@ -64,16 +64,18 @@ jobs:
       android: ${{ steps.scope.outputs.android }}
       media: ${{ steps.scope.outputs.media }}
       devices: ${{ steps.scope.outputs.devices }}
+      workflows: ${{ steps.scope.outputs.workflows }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - name: Portée de la modification (code ou documentation seule)
         id: scope
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
-          portee() { for cle in code frontend install packaging android media devices; do echo "$cle=$1" >> "$GITHUB_OUTPUT"; done; }
+          portee() { for cle in code frontend install packaging android media devices workflows; do echo "$cle=$1" >> "$GITHUB_OUTPUT"; done; }
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [[ "$GITHUB_REF" == refs/tags/* ]] || [ -z "$BASE" ] \
              || [ "$BASE" = 0000000000000000000000000000000000000000 ] || ! git fetch -q --depth=1 origin "$BASE"; then
             portee true; exit 0
@@ -95,6 +97,7 @@ jobs:
             echo "android=$(touche "$ci|^android/|^backend/(requirements|constraints)|^scripts/ci/[^/]*(android|apk|media)|^native/(media/|protocol/|Cargo\.(toml|lock)$)")"
             echo "media=$(touche "$ci|^native/(media/|protocol/|Cargo\.(toml|lock)$)|^rust-toolchain\.toml$|^scripts/ci/[^/]*media")"
             echo "devices=$(touche "$ci|^native/(devices/|protocol/|Cargo\.(toml|lock)$)|^rust-toolchain\.toml$")"
+            echo "workflows=$(touche '^\.github/')"
           } >> "$GITHUB_OUTPUT"
       - name: Vérifier les outils de publication sans réseau
         run: |
@@ -110,6 +113,29 @@ jobs:
           RELEASE_CANARY: ${{ inputs.publish_canary || false }}
         run: python3 scripts/ci/resolve-release.py
 
+  workflow-checks:
+    name: Workflow checks (actionlint, zizmor)
+    needs: [version]
+    if: needs.version.outputs.workflows == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: .workflow-tools
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: .workflow-tools
+          persist-credentials: false
+      - name: Install actionlint and zizmor
+        run: pip install --quiet --require-hashes -r .github/pip/workflow-checks.txt
+      - name: actionlint
+        run: actionlint
+      - name: zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor --format plain .
+
   frontend:
     name: Frontend build (Next.js)
     needs: [version]
@@ -123,8 +149,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
@@ -151,13 +178,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           python-version: "3.12"
           cache: pip
           cache-dependency-path: |
@@ -168,7 +196,7 @@ jobs:
         run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
       - name: Paquets ffmpeg en cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: ~/ffmpeg-debs
           key: ffmpeg-debs-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.version }}
           restore-keys: ffmpeg-debs-${{ runner.os }}-${{ runner.arch }}-
@@ -219,8 +247,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: |
@@ -239,7 +268,7 @@ jobs:
         run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
       - name: Paquets ffmpeg en cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: ~/ffmpeg-debs
           key: ffmpeg-debs-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.version }}
           restore-keys: ffmpeg-debs-${{ runner.os }}-${{ runner.arch }}-
@@ -257,7 +286,7 @@ jobs:
           rustup toolchain install
       - name: Cache cargo du composant média
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: |
             ~/.cargo/registry
             ~/.cargo/git
@@ -294,6 +323,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
@@ -306,7 +336,7 @@ jobs:
         run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
       - name: Paquets ffmpeg en cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: ~/ffmpeg-debs
           key: ffmpeg-debs-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.version }}
           restore-keys: ffmpeg-debs-${{ runner.os }}-${{ runner.arch }}-
@@ -345,13 +375,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - name: Installer la toolchain Rust
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
           rustup toolchain install
       - name: Cache cargo
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: |
             ~/.cargo/registry
             ~/.cargo/git
@@ -389,13 +420,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - name: Installer la toolchain Rust
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
           rustup toolchain install
       - name: Cache cargo
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: |
             ~/.cargo/registry
             ~/.cargo/git
@@ -431,6 +463,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
@@ -442,14 +475,14 @@ jobs:
       - name: Dépendances Python d'Android
         run: pip-audit -r android/app/requirements.txt --no-deps --disable-pip --progress-spinner off
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           node-version: 22
       - name: Dépendances npm de production du frontend
         working-directory: frontend
         run: npm audit --omit=dev --audit-level=low
       - name: Cache cargo-audit
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: ~/.cargo/bin/cargo-audit
           key: cargo-audit-${{ runner.os }}-${{ env.CARGO_AUDIT_VERSION }}
       - name: Dépendances Cargo des composants natifs
@@ -460,7 +493,7 @@ jobs:
           (cd native && cargo audit)
       - name: Cache cargo-deny
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: ~/.cargo/bin/cargo-deny
           key: cargo-deny-${{ runner.os }}-${{ env.CARGO_DENY_VERSION }}
       - name: Licences, sources et avis des dépendances Cargo
@@ -487,13 +520,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - name: Installer la toolchain et cargo-fuzz
         run: |
           rustup toolchain install "$FUZZ_TOOLCHAIN" --profile minimal
           cargo +"$FUZZ_TOOLCHAIN" install cargo-fuzz --version 0.13.2 --locked
       - name: Cache cargo
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: |
             ~/.cargo/registry
             native/media/fuzz/target
@@ -527,6 +561,7 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
+          persist-credentials: false
       - name: Vérifier que les secrets de signature sont configurés
         id: check_secrets
         env:
@@ -578,7 +613,9 @@ jobs:
         run: echo "version_code=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
       - name: Identifiants de build (COMMIT bundlé)
         if: steps.check_secrets.outputs.configured == 'true'
-        run: echo "${{ needs.version.outputs.commit_short }}" > COMMIT
+        env:
+          COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
+        run: echo "$COMMIT_SHORT" > COMMIT
       - name: Installer nasm (assembleur de ffmpeg x86_64)
         if: steps.check_secrets.outputs.configured == 'true'
         run: sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
@@ -658,8 +695,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
@@ -671,7 +709,7 @@ jobs:
             3.13
             3.11
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           distribution: temurin
           java-version: "17"
           cache: gradle
@@ -690,7 +728,7 @@ jobs:
         if: matrix.flavor == 'mobile'
         id: ffmpeg_android_cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: |
             android/app/src/main/jniLibs/*/libffmpeg.so
             android/app/src/main/jniLibs/*/libffprobe.so
@@ -751,6 +789,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - name: Vérification de syntaxe du script PowerShell
         shell: pwsh
         run: |
@@ -768,6 +807,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - name: Installer la toolchain Rust (avant pip)
         run: rustup toolchain install
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -790,10 +830,14 @@ jobs:
           python -m pip check
       - name: Identifiants de build (VERSION bundlée + COMMIT)
         shell: bash
+        env:
+          COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
+          CHANNEL: ${{ needs.version.outputs.channel }}
+          DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
         run: |
-          echo "${{ needs.version.outputs.commit_short }}" > COMMIT
-          if [ "${{ needs.version.outputs.channel }}" = "beta" ] || [ "${{ needs.version.outputs.channel }}" = "canary" ]; then
-            echo "${{ needs.version.outputs.display_version }}" > VERSION
+          echo "$COMMIT_SHORT" > COMMIT
+          if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "canary" ]; then
+            echo "$DISPLAY_VERSION" > VERSION
           fi
       - name: Construire BobineBackend.exe + BobineTray.exe
         working-directory: backend
@@ -823,7 +867,10 @@ jobs:
         shell: pwsh
         run: scripts/ci/smoke-windows-backend.ps1 -Exe backend\dist\Bobine\BobineBackend.exe -LogDir "$env:RUNNER_TEMP\bobine-dist-logs" -DataRoot "$env:RUNNER_TEMP\bobine-dist-data"
       - name: Compiler l'installeur (Inno Setup, préinstallé sur windows-latest)
-        run: ISCC.exe /DMyAppVersion=${{ needs.version.outputs.display_version }} /DMyOutputVersion=${{ needs.version.outputs.filename_version }} packaging\windows\bobine.iss
+        env:
+          DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
+          FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
+        run: ISCC.exe "/DMyAppVersion=$env:DISPLAY_VERSION" "/DMyOutputVersion=$env:FILENAME_VERSION" packaging\windows\bobine.iss
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           retention-days: 1
@@ -861,6 +908,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - name: Installer la toolchain Rust (avant pip)
         run: rustup toolchain install
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -884,10 +932,14 @@ jobs:
           python -m pip check
       - name: Identifiants de build (VERSION bundlée + COMMIT)
         shell: bash
+        env:
+          COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
+          CHANNEL: ${{ needs.version.outputs.channel }}
+          DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
         run: |
-          echo "${{ needs.version.outputs.commit_short }}" > COMMIT
-          if [ "${{ needs.version.outputs.channel }}" = "beta" ] || [ "${{ needs.version.outputs.channel }}" = "canary" ]; then
-            echo "${{ needs.version.outputs.display_version }}" > VERSION
+          echo "$COMMIT_SHORT" > COMMIT
+          if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "canary" ]; then
+            echo "$DISPLAY_VERSION" > VERSION
           fi
       - name: Construire BobineBackend.exe + BobineTray.exe (ARM64)
         working-directory: backend
@@ -917,12 +969,15 @@ jobs:
         run: scripts/ci/smoke-windows-backend.ps1 -Exe backend\dist\Bobine\BobineBackend.exe -LogDir "$env:RUNNER_TEMP\bobine-dist-logs" -DataRoot "$env:RUNNER_TEMP\bobine-dist-data"
       - name: Compiler l'installeur ARM64 (Inno Setup)
         shell: pwsh
+        env:
+          DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
+          FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
         run: |
           if (-not (Get-Command ISCC.exe -ErrorAction SilentlyContinue)) {
               choco install innosetup -y --no-progress
           }
           $iscc = if (Get-Command ISCC.exe -ErrorAction SilentlyContinue) { "ISCC.exe" } elseif (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") { "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" } else { "${env:ProgramFiles}\Inno Setup 6\ISCC.exe" }
-          & $iscc "/DMyAppVersion=${{ needs.version.outputs.display_version }}" "/DMyOutputVersion=${{ needs.version.outputs.filename_version }}" "/DMyOutputSuffix=-arm64" "packaging\windows\bobine.iss"
+          & $iscc "/DMyAppVersion=$env:DISPLAY_VERSION" "/DMyOutputVersion=$env:FILENAME_VERSION" "/DMyOutputSuffix=-arm64" "packaging\windows\bobine.iss"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           retention-days: 1
@@ -970,6 +1025,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - name: Installer la toolchain Rust (avant pip)
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
@@ -993,10 +1049,14 @@ jobs:
           python -m pip install -r backend/requirements-build.txt
           python -m pip check
       - name: Identifiants de build (VERSION bundlée + COMMIT)
+        env:
+          COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
+          CHANNEL: ${{ needs.version.outputs.channel }}
+          DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
         run: |
-          echo "${{ needs.version.outputs.commit_short }}" > COMMIT
-          if [ "${{ needs.version.outputs.channel }}" = "beta" ] || [ "${{ needs.version.outputs.channel }}" = "canary" ]; then
-            echo "${{ needs.version.outputs.display_version }}" > VERSION
+          echo "$COMMIT_SHORT" > COMMIT
+          if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "canary" ]; then
+            echo "$DISPLAY_VERSION" > VERSION
           fi
       - name: Compiler et contrôler le composant audio natif (bobine-media)
         env:
@@ -1055,6 +1115,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ matrix.artifact }}
@@ -1064,7 +1125,7 @@ jobs:
         run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
       - name: Cached package dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: ~/deb-deps
           key: deb-deps-${{ matrix.runner }}-${{ steps.image.outputs.version }}
           restore-keys: deb-deps-${{ matrix.runner }}-
@@ -1123,6 +1184,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - name: Vérifier l'architecture du runner
         run: test "$(uname -m)" = "${{ matrix.arch }}"
       - name: Installer la toolchain Rust (avant pip)
@@ -1156,10 +1218,14 @@ jobs:
           python -m pip install -r backend/requirements-build.txt
           python -m pip check
       - name: Identifiants de build (VERSION bundlée + COMMIT)
+        env:
+          COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
+          CHANNEL: ${{ needs.version.outputs.channel }}
+          DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
         run: |
-          echo "${{ needs.version.outputs.commit_short }}" > COMMIT
-          if [ "${{ needs.version.outputs.channel }}" = "beta" ] || [ "${{ needs.version.outputs.channel }}" = "canary" ]; then
-            echo "${{ needs.version.outputs.display_version }}" > VERSION
+          echo "$COMMIT_SHORT" > COMMIT
+          if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "canary" ]; then
+            echo "$DISPLAY_VERSION" > VERSION
           fi
       - name: Construire Bobine.app
         working-directory: backend
@@ -1228,6 +1294,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ matrix.artifact }}
@@ -1262,6 +1329,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: bobine-linux-packages-aarch64
@@ -1279,7 +1347,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [version, frontend, firefox-smoke, backend, backend-android-compat, android-startup, devices-sidecar, media-component, media-fuzz, dependency-audit, android-build, install-script, windows-build, windows-build-arm64, linux-deb, linux-deb-install, macos-build, linux-packages, linux-rpm-aarch64]
+    needs: [version, workflow-checks, frontend, firefox-smoke, backend, backend-android-compat, android-startup, devices-sidecar, media-component, media-fuzz, dependency-audit, android-build, install-script, windows-build, windows-build-arm64, linux-deb, linux-deb-install, macos-build, linux-packages, linux-rpm-aarch64]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -1292,6 +1360,7 @@ jobs:
           ANDROID: ${{ needs.version.outputs.android }}
           MEDIA: ${{ needs.version.outputs.media }}
           DEVICES: ${{ needs.version.outputs.devices }}
+          WORKFLOWS: ${{ needs.version.outputs.workflows }}
         run: |
           set -eu
           [ "${{ needs.version.result }}" = success ] || { echo "::error::job version en échec"; exit 1; }
@@ -1299,6 +1368,7 @@ jobs:
             echo "$1 : $2 (attendu : $3)"
             [ "$2" = success ] || { [ "$3" = false ] && [ "$2" = skipped ]; } || { echo "::error::$1 a échoué ou a été ignoré ($2)"; exit 1; }
           }
+          controle workflow-checks "${{ needs.workflow-checks.result }}" "$WORKFLOWS"
           controle frontend "${{ needs.frontend.result }}" "$FRONTEND"
           controle firefox-smoke "${{ needs.firefox-smoke.result }}" "$CODE"
           controle backend "${{ needs.backend.result }}" "$CODE"
@@ -1330,6 +1400,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: bobine-linux-packages-*
@@ -1374,19 +1445,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: .workflow-tools
+          persist-credentials: false
       - name: Assembler les assets de la release
-        uses: ./.workflow-tools/.github/actions/assemble-release-assets
+        uses: ./.workflow-tools/.github/actions/assemble-release-assets # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           suffix: ${{ needs.version.outputs.filename_version }}
           winget-tag: ${{ needs.version.outputs.tag_name }}
           signing-key: ${{ secrets.APT_GPG_PRIVATE_KEY }}
       - name: Select Release Notes Body
         id: release-notes
+        env:
+          TAG: ${{ needs.version.outputs.tag_name }}
         run: |
-          TAG="${{ needs.version.outputs.tag_name }}"
           if [ ! -f "docs/releases/${TAG}.md" ]; then
             echo "::error::docs/releases/${TAG}.md est introuvable — écrire les notes de version avant de publier le tag ${TAG}."
             exit 1
@@ -1395,7 +1469,7 @@ jobs:
           echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
+        with: # zizmor: ignore[superfluous-actions] scripts/ci/test_publication_wiring.py pins this step
           files: release-assets/*
           tag_name: ${{ needs.version.outputs.tag_name }}
           name: Bobine ${{ needs.version.outputs.filename_version }} (${{ steps.release-notes.outputs.day }})
@@ -1419,11 +1493,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stable-release-assets
           path: ${{ runner.temp }}/stable-release-assets
-      - uses: ./.github/actions/copy-release-to-gitlab
+      - uses: ./.github/actions/copy-release-to-gitlab # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           tag: ${{ needs.version.outputs.tag_name }}
           directory: ${{ runner.temp }}/stable-release-assets
@@ -1450,14 +1525,15 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
+          persist-credentials: false
       - name: Assembler les assets de la release
-        uses: ./.github/actions/assemble-release-assets
+        uses: ./.github/actions/assemble-release-assets # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           suffix: canary
           signing-key: ${{ secrets.APT_GPG_PRIVATE_KEY }}
       - name: Publier la release canary
         id: rolling
-        uses: ./.github/actions/publish-rolling-release
+        uses: ./.github/actions/publish-rolling-release # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           channel: canary
           title: "Bobine Canary"
@@ -1486,14 +1562,15 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
+          persist-credentials: false
       - name: Assembler les assets de la release
-        uses: ./.github/actions/assemble-release-assets
+        uses: ./.github/actions/assemble-release-assets # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           suffix: beta
           signing-key: ${{ secrets.APT_GPG_PRIVATE_KEY }}
       - name: Publier la release beta
         id: rolling
-        uses: ./.github/actions/publish-rolling-release
+        uses: ./.github/actions/publish-rolling-release # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           channel: beta
           title: "Bobine Beta"
@@ -1519,12 +1596,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: FantasmaGlad/bobine-packages
           ref: gh-pages
           path: package-repo
-          ssh-key: ${{ secrets.PACKAGES_DEPLOY_KEY }}
+          ssh-key: ${{ secrets.PACKAGES_DEPLOY_KEY }} # zizmor: ignore[artipacked] the job pushes gh-pages with this deploy key
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: bobine-linux-packages-signed
