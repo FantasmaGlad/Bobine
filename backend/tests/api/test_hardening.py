@@ -1,3 +1,4 @@
+import os
 import subprocess
 from pathlib import Path
 
@@ -38,6 +39,42 @@ def test_open_path_refuses_directories_outside_the_data_roots():
         with pytest.raises(HTTPException) as exc:
             settings_router.maintenance.open_path(settings_router.maintenance.OpenPathRequest(path=outside))
         assert exc.value.status_code == 403
+
+
+def _record_file_system_access(monkeypatch) -> list[str]:
+    touched = []
+
+    def recorder(real):
+        def call(path, *args, **kwargs):
+            touched.append(str(path))
+            return real(path, *args, **kwargs)
+        return call
+
+    for name in ("stat", "lstat"):
+        monkeypatch.setattr(os, name, recorder(getattr(os, name)))
+    return touched
+
+
+def test_open_path_refuses_an_outside_path_before_touching_the_file_system(monkeypatch):
+    outside = "/bobine-outside-root"
+    touched = _record_file_system_access(monkeypatch)
+    for path in (outside, f"{outside}/share/media", f"{settings.media_dir}/../../..{outside}"):
+        with pytest.raises(HTTPException) as exc:
+            settings_router.maintenance.open_path(settings_router.maintenance.OpenPathRequest(path=path))
+        assert exc.value.status_code == 403
+    assert not [path for path in touched if outside in path]
+
+
+def test_open_path_refuses_a_link_that_leaves_the_data_roots(tmp_path):
+    link = Path(settings.media_dir) / "lien-hors-des-donnees"
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(tmp_path, target_is_directory=True)
+    try:
+        with pytest.raises(HTTPException) as exc:
+            settings_router.maintenance.open_path(settings_router.maintenance.OpenPathRequest(path=str(link)))
+        assert exc.value.status_code == 403
+    finally:
+        link.unlink()
 
 
 def test_open_path_does_not_create_missing_directories(tmp_path):
