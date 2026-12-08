@@ -4,7 +4,7 @@ import unittest
 import asyncio
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 os.environ["BOBINE_DATABASE_URL"] = "sqlite:///data/test_playlist_database.db"
 

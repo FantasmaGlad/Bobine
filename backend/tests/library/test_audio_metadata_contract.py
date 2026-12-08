@@ -5,7 +5,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.imports.audio_utils import extract_audio_duration, parse_track_number_and_title
 from app.radio.track_files import extract_radio_metadata
