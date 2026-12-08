@@ -174,19 +174,21 @@ class OpenPathRequest(BaseModel):
     path: str
 
 
-def _openable_roots() -> tuple[list[Path], list[Path]]:
-    configured = [Path(os.path.abspath(getattr(runtime_settings, field))) for field in SHOWN_DATA_DIRS]
-    resolved = [root.resolve() for root in configured]
+def _data_roots(resolve: bool) -> list[str]:
+    form = (lambda path: str(Path(path).resolve())) if resolve else os.path.abspath
+    roots = [form(getattr(runtime_settings, field)) for field in SHOWN_DATA_DIRS]
     db_url = runtime_settings.database_url
     if db_url.startswith("sqlite:///"):
-        database = Path(os.path.abspath(db_url[len("sqlite:///"):]))
-        configured.append(database.parent)
-        resolved.append(database.resolve().parent)
-    return configured, resolved
+        roots.append(os.path.dirname(form(db_url[len("sqlite:///"):])))
+    return roots
 
 
-def _within(path: Path, roots: list[Path]) -> bool:
-    return any(path == root or root in path.parents for root in roots)
+def _folder_under(path: str, roots: list[str]) -> str | None:
+    folder = os.path.normcase(os.path.join(os.path.abspath(path), ""))
+    for root in roots:
+        if folder.startswith(os.path.normcase(os.path.join(root, ""))):
+            return folder
+    return None
 
 
 @router.post("/open-path", response_model=OpenedPath)
@@ -195,15 +197,15 @@ def open_path(payload: OpenPathRequest):
     raw_path = payload.path.strip()
     if raw_path.startswith("sqlite:///"):
         raw_path = raw_path[len("sqlite:///"):]
-    candidate = Path(os.path.abspath(os.path.expanduser(raw_path)))
-    configured, resolved = _openable_roots()
-    if not _within(candidate, configured + resolved):
+    resolved_roots = _data_roots(resolve=True)
+    folder = _folder_under(os.path.expanduser(raw_path), _data_roots(resolve=False) + resolved_roots)
+    if folder is None:
         raise HTTPException(status_code=403, detail="Ce chemin n'est pas un dossier de données de Bobine")
-    target = candidate.resolve()
+    target = Path(folder).resolve()
     if target.is_file():
         target = target.parent
 
-    if not _within(target, resolved):
+    if _folder_under(str(target), resolved_roots) is None:
         raise HTTPException(status_code=403, detail="Ce chemin n'est pas un dossier de données de Bobine")
     if not target.is_dir():
         raise HTTPException(status_code=404, detail="Dossier introuvable")
