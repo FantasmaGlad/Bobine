@@ -144,7 +144,6 @@ def init_db():
     catalog_index.ensure(engine)
     migrations.migrate_backfill_video_metadata()
     migrations.migrate_backfill_audio_duration()
-    migrations.migrate_update_channel_beta_to_canary()
     migrations.migrate_schedule_radio_channel_to_network()
     migrations.migrate_radio_outputs()
     migrations.migrate_schedule_lanes_to_outputs()

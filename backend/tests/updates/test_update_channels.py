@@ -86,47 +86,22 @@ def test_canary_channel_unknown_local_commit_never_claims_an_update():
     assert versions.evaluate_update("canary", _local("V4.0.2", commit="unknown"), release)["has_update"] is False
 
 
-def test_migrate_update_channel_beta_to_canary_rewrites_existing_value(tmp_path, monkeypatch):
-    from sqlalchemy import create_engine, text
+def test_a_saved_beta_choice_survives_a_restart():
+    from app.database import SessionLocal, init_db
+    from app.models import Setting
 
-    from app import database as db_module
-    from app.database import migrations
-
-    temp_engine = create_engine(f"sqlite:///{tmp_path / 'migrate.db'}")
-    with temp_engine.connect() as conn:
-        conn.execute(text("CREATE TABLE settings (key VARCHAR PRIMARY KEY, value VARCHAR NOT NULL)"))
-        conn.execute(text("INSERT INTO settings (key, value) VALUES ('update_channel', 'beta')"))
-        conn.commit()
-
-    monkeypatch.setattr(db_module, "engine", temp_engine)
-    monkeypatch.setattr(db_module, "_IS_SQLITE", True)
-    migrations.migrate_update_channel_beta_to_canary()
-
-    with temp_engine.connect() as conn:
-        value = conn.execute(text("SELECT value FROM settings WHERE key='update_channel'")).scalar()
-    assert value == "canary"
-
-
-def test_migrate_update_channel_beta_to_canary_is_a_noop_for_other_values(tmp_path, monkeypatch):
-    from sqlalchemy import create_engine, text
-
-    from app import database as db_module
-    from app.database import migrations
-
-    temp_engine = create_engine(f"sqlite:///{tmp_path / 'migrate.db'}")
-    with temp_engine.connect() as conn:
-        conn.execute(text("CREATE TABLE settings (key VARCHAR PRIMARY KEY, value VARCHAR NOT NULL)"))
-        conn.execute(text("INSERT INTO settings (key, value) VALUES ('update_channel', 'stable')"))
-        conn.commit()
-
-    monkeypatch.setattr(db_module, "engine", temp_engine)
-    monkeypatch.setattr(db_module, "_IS_SQLITE", True)
-    migrations.migrate_update_channel_beta_to_canary()
-    migrations.migrate_update_channel_beta_to_canary()
-
-    with temp_engine.connect() as conn:
-        value = conn.execute(text("SELECT value FROM settings WHERE key='update_channel'")).scalar()
-    assert value == "stable"
+    init_db()
+    with SessionLocal() as db:
+        db.merge(Setting(key="update_channel", value="beta"))
+        db.commit()
+    try:
+        init_db()
+        with SessionLocal() as db:
+            assert db.get(Setting, "update_channel").value == "beta"
+    finally:
+        with SessionLocal() as db:
+            db.query(Setting).filter(Setting.key == "update_channel").delete()
+            db.commit()
 
 
 _RELEASE_ASSETS = {
