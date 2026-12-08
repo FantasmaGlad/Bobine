@@ -34,7 +34,7 @@ Version Stable 6.0.0. Autres versions : [releases](https://github.com/FantasmaGl
 
 | Plateforme | Intel ou AMD, 64 bits | ARM |
 | :--- | :--- | :--- |
-| <img src="../../Assets/Icons/os/windows.svg" width="20" height="20" valign="middle" alt="Windows"> **Windows 10+** | [Installeur](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0.exe) | [Installeur](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0-arm64.exe) |
+| <img src="../../Assets/Icons/os/windows.svg" width="20" height="20" valign="middle" alt="Windows"> **Windows 10+** | [.exe](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0.exe) | [.exe](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-Setup-6.0.0-arm64.exe) |
 | <img src="../../Assets/Icons/os/apple.svg" width="20" height="20" valign="middle" alt="macOS"> **macOS 11+** |  | [Apple Silicon](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/Bobine-6.0.0.dmg) |
 | <img src="../../Assets/Icons/distros/debian.svg" width="20" height="20" valign="middle" alt="Debian"> **Debian 13+, Ubuntu 24.04+** | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine_6.0.0_amd64.deb) | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine_6.0.0_arm64.deb) |
 | <img src="../../Assets/Icons/distros/fedora.svg" width="20" height="20" valign="middle" alt="Fedora"> **Fedora 39+, RHEL 10+** | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1.x86_64.rpm) | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V6.0.0/bobine-6.0.0-1.aarch64.rpm) |
@@ -62,9 +62,9 @@ Commutables à tout moment dans **Réglages, Mises à jour**.
 
 | Canal | Publié | Usage |
 | :--- | :--- | :--- |
-| <img src="../../Assets/Images/Versions/Stable-cropped-1024.png" width="20" height="20" valign="middle" alt="Stable"> [**Stable**](https://github.com/FantasmaGlad/Bobine/releases/latest) | versions taguées (`V6.0.0`) | production |
+| <img src="../../Assets/Images/Versions/Stable-cropped-1024.png" width="20" height="20" valign="middle" alt="Stable"> [**Stable**](https://github.com/FantasmaGlad/Bobine/releases/latest) | versions taguées, `V6.0.0` | production |
 | <img src="../../Assets/Images/Versions/Beta-cropped-1024.png" width="20" height="20" valign="middle" alt="Bêta"> [**Bêta**](https://github.com/FantasmaGlad/Bobine/releases/tag/beta) | lots choisis | tests avant Stable |
-| <img src="../../Assets/Images/Versions/Canary-cropped-1024.png" width="20" height="20" valign="middle" alt="Canary"> [**Canary**](https://github.com/FantasmaGlad/Bobine/releases/tag/canary) | chaque push sur `main` | derniers changements |
+| <img src="../../Assets/Images/Versions/Canary-cropped-1024.png" width="20" height="20" valign="middle" alt="Canary"> [**Canary**](https://github.com/FantasmaGlad/Bobine/releases/tag/canary) | chaque push sur `main` | derniers ajouts |
 
 ## Licence
 
@@ -77,7 +77,7 @@ Signaler une vulnérabilité : [SECURITY.md](SECURITY.md). Contribuer : [CONTRIB
 | Site | Contenu |
 | :--- | :--- |
 | <img src="../../Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt=""> **[bobine.fit](https://bobine.fit/fr)** | site |
-| <img src="https://raw.githubusercontent.com/FantasmaGlad/bobine-collaboration/main/docs/icons/bobine-collaboration.png" width="20" height="20" valign="middle" alt=""> **[docs.bobine.fit](https://docs.bobine.fit)** | documentation (en anglais) |
+| <img src="https://raw.githubusercontent.com/FantasmaGlad/bobine-collaboration/main/docs/icons/bobine-collaboration.png" width="20" height="20" valign="middle" alt=""> **[docs.bobine.fit](https://docs.bobine.fit)** | docs en anglais |
 | <img src="../../Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt=""> **[packages.bobine.fit](https://packages.bobine.fit/fr/)** | paquets Linux |
 | <img src="../../Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt=""> **[security.bobine.fit](https://security.bobine.fit/fr/)** | contact sécurité |
 
