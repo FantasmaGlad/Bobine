@@ -544,8 +544,7 @@ jobs:
         if: steps.check_secrets.outputs.configured == 'true'
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          package-manager-cache: false
       - name: Installer les dépendances npm (node_modules absent d'un checkout frais — la tâche Gradle buildFrontendStatic suppose qu'elles existent déjà)
         if: steps.check_secrets.outputs.configured == 'true'
         working-directory: frontend
@@ -561,10 +560,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
-          cache-dependency-path: |
-            android/**/*.gradle.kts
-            android/gradle/wrapper/gradle-wrapper.properties
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         if: steps.check_secrets.outputs.configured == 'true'
         with:
@@ -584,17 +579,8 @@ jobs:
       - name: Identifiants de build (COMMIT bundlé)
         if: steps.check_secrets.outputs.configured == 'true'
         run: echo "${{ needs.version.outputs.commit_short }}" > COMMIT
-      - name: Cache des binaires ffmpeg/ffprobe Android
-        if: steps.check_secrets.outputs.configured == 'true'
-        id: ffmpeg_android_cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            android/app/src/main/jniLibs/*/libffmpeg.so
-            android/app/src/main/jniLibs/*/libffprobe.so
-          key: android-ffmpeg-shipped-${{ hashFiles('android/scripts/provision_ffmpeg.sh', 'android/toolchain.json') }}
       - name: Installer nasm (assembleur de ffmpeg x86_64)
-        if: steps.check_secrets.outputs.configured == 'true' && steps.ffmpeg_android_cache.outputs.cache-hit != 'true'
+        if: steps.check_secrets.outputs.configured == 'true'
         run: sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
       - name: Fournir ffmpeg/ffprobe aux ABI Android (NDK r28c)
         if: steps.check_secrets.outputs.configured == 'true'
@@ -787,8 +773,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          package-manager-cache: false
       - name: Build du frontend (export statique)
         working-directory: frontend
         run: |
@@ -797,10 +782,6 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: |
-            backend/requirements*.txt
-            backend/constraints-desktop.txt
       - name: Installer les dépendances Python + PyInstaller
         run: |
           python -m pip install pip==26.3
@@ -885,8 +866,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          package-manager-cache: false
       - name: Build du frontend (export statique)
         working-directory: frontend
         run: |
@@ -896,10 +876,6 @@ jobs:
         with:
           python-version: "3.12"
           architecture: arm64
-          cache: pip
-          cache-dependency-path: |
-            backend/requirements*.txt
-            backend/constraints-desktop.txt
       - name: Installer les dépendances Python + PyInstaller
         run: |
           python -m pip install pip==26.3
@@ -1001,8 +977,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          package-manager-cache: false
       - name: Build du frontend (export statique)
         working-directory: frontend
         run: |
@@ -1011,10 +986,6 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: |
-            backend/requirements*.txt
-            backend/constraints-desktop.txt
       - name: Installer les dépendances Python + PyInstaller
         run: |
           python -m pip install pip==26.3
@@ -1058,18 +1029,10 @@ jobs:
         run: |
           dpkg-deb -I dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
           dpkg-deb -c dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
-      - name: Image du runner
-        id: image
-        run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
-      - name: Dépendances du paquet en cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/deb-deps
-          key: deb-deps-${{ matrix.runner }}-${{ steps.image.outputs.version }}
-          restore-keys: deb-deps-${{ matrix.runner }}-
       - name: Tester l'installation réelle (${{ matrix.runner }})
         run: |
-          scripts/ci/apt-install-cached.sh ~/deb-deps ./dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
+          sudo apt-get $APT_OPTIONS update -qq
+          sudo apt-get $APT_OPTIONS install -y --no-install-recommends ./dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
           test -x /usr/bin/bobine
           /usr/bin/bobine --version | grep -q '^bobine '
           test -f /usr/share/applications/com.bobine.app.desktop
@@ -1137,8 +1100,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          package-manager-cache: false
       - name: Build du frontend (export statique)
         working-directory: frontend
         run: |
@@ -1147,10 +1109,6 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: |
-            backend/requirements*.txt
-            backend/constraints-desktop.txt
       - name: Construire les roues pures des paquets sans roue macOS pour cette architecture
         if: matrix.pure_wheels
         run: |
