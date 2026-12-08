@@ -101,6 +101,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
       - name: Vérifier les outils de publication sans réseau
         run: |
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           sudo apt-get $APT_OPTIONS update -qq && sudo apt-get $APT_OPTIONS install -y -qq --no-install-recommends reprepro python3-yaml
           python3 -m unittest discover -s scripts/ci -p 'test_*.py' -q
           python3 scripts/ci/test-package-versions.py --family debian
@@ -446,7 +447,7 @@ jobs:
       - name: Compiler et relever la taille
         run: |
           cargo build --release --locked
-          ls ../target/release/bobine-media* | grep -v '\.d$' | xargs wc -c
+          find ../target/release -maxdepth 1 -name 'bobine-media*' ! -name '*.d' -exec wc -c {} +
 
   dependency-audit:
     name: Dependency audit
@@ -618,7 +619,9 @@ jobs:
         run: echo "$COMMIT_SHORT" > COMMIT
       - name: Installer nasm (assembleur de ffmpeg x86_64)
         if: steps.check_secrets.outputs.configured == 'true'
-        run: sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
+        run: |
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
+          sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
       - name: Fournir ffmpeg/ffprobe aux ABI Android (NDK r28c)
         if: steps.check_secrets.outputs.configured == 'true'
         run: android/scripts/provision_ffmpeg.sh
@@ -735,7 +738,9 @@ jobs:
           key: android-ffmpeg-emulator-${{ hashFiles('android/scripts/provision_ffmpeg.sh', 'android/toolchain.json') }}
       - name: Installer nasm (assembleur de ffmpeg x86_64)
         if: matrix.flavor == 'mobile' && steps.ffmpeg_android_cache.outputs.cache-hit != 'true'
-        run: sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
+        run: |
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
+          sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
       - name: Fournir les binaires natifs de l'ABI de l'émulateur (publiée dans l'APK mobile)
         if: matrix.flavor == 'mobile'
         run: |
@@ -1076,12 +1081,15 @@ jobs:
           VERSION: ${{ needs.version.outputs.deb_version }}
           DEB_FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
         run: |
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           sudo apt-get $APT_OPTIONS update
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           sudo apt-get $APT_OPTIONS install -y --no-install-recommends patchelf
           ./packaging/linux/build_deb.sh
       - name: Valider les métadonnées d'application (AppStream, .desktop)
         if: matrix.deb_arch == 'amd64'
         run: |
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           sudo apt-get $APT_OPTIONS install -y --no-install-recommends appstream desktop-file-utils
           appstreamcli validate --pedantic --no-net packaging/linux/bobine.metainfo.xml
           desktop-file-validate packaging/linux/bobine.desktop
@@ -1300,7 +1308,9 @@ jobs:
           name: ${{ matrix.artifact }}
           path: deb-input
       - name: Outils de contrôle des archives
-        run: sudo apt-get $APT_OPTIONS update && sudo apt-get $APT_OPTIONS install -y rpm zstd
+        run: |
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
+          sudo apt-get $APT_OPTIONS update && sudo apt-get $APT_OPTIONS install -y rpm zstd
       - name: Construire et vérifier les paquets
         env:
           FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
@@ -1407,7 +1417,9 @@ jobs:
           merge-multiple: true
           path: package-assets
       - name: Installer les outils de signature
-        run: sudo apt-get $APT_OPTIONS update && sudo apt-get $APT_OPTIONS install -y rpm gnupg
+        run: |
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
+          sudo apt-get $APT_OPTIONS update && sudo apt-get $APT_OPTIONS install -y rpm gnupg
       - name: Importer la clé et signer
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
@@ -1617,7 +1629,9 @@ jobs:
           path: package-assets
       - name: Installer les outils de dépôt
         run: |
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           sudo apt-get $APT_OPTIONS update
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           sudo apt-get $APT_OPTIONS install -y reprepro rpm gnupg createrepo-c
           . scripts/ci/container-images.sh
           docker pull "$ARCH_IMAGE"

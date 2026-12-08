@@ -128,7 +128,9 @@ jobs:
           key: android-ffmpeg-shipped-${{ hashFiles('android/scripts/provision_ffmpeg.sh', 'android/toolchain.json') }}
       - name: Installer nasm (assembleur de ffmpeg x86_64)
         if: steps.check_secrets.outputs.configured == 'true' && steps.ffmpeg_android_cache.outputs.cache-hit != 'true'
-        run: sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
+        run: |
+          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
+          sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
       - name: Fournir ffmpeg/ffprobe aux ABI Android (NDK r28c)
         if: steps.check_secrets.outputs.configured == 'true'
         run: android/scripts/provision_ffmpeg.sh
@@ -177,7 +179,7 @@ jobs:
             if grep -q REQUEST_INSTALL_PACKAGES <<< "$permissions"; then
               echo "::error::$APK contient REQUEST_INSTALL_PACKAGES"; exit 1
             fi
-            echo "$(sha256sum "$APK")"
+            sha256sum "$APK"
           done
           .workflow-tools/scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/mobile/play/*.apk)" mobile
           .workflow-tools/scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/tv/play/*.apk)" tv
