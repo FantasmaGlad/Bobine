@@ -60,6 +60,18 @@ class PlayBundlesTests(unittest.TestCase):
         self.assertRegex(PLAY, r"(?m)^permissions:\n  contents: read\n")
         self.assertRegex(PLAY, r"(?m)^    timeout-minutes: \d+$")
 
+    def test_les_fichiers_publies_ne_dependent_d_aucun_cache(self):
+        parts = jobs(CI)
+        publies = {name: parts[name] for name in (
+            "android-build", "windows-build", "windows-build-arm64", "linux-deb", "macos-build",
+            "linux-packages", "linux-package-signing", "release-stable",
+        )}
+        publies["play-aab"] = PLAY
+        for name, body in publies.items():
+            self.assertNotIn("actions/cache@", body, name)
+            self.assertNotRegex(body, r"(?m)^ +cache: ", name)
+        self.assertIn("package-manager-cache: false", PLAY)
+
 
 class ToolchainRustTests(unittest.TestCase):
     JOBS_RUST = (
