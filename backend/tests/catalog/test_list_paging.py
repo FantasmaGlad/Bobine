@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 os.environ.setdefault("BOBINE_DATABASE_URL", "sqlite:///data/test_database.db")
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.database import SessionLocal, init_db
@@ -16,8 +17,12 @@ LISTS = ("/api/videos", "/api/playlists", "/api/schedule", "/api/backgrounds", "
          "/api/radio/announcement-rules", "/api/import-jobs")
 
 
-def _playlists(count):
+@pytest.fixture(autouse=True)
+def _schema():
     init_db()
+
+
+def _playlists(count):
     with SessionLocal() as db:
         rows = [Playlist(name=f"Pagination {n:02d}") for n in range(count)]
         db.add_all(rows)
