@@ -6,9 +6,9 @@ FFMPEG_SHA256="b6863adde98898f42602017462871b5f6333e65aec803fdd7a6308639c52edf3"
 PREBUILT_ARM64_URL="https://raw.githubusercontent.com/hzw1199/Android-FFmpeg-Prebuilt/90231cc0105aef4f76926b911535f5eb73511b86/ffmpeg-${FFMPEG_VERSION}/bin"
 PREBUILT_ARM64_FFMPEG_SHA256="480defd776199b5434008565974de5bf99822371c3cd9c1f130fda2c57de6439"
 PREBUILT_ARM64_FFPROBE_SHA256="e66d481eb55af07282ea4efcdba5d18b564f809e9e40441dede7cc6ee9f88224"
-API_LEVEL=28
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+API_LEVEL="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["min_sdk"])' "${SCRIPT_DIR}/../toolchain.json")"
 JNI_DIR="${SCRIPT_DIR}/../app/src/main/jniLibs"
 WORK_DIR="${WORK_DIR:-$(mktemp -d)}"
 mkdir -p "${WORK_DIR}"
