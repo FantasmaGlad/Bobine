@@ -1578,7 +1578,7 @@ jobs:
         env:
           CHANNEL: ${{ needs.version.outputs.channel }}
         run: |
-          bash scripts/ci/commit-package-repository.sh package-repo "chore(packages): actualiser les depots debian, fedora et arch ($CHANNEL)"
+          bash scripts/ci/commit-package-repository.sh package-repo "chore(packages): refresh the debian, fedora and arch repositories ($CHANNEL)"
       - name: Retirer la clé privée du runner
         if: always()
         env:
