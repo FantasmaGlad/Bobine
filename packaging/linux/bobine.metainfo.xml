@@ -59,6 +59,12 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="7.0.1" date="2026-12-08" type="development">
+      <description>
+        <p>Version 7.0.1: in development on the Canary channel.</p>
+        <p xml:lang="fr">Version 7.0.1 : en développement sur le canal Canary.</p>
+      </description>
+    </release>
     <release version="7.0.0" date="2026-12-08">
       <description>
         <p>Version 7.0.0: faster catalog and full-text search across classes, videos and the radio; lists that show at once and refresh in the background; remote controls and gamepads read natively on Linux, Windows and macOS; animated backgrounds on every output; a macOS image for Intel and an Android package that also runs on Intel and AMD devices. The HTTP API changes: GET /api/reference and bobine reference replace the generated documentation pages, the radio queue is paged, and answers return file names instead of storage paths.</p>
