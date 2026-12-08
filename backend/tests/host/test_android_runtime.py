@@ -1,9 +1,6 @@
 import sys
-from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.host import android_runtime, deployment
 from app.release_channel import rolling_channel_of_version

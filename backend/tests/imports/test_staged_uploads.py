@@ -1,13 +1,10 @@
 import os
-import sys
 import time
 from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.imports import staged_uploads as staged
 

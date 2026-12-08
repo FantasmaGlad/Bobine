@@ -3,7 +3,6 @@ from __future__ import annotations
 import asyncio
 import dataclasses
 import os
-import shutil
 from pathlib import Path
 from typing import Any
 
@@ -28,7 +27,6 @@ class FakeStorageDriver(StorageDriver):
         self.unmount_calls: list[str] = []
         self.power_off_calls: list[str] = []
         self.fail_mount: DeviceError | None = None
-        self.busy_on_unmount = False
         self.smart_report: dict[str, Any] = unavailable("permission", "Droits insuffisants")
         self.portable: dict[str, Any] = {"supported": False, "reason": "missing_tool", "install": "sudo apt install gvfs-backends gvfs-fuse", "devices": []}
         self._counter = 0
@@ -40,7 +38,6 @@ class FakeStorageDriver(StorageDriver):
         self.format_ok = True
         self.blank_disks: dict[str, DiskInfo] = {}
         self.disk_patch: dict[str, Any] = {}
-        self.extra_disks: list[DiskInfo] = []
         self.busy_unmount_device = False
         self.starts: dict[str, int] = {}
         self.serials: dict[str, str] = {}
@@ -111,8 +108,6 @@ class FakeStorageDriver(StorageDriver):
         return self._mount_state(volume.key, options)
 
     async def unmount(self, volume: Volume) -> None:
-        if self.busy_on_unmount:
-            raise DeviceError("busy", "occupé", 409)
         self.unmount_calls.append(volume.key)
         current = self.volumes.get(volume.key)
         if current and current.mountpoint:
@@ -165,7 +160,7 @@ class FakeStorageDriver(StorageDriver):
 
     async def disks(self) -> list[DiskInfo]:
         names = sorted({v.disk for v in self.volumes.values() if v.disk})
-        return [self._disk_info(n) for n in names] + [d for n, d in self.blank_disks.items() if n not in names] + list(self.extra_disks)
+        return [self._disk_info(n) for n in names] + [d for n, d in self.blank_disks.items() if n not in names]
 
     async def format_support(self) -> dict[str, Any]:
         return {"supported": self.format_ok, "reason": None if self.format_ok else "pas de formatage", "tools": dict(self.tools)}
@@ -219,13 +214,3 @@ class FakeStorageDriver(StorageDriver):
             self.volumes.pop(key)
         self.tables.pop(disk.name, None)
 
-
-def make_volume_tree(root: Path, files: dict[str, bytes]) -> None:
-    for rel, data in files.items():
-        target = root / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-
-
-def clean(path: Path) -> None:
-    shutil.rmtree(path, ignore_errors=True)

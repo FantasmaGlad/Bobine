@@ -1,11 +1,7 @@
 import json
-from pathlib import Path
 import subprocess
-import sys
 import unittest
 from unittest.mock import patch
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.imports.audio_utils import extract_audio_duration, parse_track_number_and_title
 from app.radio.track_files import extract_radio_metadata
@@ -96,6 +92,3 @@ class AudioMetadataContractTests(unittest.TestCase):
             self.assertIsNone(extract_radio_metadata("test.mp3")["duration_seconds"])
             self.assertIsNone(extract_audio_duration("test.mp3"))
 
-
-if __name__ == "__main__":
-    unittest.main()

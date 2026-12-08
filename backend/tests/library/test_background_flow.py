@@ -1,11 +1,8 @@
 import os
-import sys
 import shutil
 import unittest
 import subprocess
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.config import settings
 from app.database import init_db, SessionLocal
@@ -178,6 +175,3 @@ class TestBackgroundFlow(unittest.IsolatedAsyncioTestCase):
         await manager.pause()
         self.assertEqual(manager.state["state"], "background")
 
-
-if __name__ == "__main__":
-    unittest.main()

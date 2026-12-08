@@ -1,12 +1,4 @@
-import sys
 import urllib.request
-from pathlib import Path
-
-import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-
-pytest.importorskip("app.desktop.tray_display")
 
 from app.desktop import tray_display, tray_urls
 from app.network import port

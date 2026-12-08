@@ -14,7 +14,7 @@ ALLOWED = {
     "play.google.com": "ouverture de la fiche Play Store par l'utilisateur",
     "bobine.fit": "en-tête User-Agent, aucune requête",
 }
-IGNORED = ("www.w3.org", "schemas.android.com", "www.microsoft.com", "example.com", "example.org")
+IGNORED = ("schemas.android.com",)
 
 
 def _runtime_hosts() -> dict[str, list[str]]:
@@ -43,7 +43,6 @@ def test_no_public_resolver_or_ip_literal():
     offenders = [n for n in files.stdout.split() if "/tests/" not in n and public.search(
         (REPO / n).read_text(encoding="utf-8", errors="ignore"))]
     assert offenders == []
-
 
 
 def test_every_scanned_path_still_holds_tracked_files():

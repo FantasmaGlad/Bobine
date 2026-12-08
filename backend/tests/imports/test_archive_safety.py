@@ -1,12 +1,9 @@
 import io
-import sys
 import tarfile
 import zipfile
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.imports.zip_safety import InvalidArchiveError, UnsafeZipError, safe_extract_archive
 

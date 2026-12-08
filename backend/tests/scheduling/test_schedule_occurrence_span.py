@@ -1,9 +1,5 @@
-import sys
 import unittest
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from fastapi import HTTPException
 
@@ -40,6 +36,3 @@ class OccurrenceSpanTest(unittest.TestCase):
             list_occurrences(datetime(1, 1, 2, tzinfo=timezone.utc), datetime(9999, 1, 1, tzinfo=timezone.utc),
                              db=_Db(), page=whole())
 
-
-if __name__ == "__main__":
-    unittest.main()

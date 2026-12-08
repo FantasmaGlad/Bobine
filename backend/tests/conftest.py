@@ -1,10 +1,12 @@
 import os
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 SYSTEM_TEMP = Path(tempfile.gettempdir())
 DATA_ROOT = Path(tempfile.mkdtemp(prefix="bobine-tests-"))
 DATA_DIRS = (
