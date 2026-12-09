@@ -19,6 +19,7 @@ import com.bobine.app.display.DisplayStateReporter
 import com.bobine.app.display.WiredDisplayMode
 import com.bobine.app.display.externalDisplays
 import com.bobine.app.network.NetworkWatch
+import com.bobine.app.notice.NoticePoller
 
 private const val TAG = "BobineForegroundService"
 private const val RECONCILE_INTERVAL_MS = 60_000L
@@ -46,6 +47,7 @@ class BobineForegroundService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private val locks = ServiceLocks(this)
     private val reporter = DisplayStateReporter(this, handler)
+    private val notices = NoticePoller(this, handler)
     private lateinit var displayManager: DisplayManager
     private var network: NetworkWatch? = null
     private var presentation: BobinePresentation? = null
@@ -95,6 +97,7 @@ class BobineForegroundService : Service() {
         PythonRuntime.init(this)
         DisplayAwake.disableInactivitySleep(this)
         startForeground(SERVICE_NOTIFICATION_ID, serviceNotification(this))
+        notices.start()
         locks.acquireMulticast()
         locks.acquireWifi()
         network = NetworkWatch(getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager, locks).also { it.start() }
@@ -115,6 +118,7 @@ class BobineForegroundService : Service() {
         if (instance === this) instance = null
         handler.removeCallbacks(reconcileRunnable)
         reporter.cancel()
+        notices.stop()
         displayManager.unregisterDisplayListener(displayListener)
         presentation?.dismiss()
         presentation = null

@@ -204,6 +204,10 @@ class ConnectionManager:
                 await next_kiosk.send_json({"event": "promoted_primary"})
             except Exception as exc:
                 logger.debug("_unregister_kiosk : %s", exc)
+        else:
+            from app.notifications.output_watch import last_screen_left
+
+            await last_screen_left(channel, self.kiosk_count)
 
     async def broadcast(self, message: dict):
         """Envoie à tous les clients WebSocket locaux, EN PARALLÈLE."""

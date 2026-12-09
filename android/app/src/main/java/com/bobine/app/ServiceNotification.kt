@@ -13,13 +13,23 @@ const val SERVICE_NOTIFICATION_ID = 1
 fun serviceNotification(context: Context): Notification {
     val channel = NotificationChannel(NOTIFICATION_CHANNEL_ID, "Bobine", NotificationManager.IMPORTANCE_LOW)
     context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
-    val openApp = context.packageManager.getLaunchIntentForPackage(context.packageName)
-    val pending = PendingIntent.getActivity(context, 0, openApp, PendingIntent.FLAG_IMMUTABLE)
     return Notification.Builder(context, NOTIFICATION_CHANNEL_ID)
         .setContentTitle("Bobine")
         .setContentText("Bobine diffuse en arrière-plan")
         .setSmallIcon(android.R.drawable.ic_media_play)
-        .setContentIntent(pending)
+        .setContentIntent(openApp(context))
         .setOngoing(true)
         .build()
 }
+
+fun noticeNotification(context: Context, title: String, text: String): Notification =
+    Notification.Builder(context, NOTIFICATION_CHANNEL_ID)
+        .setContentTitle(title)
+        .setContentText(text)
+        .setSmallIcon(android.R.drawable.ic_dialog_info)
+        .setContentIntent(openApp(context))
+        .setAutoCancel(true)
+        .build()
+
+private fun openApp(context: Context): PendingIntent =
+    PendingIntent.getActivity(context, 0, context.packageManager.getLaunchIntentForPackage(context.packageName), PendingIntent.FLAG_IMMUTABLE)

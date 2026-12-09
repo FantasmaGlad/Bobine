@@ -77,6 +77,11 @@ export const settingsPage: Dict = {
     hint: "Restarts the Bobine server and opens the screen when the device reboots or the app is updated.",
     label: "Launch Bobine when the device starts",
   },
+  notifications: {
+    title: "Notifications",
+    hint: "Events reported by a system notification on the computer that hosts Bobine. Each one stays in the activity log, enabled or not.",
+    loadError: "Unable to load the events.",
+  },
   docSection: "Documentation",
   docHint: "Actual locations used by the app (read-only, set at install time).",
   uninstallSectionTitle: "Uninstall Bobine",

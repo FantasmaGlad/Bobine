@@ -1,23 +1,26 @@
 """Tâches du planificateur : programmations, fins de fenêtre radio, mise à jour automatique, instantanés et purge."""
 
+import asyncio
 import json
 import logging
 from datetime import datetime, timezone
 
+from apscheduler.events import EVENT_JOB_MISSED, JobEvent
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.date import DateTrigger
 
 from app.database import SessionLocal
-from app.database.offload import session_off_loop
+from app.database.offload import run_db, session_off_loop
 from app.hardware.telemetry import purge_expired_logs_and_metrics, record_hardware_snapshot
+from app.notifications import disk_watch
 from app.models import (
     Schedule,
     ScheduleTargetType,
     ScheduleType,
 )
 
-from .launch import MISFIRE_GRACE_SECONDS, fire_schedule, fire_schedule_end
+from .launch import MISFIRE_GRACE_SECONDS, fire_schedule, fire_schedule_end, record_missed
 from .occurrences import LOCAL_TZ, _build_cron_trigger, ensure_utc
 from app.database.settings_store import get_setting
 
@@ -33,6 +36,19 @@ def _job_id(schedule_id: int) -> str:
 
 def _job_id_end(schedule_id: int) -> str:
     return f"schedule-{schedule_id}-end"
+
+
+def missed_schedule(job_id: str) -> int | None:
+    """Programmation dont la tâche de lancement a été manquée ; `None` pour toute autre tâche."""
+    prefix, _, schedule_id = job_id.partition("-")
+    return int(schedule_id) if prefix == "schedule" and schedule_id.isdigit() else None
+
+
+def _on_job_missed(event: JobEvent) -> None:
+    schedule_id = missed_schedule(event.job_id)
+    if schedule_id is not None:
+        logger.warning(f"Programmation {schedule_id} manquée : heure passée de plus de {MISFIRE_GRACE_SECONDS} s")
+        asyncio.get_running_loop().create_task(run_db(lambda db: record_missed(db, schedule_id)))
 
 
 def sync_schedule_job(schedule: Schedule) -> None:
@@ -128,6 +144,7 @@ def _periodic_hardware_snapshot() -> None:
     db = SessionLocal()
     try:
         record_hardware_snapshot(db)
+        disk_watch.check(db)
     except Exception as e:
         logger.warning(f"Erreur enregistrement snapshot télémétrie : {e}")
     finally:
@@ -193,6 +210,7 @@ def _periodic_purge_logs() -> None:
 def start_scheduler() -> None:
     global _scheduler
     _scheduler = AsyncIOScheduler(timezone=LOCAL_TZ)
+    _scheduler.add_listener(_on_job_missed, EVENT_JOB_MISSED)
     _scheduler.start()
 
     _scheduler.add_job(

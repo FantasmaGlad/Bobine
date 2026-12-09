@@ -10,6 +10,7 @@ import pytest
 
 from app.desktop.tray import refresh as tray_refresh, texts as tray_texts
 from app.desktop.tray.actions import Controls
+from app.desktop.tray.notify.notices import Notices
 from app.desktop.tray.texts import Language
 from app.utils import log_once
 
@@ -240,7 +241,8 @@ def test_the_fallback_port_is_announced_in_the_language_served(icon, monkeypatch
     monkeypatch.setattr(platform, "system", lambda: "Linux")
     monkeypatch.setattr(tray_updates, "read_runtime", lambda: {"port": 1904, "fallback": True, "preferred": 1903})
     monkeypatch.setattr(icon, "notify", lambda text, heading: notified.append((heading, text)), raising=False)
-    tray_updates._port_fallback_notice(icon, Language(lambda: {"ui_language": language}, lambda: 0.0))
+    notices = Notices(lambda url: [{"id": "port_fallback", "enabled": True}], lambda: 0.0)
+    tray_updates._port_fallback_notice(icon, Language(lambda: {"ui_language": language}, lambda: 0.0), notices)
     assert notified == [(title, message)]
 
 

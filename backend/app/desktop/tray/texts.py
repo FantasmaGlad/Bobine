@@ -40,6 +40,8 @@ TEXTS: dict[str, tuple[str, str]] = {
     "no_external_screen": ("Aucun écran externe détecté.", "No external screen detected."),
     "update_available": ("Mise à jour disponible ({version}) — Télécharger", "Update available ({version}) — Download"),
     "update_none": ("Aucune mise à jour disponible (cliquer pour vérifier)", "No update available (click to check)"),
+    "update_notice_title": ("Bobine — Mise à jour disponible", "Bobine — Update available"),
+    "update_notice": ("La version {version} est disponible.", "Version {version} is available."),
     "restart": ("Redémarrer", "Restart"),
     "quit": ("Quitter", "Quit"),
     "port_fallback_title": ("Bobine — port de repli", "Bobine — fallback port"),

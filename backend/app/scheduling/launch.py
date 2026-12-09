@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database.offload import session_off_loop
+from app.events.activity_log import log_activity
 from app.api.contract import DEFAULT_CHANNEL
 from app.models import (
     OverrideAction,
@@ -28,7 +29,7 @@ from app.videos.describe import video_details, video_item
 from app.settings.display_switch import apply_display_output
 
 from .interrupted import interrupted_changed
-from .occurrences import LOCAL_TZ
+from .occurrences import LOCAL_TZ, resolve_target_title
 from .radio import _launch_radio_target, _radio_output_is_audible, _revert_radio_to_default
 
 logger = logging.getLogger(__name__)
@@ -48,6 +49,18 @@ def scheduled_target_unavailable(db: Session, target_type: ScheduleTargetType, t
             return False
         return not any(item.video.available for item in playlist.items if item.video)
     return False
+
+
+def _record_outcome(db: Session, event: str, target_type: ScheduleTargetType, target_id: int) -> None:
+    title, _ = resolve_target_title(db, target_type, target_id)
+    log_activity(db, event, title or f"{target_type.value} {target_id}")
+
+
+def record_missed(db: Session, schedule_id: int) -> None:
+    """Programmation dont l'heure est passée sans que le planificateur l'ait déclenchée."""
+    schedule = db.query(Schedule).filter(Schedule.id == schedule_id).first()
+    if schedule is not None:
+        _record_outcome(db, "schedule_not_launched", schedule.target_type, schedule.target_id)
 
 
 async def _launch_radio(db: Session, target_id: int, channel: str) -> None:
@@ -140,15 +153,14 @@ async def launch_target(
     """Lance la cible d'une programmation sur l'état de lecture de SON canal (un planning par canal, zéro interférence entre les deux lectures)."""
     if target_type == ScheduleTargetType.radio_playlist:
         await _launch_radio(db, target_id, channel)
+        await run_in_threadpool(_record_outcome, db, "schedule_launched", target_type, target_id)
         return
     manager = get_playback_manager(channel)
     current = manager.snapshot()
     label = f"{target_type.value} {target_id}"
     if await run_in_threadpool(scheduled_target_unavailable, db, target_type, target_id):
         logger.warning(f"Programmation ({label}) non lancée : support externe indisponible")
-        from app.events.activity_log import log_activity
-
-        await run_in_threadpool(log_activity, db, "schedule_media_unavailable", label)
+        await run_in_threadpool(_record_outcome, db, "schedule_not_launched", target_type, target_id)
         return
     if current["state"] == PlaybackStateEnum.coach_mode.value:
         await run_in_threadpool(_replace_saved_state, db, channel, target_type=target_type.value, target_id=target_id,
@@ -167,6 +179,8 @@ async def launch_target(
     await run_in_threadpool(scheduled_launch_store.remember, db, channel, target_type.value, target_id,
                             resumed_from or datetime.now(timezone.utc))
     manager.note_scheduled_launch_recorded()
+    if resumed_from is None:
+        await run_in_threadpool(_record_outcome, db, "schedule_launched", target_type, target_id)
 
 
 def _due_target(db: Session, schedule_id: int) -> tuple[ScheduleTargetType, int, str] | None:

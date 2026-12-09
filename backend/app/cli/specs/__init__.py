@@ -28,6 +28,7 @@ COMMAND_HELP = {
     "interrupted": "lecture interrompue par un redémarrage",
     "inputs": "touches du clavier, de la télécommande et de la manette",
     "signage": "boucle de visuels diffusée sur un canal",
+    "notifications": "évènements notifiés et leur activation",
 }
 
 __all__ = ["Arg", "COMMAND_HELP", "Call", "SPECS", "Spec", "UsageError"]

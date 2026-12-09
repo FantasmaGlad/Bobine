@@ -12,6 +12,7 @@ import DisplaySection from "@/components/settings/DisplaySection";
 import DocsSection from "@/components/settings/DocsSection";
 import InputsSection from "@/components/settings/InputsSection";
 import LogsSection from "@/components/settings/LogsSection";
+import NotificationsSection from "@/components/settings/NotificationsSection";
 import SyncSection from "@/components/settings/SyncSection";
 import UpdatesSection from "@/components/settings/UpdatesSection";
 import SettingsSearch from "@/components/settings/page/SettingsSearch";
@@ -53,6 +54,7 @@ export default function SettingsPage() {
           <BrandingSection hidden={!shows("section-branding")} showToast={showToast} />
           <InputsSection hidden={!shows("section-inputs")} showToast={showToast} />
           <UpdatesSection hidden={!shows("updates-section")} t={t} data={data} setData={setData} showToast={showToast} openSection={openSection} />
+          <NotificationsSection hidden={!shows("section-notifications")} showToast={showToast} />
           <div className="settings-stack" id="section-playback" hidden={!shows("section-playback")}>
             <BrowserCompatibility />
             <MediaNativeSetting />

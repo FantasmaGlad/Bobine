@@ -8,6 +8,7 @@ import logging
 from collections.abc import Callable
 
 from app.api.contract import FINISHED_IMPORT_STAGES
+from app.events.activity_log import record_activity
 
 logger = logging.getLogger(__name__)
 
@@ -174,6 +175,9 @@ def update_job(job_id: str | None, **fields) -> None:
         if "stage" in fields:
             job["stage_label"] = _STAGE_LABELS.get(fields["stage"], fields["stage"])
         job["updated_at"] = time.time()
+        name = job["title"] or job["filename"]
+    if fields.get("stage") == "error":
+        record_activity("import_failed", name)
 
 
 def get_job(job_id: str) -> dict | None:
