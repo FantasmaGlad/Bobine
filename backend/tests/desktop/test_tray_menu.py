@@ -1,15 +1,20 @@
+import configparser
 import importlib
 import platform
+import string
 import sys
 import types
+from pathlib import Path
 
 import pytest
 
-from app.desktop.tray import refresh as tray_refresh
+from app.desktop.tray import refresh as tray_refresh, texts as tray_texts
 from app.desktop.tray.actions import Controls
+from app.desktop.tray.texts import Language
 from app.utils import log_once
 
 OUTPUT_IDS = ("cable", "network", "network_2")
+REPO = Path(__file__).resolve().parents[3]
 
 
 class Item:
@@ -39,6 +44,14 @@ class Backend:
         self.states = {(kind, output): "idle" for kind in ("playback", "radio") for output in OUTPUT_IDS}
         self.down = False
         self.now = 0.0
+        self.language = "fr"
+        self.settings_reads = 0
+
+    def settings(self):
+        self.settings_reads += 1
+        if self.down:
+            raise OSError("refusé")
+        return {"ui_language": self.language}
 
     def __call__(self, method, url, timeout):
         if self.down:
@@ -68,9 +81,9 @@ def icon(monkeypatch, backend):
     for name in names:
         monkeypatch.delitem(sys.modules, name, raising=False)
     tray_menu = importlib.import_module("app.desktop.tray.menu")
-    monkeypatch.setattr(tray_menu.actions, "Controls", lambda admin_url: Controls(admin_url, backend, lambda: backend.now))
+    monkeypatch.setattr(tray_menu.actions, "Controls", lambda admin_url, say: Controls(admin_url, backend, lambda: backend.now, say))
     supervisor = types.SimpleNamespace(is_running=lambda: not backend.down)
-    yield Icon(tray_menu._build_menu(supervisor, None, None))
+    yield Icon(tray_menu._build_menu(supervisor, None, None, Language(backend.settings, lambda: backend.now)))
     for name in names:
         sys.modules.pop(name, None)
 
@@ -155,3 +168,85 @@ def test_the_running_tray_keeps_its_menu_fresh(icon, monkeypatch):
     sys.modules.pop("app.desktop.tray.entry", None)
     loops = [args for target, args in started[:-1] if target is tray.refresh_loop]
     assert started[-1] == "run" and len(loops) == 1 and isinstance(loops[0][0], RunningIcon)
+
+
+FRENCH_MENU = [
+    "État : en ligne", "-", "Câblé : lecture — Pause", "Réseau 1 : en pause — Reprendre", "Réseau 2 : arrêtée", "Radio câblée : en attente",
+    "Radio Réseau 1 : arrêtée", "Radio Réseau 2 : arrêtée", "Couper la diffusion", "-", "Ouvrir l'administration",
+    "Ouvrir le pupitre tactile", "Ouvrir l'écran cinéma", "Ouvrir en mode kiosque", "Rouvrir l'écran projecteur",
+    "Aucune mise à jour disponible (cliquer pour vérifier)", "Redémarrer", "-", "Quitter",
+]
+ENGLISH_MENU = [
+    "Status: online", "-", "Wired: playing — Pause", "Network 1: paused — Resume", "Network 2: stopped", "Wired radio: waiting",
+    "Network 1 radio: stopped", "Network 2 radio: stopped", "Stop all playback", "-", "Open the administration",
+    "Open the touch panel", "Open the cinema screen", "Open in kiosk mode", "Reopen the projector screen",
+    "No update available (click to check)", "Restart", "-", "Quit",
+]
+
+
+def test_the_menu_follows_the_language_the_backend_serves(icon, backend):
+    backend.states.update({("playback", "cable"): "playing", ("playback", "network"): "paused", ("radio", "cable"): "waiting"})
+    shown = tray_refresh.refresh_once(icon, None)
+    assert texts(icon) == FRENCH_MENU
+    backend.language = "en"
+    backend.now += tray_texts.LANGUAGE_TTL_SECONDS
+    assert tray_refresh.refresh_once(icon, shown) != shown and icon.redraws == 2
+    assert texts(icon) == ENGLISH_MENU
+
+
+def test_the_last_language_is_kept_while_the_backend_is_down(backend):
+    backend.language = "en"
+    say = Language(backend.settings, lambda: backend.now)
+    assert say("quit") == "Quit" and say("restart") == "Restart" and backend.settings_reads == 1
+    backend.down = True
+    backend.now += tray_texts.LANGUAGE_TTL_SECONDS
+    assert say("quit") == "Quit" and say("restart") == "Restart" and backend.settings_reads == 2
+    backend.now += tray_texts.LANGUAGE_RETRY_SECONDS
+    assert say("quit") == "Quit" and backend.settings_reads == 3
+
+
+def test_an_unknown_language_leaves_the_tray_in_french():
+    assert Language(lambda: {"ui_language": "de"}, lambda: 0.0)("quit") == "Quitter"
+    assert Language(lambda: ["en"], lambda: 0.0)("quit") == "Quitter"
+
+
+def test_every_text_exists_in_both_languages_with_the_same_fields():
+    fields = string.Formatter().parse
+    for key, (french, english) in tray_texts.TEXTS.items():
+        assert french and english, key
+        assert {name for _, name, _, _ in fields(french) if name} == {name for _, name, _, _ in fields(english) if name}, key
+
+
+def test_the_tray_speaks_the_languages_of_the_interface():
+    from app.settings import ui_language
+
+    assert (tray_texts.LANGUAGES, tray_texts.DEFAULT_LANGUAGE) == (ui_language.LANGUAGES, ui_language.DEFAULT_LANGUAGE)
+    desktop = configparser.ConfigParser(interpolation=None, strict=False)
+    desktop.optionxform = str
+    desktop.read_string((REPO / "packaging/linux/bobine.desktop").read_text(encoding="utf-8"))
+    stop = desktop["Desktop Action stop"]
+    assert (stop["Name[fr]"], stop["Name"]) == tray_texts.TEXTS["stop_all"]
+
+
+@pytest.mark.parametrize(("language", "title", "message"), [
+    ("fr", "Bobine — port de repli", "Le port 1903 est occupé : Bobine écoute sur le port 1904. Autres appareils : "
+     "http://<adresse>:1904. Si un pare-feu est actif, ouvrez ce port (firewalld : 1903 seulement)."),
+    ("en", "Bobine — fallback port", "Port 1903 is in use: Bobine listens on port 1904. Other devices: "
+     "http://<address>:1904. If a firewall is active, open this port (firewalld: 1903 only)."),
+])
+def test_the_fallback_port_is_announced_in_the_language_served(icon, monkeypatch, language, title, message):
+    tray_updates = sys.modules["app.desktop.tray.updates"]
+    notified = []
+    monkeypatch.setattr(platform, "system", lambda: "Linux")
+    monkeypatch.setattr(tray_updates, "read_runtime", lambda: {"port": 1904, "fallback": True, "preferred": 1903})
+    monkeypatch.setattr(icon, "notify", lambda text, heading: notified.append((heading, text)), raising=False)
+    tray_updates._port_fallback_notice(icon, Language(lambda: {"ui_language": language}, lambda: 0.0))
+    assert notified == [(title, message)]
+
+
+def test_an_available_update_is_offered_in_the_language_served(icon, monkeypatch):
+    tray_updates = sys.modules["app.desktop.tray.updates"]
+    monkeypatch.setitem(tray_updates._update_state, "has_update", True)
+    monkeypatch.setitem(tray_updates._update_state, "latest_version", "7.1.0")
+    assert tray_updates._update_text(tray_texts.french) == "Mise à jour disponible (7.1.0) — Télécharger"
+    assert tray_updates._update_text(Language(lambda: {"ui_language": "en"}, lambda: 0.0)) == "Update available (7.1.0) — Download"

@@ -10,11 +10,12 @@ import webbrowser
 import pystray
 
 from .display import _open_initial_displays, _start_displays, kiosk_windows
-from .icon import _load_icon_image
+from .icon import _fetch_settings, _load_icon_image
 from .install import _ensure_desktop_shortcut, _ensure_launch_agent_macos
 from .menu import _build_menu
 from .refresh import refresh_loop
 from .supervisor import BackendSupervisor, _acquire_single_instance_lock, _backend_command, is_backend_running
+from .texts import Language
 from .updates import _port_fallback_notice, _update_poll_loop, _update_status_poll_loop
 from .urls import _admin_url
 
@@ -46,9 +47,10 @@ def run() -> None:
         _background(_open_initial_displays, "bobine-open-displays")
     _background(_update_poll_loop, "bobine-tray-update-check")
     orchestrator, watcher = _start_displays()
-    icon = pystray.Icon("bobine", _load_icon_image(), "Bobine", menu=_build_menu(supervisor, orchestrator, watcher))
-    _background(_port_fallback_notice, "bobine-tray-port-notice", icon)
-    _background(_update_status_poll_loop, "bobine-tray-update-status", icon)
+    say = Language(_fetch_settings)
+    icon = pystray.Icon("bobine", _load_icon_image(), "Bobine", menu=_build_menu(supervisor, orchestrator, watcher, say))
+    _background(_port_fallback_notice, "bobine-tray-port-notice", icon, say)
+    _background(_update_status_poll_loop, "bobine-tray-update-status", icon, say)
     _background(refresh_loop, "bobine-tray-menu", icon)
     icon.run()
 

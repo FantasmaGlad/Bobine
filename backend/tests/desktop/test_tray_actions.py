@@ -1,8 +1,9 @@
+import functools
 import urllib.error
 
 import pytest
 
-from app.desktop.tray import actions as tray_actions
+from app.desktop.tray import actions as tray_actions, texts as tray_texts
 from app.desktop.tray.actions import Controls
 
 
@@ -43,6 +44,16 @@ def test_labels_show_state_and_the_next_action(backend):
     assert c.label("playback", "cable", "Câblé") == "Câblé : lecture — Pause"
     assert c.label("playback", "network", "Réseau") == "Réseau : en pause — Reprendre"
     assert c.label("radio", "cable", "Radio câblée") == "Radio câblée : en attente"
+
+
+def test_labels_follow_the_language(backend):
+    c = Controls(lambda: "http://x", backend, lambda: 0.0, functools.partial(tray_texts.text, "en"))
+    assert c.label("playback", "cable", "Wired") == "Wired: playing — Pause"
+    assert c.label("playback", "network", "Network 1") == "Network 1: paused — Resume"
+    assert c.label("radio", "cable", "Wired radio") == "Wired radio: waiting"
+    backend.down = True
+    c.invalidate()
+    assert c.label("playback", "cable", "Wired") == "Wired: offline"
 
 
 def test_offline_backend(backend):

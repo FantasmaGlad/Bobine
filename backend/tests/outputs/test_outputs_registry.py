@@ -1,5 +1,11 @@
+import re
+from pathlib import Path
+
 from app.api import contract
 from app.outputs import DEFAULT_OUTPUT, DEFAULT_RADIO_CHANNEL, OUTPUTS, WIRED_OUTPUT, display_modes, get_output, output_of_radio
+
+
+REPO = Path(__file__).resolve().parents[3]
 
 
 def test_each_output_is_unique_and_reachable_by_its_radio():
@@ -33,3 +39,13 @@ def test_contract_lists_are_derived_from_the_table():
 def test_three_fixed_outputs_cable_then_two_networks():
     assert [output.id for output in OUTPUTS] == ["cable", "network", "network_2"]
     assert [output.label for output in OUTPUTS] == ["Câblé", "Réseau 1", "Réseau 2"]
+
+
+def test_the_interface_names_the_outputs_as_the_table_does():
+    names = {"fr": {}, "en": {}}
+    for output in OUTPUTS:
+        names["fr"] |= {output.id: output.label, output.radio_channel: output.radio_label}
+        names["en"] |= {output.id: output.label_en, output.radio_channel: output.radio_label_en}
+    for language, expected in names.items():
+        source = (REPO / f"frontend/src/lib/i18n/{language}/outputs.ts").read_text(encoding="utf-8")
+        assert dict(re.findall(r'^  (\w+): "([^"]+)",$', source, re.M)) == expected

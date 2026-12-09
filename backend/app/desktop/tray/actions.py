@@ -12,16 +12,11 @@ from collections.abc import Callable
 
 from app.outputs import OUTPUTS
 
+from . import texts
+
 logger = logging.getLogger(__name__)
 
-TARGETS = (
-    *(("playback", output.id, output.label) for output in OUTPUTS),
-    *(("radio", output.id, output.radio_label) for output in OUTPUTS),
-)
-STATE_LABELS = {
-    "playing": "lecture", "paused": "en pause", "waiting": "en attente", "playlist_waiting": "en attente", "idle": "arrêtée",
-    "stopped": "arrêtée",
-}
+TARGETS = tuple((kind, output.id) for kind in ("playback", "radio") for output in OUTPUTS)
 STATE_TTL_SECONDS = 1.5
 HTTP_TIMEOUT_SECONDS = 3.0
 
@@ -46,7 +41,7 @@ def _action_path(kind: str, target: str, action: str) -> str:
 def _states_of(payload: list | None) -> dict[tuple[str, str], str | None]:
     outputs = {output.get("id"): output for output in payload or [] if isinstance(output, dict)}
     result: dict[tuple[str, str], str | None] = {}
-    for kind, target, _ in TARGETS:
+    for kind, target in TARGETS:
         state = (outputs.get(target, {}).get(kind) or {}).get("state")
         result[(kind, target)] = state if isinstance(state, str) else "idle"
     return result
@@ -55,8 +50,9 @@ def _states_of(payload: list | None) -> dict[tuple[str, str], str | None]:
 class Controls:
     """État mis en cache quelques instants (le menu se redessine plusieurs fois à l'ouverture) et actions rapides."""
 
-    def __init__(self, admin_url: Callable[[], str], transport: Transport = _http, clock: Callable[[], float] = time.monotonic) -> None:
-        self._admin_url, self._transport, self._clock = admin_url, transport, clock
+    def __init__(self, admin_url: Callable[[], str], transport: Transport = _http, clock: Callable[[], float] = time.monotonic,
+                 say: Callable[..., str] = texts.french) -> None:
+        self._admin_url, self._transport, self._clock, self._say = admin_url, transport, clock, say
         self._lock = threading.Lock()
         self._cache: tuple[float, dict[tuple[str, str], str | None]] | None = None
 
@@ -68,7 +64,7 @@ class Controls:
         try:
             result = _states_of(self._transport("GET", self._admin_url() + STATES_PATH, HTTP_TIMEOUT_SECONDS))
         except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException):
-            result = {(kind, target): None for kind, target, _ in TARGETS}
+            result = dict.fromkeys(TARGETS)
         with self._lock:
             self._cache = (self._clock(), result)
         return result
@@ -81,10 +77,10 @@ class Controls:
         """« Câblé : lecture — Pause », « Réseau : en pause — Reprendre », « Radio câblée : en attente »."""
         state = self.states().get((kind, target))
         if state is None:
-            return f"{name} : hors ligne"
-        text = f"{name} : {STATE_LABELS.get(state, state)}"
+            return self._say("output_offline", name=name)
+        shown = self._say(f"state_{state}") if f"state_{state}" in texts.TEXTS else state
         action = self.next_action(state)
-        return f"{text} — {'Pause' if action == 'pause' else 'Reprendre'}" if action else text
+        return self._say(f"output_{action}" if action else "output_state", name=name, state=shown)
 
     @staticmethod
     def next_action(state: str | None) -> str | None:
@@ -103,7 +99,7 @@ class Controls:
 
     def stop_all(self) -> int:
         """Arrête la lecture et la radio de chaque sortie ; renvoie le nombre d'arrêts acceptés (un échec n'empêche pas les autres)."""
-        accepted = sum(self._send(kind, target, "stop") for kind, target, _ in TARGETS)
+        accepted = sum(self._send(kind, target, "stop") for kind, target in TARGETS)
         self.invalidate()
         return accepted
 
