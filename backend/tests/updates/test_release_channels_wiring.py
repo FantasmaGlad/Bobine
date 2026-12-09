@@ -94,10 +94,10 @@ def test_gradle_lit_le_registre_sans_liste_ni_nom_de_canal_en_dur():
 
 
 def test_kotlin_derive_ses_canaux_du_registre():
-    prefs = _read("android/app/src/main/java/com/bobine/app/NativeBridge.kt")
+    prefs = _read("android/app/src/main/java/com/bobine/app/bridge/NativeBridge.kt")
     assert "BuildConfig.RELEASE_CHANNELS" in prefs
     assert not re.search(r'setOf\("stable"', prefs), "liste de canaux écrite en dur dans UpdateChannelPref"
-    splash = _read("android/app/src/main/java/com/bobine/app/SplashChannel.kt")
+    splash = _read("android/app/src/main/java/com/bobine/app/boot/SplashChannel.kt")
     assert "UpdateChannelPref.load(context) ?: BuildConfig.BUILD_CHANNEL" in splash
     for channel in release_channel.CHANNEL_IDS:
         assert f"R.drawable.bobine_splash_logo_{channel}" in splash, f"écran de démarrage Android manquant pour {channel}"

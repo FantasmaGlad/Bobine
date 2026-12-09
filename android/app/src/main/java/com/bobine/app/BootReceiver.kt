@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.bobine.app.bridge.StartOnBoot
 
 private const val TAG = "BootReceiver"
 

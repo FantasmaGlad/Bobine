@@ -31,7 +31,7 @@ def test_couleur_du_navigateur_et_ecran_de_chargement_android_reprennent_les_jet
     assert {"--bg-main", "--text-main", "--accent-primary"} <= tokens.keys()
     layout = _read("frontend/src/app/layout.tsx")
     assert 'paletteOf(DEFAULT_THEME, "light").bg' in layout and 'paletteOf(DEFAULT_THEME, "dark").bg' in layout
-    kotlin = _read("android/app/src/main/java/com/bobine/app/NativeBridge.kt")
+    kotlin = _read("android/app/src/main/java/com/bobine/app/bridge/NativeBridge.kt")
     for const, token in (("DEFAULT_BACKGROUND", "--bg-main"), ("DEFAULT_TEXT", "--text-main"), ("DEFAULT_ACCENT", "--accent-primary")):
         match = re.search(rf'{const}\s*=\s*"(#[0-9a-fA-F]{{6}})"', kotlin)
         assert match and match.group(1).lower() == tokens[token], f"{const} doit valoir {token} du thème par défaut ({tokens[token]})"

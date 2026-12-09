@@ -13,6 +13,8 @@ import android.provider.Settings
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.bobine.app.boot.packageSettingsSpecs
+import com.bobine.app.boot.startupRuntimePermissions
 
 object Permissions {
     private const val REQUEST_CODE = 4107

@@ -158,6 +158,6 @@ test("Android capte les boutons tant qu'au moins une page les écoute", () => {
 });
 
 test("Android et le frontend nomment le même événement", () => {
-  const kotlin = readFileSync(new URL("../../android/app/src/main/java/com/bobine/app/NativeRemote.kt", import.meta.url), "utf8");
+  const kotlin = readFileSync(new URL("../../android/app/src/main/java/com/bobine/app/bridge/NativeRemote.kt", import.meta.url), "utf8");
   assert.match(kotlin, new RegExp(`NATIVE_INPUT_EVENT = "${NATIVE_INPUT_EVENT}"`));
 });
