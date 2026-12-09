@@ -12,7 +12,7 @@ from PIL import Image
 
 from app.desktop import channel_icon
 
-from .tray_urls import _admin_url
+from .urls import _admin_url
 
 
 def _fetch_settings() -> dict | None:
@@ -29,5 +29,5 @@ def _load_icon_image(channel: str | None = None) -> Image.Image:
     if channel is None:
         channel = _detect_current_channel()
     exe_dir = Path(sys.executable).resolve().parent
-    images_dir = Path(__file__).resolve().parent.parent.parent.parent / "Assets" / "Images"
+    images_dir = Path(__file__).resolve().parents[4] / "Assets" / "Images"
     return channel_icon.load_tray_image(channel, channel_icon.icon_candidates(channel, exe_dir, images_dir))

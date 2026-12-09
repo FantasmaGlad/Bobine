@@ -246,7 +246,7 @@ _PORT_LITERAL = re.compile(r"(?<![\d.\-])(?:8000|1903)(?![\d\-])")
 
 _WIRED_FILES = [
     "backend/run_backend.py",
-    *sorted(str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "backend/app/desktop").glob("tray*.py")),
+    *sorted(str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "backend/app/desktop/tray").glob("*.py")),
     "android/app/src/main/python/bobine_bootstrap.py",
     *sorted(str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "android/app/src/main/java").rglob("*.kt")),
 ]
@@ -286,10 +286,10 @@ def tray(monkeypatch):
     import sys
     from unittest.mock import MagicMock
     monkeypatch.setitem(sys.modules, "pystray", MagicMock())
-    monkeypatch.delitem(sys.modules, "app.desktop.tray_urls", raising=False)
-    module = importlib.import_module("app.desktop.tray_urls")
+    monkeypatch.delitem(sys.modules, "app.desktop.tray.urls", raising=False)
+    module = importlib.import_module("app.desktop.tray.urls")
     yield module
-    sys.modules.pop("app.desktop.tray_urls", None)
+    sys.modules.pop("app.desktop.tray.urls", None)
 
 
 def test_tray_urls_follow_the_published_port(monkeypatch, tray):
@@ -304,7 +304,7 @@ def test_tray_urls_follow_the_published_port(monkeypatch, tray):
 
 
 def test_tray_dev_backend_command_goes_through_the_shared_launcher(monkeypatch, tmp_path):
-    from app.desktop import tray_supervisor
+    from app.desktop.tray import supervisor as tray_supervisor
 
     monkeypatch.setattr(tray_supervisor.sys, "executable", str(tmp_path / "python"))
     command = tray_supervisor._backend_command()

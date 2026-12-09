@@ -12,13 +12,14 @@ from urllib.parse import urlsplit
 
 import pystray
 
-from app.desktop import system, tray_actions
+from app.desktop import system
 from app.utils import log_once
 from app.network.port import DEFAULT_PORT, read_runtime
 
-from .tray_icon import _detect_current_channel, _load_icon_image
-from .tray_supervisor import is_backend_running
-from .tray_urls import UPDATE_POLL_INTERVAL_SECONDS, UPDATE_STATUS_POLL_INTERVAL_SECONDS, _updates_check_url, _updates_status_url
+from . import actions
+from .icon import _detect_current_channel, _load_icon_image
+from .supervisor import is_backend_running
+from .urls import UPDATE_POLL_INTERVAL_SECONDS, UPDATE_STATUS_POLL_INTERVAL_SECONDS, _updates_check_url, _updates_status_url
 
 logger = logging.getLogger(__name__)
 
@@ -103,7 +104,7 @@ def _update_status_poll_loop(icon: "pystray.Icon") -> None:
 
         step = status.get("step")
         started_at = status.get("started_at")
-        if not tray_actions.should_notify_update_outcome(status, last_notified_started_at):
+        if not actions.should_notify_update_outcome(status, last_notified_started_at):
             if step in ("done", "failed"):
                 last_notified_started_at = started_at
             continue

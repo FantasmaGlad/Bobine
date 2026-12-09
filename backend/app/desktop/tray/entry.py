@@ -9,13 +9,13 @@ import webbrowser
 
 import pystray
 
-from .tray_display import _open_initial_displays, _start_displays, kiosk_windows
-from .tray_icon import _load_icon_image
-from .tray_install import _ensure_desktop_shortcut, _ensure_launch_agent_macos
-from .tray_menu import _build_menu
-from .tray_supervisor import BackendSupervisor, _acquire_single_instance_lock, _backend_command, is_backend_running
-from .tray_updates import _port_fallback_notice, _update_poll_loop, _update_status_poll_loop
-from .tray_urls import _admin_url
+from .display import _open_initial_displays, _start_displays, kiosk_windows
+from .icon import _load_icon_image
+from .install import _ensure_desktop_shortcut, _ensure_launch_agent_macos
+from .menu import _build_menu
+from .supervisor import BackendSupervisor, _acquire_single_instance_lock, _backend_command, is_backend_running
+from .updates import _port_fallback_notice, _update_poll_loop, _update_status_poll_loop
+from .urls import _admin_url
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +25,7 @@ def _background(target, name: str, *args) -> None:
 
 
 def run() -> None:
-    """Point d'entrée — `python -m app.desktop.tray` en développement, et l'exécutable `BobineTray.exe` une fois empaqueté."""
+    """Point d'entrée — `python -m app.desktop.tray.entry` en développement, et l'exécutable `BobineTray.exe` une fois empaqueté."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     if is_backend_running():
         logger.info("Bobine est déjà actif en arrière-plan. Ouverture de l'interface web.")

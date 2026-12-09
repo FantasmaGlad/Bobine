@@ -15,8 +15,8 @@ from app.desktop.displays import REPORT_REFRESH_SECONDS, DisplayOrchestrator, Di
 from app.desktop.monitors import external_monitors, list_monitors
 from app.desktop.projector import ProjectorWindow
 
-from .tray_supervisor import is_backend_running
-from .tray_urls import _admin_url, _display_state_url, _grid_url, _kiosk_url, _projector_url
+from .supervisor import is_backend_running
+from .urls import _admin_url, _display_state_url, _grid_url, _kiosk_url, _projector_url
 
 logger = logging.getLogger(__name__)
 
