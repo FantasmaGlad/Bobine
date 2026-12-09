@@ -68,8 +68,6 @@ def remove_older(tag: str) -> None:
 def notes(tag: str, body: str) -> str:
     return f"""{body.strip()}
 
----
-
 Mirror of https://github.com/{PROJECT}/releases/tag/{tag}, same files.
 
 `SHA256SUMS` is signed by the Bobine package signing key, https://packages.bobine.fit/bobine.gpg (fingerprint in `docs/SECURITY.md`).

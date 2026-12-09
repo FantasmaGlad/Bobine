@@ -52,6 +52,11 @@ class ReleaseGitlabTests(unittest.TestCase):
         self.assertIn("https://github.com/FantasmaGlad/Bobine/releases/tag/V6.0.0", text)
         self.assertIn("https://packages.bobine.fit/bobine.gpg", text)
 
+    def test_notes_carry_no_horizontal_rule(self):
+        text = release_gitlab.notes("V6.0.0", "## Changes\n")
+        self.assertNotIn("---", text)
+        self.assertTrue(text.startswith("## Changes\n\nMirror of "))
+
     def test_every_file_is_uploaded_then_linked_from_the_release(self):
         tag = f"{release_gitlab.API}/repository/tags/V6.0.0"
         calls = self.run_main({tag})
