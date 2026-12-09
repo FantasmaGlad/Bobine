@@ -4,6 +4,7 @@ import shutil
 import sqlite3
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
 import pytest
@@ -48,9 +49,27 @@ def _no_pending_config_mirror():
     cancel()
 
 
+def _media_work_finished() -> None:
+    """Rend la main quand toutes les voies du pool média sont tenues à la fois et que sa file est vide."""
+    from app.utils.executors import MediaPriority, media_executor
+
+    lanes = media_executor.max_workers
+    idle = threading.Event()
+
+    def note_idle() -> None:
+        if not media_executor.state()["queued"]:
+            idle.set()
+
+    while not idle.is_set():
+        gate = threading.Barrier(lanes, action=note_idle)
+        for held in [media_executor.submit(MediaPriority.IMPORT, gate.wait) for _ in range(lanes)]:
+            held.result()
+
+
 def _fresh_database() -> None:
     from app.database import engine, init_db
 
+    _media_work_finished()
     engine.dispose()
     for suffix in ("", "-wal", "-shm"):
         Path(f"{DATABASE}{suffix}").unlink(missing_ok=True)
@@ -60,7 +79,7 @@ def _fresh_database() -> None:
 @pytest.fixture(scope="module")
 def own_database():
     _fresh_database()
-    yield
+    yield _fresh_database
     _fresh_database()
 
 
