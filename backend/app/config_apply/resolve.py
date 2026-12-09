@@ -8,6 +8,12 @@ from app.models import (
 from app.config_apply.context import _Context, _by_uid, _pick
 
 
+def _is_reference(ctx: _Context, file: str, what: str, ref: Any) -> bool:
+    if not isinstance(ref, dict):
+        ctx.fail(file, f"{what} invalide : {ref!r}")
+    return isinstance(ref, dict)
+
+
 def _video(ctx: _Context, file: str, ref: dict) -> Video | None:
     found = _by_uid(ctx, Video, ref)
     if found is not None:
@@ -23,7 +29,7 @@ def _video(ctx: _Context, file: str, ref: dict) -> Video | None:
 
 
 def _background(ctx: _Context, file: str, ref: dict | None) -> Background | None:
-    if ref is None:
+    if ref is None or not _is_reference(ctx, file, "fond", ref):
         return None
     found = _by_uid(ctx, Background, ref)
     if found is not None:
@@ -33,6 +39,8 @@ def _background(ctx: _Context, file: str, ref: dict | None) -> Background | None
 
 
 def _audio_track(ctx: _Context, file: str, ref: dict) -> AudioTrack | None:
+    if not _is_reference(ctx, file, "piste", ref):
+        return None
     found = _by_uid(ctx, AudioTrack, ref)
     if found is not None:
         return found
@@ -48,6 +56,8 @@ def _audio_track(ctx: _Context, file: str, ref: dict) -> AudioTrack | None:
 
 
 def _radio_track(ctx: _Context, file: str, ref: dict) -> RadioTrack | None:
+    if not _is_reference(ctx, file, "morceau", ref):
+        return None
     found = _by_uid(ctx, RadioTrack, ref)
     if found is not None:
         return found
