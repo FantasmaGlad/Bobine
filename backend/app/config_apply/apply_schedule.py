@@ -69,11 +69,11 @@ def _set_timing(ctx: _Context, file: str, entry: dict, wanted: Schedule, radio: 
         return False
     rule = entry.get("recurrence") or {}
     days, time = rule.get("days_of_week"), rule.get("time")
-    if not days or any(not isinstance(d, int) or not 0 <= d <= 6 for d in days) or not isinstance(time, str) or not TIME_OF_DAY.match(time):
+    if not days or any(not isinstance(d, int) or not 0 <= d <= 6 for d in days) or not isinstance(time, str) or not TIME_OF_DAY.fullmatch(time):
         ctx.fail(file, f"recurrence invalide (days_of_week 0 à 6, time HH:MM) : {rule!r}")
         return False
     end = rule.get("end_time")
-    if end is not None and (not radio or not TIME_OF_DAY.match(str(end)) or end <= time):
+    if end is not None and (not radio or not TIME_OF_DAY.fullmatch(str(end)) or end <= time):
         ctx.fail(file, f"end_time invalide (radio seulement, après time) : {rule!r}")
         return False
     wanted.schedule_type, wanted.recurrence_rule = ScheduleType.recurring, json.dumps(

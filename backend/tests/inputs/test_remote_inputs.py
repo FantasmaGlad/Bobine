@@ -41,6 +41,7 @@ def test_overrides_merge_with_defaults_and_can_disable_an_input():
 
 @pytest.mark.parametrize("source, actions", [
     ("F1", ["next"]), ("code:1000", ["next"]), ("pad:20", ["next"]), ("key:" + "x" * 33, ["next"]),
+    ("key:F1\n", ["next"]), ("code:13\n", ["next"]), ("pad:3\n", ["next"]),
     ("key:F1", ["voler"]), ("key:F1", ["next", "next"]), ("key:F1", ["up", "down", "left", "right"]), ("key:F1", "next"),
 ])
 def test_out_of_bounds_inputs_and_actions_are_refused(source, actions):

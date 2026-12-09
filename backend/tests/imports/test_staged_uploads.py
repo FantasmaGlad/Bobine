@@ -107,6 +107,11 @@ def test_stale_sessions_are_purged(client, tmp_path):
     assert staged.purge_stale() == 2
 
 
+def test_an_id_followed_by_a_newline_is_not_an_id():
+    assert staged.short_id("0" * 32) == "00000000"
+    assert staged.short_id("0" * 32 + "\n") == "invalide"
+
+
 def test_receive_single_upload_prefers_staged_file_without_copy(client):
     up = _create(client, name="archive.zip")
     _patch(client, up["upload_id"], 0, DATA)

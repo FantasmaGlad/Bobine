@@ -96,7 +96,7 @@ def cmd_api(client: Client, out: Output, args: argparse.Namespace) -> int:
     """`bobine api METHODE /api/chemin` : n'importe quelle route de l'API, pour ce qu'aucune commande ne couvre encore."""
     method, path = args.method.upper(), args.path
     canonical = posixpath.normpath(urllib.parse.unquote(path))
-    if not _API_PATH.match(path) or ".." in path.split("/") or ".." in canonical.split("/"):
+    if not _API_PATH.fullmatch(path) or ".." in path.split("/") or ".." in canonical.split("/"):
         raise CliError("chemin invalide : attendu /api/... sans ?, # ni .. (les paramètres passent par --query)", EXIT_USAGE)
     for pattern, hint in DANGEROUS_ROUTES:
         if pattern.fullmatch(f"{method} {canonical}"):

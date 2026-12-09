@@ -9,7 +9,7 @@ from app.utils.uid import PREFIXES, is_uid, new_uid
 def test_uid_format():
     uid = new_uid("vid")
     assert is_uid(uid) and is_uid(uid, "vid") and not is_uid(uid, "pl")
-    for bad in ("vid_zz", "vid-3f9a1c07b2de", "xx_3f9a1c07b2de", 12, None, "vid_3f9a1c07b2de0"):
+    for bad in ("vid_zz", "vid-3f9a1c07b2de", "xx_3f9a1c07b2de", 12, None, "vid_3f9a1c07b2de0", "vid_3f9a1c07b2de\n"):
         assert not is_uid(bad)
     assert len({new_uid("pl") for _ in range(2000)}) == 2000
 

@@ -99,6 +99,7 @@ class TestScheduleFlow(unittest.IsolatedAsyncioTestCase):
             self._video_input(schedule_type=ScheduleType.recurring, days_of_week=None, time_of_day="10:00"),
             self._video_input(schedule_type=ScheduleType.recurring, days_of_week=[7], time_of_day="10:00"),
             self._video_input(schedule_type=ScheduleType.recurring, days_of_week=[1], time_of_day="9:00"),
+            self._video_input(schedule_type=ScheduleType.recurring, days_of_week=[1], time_of_day="10:00\n"),
             ScheduleInput(
                 target_type=ScheduleTargetType.video, target_id=999999, schedule_type=ScheduleType.once, run_at=future,
             ),

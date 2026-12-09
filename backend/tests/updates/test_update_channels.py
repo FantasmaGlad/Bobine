@@ -67,6 +67,11 @@ def test_beta_channel_compares_commits_not_versions():
     assert other["latest_version"] == "beta (c050117)"
 
 
+def test_a_commit_followed_by_a_newline_is_not_a_commit():
+    release = {"tag_name": "V4.0.2", "target_commitish": "c05011755e69136ce3d24655f4562c3a57e131e9\n"}
+    assert versions.release_target_ref(release) == "V4.0.2"
+
+
 def test_beta_channel_unknown_local_commit_never_claims_an_update():
     release = {"tag_name": "beta", "target_commitish": "c05011755e69136ce3d24655f4562c3a57e131e9"}
     assert versions.evaluate_update("beta", _local("V4.0.2", commit="unknown"), release)["has_update"] is False

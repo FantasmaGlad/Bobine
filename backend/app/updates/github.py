@@ -106,7 +106,7 @@ def lookup_release_blocking(channel: str, force: bool) -> tuple[dict[str, Any] |
         try:
             _, commit_data, _ = github_get(f"{COMMITS_URL}/{channel}")
             sha = str((commit_data or {}).get("sha") or "").lower()
-            if SHA_RE.match(sha):
+            if SHA_RE.fullmatch(sha):
                 data["target_commitish"] = sha
         except Exception as e:
             logger.info(f"Résolution du commit du tag {channel} impossible : {e}")

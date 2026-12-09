@@ -69,7 +69,7 @@ def evaluate_update(channel: str, local: dict[str, Any], release_data: dict[str,
 def release_target_ref(release_data: dict[str, Any]) -> str | None:
     """Référence git à comparer au build local : le SHA de la release s'il est connu (tag mobile d'un canal rolling), sinon son tag (Stable)."""
     commitish = (release_data.get("target_commitish") or "").lower()
-    if SHA_RE.match(commitish):
+    if SHA_RE.fullmatch(commitish):
         return commitish
     tag = release_data.get("tag_name") or ""
     return tag or None

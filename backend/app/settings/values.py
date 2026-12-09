@@ -184,7 +184,7 @@ def _check_string(key: str, value: str) -> None:
         _refuse(422, message)
     if key == "active_logo" and value == "custom" and not _logo_path().exists():
         _refuse(409, "Aucun logo personnalisé n'a été importé")
-    if key == "auto_update_time" and not TIME_OF_DAY.match(value):
+    if key == "auto_update_time" and not TIME_OF_DAY.fullmatch(value):
         _refuse(422, "Heure de mise à jour automatique invalide (attendu 'HH:MM')")
 
 

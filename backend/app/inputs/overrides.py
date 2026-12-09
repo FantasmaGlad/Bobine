@@ -14,7 +14,7 @@ Overrides = dict[str, tuple[str, ...]]
 
 
 def check_input(source: str) -> str:
-    if not isinstance(source, str) or not INPUT_PATTERN.match(source):
+    if not isinstance(source, str) or not INPUT_PATTERN.fullmatch(source):
         raise ValueError("entrée invalide : key:<touche>, code:<0-999> ou pad:<0-19>")
     return source
 
