@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PLAY = (ROOT / ".github/workflows/play-aab.yml").read_text(encoding="utf-8")
 CI = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+REFRESH = (ROOT / ".github/workflows/refresh-package-repositories.yml").read_text(encoding="utf-8")
 RESOLVE = (ROOT / "scripts/ci/resolve-release.py").read_text(encoding="utf-8")
 
 
@@ -44,6 +45,20 @@ class DroitsEtDelaisTests(unittest.TestCase):
     def test_every_job_has_a_timeout(self):
         for name, body in jobs(CI).items():
             self.assertRegex(body, r"(?m)^    timeout-minutes: \d+$", f"job {name} sans timeout-minutes")
+
+
+class SigningEnvironmentTests(unittest.TestCase):
+    def test_every_job_reading_a_signing_secret_runs_in_its_environment(self):
+        environments = {"ANDROID_KEYSTORE_BASE64": "android-signing", "APT_GPG_PRIVATE_KEY": "package-signing", "PACKAGES_DEPLOY_KEY": "package-signing"}
+        readers = 0
+        for text in (CI, PLAY, REFRESH):
+            for name, body in jobs(text).items():
+                for secret, environment in environments.items():
+                    if f"secrets.{secret}" not in body:
+                        continue
+                    readers += 1
+                    self.assertRegex(body, rf"(?m)^    environment:\n      name: [^\n]*\b{environment}\b[^\n]*\n      deployment: false$", f"job {name} lit {secret} hors de {environment}")
+        self.assertGreaterEqual(readers, 10)
 
 
 class PipefailTests(unittest.TestCase):
