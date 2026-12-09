@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi import HTTPException, UploadFile
 
-from app.config import settings
+from app.config import DATA_DIRS, settings
 from app.database import init_db, SessionLocal
 from app.models import Video, ImportSource
 from app.api.routes.settings.backup import ResetDataRequest, export_backup, restore_backup, reset_data_system
@@ -141,3 +141,16 @@ class TestBackupFlow(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(db.query(Video).count(), 0)
         finally:
             db.close()
+
+    async def test_reset_data_empties_every_data_folder(self):
+        kept = []
+        for name in DATA_DIRS:
+            folder = Path(getattr(settings, name))
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "left.bin").write_bytes(b"x")
+            kept.append(folder / "left.bin")
+
+        with patch("app.api.routes.settings.backup._run_reset_data_restart"):
+            await reset_data_system(ResetDataRequest(confirm="reinitialiser"), MagicMock())
+
+        self.assertEqual([str(path) for path in kept if path.exists()], [])
