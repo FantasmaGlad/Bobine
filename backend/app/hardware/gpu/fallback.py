@@ -5,6 +5,7 @@ from ..probe import shutil_which
 from .common import output, probe
 
 _DISPLAY_CLASSES = ("vga compatible controller", "3d controller", "display controller")
+_AMD_TAG = "[AMD/ATI]"
 
 
 def _apu_name(cpu_model: str) -> str | None:
@@ -15,13 +16,14 @@ def _apu_name(cpu_model: str) -> str | None:
 
 
 def _lspci_label(raw: str) -> str:
-    start, end = raw.find("["), raw.find("]", raw.find("["))
-    if start < 0 or end < 0:
-        return raw.split("(")[0].strip()
-    label = raw[start + 1:end].strip()
+    vendor, device = ("AMD", raw.split(_AMD_TAG, 1)[1]) if _AMD_TAG in raw else ("Intel" if "Intel" in raw else "", raw)
+    start = device.find("[")
+    end = device.find("]", start)
+    label = device[start + 1:end].strip() if 0 <= start < end else ""
     if not label:
-        return raw.split("(")[0].strip()
-    return f"Intel {label}" if "Intel" in raw and not label.lower().startswith("intel") else label
+        plain = device.split("(")[0].strip()
+        return f"AMD {plain}" if vendor == "AMD" else plain
+    return f"{vendor} {label}" if vendor and not label.lower().startswith(vendor.lower()) else label
 
 
 def _lspci_name() -> str | None:
