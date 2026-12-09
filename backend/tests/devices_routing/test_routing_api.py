@@ -4,7 +4,6 @@ from app.devices.base import DeviceError, NullDriver
 from app.devices.routing import (
     load_routes,
 )
-from app.devices.service import PLAYER_ROUTE_STATUSES
 from app.main import app
 from app.radio.manager import get_radio_manager
 from devices_routing_support import JBL, _local, _players, _wait_for
@@ -98,7 +97,6 @@ def test_le_rapport_du_lecteur_est_memorise_borne_et_retire_a_la_deconnexion(api
         _wait_for(lambda: _players(client, "radio_cable") == ["needs_labels"])
         ws.send_json({"command": "radio_report_route", "params": {"channel": "radio_cable", "status": "n'importe quoi"}})
         _wait_for(lambda: _players(client, "radio_cable") == ["error"])
-        assert "error" in PLAYER_ROUTE_STATUSES
     _wait_for(lambda: _players(client, "radio_cable") == [])
 
 

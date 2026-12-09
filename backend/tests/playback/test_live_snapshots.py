@@ -13,4 +13,4 @@ def test_live_states_match_their_models():
     with TestClient(app) as client:
         for path in LIVE:
             answer = client.get(path)
-            assert answer.status_code in (200, 503), (path, answer.status_code, answer.text[:300])
+            assert answer.status_code == 200, (path, answer.status_code, answer.text[:300])

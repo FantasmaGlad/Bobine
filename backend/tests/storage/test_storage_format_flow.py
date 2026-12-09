@@ -12,6 +12,7 @@ from app.devices.base import DeviceError
 from app.main import app
 from app.models import ActivityLog, ExternalVolume, Setting, StorageImport, Video
 from app.storage import availability
+from app.storage.formatting.job import STEPS
 from app.storage.formatting.tokens import PlanTokens
 from app.storage.service import StorageService
 
@@ -103,10 +104,10 @@ def good_plan(env, **kw):
 def test_plan_writes_nothing_and_informs_before_the_decision(env):
     body = good_plan(env, travels=["windows"])
     assert env.driver.ops == []
-    assert all(call[1][0] == "ro" or "ro" in call[1] for call in env.driver.mount_calls)
+    assert [options[0] for _key, options in env.driver.mount_calls] == ["ro"]
     target = body["target"]
     assert target["name"] == "CLUB" and target["size_bytes"] == 64 * GIB + 2 * 1024 * 1024 and target["table"] == "gpt"
-    assert target["partitions"] == [{"label": "CLUB", "fstype": "exfat", "size_bytes": 64 * GIB, "mounted": True}] or target["partitions"][0]["fstype"] == "exfat"
+    assert target["partitions"] == [{"label": "CLUB", "fstype": "exfat", "size_bytes": 64 * GIB, "mounted": True}]
     (read,) = body["content"]["volumes"]
     assert read["readable"] and read["files"] == 3 and read["dirs"] == 2
     assert {e["name"] for e in read["root"]} == {"Cours", "Musique", "notes.txt"}
@@ -279,7 +280,7 @@ def test_successful_format_runs_quick_gpt_and_verifies_everything(env):
     assert response.status_code == 202
     job = wait_format(env, response.json()["job_id"])
     assert job["state"] == "done" and job["outcome"] == "verified" and job["percent"] == 100, job
-    assert [s["state"] for s in job["steps"]] == ["ok"] * 5 + ["ok"] * 5 or all(s["state"] in ("ok", "skipped") for s in job["steps"])
+    assert [(s["id"], s["state"]) for s in job["steps"]] == [*((step, "ok") for step in STEPS[:-1]), ("health", "skipped")]
     assert env.driver.ops == [("table", "sdb"), ("format", "sdb")]
     spec = env.driver.last_spec
     assert spec.fs == "exfat" and spec.label == "Salle1" and spec.offset_bytes == 1024 * 1024 and spec.mkfs_args == ("-c", "131072")
@@ -297,7 +298,7 @@ def test_successful_format_runs_quick_gpt_and_verifies_everything(env):
     leftovers = [p for p in env.driver.disk_dir(new["key"]).iterdir()]
     assert leftovers == []
     modes = [opts[0] for key, opts in env.driver.mount_calls if key == new["key"]]
-    assert modes == ["ro", "rw", "ro"] or modes[-3:] == ["ro", "rw", "ro"] or modes[-1] == "ro"
+    assert modes == ["ro", "rw", "ro"]
     assert env.service.formatter.active() is None
 
 
