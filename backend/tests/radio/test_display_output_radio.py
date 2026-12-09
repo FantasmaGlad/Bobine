@@ -253,6 +253,12 @@ def test_cible_de_rappel_applique_a_la_bonne_sortie():
     assert rule_targets_output(None, "radio_network_2") and not rule_targets_output(None, "radio_cable")
 
 
+@pytest.mark.parametrize("time", ["9:05", "09:5", "24:00", "0\u0669:05", "09:05\n"])
+def test_a_fixed_time_the_scheduler_would_never_match_is_refused(client, time):
+    answer = client.post("/api/radio/announcement-rules", json={"rule_type": "fixed_times", "times_of_day": ["09:05", time]})
+    assert answer.status_code == 422
+
+
 def test_les_regles_de_rappel_ont_une_cible_validee_et_ancienne_valeur_reseau(client):
     base = {"rule_type": "every_n_tracks", "n_tracks": 2}
     created = client.post("/api/radio/announcement-rules", json=base)
