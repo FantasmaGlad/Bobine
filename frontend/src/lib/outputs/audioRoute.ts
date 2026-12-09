@@ -77,10 +77,6 @@ export function planRoute(route: RadioRoute | null, env: RouteEnv, devices: Outp
   return { action: "none", status: found.kind === "needs_labels" ? "needs_labels" : "no_match" };
 }
 
-export function sameRoute(a: RadioRoute | null, b: RadioRoute | null): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
-}
-
 export interface SinkContext {
   sinkId?: string | { type: string };
   setSinkId?: (sinkId: string) => Promise<void>;

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  clampMix, dbToGain, defaultMix, effectiveGains, formatDb, GAIN_MAX_DB, GAIN_MIN_DB, hasSolo, meterLevel, smoothLevel, stripAudible, toMixerParams,
+  clampMix, dbToGain, defaultMix, effectiveGains, formatDb, GAIN_MAX_DB, GAIN_MIN_DB, hasSolo, meterLevel, smoothLevel, toMixerParams,
 } from "../src/lib/radio/radioMix.ts";
 import { LIMITER_OFF, LIMITER_ON } from "../src/lib/radio/radioSound.ts";
 
@@ -57,13 +57,6 @@ test("limiteur de sortie actif seulement si un fader relève le son", () => {
   assert.deepEqual(toMixerParams(clampMix({ music: { gain_db: -10 } })).limiter, LIMITER_OFF);
   assert.deepEqual(toMixerParams(clampMix({ announcements: { gain_db: 3 } })).limiter, LIMITER_ON);
   assert.deepEqual(toMixerParams(clampMix({ master: { gain_db: 1 } })).limiter, LIMITER_ON);
-});
-
-test("audibilité d'une tranche pour l'affichage", () => {
-  const mix = clampMix({ music: { solo: true } });
-  assert.equal(stripAudible(mix, "music"), true);
-  assert.equal(stripAudible(mix, "announcements"), false);
-  assert.equal(stripAudible(clampMix({ master: { muted: true } }), "music"), false);
 });
 
 test("vumètre : échelle dBFS −60…0 sur 0…100, bornée", () => {

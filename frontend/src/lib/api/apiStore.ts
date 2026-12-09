@@ -76,5 +76,3 @@ export function createApiStore(load: Load, capacity = STORE_CAPACITY) {
     },
   };
 }
-
-export type ApiStore = ReturnType<typeof createApiStore>;

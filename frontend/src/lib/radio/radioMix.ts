@@ -127,10 +127,6 @@ export function toMixerParams(mix: RadioMix, extraLimiter = false): MixerParams 
   return { ...effectiveGains(mix), announcementsSound: mix.announcements.sound, limiter: boost ? LIMITER_ON : LIMITER_OFF };
 }
 
-export function stripAudible(mix: RadioMix, id: StripId): boolean {
-  return effectiveGains(mix)[id] > 0 && effectiveGains(mix).master > 0;
-}
-
 export const METER_FLOOR_DB = -60;
 
 export function meterLevel(peak: number): number {

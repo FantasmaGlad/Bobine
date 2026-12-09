@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  applyRoute, matchOutputDevice, normalizeLabel, planRoute, sameRoute,
+  applyRoute, matchOutputDevice, normalizeLabel, planRoute,
   type OutputDevice, type RadioRoute, type RouteDeps, type SinkContext,
 } from "../src/lib/outputs/audioRoute.ts";
 
@@ -62,12 +62,6 @@ test("plan : limites du navigateur rendues visibles, jamais de coupure", () => {
 
 test("plan : état « inconnu » (liste des sorties du serveur indisponible) tente tout de même la correspondance", () => {
   assert.deepEqual(planRoute(route({ state: "unknown" }), ENV, [dev("d", "JBL Live 770NC")]), { action: "sink", deviceId: "d", status: "applied" });
-});
-
-test("sameRoute compare le contenu", () => {
-  assert.ok(sameRoute(route(), route()));
-  assert.ok(!sameRoute(route(), route({ fallback: "mute" })));
-  assert.ok(sameRoute(null, null) && !sameRoute(null, route()));
 });
 
 function harness(options: { devices?: OutputDevice[] | Error; env?: RouteDeps["env"]; sinkId?: string; failSet?: boolean } = {}) {
