@@ -86,19 +86,17 @@ runs:
         LAST_STABLE="$(git tag --list 'V*' --sort=-v:refname | grep -E '^V[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)"
         if [ -n "${LAST_STABLE}" ]; then
           CHANGELOG_HEADING="Changes since ${LAST_STABLE}"
-          CHANGELOG="$(git log -n 50 --oneline --no-merges "${LAST_STABLE}..HEAD")"
+          RANGE=("${LAST_STABLE}..HEAD")
         else
           CHANGELOG_HEADING="Recent changes"
-          CHANGELOG="$(git log -n 50 --oneline --no-merges)"
+          RANGE=()
         fi
         {
           echo "---"
           echo ""
           echo "## ${CHANGELOG_HEADING}"
           echo ""
-          echo '```'
-          echo "${CHANGELOG}"
-          echo '```'
+          git log -n 50 --no-merges --format='%h%x09%s' "${RANGE[@]}" | python3 scripts/ci/render-rolling-notes.py changes
           echo ""
           echo "---"
           echo ""

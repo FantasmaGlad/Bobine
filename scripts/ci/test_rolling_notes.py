@@ -62,6 +62,33 @@ class RollingNotesTests(unittest.TestCase):
                         self.assertEqual(len(set(block)), 1, f"inconsistent columns: {block}")
                         block = []
 
+    def test_terminal_commands_install_the_channel(self):
+        for channel in self.channels:
+            with self.subTest(channel=channel):
+                notes = renderer.render(channel)
+                self.assertIn(f"Each command installs {renderer.LABELS[channel]}.", notes)
+                self.assertIn(f"(irm https://bobine.fit/install.ps1))) -Channel {channel}`", notes)
+                self.assertNotIn("README.md#install-from-a-terminal", notes, "the README commands install Stable")
+
+    def test_nothing_scrolls_sideways(self):
+        for channel in self.channels:
+            with self.subTest(channel=channel):
+                notes = renderer.render(channel)
+                self.assertNotIn("```", notes, "a fenced block never wraps")
+                self.assertNotIn("&nbsp;", notes)
+                for line in notes.splitlines():
+                    if line.startswith("|"):
+                        self.assertNotIn("`", line, "inline code does not wrap inside a table cell")
+
+    def test_changes_are_a_table_of_inert_text(self):
+        table = renderer.changes("abc1234\tbuild(deps): bump @types/node | <b>\ndef5678\tfix(api): bound the body (#12)\n")
+        self.assertEqual(table.splitlines(), [
+            "| Commit | Change |",
+            "| :--- | :--- |",
+            "| `abc1234` | build(deps): bump &#64;types/node &#124; &lt;b&gt; |",
+            "| `def5678` | fix(api): bound the body (#12) |",
+        ])
+
     def test_only_rolling_channels_are_rendered(self):
         for channel in ("stable", "alpha"):
             with self.assertRaises(ValueError):
