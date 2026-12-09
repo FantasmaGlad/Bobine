@@ -819,7 +819,7 @@ jobs:
           if [ "${{ matrix.flavor }}" = "mobile" ]; then
             ./gradlew :app:assembleMobileDebug :app:testMobileDebugUnitTest -PbobineEmulator=true --no-daemon
           else
-            ./gradlew :app:assembleTvDebug -PbobineEmulator=true --no-daemon
+            ./gradlew :app:assembleTvDebug :app:testTvDebugUnitTest -PbobineEmulator=true --no-daemon
           fi
       - name: Refuser les permissions de l'installation directe dans la variante Google Play
         run: |
