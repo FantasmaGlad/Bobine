@@ -57,7 +57,7 @@ def _reject_drm(src_path: str, original_filename: str) -> None:
 
 
 def _normalize(src_path: str, directory: Path, stem: str, file_id: str, clean_name: str, target: Target,
-               compat: dict, meta: dict, original_filename: str, job_id: str | None) -> tuple[Path, dict]:
+               compat: dict, meta: dict, original_filename: str, job_id: str | None, placed: list) -> dict:
     update_job(job_id, stage="normalizing", estimated_seconds=estimate_normalize_seconds(meta))
     staged = directory / f"temp_{file_id}_{clean_name}"
     converted = directory / f"temp_norm_{file_id}_{stem}.mp4"
@@ -68,7 +68,8 @@ def _normalize(src_path: str, directory: Path, stem: str, file_id: str, clean_na
         normalize_video(str(staged), str(converted), compat["actions"], source_metadata=meta, job_id=job_id)
         if converted.exists():
             shutil.move(converted, final)
-        return final, extract_metadata_or_unknown(str(final), original_filename)
+        placed.append(final)
+        return extract_metadata_or_unknown(str(final), original_filename)
     finally:
         _remove(staged, "normalisation")
         _remove(converted, "normalisation")
@@ -80,10 +81,8 @@ def _place(src_path: str, original_filename: str, target: Target, compat: dict, 
     clean_name = "".join(c for c in original_filename if c.isalnum() or c in (".", "_", "-")).strip()
     directory = Path(target.directory())
     if compat["needs_normalization"]:
-        dest, meta = _normalize(src_path, directory, Path(clean_name).stem, file_id, clean_name, target,
-                                compat, meta, original_filename, job_id)
-        placed.append(dest)
-        return meta
+        return _normalize(src_path, directory, Path(clean_name).stem, file_id, clean_name, target,
+                          compat, meta, original_filename, job_id, placed)
     update_job(job_id, stage="copying")
     dest = directory / f"{target.prefix}_{file_id}_{clean_name}"
     logger.info(f"Déplacement direct de {src_path} vers {dest}")
@@ -158,6 +157,8 @@ def import_media(src_path: str, original_filename: str, source: ImportSource, jo
         raise
     except Exception as exc:
         logger.error(f"Erreur lors de l'importation de {original_filename}: {exc}")
+        for path in placed:
+            _remove(path, "import")
         if source == ImportSource.watched_folder:
             _remove(src_path, "import")
         raise

@@ -11,6 +11,10 @@ from app.media.probe.limits import FFPROBE_TIMEOUT_SECONDS
 logger = logging.getLogger(__name__)
 
 
+class UnreadableMediaError(ValueError):
+    """ffprobe a lu le fichier et le refuse."""
+
+
 def get_video_info(file_path: str) -> dict:
     """Exécute ffprobe pour extraire les informations de flux et de format de la vidéo au format JSON."""
     cmd = [
@@ -29,7 +33,7 @@ def get_video_info(file_path: str) -> dict:
         raise ValueError(f"L'analyse du fichier vidéo a dépassé {FFPROBE_TIMEOUT_SECONDS}s (ffprobe)")
     except subprocess.CalledProcessError as e:
         logger.error(f"ffprobe failed for {file_path}: {e.stderr}")
-        raise ValueError(f"Impossible de lire le fichier vidéo avec ffprobe : {e.stderr}")
+        raise UnreadableMediaError(f"Impossible de lire le fichier vidéo avec ffprobe : {e.stderr}")
     except OSError as e:
         if is_missing_tool_error(e):
             missing = missing_tool_error("ffprobe", e)

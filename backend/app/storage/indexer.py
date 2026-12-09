@@ -89,6 +89,7 @@ def _index_video(db, lib_id: int, root: str, unit: Unit):
     from app.config import settings
     from app.models import ImportSource, Video
     from app.imports.media.metadata import extract_metadata_or_unknown
+    from app.media.probe.probe import UnreadableMediaError
     from app.catalog.programs import video_programs
     from app.imports.media.naming import parse_media_name
     from app.media.rendition.thumbnails import generate_thumbnail
@@ -97,7 +98,10 @@ def _index_video(db, lib_id: int, root: str, unit: Unit):
     if db.query(Video.id).filter(Video.storage_id == lib_id, Video.rel_path == f.rel).first():
         return None
     name = os.path.basename(f.absolute)
-    meta = extract_metadata_or_unknown(f.absolute, name)
+    try:
+        meta = extract_metadata_or_unknown(f.absolute, name)
+    except UnreadableMediaError:
+        return {"reason": "unreadable"}
     if meta.get("is_drm"):
         return {"reason": "drm"}
     needs_conversion = _needs_conversion(meta, f.absolute, name)

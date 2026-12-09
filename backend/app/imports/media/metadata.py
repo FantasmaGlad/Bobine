@@ -1,7 +1,7 @@
 """Métadonnées d'un média importé, avec repli quand ffprobe échoue."""
 import logging
 from pathlib import Path
-from app.media.probe.probe import extract_metadata
+from app.media.probe.probe import UnreadableMediaError, extract_metadata
 from app.media.probe.container import read_mp4_duration_seconds
 
 
@@ -9,9 +9,11 @@ logger = logging.getLogger(__name__)
 
 
 def extract_metadata_or_unknown(file_path: str, original_filename: str) -> dict:
-    """Enveloppe extract_metadata() pour ne plus faire échouer tout l'import quand ffprobe est indisponible ou en erreur."""
+    """Métadonnées du fichier, inconnues quand ffprobe ne peut pas tourner ; un fichier que ffprobe refuse est rejeté."""
     try:
         return extract_metadata(file_path)
+    except UnreadableMediaError as e:
+        raise UnreadableMediaError(f"Le fichier {original_filename} n'est pas un média lisible.") from e
     except Exception as e:
         logger.error(
             f"ffprobe indisponible ou en echec pour {original_filename} - import "
