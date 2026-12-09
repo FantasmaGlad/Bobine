@@ -1,13 +1,12 @@
 import asyncio
 import unittest
 from datetime import date, datetime, time, timedelta, timezone
-from pathlib import Path
 
+import pytest
 from fastapi import HTTPException
 
 from app.api.paging import whole
-from app.config import settings
-from app.database import init_db, SessionLocal
+from app.database import SessionLocal
 from app.models import (
     ImportSource,
     OverrideAction,
@@ -30,23 +29,10 @@ from app.scheduling.jobs import start_scheduler, stop_scheduler
 from app.scheduling.launch import fire_schedule
 from app.scheduling.occurrences import expand_occurrences
 
+pytestmark = pytest.mark.usefixtures("own_database")
+
 
 class TestScheduleFlow(unittest.IsolatedAsyncioTestCase):
-    @classmethod
-    def setUpClass(cls):
-        init_db()
-
-    @classmethod
-    def tearDownClass(cls):
-        from app.database import engine
-        engine.dispose()
-        db_path = Path(settings.database_url.replace("sqlite:///", ""))
-        if db_path.exists():
-            try:
-                db_path.unlink()
-            except PermissionError:
-                pass
-
     def setUp(self):
         from app.playback import manager as playback_manager_module
 

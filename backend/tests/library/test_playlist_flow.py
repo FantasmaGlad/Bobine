@@ -1,34 +1,21 @@
 import unittest
 import asyncio
 from unittest import mock
-from pathlib import Path
+
+import pytest
 
 from app.api.paging import whole
 from app.config import settings
-from app.database import init_db, SessionLocal
+from app.database import SessionLocal
 from app.models import Video, Playlist, PlaylistItem, ImportSource
 from app.playback.manager import PlaybackManager
 from app.api.routes.playlists import create_playlist, list_playlists, duplicate_playlist, delete_playlist, update_playlist
 from app.api.routes.playlists import PlaylistInput, PlaylistItemInput
 
+pytestmark = pytest.mark.usefixtures("own_database")
+
 
 class TestPlaylistFlow(unittest.IsolatedAsyncioTestCase):
-    @classmethod
-    def setUpClass(cls):
-        init_db()
-
-    @classmethod
-    def tearDownClass(cls):
-        from app.database import engine
-        engine.dispose()
-        db_path = Path(settings.database_url.replace("sqlite:///", ""))
-        if db_path.exists():
-            try:
-                db_path.unlink()
-            except PermissionError:
-                pass
-
-
     def setUp(self):
         self.db = SessionLocal()
         self.video1 = Video(
