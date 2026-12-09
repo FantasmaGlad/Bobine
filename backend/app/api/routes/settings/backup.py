@@ -27,7 +27,7 @@ from starlette.concurrency import run_in_threadpool
 from app.api.bounded_copy import copy_bounded
 from app.api.contract import BACKUP_UPLOAD_MAX_BYTES, CONFIG_FILE_MAX_BYTES
 from app.api.responses import binary
-from app.config import _global_config_path
+from app.config import DATA_DIRS, _global_config_path
 from app.config import settings as runtime_settings
 from app.paths import ROOT_DIR
 from app.database import _IS_SQLITE, engine, get_db, init_db, release_sqlite_files
@@ -240,25 +240,8 @@ def _clean_dir_contents(dir_path: Path) -> None:
 
 
 def _wipe_data() -> None:
-    dirs_to_clean = [
-        runtime_settings.media_dir,
-        runtime_settings.watch_dir,
-        runtime_settings.thumbnails_dir,
-        runtime_settings.backgrounds_dir,
-        runtime_settings.backgrounds_watch_dir,
-        runtime_settings.visuals_dir,
-        runtime_settings.visuals_watch_dir,
-        runtime_settings.audio_dir,
-        runtime_settings.audio_watch_dir,
-        runtime_settings.radio_dir,
-        runtime_settings.radio_covers_dir,
-        runtime_settings.radio_announcements_dir,
-        runtime_settings.radio_watch_dir,
-        runtime_settings.branding_dir,
-        runtime_settings.logs_dir,
-    ]
-    for d in dirs_to_clean:
-        _clean_dir_contents(Path(d))
+    for name in DATA_DIRS:
+        _clean_dir_contents(Path(getattr(runtime_settings, name)))
     if _IS_SQLITE:
         db_path = _get_sqlite_db_path()
         if db_path:
