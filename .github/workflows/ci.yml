@@ -1472,6 +1472,9 @@ jobs:
     if: github.event_name != 'pull_request' && contains(fromJSON('["stable","beta","canary"]'), needs.version.outputs.channel)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment:
+      name: package-signing
+      deployment: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1515,6 +1518,9 @@ jobs:
     if: needs.version.outputs.channel == 'stable'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment:
+      name: package-signing
+      deployment: false
     permissions:
       contents: write
       id-token: write
@@ -1589,6 +1595,9 @@ jobs:
     if: needs.version.outputs.channel == 'canary'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment:
+      name: package-signing
+      deployment: false
     permissions:
       contents: write
       id-token: write
@@ -1626,6 +1635,9 @@ jobs:
     if: needs.version.outputs.channel == 'beta'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment:
+      name: package-signing
+      deployment: false
     permissions:
       contents: write
       id-token: write
@@ -1667,6 +1679,9 @@ jobs:
        (needs.release-canary.result == 'success' && needs.release-canary.outputs.published == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment:
+      name: package-signing
+      deployment: false
     concurrency:
       group: publish-linux-packages
       cancel-in-progress: false
