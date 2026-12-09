@@ -1,7 +1,6 @@
 package com.bobine.app.boot
 
 import android.Manifest
-import android.os.Build
 import android.provider.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -10,22 +9,18 @@ import org.junit.Test
 class StartupPermissionsTest {
 
     @Test
-    fun runtimePermissionsIncludeNotificationsAndNearbyBluetoothOnApi33Plus() {
+    fun runtimePermissionsIncludeNotificationsAndNearbyBluetooth() {
         assertEquals(
             listOf(
                 Manifest.permission.POST_NOTIFICATIONS,
                 Manifest.permission.BLUETOOTH_CONNECT,
                 Manifest.permission.BLUETOOTH_SCAN,
             ),
-            startupRuntimePermissions(Build.VERSION_CODES.UPSIDE_DOWN_CAKE, hasBluetooth = true),
+            startupRuntimePermissions(hasBluetooth = true),
         )
         assertEquals(
             listOf(Manifest.permission.POST_NOTIFICATIONS),
-            startupRuntimePermissions(Build.VERSION_CODES.UPSIDE_DOWN_CAKE, hasBluetooth = false),
-        )
-        assertEquals(
-            listOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN),
-            startupRuntimePermissions(Build.VERSION_CODES.S_V2, hasBluetooth = true),
+            startupRuntimePermissions(hasBluetooth = false),
         )
     }
 

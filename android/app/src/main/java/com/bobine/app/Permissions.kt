@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.ActivityCompat
@@ -33,7 +32,7 @@ object Permissions {
     }
 
     fun runtime(context: Context): List<String> =
-        startupRuntimePermissions(Build.VERSION.SDK_INT, hasBluetooth(context))
+        startupRuntimePermissions(hasBluetooth(context))
 
     fun missing(context: Context, wanted: List<String>): List<String> =
         wanted.filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }

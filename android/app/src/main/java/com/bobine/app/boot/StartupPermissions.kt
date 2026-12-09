@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
@@ -36,8 +35,8 @@ data class StartupPermissionState(
     val askedSteps: Set<StartupPermissionStep>,
 )
 
-fun startupRuntimePermissions(sdkInt: Int, hasBluetooth: Boolean): List<String> = buildList {
-    if (sdkInt >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+fun startupRuntimePermissions(hasBluetooth: Boolean): List<String> = buildList {
+    add(Manifest.permission.POST_NOTIFICATIONS)
     if (hasBluetooth) {
         add(Manifest.permission.BLUETOOTH_CONNECT)
         add(Manifest.permission.BLUETOOTH_SCAN)
