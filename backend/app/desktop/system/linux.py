@@ -8,12 +8,13 @@ from .other import (
     FIREWALL_HINT,
     ensure_launch_agent,
     find_native_projector,
+    on_ui_thread,
 )
 
 __all__ = [
     "BACKEND_CREATIONFLAGS", "FIREWALL_HINT", "SOURCE_LABEL", "ensure_desktop_shortcut", "ensure_launch_agent",
-    "MONITOR_ORDER", "find_kiosk_browser", "find_native_projector", "keep_awake_while", "launch_kiosk", "probe_monitors",
-    "set_display_always_on",
+    "MONITOR_ORDER", "find_kiosk_browser", "find_native_projector", "keep_awake_while", "launch_kiosk", "on_ui_thread",
+    "probe_monitors", "set_display_always_on",
 ]
 
 logger = logging.getLogger(__name__)
