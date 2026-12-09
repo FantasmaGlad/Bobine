@@ -5,8 +5,9 @@ import re
 import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
+from .fields import field_help
 from .model import Arg, Call, Spec, UsageError
 from .render import describe, summary
 
@@ -63,10 +64,10 @@ class Field:
     def dest(self) -> str:
         return f"for_{self.name}" if self.name in _RESERVED else self.name
 
-    def arg(self) -> Arg:
+    def arg(self, helps: Mapping[str, str] | None = None) -> Arg:
         flag = self.dest if self.positional else "--" + self.dest.replace("_", "-")
         kind = None if self.kind in ("bool", "ints", "strs", "json") else _PARSERS[self.kind]
-        return Arg((flag,), self.kind or "", kind, self.choices, dest=self.dest)
+        return Arg((flag,), field_help(self.name, self.kind, helps), kind, self.choices, dest=self.dest)
 
     def provided(self, args: Any) -> bool:
         return getattr(args, self.dest, None) is not None
@@ -82,24 +83,33 @@ def _paths(value: Any) -> list[str]:
     return list(value) if isinstance(value, list) else [value]
 
 
-def _path_arg(name: str) -> Arg:
+def _path_arg(name: str, helps: Mapping[str, str]) -> Arg:
     kind = int if (name == "id" or name.endswith("_id")) and name not in _TEXT_IDS else None
-    return Arg((name,), name, kind)
+    return Arg((name,), field_help(name, None, helps), kind)
+
+
+def _file_arg(name: str, helps: Mapping[str, str]) -> Arg:
+    bare = name.rstrip("+")
+    return Arg((bare,), field_help(bare, None, helps), nargs="+" if name.endswith("+") else None)
 
 
 def route(
     command: str, action: str, method: str, path: str, help: str, *,
     body: tuple[str, ...] = (), query: tuple[str, ...] = (), pos: tuple[str, ...] = (), files: tuple[str, ...] = (),
     confirm: str | None = None, human: Callable[[Any, Any], str] | None = None, require_one: bool = False, raw: str | None = None,
-    text: bool = False,
+    text: bool = False, helps: Mapping[str, str] | None = None,
 ) -> Spec:
     positional = set(pos)
+    helps = helps or {}
     params = re.findall(r"{(\w+)}", path)
     body_fields = tuple(Field.parse(text, positional) for text in body)
     query_fields = tuple(Field.parse(text, positional) for text in query)
-    arguments = tuple(_path_arg(name) for name in params)
-    arguments += tuple(Arg((name.rstrip("+"),), "fichier(s)", nargs="+" if name.endswith("+") else None) for name in files)
-    arguments += tuple(f.arg() for f in sorted(body_fields + query_fields, key=lambda f: not f.positional))
+    named = {*params, *(name.rstrip("+") for name in files), *(f.name for f in body_fields + query_fields)}
+    if stray := sorted(set(helps) - named):
+        raise ValueError(f"aide sans champ : {', '.join(stray)}")
+    arguments = tuple(_path_arg(name, helps) for name in params)
+    arguments += tuple(_file_arg(name, helps) for name in files)
+    arguments += tuple(f.arg(helps) for f in sorted(body_fields + query_fields, key=lambda f: not f.positional))
 
     def request(client: Any, args: Any) -> Call:
         target = path.format(**{name: urllib.parse.quote(str(getattr(args, name)), safe="") for name in params})

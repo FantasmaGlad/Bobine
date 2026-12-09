@@ -18,7 +18,8 @@ SPECS: tuple[Spec, ...] = (
     route("audio", "tracks", "GET", "/api/audio/tracks", "lister toutes les pistes", query=PAGE),
     route("audio", "programs", "GET", "/api/audio/programs", "programmes connus"),
     route("audio", "track-set", "PUT", "/api/audio/{course_id}/tracks/{track_id}", "modifier une piste",
-          body=("title", "number:int", "background_id:int", "clear_background:bool"), require_one=True),
+          body=("title", "number:int", "background_id:int", "clear_background:bool"), require_one=True,
+          helps={"track_id": "identifiant de la piste"}),
     route("audio", "reorder", "PUT", "/api/audio/{course_id}/tracks/reorder", "réordonner les pistes",
-          body=("track_ids:ints",), pos=("track_ids",)),
+          body=("track_ids:ints",), pos=("track_ids",), helps={"track_ids": "pistes, dans le nouvel ordre"}),
 )

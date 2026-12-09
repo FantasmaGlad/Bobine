@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 
+from .specs.fields import field_help
+
 def _positive(raw: str) -> int:
     value = int(raw)
     if value < 1:
@@ -17,8 +19,8 @@ def _natural(raw: str) -> int:
 
 
 def paged(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
-    parser.add_argument("--limit", type=_positive, help="taille de page (total dans X-Total-Count)")
-    parser.add_argument("--offset", type=_natural, help="rang du premier élément")
+    parser.add_argument("--limit", type=_positive, help=field_help("limit"))
+    parser.add_argument("--offset", type=_natural, help=field_help("offset"))
     return parser
 
 

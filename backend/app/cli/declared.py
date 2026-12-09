@@ -10,6 +10,7 @@ from typing import Any
 
 from app.api.contract import FINISHED_IMPORT_STAGES
 from app.cli.specs import COMMAND_HELP, SPECS, Spec, UsageError
+from app.cli.specs.fields import field_help
 from app.media.media_formats import ARCHIVE as ARCHIVE_EXTENSIONS
 
 from .client import Client
@@ -150,9 +151,9 @@ def add_import_commands(sub: Any, sub_common: argparse.ArgumentParser) -> None:
             dest=f"{family.replace('-', '_')}_action", required=True)
         parser = actions.add_parser("import", parents=[sub_common], help=(
             "envoyer une archive .zip ou des fichiers" if zip_route else "envoyer un ou plusieurs fichiers"))
-        parser.add_argument("files", nargs="+", metavar="fichier")
+        parser.add_argument("files", nargs="+", metavar="fichier", help="fichiers à envoyer" + (", ou une archive .zip" if zip_route else ""))
         for name in form:
-            parser.add_argument(f"--{name}")
+            parser.add_argument(f"--{name}", help=field_help(name))
         parser.add_argument("--wait", action="store_true", help="attendre la fin des tâches d'import (code de sortie 1 si l'une échoue)")
-        parser.add_argument("--wait-timeout", type=float, default=3600.0, metavar="SECONDES")
+        parser.add_argument("--wait-timeout", type=float, default=3600.0, metavar="SECONDES", help="délai maximal d'attente avec --wait")
         parser.set_defaults(run=cmd_import)

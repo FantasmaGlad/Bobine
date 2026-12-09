@@ -13,7 +13,7 @@ SPECS: tuple[Spec, ...] = (
     route("radio-playlists", "list", "GET", "/api/radio/playlists", "lister les playlists radio", query=PAGE),
     route("radio-playlists", "get", "GET", "/api/radio/playlists/{playlist_id}", "détail d'une playlist radio"),
     route("radio-playlists", "add", "POST", "/api/radio/playlists", "créer une playlist radio",
-          body=("name", "track_ids:ints"), pos=("name",)),
+          body=("name", "track_ids:ints"), pos=("name",), helps={"name": "nom de la playlist"}),
     Spec("radio-playlists", "set", "renommer ou recomposer une playlist radio (le reste est conservé)", _set,
          ("PUT /api/radio/playlists/{playlist_id}",),
          (Arg(("playlist_id",), "identifiant de la playlist radio", int), Arg(("--name",), "nouveau nom"),

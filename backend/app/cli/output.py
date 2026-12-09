@@ -9,6 +9,8 @@ from .client import Client
 from .core import EXIT_OK, Output, parse_params, segment
 from .paging import paged, window
 
+_OUTPUT = "sortie de diffusion"
+
 
 def _title(state: dict) -> str:
     current = state.get("current_video") or state.get("current_audio_course") or state.get("current_background") or state.get("current_track")
@@ -53,15 +55,16 @@ def add_output_command(sub, common: argparse.ArgumentParser) -> None:
     command = sub.add_parser("output", parents=[common], help="sorties de diffusion : état, mode affiché, lecture et radio")
     actions = command.add_subparsers(dest="output_action", required=True)
     actions.add_parser("list", parents=[common], help="chaque sortie : mode, lecture et radio")
-    actions.add_parser("get", parents=[common], help="état complet d'une sortie").add_argument("output", choices=CHANNELS)
-    paged(actions.add_parser("queue", parents=[common], help="file de la radio d'une sortie, par page")).add_argument("output", choices=CHANNELS)
+    actions.add_parser("get", parents=[common], help="état complet d'une sortie").add_argument("output", choices=CHANNELS, help=_OUTPUT)
+    paged(actions.add_parser("queue", parents=[common], help="file de la radio d'une sortie, par page")).add_argument(
+        "output", choices=CHANNELS, help=_OUTPUT)
     mode = actions.add_parser("mode", parents=[common], help="basculer le mode affiché d'une sortie")
-    mode.add_argument("output", choices=CHANNELS)
-    mode.add_argument("mode", choices=DISPLAY_OUTPUTS)
+    mode.add_argument("output", choices=CHANNELS, help=_OUTPUT)
+    mode.add_argument("mode", choices=DISPLAY_OUTPUTS, help="mode à afficher")
     for name, help_text in (("playback", "commande de lecture d'une sortie"), ("radio", "commande de la radio d'une sortie")):
         control = actions.add_parser(name, parents=[common], help=help_text,
                                      description="Mêmes actions que le WebSocket de l'interface ; paramètres en clé=valeur.")
-        control.add_argument("output", choices=CHANNELS)
+        control.add_argument("output", choices=CHANNELS, help=_OUTPUT)
         control.add_argument("action", help="ex. play, pause, stop, seek, volume, load")
-        control.add_argument("params", nargs="*", metavar="clé=valeur")
+        control.add_argument("params", nargs="*", metavar="clé=valeur", help="paramètres de l'action")
     command.set_defaults(run=cmd_output)

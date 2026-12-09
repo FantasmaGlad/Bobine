@@ -12,7 +12,7 @@
       "DELETE"
      ],
      "flag": false,
-     "help": "",
+     "help": "méthode HTTP",
      "name": "method",
      "positional": true,
      "repeat": false
@@ -60,7 +60,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans X-Total-Count)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -68,7 +68,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -96,7 +96,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "course_id",
+       "help": "identifiant du cours",
        "name": "course_id",
        "positional": true,
        "repeat": false
@@ -104,7 +104,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "titre",
        "name": "--title",
        "positional": false,
        "repeat": false
@@ -112,7 +112,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "programme",
        "name": "--program",
        "positional": false,
        "repeat": false
@@ -120,7 +120,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "édition du programme (release)",
        "name": "--release",
        "positional": false,
        "repeat": false
@@ -128,7 +128,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "identifiant du fond animé (bobine backgrounds list)",
        "name": "--background-id",
        "positional": false,
        "repeat": false
@@ -136,7 +136,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "retirer le fond animé (on/off)",
        "name": "--clear-background",
        "positional": false,
        "repeat": false
@@ -172,7 +172,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans X-Total-Count)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -180,7 +180,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -199,7 +199,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "course_id",
+       "help": "identifiant du cours",
        "name": "course_id",
        "positional": true,
        "repeat": false
@@ -207,7 +207,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "track_id",
+       "help": "identifiant de la piste",
        "name": "track_id",
        "positional": true,
        "repeat": false
@@ -215,7 +215,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "titre",
        "name": "--title",
        "positional": false,
        "repeat": false
@@ -223,7 +223,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "numéro de la piste",
        "name": "--number",
        "positional": false,
        "repeat": false
@@ -231,7 +231,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "identifiant du fond animé (bobine backgrounds list)",
        "name": "--background-id",
        "positional": false,
        "repeat": false
@@ -239,7 +239,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "retirer le fond animé (on/off)",
        "name": "--clear-background",
        "positional": false,
        "repeat": false
@@ -253,7 +253,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "course_id",
+       "help": "identifiant du cours",
        "name": "course_id",
        "positional": true,
        "repeat": false
@@ -261,7 +261,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "ints",
+       "help": "pistes, dans le nouvel ordre (liste : 1,2,3)",
        "name": "track_ids",
        "positional": true,
        "repeat": false
@@ -275,7 +275,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "fichiers à envoyer, ou une archive .zip",
        "name": "files",
        "positional": true,
        "repeat": true
@@ -283,7 +283,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "titre",
        "name": "--title",
        "positional": false,
        "repeat": false
@@ -291,7 +291,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "programme",
        "name": "--program",
        "positional": false,
        "repeat": false
@@ -299,7 +299,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "édition du programme (release)",
        "name": "--release",
        "positional": false,
        "repeat": false
@@ -315,7 +315,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "délai maximal d'attente avec --wait",
        "name": "--wait-timeout",
        "positional": false,
        "repeat": false
@@ -336,7 +336,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans X-Total-Count)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -344,7 +344,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -358,7 +358,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "playlist_id",
+       "help": "identifiant de la playlist",
        "name": "playlist_id",
        "positional": true,
        "repeat": false
@@ -432,7 +432,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "playlist_id",
+       "help": "identifiant de la playlist",
        "name": "playlist_id",
        "positional": true,
        "repeat": false
@@ -454,7 +454,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "playlist_id",
+       "help": "identifiant de la playlist",
        "name": "playlist_id",
        "positional": true,
        "repeat": false
@@ -475,7 +475,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans X-Total-Count)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -483,7 +483,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -555,7 +555,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "fichiers à envoyer, ou une archive .zip",
        "name": "files",
        "positional": true,
        "repeat": true
@@ -563,7 +563,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "titre",
        "name": "--title",
        "positional": false,
        "repeat": false
@@ -579,7 +579,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "délai maximal d'attente avec --wait",
        "name": "--wait-timeout",
        "positional": false,
        "repeat": false
@@ -603,7 +603,7 @@
       "fish"
      ],
      "flag": false,
-     "help": "",
+     "help": "interpréteur de commandes",
      "name": "shell",
      "positional": true,
      "repeat": false
@@ -641,7 +641,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "fichiers JSON ou dossiers écrits par « config export »",
        "name": "paths",
        "positional": true,
        "repeat": true
@@ -685,7 +685,7 @@
     },
     {
      "arguments": [],
-     "help": "Bluetooth",
+     "help": "état du Bluetooth et appareils connus",
      "name": "bluetooth"
     },
     {
@@ -698,7 +698,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la sortie audio (bobine devices audio)",
        "name": "id",
        "positional": true,
        "repeat": false
@@ -712,7 +712,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la sortie audio (bobine devices audio)",
        "name": "id",
        "positional": true,
        "repeat": false
@@ -726,7 +726,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la sortie audio (bobine devices audio)",
        "name": "id",
        "positional": true,
        "repeat": false
@@ -734,7 +734,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "float",
+       "help": "volume, de 0 à 1,5 (1 : niveau nominal)",
        "name": "--volume",
        "positional": false,
        "repeat": false
@@ -742,7 +742,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "sourdine (on/off)",
        "name": "--muted",
        "positional": false,
        "repeat": false
@@ -756,7 +756,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la sortie audio (bobine devices audio)",
        "name": "id",
        "positional": true,
        "repeat": false
@@ -764,7 +764,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "float",
+       "help": "de -1 (gauche) à 1 (droite)",
        "name": "balance",
        "positional": true,
        "repeat": false
@@ -778,7 +778,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la sortie audio (bobine devices audio)",
        "name": "id",
        "positional": true,
        "repeat": false
@@ -790,7 +790,7 @@
         "both"
        ],
        "flag": false,
-       "help": "",
+       "help": "canal du son de test",
        "name": "channel",
        "positional": true,
        "repeat": false
@@ -804,7 +804,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la sortie audio (bobine devices audio)",
        "name": "id",
        "positional": true,
        "repeat": false
@@ -812,7 +812,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "numéro du profil (bobine devices audio-details)",
        "name": "index",
        "positional": true,
        "repeat": false
@@ -826,7 +826,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la sortie audio (bobine devices audio)",
        "name": "id",
        "positional": true,
        "repeat": false
@@ -834,7 +834,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "nom affiché (vide : nom donné par le système)",
        "name": "--alias",
        "positional": false,
        "repeat": false
@@ -842,7 +842,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "masquer la sortie (on/off)",
        "name": "--hidden",
        "positional": false,
        "repeat": false
@@ -861,7 +861,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "Bluetooth allumé (on/off)",
        "name": "on",
        "positional": true,
        "repeat": false
@@ -875,7 +875,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "recherche d'appareils en cours (on/off)",
        "name": "on",
        "positional": true,
        "repeat": false
@@ -889,7 +889,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "adresse Bluetooth de l'appareil, ex. AA:BB:CC:DD:EE:FF",
        "name": "address",
        "positional": true,
        "repeat": false
@@ -903,7 +903,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "adresse Bluetooth de l'appareil, ex. AA:BB:CC:DD:EE:FF",
        "name": "address",
        "positional": true,
        "repeat": false
@@ -911,7 +911,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "accepter l'appairage (on/off)",
        "name": "accept",
        "positional": true,
        "repeat": false
@@ -925,7 +925,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "adresse Bluetooth de l'appareil, ex. AA:BB:CC:DD:EE:FF",
        "name": "address",
        "positional": true,
        "repeat": false
@@ -939,7 +939,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "adresse Bluetooth de l'appareil, ex. AA:BB:CC:DD:EE:FF",
        "name": "address",
        "positional": true,
        "repeat": false
@@ -953,7 +953,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "adresse Bluetooth de l'appareil, ex. AA:BB:CC:DD:EE:FF",
        "name": "address",
        "positional": true,
        "repeat": false
@@ -984,7 +984,7 @@
         "radio_network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie radio",
        "name": "channel",
        "positional": true,
        "repeat": false
@@ -992,7 +992,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la sortie audio (bobine devices audio)",
        "name": "--sink-id",
        "positional": false,
        "repeat": false
@@ -1003,7 +1003,7 @@
         "mute"
        ],
        "flag": false,
-       "help": "",
+       "help": "si la sortie est absente : sortie par défaut ou silence",
        "name": "--fallback",
        "positional": false,
        "repeat": false
@@ -1011,7 +1011,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "effacer la sortie choisie pour ce canal (on/off)",
        "name": "--clear",
        "positional": false,
        "repeat": false
@@ -1030,7 +1030,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "channel",
+       "help": "sortie radio",
        "name": "channel",
        "positional": true,
        "repeat": false
@@ -1038,7 +1038,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "json",
+       "help": "mixage, de la forme de « devices mixer » ; les champs absents restent (JSON)",
        "name": "--mix",
        "positional": false,
        "repeat": false
@@ -1046,7 +1046,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "json",
+       "help": "réglages de son, de la forme de « radio-settings sound » (JSON)",
        "name": "--sound",
        "positional": false,
        "repeat": false
@@ -1060,7 +1060,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "écran de réglages : bluetooth ou sound",
        "name": "target",
        "positional": true,
        "repeat": false
@@ -1126,7 +1126,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la tâche (bobine imports list)",
        "name": "job_id",
        "positional": true,
        "repeat": false
@@ -1157,7 +1157,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "entrée : key:<touche>, code:<n> ou pad:<n>",
        "name": "input",
        "positional": true,
        "repeat": false
@@ -1165,7 +1165,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "strs",
+       "help": "actions, par ordre de préférence (bobine inputs list) (liste séparée par des virgules)",
        "name": "actions",
        "positional": true,
        "repeat": false
@@ -1193,7 +1193,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "entrée : key:<touche>, code:<n> ou pad:<n>",
        "name": "input",
        "positional": true,
        "repeat": false
@@ -1232,7 +1232,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "canal de diffusion",
        "name": "--channel",
        "positional": false,
        "repeat": false
@@ -1250,7 +1250,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "canal de diffusion",
        "name": "--channel",
        "positional": false,
        "repeat": false
@@ -1268,7 +1268,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "canal de diffusion",
        "name": "--channel",
        "positional": false,
        "repeat": false
@@ -1289,7 +1289,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "texte recherché",
        "name": "--search",
        "positional": false,
        "repeat": false
@@ -1297,7 +1297,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "programme",
        "name": "--program",
        "positional": false,
        "repeat": false
@@ -1305,7 +1305,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "édition du programme (release)",
        "name": "--release",
        "positional": false,
        "repeat": false
@@ -1317,7 +1317,7 @@
         "duration"
        ],
        "flag": false,
-       "help": "",
+       "help": "champ de tri",
        "name": "--sort-by",
        "positional": false,
        "repeat": false
@@ -1328,7 +1328,7 @@
         "desc"
        ],
        "flag": false,
-       "help": "",
+       "help": "ordre croissant ou décroissant",
        "name": "--order",
        "positional": false,
        "repeat": false
@@ -1358,7 +1358,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1380,7 +1380,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "titre",
        "name": "--title",
        "positional": false,
        "repeat": false
@@ -1388,7 +1388,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "programme",
        "name": "--program",
        "positional": false,
        "repeat": false
@@ -1396,7 +1396,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "édition du programme (release)",
        "name": "--release",
        "positional": false,
        "repeat": false
@@ -1404,7 +1404,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "texte de description",
        "name": "--description",
        "positional": false,
        "repeat": false
@@ -1445,7 +1445,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1459,7 +1459,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1473,7 +1473,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1481,7 +1481,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "fichier(s)",
+       "help": "image de la miniature",
        "name": "file",
        "positional": true,
        "repeat": false
@@ -1495,7 +1495,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1509,7 +1509,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1523,7 +1523,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1531,7 +1531,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "fichier(s)",
+       "help": "fichier .srt ou .vtt",
        "name": "file",
        "positional": true,
        "repeat": false
@@ -1539,7 +1539,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "code de langue, ex. fr",
        "name": "--language-code",
        "positional": false,
        "repeat": false
@@ -1547,7 +1547,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "nom affiché de la langue",
        "name": "--language-label",
        "positional": false,
        "repeat": false
@@ -1561,7 +1561,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1569,7 +1569,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "subtitle_id",
+       "help": "identifiant des sous-titres",
        "name": "subtitle_id",
        "positional": true,
        "repeat": false
@@ -1591,7 +1591,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1605,7 +1605,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1613,7 +1613,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "json",
+       "help": "chapitres, ex. [{\"start_seconds\": 0, \"title\": \"Échauffement\"}] (JSON)",
        "name": "chapters",
        "positional": true,
        "repeat": false
@@ -1627,7 +1627,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1635,7 +1635,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "fichier(s)",
+       "help": "fichier .json, .vtt ou texte « 05:00 Titre »",
        "name": "file",
        "positional": true,
        "repeat": false
@@ -1649,7 +1649,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1663,7 +1663,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1677,7 +1677,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "video_id",
+       "help": "identifiant de la vidéo",
        "name": "video_id",
        "positional": true,
        "repeat": false
@@ -1691,7 +1691,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "fichiers à envoyer, ou une archive .zip",
        "name": "files",
        "positional": true,
        "repeat": true
@@ -1699,7 +1699,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "titre",
        "name": "--title",
        "positional": false,
        "repeat": false
@@ -1707,7 +1707,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "programme",
        "name": "--program",
        "positional": false,
        "repeat": false
@@ -1715,7 +1715,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "édition du programme (release)",
        "name": "--release",
        "positional": false,
        "repeat": false
@@ -1723,7 +1723,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "texte de description",
        "name": "--description",
        "positional": false,
        "repeat": false
@@ -1739,7 +1739,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "délai maximal d'attente avec --wait",
        "name": "--wait-timeout",
        "positional": false,
        "repeat": false
@@ -1762,7 +1762,7 @@
       "activity"
      ],
      "flag": false,
-     "help": "",
+     "help": "journal technique ou journal d'activité",
      "name": "--source",
      "positional": false,
      "repeat": false
@@ -1776,7 +1776,7 @@
       "critical"
      ],
      "flag": false,
-     "help": "",
+     "help": "niveau minimal",
      "name": "--level",
      "positional": false,
      "repeat": false
@@ -1792,7 +1792,7 @@
     {
      "choices": null,
      "flag": false,
-     "help": "",
+     "help": "nombre d'entrées au plus",
      "name": "--limit",
      "positional": false,
      "repeat": false
@@ -1808,7 +1808,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "type d'évènement (bobine logs-admin types)",
        "name": "--event-type",
        "positional": false,
        "repeat": false
@@ -1816,7 +1816,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans X-Total-Count)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -1824,7 +1824,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -1843,7 +1843,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "ints",
+       "help": "identifiants des entrées à effacer (liste : 1,2,3)",
        "name": "--ids",
        "positional": false,
        "repeat": false
@@ -1851,7 +1851,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "nombre d'entrées les plus récentes à effacer",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -1873,7 +1873,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "nombre de lignes, depuis la fin",
        "name": "--lines",
        "positional": false,
        "repeat": false
@@ -1901,7 +1901,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "jours conservés (absent : réglage logs_retention_days)",
        "name": "--retention-days",
        "positional": false,
        "repeat": false
@@ -1938,7 +1938,7 @@
         "radio-playlist"
        ],
        "flag": false,
-       "help": "",
+       "help": "type de média",
        "name": "--kind",
        "positional": false,
        "repeat": false
@@ -1946,7 +1946,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "texte recherché",
        "name": "--q",
        "positional": false,
        "repeat": false
@@ -1954,7 +1954,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans la réponse)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -1962,7 +1962,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -1988,7 +1988,7 @@
         "all"
        ],
        "flag": false,
-       "help": "",
+       "help": "période couverte",
        "name": "--period",
        "positional": false,
        "repeat": false
@@ -2001,7 +2001,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "canal de diffusion",
        "name": "--channel",
        "positional": false,
        "repeat": false
@@ -2020,7 +2020,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "métrique, ex. cpu, cpu_temp, gpu, gpu_temp, memory, storage, power",
        "name": "--metric",
        "positional": false,
        "repeat": false
@@ -2036,7 +2036,7 @@
         "all"
        ],
        "flag": false,
-       "help": "",
+       "help": "période couverte",
        "name": "--period",
        "positional": false,
        "repeat": false
@@ -2050,7 +2050,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "identifiant de la vidéo",
        "name": "--video-id",
        "positional": false,
        "repeat": false
@@ -2063,7 +2063,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "canal de diffusion",
        "name": "--channel",
        "positional": false,
        "repeat": false
@@ -2071,7 +2071,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "nombre maximal de notes",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -2116,7 +2116,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie de diffusion",
        "name": "output",
        "positional": true,
        "repeat": false
@@ -2150,7 +2150,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie de diffusion",
        "name": "output",
        "positional": true,
        "repeat": false
@@ -2168,7 +2168,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie de diffusion",
        "name": "output",
        "positional": true,
        "repeat": false
@@ -2181,7 +2181,7 @@
         "signage"
        ],
        "flag": false,
-       "help": "",
+       "help": "mode à afficher",
        "name": "mode",
        "positional": true,
        "repeat": false
@@ -2199,7 +2199,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie de diffusion",
        "name": "output",
        "positional": true,
        "repeat": false
@@ -2215,7 +2215,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "paramètres de l'action",
        "name": "params",
        "positional": true,
        "repeat": true
@@ -2233,7 +2233,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie de diffusion",
        "name": "output",
        "positional": true,
        "repeat": false
@@ -2249,7 +2249,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "paramètres de l'action",
        "name": "params",
        "positional": true,
        "repeat": true
@@ -2477,7 +2477,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la playlist",
        "name": "playlist_id",
        "positional": true,
        "repeat": false
@@ -2594,7 +2594,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans X-Total-Count)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -2602,7 +2602,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -2616,7 +2616,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "fichier(s)",
+       "help": "fichier audio de l'annonce",
        "name": "file",
        "positional": true,
        "repeat": false
@@ -2624,7 +2624,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "texte de description",
        "name": "description",
        "positional": true,
        "repeat": false
@@ -2638,7 +2638,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "fichier(s)",
+       "help": "fichiers audio des annonces",
        "name": "files",
        "positional": true,
        "repeat": true
@@ -2652,7 +2652,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "announcement_id",
+       "help": "identifiant de l'annonce",
        "name": "announcement_id",
        "positional": true,
        "repeat": false
@@ -2660,7 +2660,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "texte de description",
        "name": "--description",
        "positional": false,
        "repeat": false
@@ -2668,7 +2668,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "actif (on/off)",
        "name": "--enabled",
        "positional": false,
        "repeat": false
@@ -2682,7 +2682,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "announcement_id",
+       "help": "identifiant de l'annonce",
        "name": "announcement_id",
        "positional": true,
        "repeat": false
@@ -2704,7 +2704,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "identifiant de l'annonce",
        "name": "announcement_id",
        "positional": true,
        "repeat": false
@@ -2716,7 +2716,7 @@
         "radio_network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie radio visée",
        "name": "--target",
        "positional": false,
        "repeat": false
@@ -2737,7 +2737,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "texte recherché",
        "name": "--q",
        "positional": false,
        "repeat": false
@@ -2745,7 +2745,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "artiste",
        "name": "--artist",
        "positional": false,
        "repeat": false
@@ -2753,7 +2753,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "titre de l'album",
        "name": "--album",
        "positional": false,
        "repeat": false
@@ -2761,7 +2761,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "genre musical",
        "name": "--genre",
        "positional": false,
        "repeat": false
@@ -2769,7 +2769,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "étiquette",
        "name": "--tag",
        "positional": false,
        "repeat": false
@@ -2777,7 +2777,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans X-Total-Count)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -2785,7 +2785,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -2799,7 +2799,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "track_id",
+       "help": "identifiant du morceau",
        "name": "track_id",
        "positional": true,
        "repeat": false
@@ -2807,7 +2807,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "titre",
        "name": "--title",
        "positional": false,
        "repeat": false
@@ -2815,7 +2815,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "artiste",
        "name": "--artist",
        "positional": false,
        "repeat": false
@@ -2823,7 +2823,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "titre de l'album",
        "name": "--album",
        "positional": false,
        "repeat": false
@@ -2831,7 +2831,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "artiste de l'album",
        "name": "--album-artist",
        "positional": false,
        "repeat": false
@@ -2839,7 +2839,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "genre musical",
        "name": "--genre",
        "positional": false,
        "repeat": false
@@ -2847,7 +2847,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "année",
        "name": "--year",
        "positional": false,
        "repeat": false
@@ -2855,7 +2855,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "numéro de piste",
        "name": "--track-number",
        "positional": false,
        "repeat": false
@@ -2863,7 +2863,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "numéro de disque",
        "name": "--disc-number",
        "positional": false,
        "repeat": false
@@ -2871,7 +2871,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "strs",
+       "help": "étiquettes, qui remplacent les actuelles (liste séparée par des virgules)",
        "name": "--tags",
        "positional": false,
        "repeat": false
@@ -2907,7 +2907,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "track_id",
+       "help": "identifiant du morceau",
        "name": "track_id",
        "positional": true,
        "repeat": false
@@ -2921,7 +2921,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "track_id",
+       "help": "identifiant du morceau",
        "name": "track_id",
        "positional": true,
        "repeat": false
@@ -2929,7 +2929,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "fichier(s)",
+       "help": "image de la pochette",
        "name": "file",
        "positional": true,
        "repeat": false
@@ -2953,7 +2953,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "fichiers à envoyer, ou une archive .zip",
        "name": "files",
        "positional": true,
        "repeat": true
@@ -2969,7 +2969,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "délai maximal d'attente avec --wait",
        "name": "--wait-timeout",
        "positional": false,
        "repeat": false
@@ -2990,7 +2990,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans X-Total-Count)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -2998,7 +2998,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -3012,7 +3012,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "playlist_id",
+       "help": "identifiant de la playlist",
        "name": "playlist_id",
        "positional": true,
        "repeat": false
@@ -3026,7 +3026,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "nom de la playlist",
        "name": "name",
        "positional": true,
        "repeat": false
@@ -3034,7 +3034,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "ints",
+       "help": "morceaux, dans l'ordre (liste : 1,2,3)",
        "name": "--track-ids",
        "positional": false,
        "repeat": false
@@ -3078,7 +3078,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "playlist_id",
+       "help": "identifiant de la playlist",
        "name": "playlist_id",
        "positional": true,
        "repeat": false
@@ -3100,7 +3100,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "playlist_id",
+       "help": "identifiant de la playlist",
        "name": "playlist_id",
        "positional": true,
        "repeat": false
@@ -3108,7 +3108,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "identifiant du morceau",
        "name": "track_id",
        "positional": true,
        "repeat": false
@@ -3122,7 +3122,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "playlist_id",
+       "help": "identifiant de la playlist",
        "name": "playlist_id",
        "positional": true,
        "repeat": false
@@ -3136,7 +3136,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "playlist_id",
+       "help": "identifiant de la playlist",
        "name": "playlist_id",
        "positional": true,
        "repeat": false
@@ -3157,7 +3157,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans X-Total-Count)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -3165,7 +3165,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -3183,7 +3183,7 @@
         "fixed_times"
        ],
        "flag": false,
-       "help": "",
+       "help": "déclencheur : tous les N morceaux, toutes les X minutes ou à heures fixes",
        "name": "rule_type",
        "positional": true,
        "repeat": false
@@ -3191,7 +3191,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "avec every_n_tracks : morceaux entre deux annonces",
        "name": "--n-tracks",
        "positional": false,
        "repeat": false
@@ -3199,7 +3199,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "avec every_x_minutes : minutes entre deux annonces",
        "name": "--interval-minutes",
        "positional": false,
        "repeat": false
@@ -3207,7 +3207,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "strs",
+       "help": "avec fixed_times : heures HH:MM (liste séparée par des virgules)",
        "name": "--times-of-day",
        "positional": false,
        "repeat": false
@@ -3215,7 +3215,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "actif (on/off)",
        "name": "--enabled",
        "positional": false,
        "repeat": false
@@ -3227,7 +3227,7 @@
         "radio_network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie radio visée",
        "name": "--target",
        "positional": false,
        "repeat": false
@@ -3253,7 +3253,7 @@
         "fixed_times"
        ],
        "flag": false,
-       "help": "",
+       "help": "déclencheur : tous les N morceaux, toutes les X minutes ou à heures fixes",
        "name": "--rule-type",
        "positional": false,
        "repeat": false
@@ -3261,7 +3261,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "avec every_n_tracks : morceaux entre deux annonces",
        "name": "--n-tracks",
        "positional": false,
        "repeat": false
@@ -3269,7 +3269,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "avec every_x_minutes : minutes entre deux annonces",
        "name": "--interval-minutes",
        "positional": false,
        "repeat": false
@@ -3277,7 +3277,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "strs",
+       "help": "avec fixed_times : heures HH:MM (liste séparée par des virgules)",
        "name": "--times-of-day",
        "positional": false,
        "repeat": false
@@ -3285,7 +3285,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "actif (on/off)",
        "name": "--enabled",
        "positional": false,
        "repeat": false
@@ -3297,7 +3297,7 @@
         "radio_network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie radio visée",
        "name": "--target",
        "positional": false,
        "repeat": false
@@ -3311,7 +3311,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "rule_id",
+       "help": "identifiant de la règle",
        "name": "rule_id",
        "positional": true,
        "repeat": false
@@ -3344,7 +3344,7 @@
         "radio_network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie radio",
        "name": "--channel",
        "positional": false,
        "repeat": false
@@ -3358,7 +3358,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "json",
+       "help": "réglages de son, de la forme de « radio-settings sound » (JSON)",
        "name": "sound",
        "positional": true,
        "repeat": false
@@ -3370,7 +3370,7 @@
         "radio_network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie radio",
        "name": "--channel",
        "positional": false,
        "repeat": false
@@ -3393,7 +3393,7 @@
         "radio_network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "sortie radio",
        "name": "channel",
        "positional": true,
        "repeat": false
@@ -3401,7 +3401,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "playlist d'ambiance de la sortie (absente : playlist par défaut commune)",
        "name": "--playlist-id",
        "positional": false,
        "repeat": false
@@ -3427,7 +3427,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "nom de l'étiquette",
        "name": "name",
        "positional": true,
        "repeat": false
@@ -3441,7 +3441,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "tag_id",
+       "help": "identifiant de l'étiquette",
        "name": "tag_id",
        "positional": true,
        "repeat": false
@@ -3449,7 +3449,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "nouveau nom de l'étiquette",
        "name": "name",
        "positional": true,
        "repeat": false
@@ -3463,7 +3463,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "tag_id",
+       "help": "identifiant de l'étiquette",
        "name": "tag_id",
        "positional": true,
        "repeat": false
@@ -3502,7 +3502,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "canal de diffusion",
        "name": "--channel",
        "positional": false,
        "repeat": false
@@ -3536,7 +3536,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "canal de diffusion",
        "name": "--channel",
        "positional": false,
        "repeat": false
@@ -3550,7 +3550,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "identifiant de la programmation",
        "name": "schedule_id",
        "positional": true,
        "repeat": false
@@ -3825,7 +3825,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "début, date ISO 8601",
        "name": "start",
        "positional": true,
        "repeat": false
@@ -3833,7 +3833,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "fin, date ISO 8601",
        "name": "end",
        "positional": true,
        "repeat": false
@@ -3845,7 +3845,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "canal de diffusion",
        "name": "--channel",
        "positional": false,
        "repeat": false
@@ -3853,7 +3853,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans X-Total-Count)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -3861,7 +3861,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -3882,13 +3882,13 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "clé du réglage (absente : tous)",
        "name": "key",
        "positional": true,
        "repeat": false
       }
      ],
-     "help": "",
+     "help": "lire un réglage, ou tous",
      "name": "get"
     },
     {
@@ -3896,13 +3896,13 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "réglages à écrire",
        "name": "pairs",
        "positional": true,
        "repeat": true
       }
      ],
-     "help": "",
+     "help": "modifier un ou plusieurs réglages",
      "name": "set"
     },
     {
@@ -3924,7 +3924,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "sauvegarde écrite par « settings backup »",
        "name": "file",
        "positional": true,
        "repeat": false
@@ -3951,7 +3951,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "fichier(s)",
+       "help": "image du logo",
        "name": "file",
        "positional": true,
        "repeat": false
@@ -3984,7 +3984,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "rester allumé capot fermé (on/off)",
        "name": "prevent_sleep",
        "positional": true,
        "repeat": false
@@ -4019,7 +4019,7 @@
         "network_2"
        ],
        "flag": false,
-       "help": "",
+       "help": "canal de diffusion",
        "name": "--channel",
        "positional": false,
        "repeat": false
@@ -4113,7 +4113,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4121,7 +4121,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "dossier à parcourir, depuis la racine du support",
        "name": "--path",
        "positional": false,
        "repeat": false
@@ -4129,7 +4129,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "nombre d'entrées au plus",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -4137,7 +4137,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -4167,7 +4167,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "key",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4178,7 +4178,7 @@
         "rw"
        ],
        "flag": false,
-       "help": "",
+       "help": "montage en lecture seule (ro) ou en lecture-écriture (rw)",
        "name": "--mode",
        "positional": false,
        "repeat": false
@@ -4192,7 +4192,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "key",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4206,7 +4206,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "key",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4220,7 +4220,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "key",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4228,7 +4228,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "relire l'état du disque au lieu du dernier relevé (on/off)",
        "name": "--refresh",
        "positional": false,
        "repeat": false
@@ -4242,7 +4242,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "key",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4256,7 +4256,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "key",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4264,7 +4264,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "monter en lecture seule (on/off)",
        "name": "--read-only",
        "positional": false,
        "repeat": false
@@ -4272,7 +4272,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "ne pas enregistrer la date de dernier accès (on/off)",
        "name": "--noatime",
        "positional": false,
        "repeat": false
@@ -4280,7 +4280,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "interdire l'exécution de programmes depuis le support (on/off)",
        "name": "--noexec",
        "positional": false,
        "repeat": false
@@ -4288,7 +4288,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "minutes d'inactivité avant la mise en veille (disques à plateaux)",
        "name": "--standby-minutes",
        "positional": false,
        "repeat": false
@@ -4296,7 +4296,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "surveiller la santé SMART du disque (on/off)",
        "name": "--smart-monitor",
        "positional": false,
        "repeat": false
@@ -4304,7 +4304,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "remonter automatiquement le support de bibliothèque (on/off)",
        "name": "--auto-mount-library",
        "positional": false,
        "repeat": false
@@ -4318,7 +4318,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "monter en lecture seule (on/off)",
        "name": "--read-only",
        "positional": false,
        "repeat": false
@@ -4326,7 +4326,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "ne pas enregistrer la date de dernier accès (on/off)",
        "name": "--noatime",
        "positional": false,
        "repeat": false
@@ -4334,7 +4334,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "interdire l'exécution de programmes depuis le support (on/off)",
        "name": "--noexec",
        "positional": false,
        "repeat": false
@@ -4342,7 +4342,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "minutes d'inactivité avant la mise en veille (disques à plateaux)",
        "name": "--standby-minutes",
        "positional": false,
        "repeat": false
@@ -4350,7 +4350,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "surveiller la santé SMART du disque (on/off)",
        "name": "--smart-monitor",
        "positional": false,
        "repeat": false
@@ -4358,7 +4358,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "remonter automatiquement le support de bibliothèque (on/off)",
        "name": "--auto-mount-library",
        "positional": false,
        "repeat": false
@@ -4372,7 +4372,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "key",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4384,7 +4384,7 @@
         "audio_course"
        ],
        "flag": false,
-       "help": "",
+       "help": "bibliothèque de destination",
        "name": "kind",
        "positional": true,
        "repeat": false
@@ -4392,7 +4392,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "json",
+       "help": "chemins depuis la racine du support, ex. [{\"path\": \"cours/a.mp4\"}] (JSON)",
        "name": "entries",
        "positional": true,
        "repeat": false
@@ -4400,7 +4400,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "réimporter aussi les fichiers déjà importés (on/off)",
        "name": "--force",
        "positional": false,
        "repeat": false
@@ -4414,7 +4414,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "key",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4426,7 +4426,7 @@
         "audio_course"
        ],
        "flag": false,
-       "help": "",
+       "help": "bibliothèque de destination",
        "name": "kind",
        "positional": true,
        "repeat": false
@@ -4434,7 +4434,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "json",
+       "help": "chemins depuis la racine du support, ex. [{\"path\": \"cours/a.mp4\"}] (JSON)",
        "name": "entries",
        "positional": true,
        "repeat": false
@@ -4442,7 +4442,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "réimporter aussi les fichiers déjà importés (on/off)",
        "name": "--force",
        "positional": false,
        "repeat": false
@@ -4456,7 +4456,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "key",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4464,7 +4464,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "type des médias : video, audio ou radio",
        "name": "kind",
        "positional": true,
        "repeat": false
@@ -4472,7 +4472,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "ints",
+       "help": "identifiants des médias à exporter (liste : 1,2,3)",
        "name": "ids",
        "positional": true,
        "repeat": false
@@ -4480,7 +4480,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "dossier de destination sur le support",
        "name": "--dest",
        "positional": false,
        "repeat": false
@@ -4494,7 +4494,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "key",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4502,7 +4502,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "nom court du support",
        "name": "--nickname",
        "positional": false,
        "repeat": false
@@ -4516,7 +4516,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "key",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4524,7 +4524,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "retirer aussi les médias indexés de ce support (ses fichiers restent) (on/off)",
        "name": "--purge",
        "positional": false,
        "repeat": false
@@ -4546,7 +4546,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "système principal : linux, windows, macos ou android (défaut : celui de Bobine)",
        "name": "--for-host",
        "positional": false,
        "repeat": false
@@ -4554,7 +4554,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "autres systèmes qui brancheront le support, séparés par des virgules",
        "name": "--others",
        "positional": false,
        "repeat": false
@@ -4562,7 +4562,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "type de support : flash, ssd ou hdd (défaut : flash)",
        "name": "--media",
        "positional": false,
        "repeat": false
@@ -4570,7 +4570,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "prévoir de vieux lecteurs (on/off)",
        "name": "--legacy",
        "positional": false,
        "repeat": false
@@ -4584,7 +4584,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "device_id",
+       "help": "identifiant du téléphone (bobine storage portable)",
        "name": "device_id",
        "positional": true,
        "repeat": false
@@ -4598,7 +4598,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "device_id",
+       "help": "identifiant du téléphone (bobine storage portable)",
        "name": "device_id",
        "positional": true,
        "repeat": false
@@ -4612,7 +4612,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4620,7 +4620,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "strs",
+       "help": "systèmes qui brancheront le support (liste séparée par des virgules)",
        "name": "--travels",
        "positional": false,
        "repeat": false
@@ -4634,7 +4634,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "clé du support (bobine storage volumes)",
        "name": "key",
        "positional": true,
        "repeat": false
@@ -4642,7 +4642,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "système de fichiers",
        "name": "fs",
        "positional": true,
        "repeat": false
@@ -4650,7 +4650,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "nom du volume",
        "name": "label",
        "positional": true,
        "repeat": false
@@ -4658,7 +4658,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "jeton rendu par « storage format-plan »",
        "name": "--token",
        "positional": false,
        "repeat": false
@@ -4666,7 +4666,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "nom du support à recopier (à défaut : 4 derniers caractères du numéro de série, modèle, ou ERASE)",
        "name": "--confirm",
        "positional": false,
        "repeat": false
@@ -4674,7 +4674,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "bool",
+       "help": "accepter l'effacement de tout le contenu (on/off)",
        "name": "--acknowledged",
        "positional": false,
        "repeat": false
@@ -4701,7 +4701,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "job_id",
+       "help": "identifiant de la tâche de formatage",
        "name": "job_id",
        "positional": true,
        "repeat": false
@@ -4715,7 +4715,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "job_id",
+       "help": "identifiant de la tâche de formatage",
        "name": "job_id",
        "positional": true,
        "repeat": false
@@ -4733,7 +4733,7 @@
    "actions": [
     {
      "arguments": [],
-     "help": "",
+     "help": "chercher une mise à jour",
      "name": "check"
     },
     {
@@ -4747,12 +4747,12 @@
        "repeat": false
       }
      ],
-     "help": "",
+     "help": "installer la mise à jour disponible",
      "name": "apply"
     },
     {
      "arguments": [],
-     "help": "",
+     "help": "étape de la mise à jour en cours",
      "name": "status"
     },
     {
@@ -4778,7 +4778,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "taille de page (total dans X-Total-Count)",
        "name": "--limit",
        "positional": false,
        "repeat": false
@@ -4786,7 +4786,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "int",
+       "help": "rang du premier élément",
        "name": "--offset",
        "positional": false,
        "repeat": false
@@ -4858,7 +4858,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "fichiers à envoyer, ou une archive .zip",
        "name": "files",
        "positional": true,
        "repeat": true
@@ -4866,7 +4866,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "titre",
        "name": "--title",
        "positional": false,
        "repeat": false
@@ -4882,7 +4882,7 @@
       {
        "choices": null,
        "flag": false,
-       "help": "",
+       "help": "délai maximal d'attente avec --wait",
        "name": "--wait-timeout",
        "positional": false,
        "repeat": false

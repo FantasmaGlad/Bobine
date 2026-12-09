@@ -22,7 +22,7 @@ SPECS: tuple[Spec, ...] = (
     route("storage", "index", "POST", f"{_VOLUME}/index", "indexer des fichiers sans les copier",
           body=(_KIND, "entries:json", "force:bool"), pos=("kind", "entries")),
     route("storage", "export", "POST", f"{_VOLUME}/export", "copier des médias vers le support",
-          body=("kind", "ids:ints", "dest"), pos=("kind", "ids")),
+          body=("kind", "ids:ints", "dest"), pos=("kind", "ids"), helps={"kind": "type des médias : video, audio ou radio"}),
     route("storage", "library", "POST", f"{_VOLUME}/library", "déclarer le support comme bibliothèque", body=("nickname",)),
     route("storage", "library-rm", "DELETE", f"{_VOLUME}/library", "retirer la bibliothèque (fichiers conservés)",
           query=("purge:bool",), confirm="Retirer la bibliothèque du support {key} ?"),
