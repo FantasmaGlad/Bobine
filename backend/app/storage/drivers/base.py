@@ -114,10 +114,6 @@ class StorageDriver(ABC):
     async def portable_unmount(self, device_id: str) -> None:
         raise DeviceError("unsupported", "Les appareils portables ne sont pas pris en charge sur cette plateforme.", 501)
 
-    def portable_root(self, device_id: str) -> str | None:
-        """Racine lisible (point FUSE) d'un appareil portable monté, sinon None."""
-        return None
-
 
 class NullStorageDriver(StorageDriver):
     """Plateforme dont le pilote n'est pas encore livré : tout est « non disponible », avec la raison."""
