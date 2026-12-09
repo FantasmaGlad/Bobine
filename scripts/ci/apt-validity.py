@@ -43,7 +43,7 @@ def check(debian_dir, min_days=DEFAULT_MIN_DAYS):
     problems = []
     for release in sorted(pathlib.Path(debian_dir, "dists").glob("*/InRelease")):
         suite = release.parent.name
-        signed = subprocess.run(["gpg", "--batch", "--decrypt", str(release)], capture_output=True, text=True)
+        signed = subprocess.run(["gpg", "--batch", "--decrypt", str(release)], capture_output=True, text=True, timeout=60)
         if signed.returncode != 0:
             problems.append(f"{suite} : signature invalide")
             continue

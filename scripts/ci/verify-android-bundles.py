@@ -30,7 +30,7 @@ def verify(path: Path, tv: bool):
         if not any(name.startswith("META-INF/") and name.endswith((".RSA", ".EC", ".DSA")) for name in entries):
             raise ValueError(f"Unsigned bundle: {path}")
     result = subprocess.run(["jarsigner", "-J-Duser.language=en", "-verify", "-strict", str(path)],
-                            text=True, capture_output=True)
+                            text=True, capture_output=True, timeout=300)
     verified = any(line in ("jar verified.", "jar verified, with signer errors.")
                    for line in result.stdout.splitlines())
     if result.returncode not in (0, 4) or not verified:

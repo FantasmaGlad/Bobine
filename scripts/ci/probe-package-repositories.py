@@ -64,7 +64,7 @@ def fetch(url, method="GET"):
 
 
 def gpg_decrypt(home, path):
-    return subprocess.run(["gpg", "--homedir", home, "--batch", "--decrypt", path], capture_output=True, text=True)
+    return subprocess.run(["gpg", "--homedir", home, "--batch", "--decrypt", path], capture_output=True, text=True, timeout=60)
 
 
 def parse_args(argv):
@@ -123,10 +123,10 @@ def check_repositories(base, args, releases):
         os.chmod(home, 0o700)
         key = os.path.join(home, "bobine.gpg")
         open(key, "wb").write(fetch(f"{base}/bobine.gpg"))
-        listing = subprocess.run(["gpg", "--homedir", home, "--batch", "--with-colons", "--import-options", "show-only", "--import", key], capture_output=True, text=True).stdout
+        listing = subprocess.run(["gpg", "--homedir", home, "--batch", "--with-colons", "--import-options", "show-only", "--import", key], capture_output=True, text=True, timeout=60).stdout
         if f"fpr:::::::::{FINGERPRINT}:" not in listing:
             return ["bobine.gpg : empreinte inattendue"], []
-        subprocess.run(["gpg", "--homedir", home, "--batch", "--import", key], capture_output=True, check=True)
+        subprocess.run(["gpg", "--homedir", home, "--batch", "--import", key], capture_output=True, check=True, timeout=60)
         for suite in SUITES:
             suite_errors, suite_warnings = check_suite(home, base, suite, args, releases)
             errors += suite_errors

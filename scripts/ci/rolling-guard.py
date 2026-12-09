@@ -7,7 +7,7 @@ import sys
 
 
 def git(*args):
-    return subprocess.run(["git", *args], capture_output=True, text=True)
+    return subprocess.run(["git", *args], capture_output=True, text=True, timeout=60)
 
 
 def resolve(ref):

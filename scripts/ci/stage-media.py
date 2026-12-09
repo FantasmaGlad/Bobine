@@ -54,7 +54,7 @@ def main():
     if args.dest is None or not args.dest.is_dir():
         parser.error("--dest must be an existing directory (or use --check)")
     manifest = ROOT / "native" / "media" / "Cargo.toml"
-    subprocess.run(["cargo", "build", "--release", "--locked", "--manifest-path", str(manifest)], check=True)
+    subprocess.run(["cargo", "build", "--release", "--locked", "--manifest-path", str(manifest)], check=True, timeout=1800)
     built = ROOT / "native" / "target" / "release" / ("bobine-media.exe" if os.name == "nt" else "bobine-media")
     if not built.is_file():
         sys.exit(f"Executable not found: {built}")

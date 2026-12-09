@@ -42,7 +42,7 @@ def ffmpeg_clip(path: Path, codec: str, seconds: int = 3, size: str = "640x360",
         ["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=size={size}:rate=30",
          "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000", "-t", str(seconds),
          "-c:v", codec, *(extra or []), "-c:a", "aac", str(path)],
-        check=True,
+        check=True, timeout=120,
     )
 
 

@@ -36,7 +36,7 @@ class Repository:
 
     def gpg(self, *args, output=False):
         result = subprocess.run(['gpg', '--homedir', self.home, '--batch', *args],
-                                check=True, capture_output=True, text=True)
+                                check=True, capture_output=True, text=True, timeout=60)
         return result.stdout if output else None
 
     def signature(self, file, suffix):
