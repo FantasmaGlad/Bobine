@@ -9,7 +9,8 @@ _CHANNEL = "channel=" + "|".join(CHANNELS)
 
 SPECS: tuple[Spec, ...] = (
     route("settings", "media-native", "GET", "/api/settings/media-native", "état du composant média natif"),
-    route("settings", "logo", "POST", "/api/settings/logo", "importer un logo personnalisé", files=("file",)),
+    route("settings", "logo", "POST", "/api/settings/logo", "importer un logo personnalisé", files=("file",),
+          helps={"file": "image du logo"}),
     route("settings", "logo-rm", "DELETE", "/api/settings/logo", "retirer le logo personnalisé", confirm="Retirer le logo personnalisé ?"),
     route("settings", "lid", "GET", "/api/settings/laptop-lid", "comportement à la fermeture du capot"),
     route("settings", "lid-set", "POST", "/api/settings/laptop-lid", "rester allumé capot fermé (on/off)",
@@ -20,5 +21,5 @@ SPECS: tuple[Spec, ...] = (
     route("interrupted", "resume", "POST", "/api/playback/interrupted/resume", "reprendre la lecture interrompue", query=(_CHANNEL,)),
     route("interrupted", "dismiss", "DELETE", "/api/playback/interrupted", "oublier la lecture interrompue", query=(_CHANNEL,)),
     route("metrics", "ratings", "GET", "/api/metrics/ratings", "notes données aux cours",
-          query=("video_id:int", "channel=" + "|".join(DASHBOARD_CHANNELS), "limit:int")),
+          query=("video_id:int", "channel=" + "|".join(DASHBOARD_CHANNELS), "limit:int"), helps={"limit": "nombre maximal de notes"}),
 )

@@ -24,9 +24,9 @@ def _rule_set(client, args) -> Call:
 SPECS: tuple[Spec, ...] = (
     route("radio-announcements", "list", "GET", "/api/radio/announcements", "lister les annonces", query=PAGE),
     route("radio-announcements", "add", "POST", "/api/radio/announcements/upload", "importer une annonce",
-          files=("file",), body=("description",), pos=("description",)),
+          files=("file",), body=("description",), pos=("description",), helps={"file": "fichier audio de l'annonce"}),
     route("radio-announcements", "add-batch", "POST", "/api/radio/announcements/upload-batch", "importer plusieurs annonces",
-          files=("files+",)),
+          files=("files+",), helps={"files": "fichiers audio des annonces"}),
     route("radio-announcements", "set", "PUT", "/api/radio/announcements/{announcement_id}", "modifier une annonce",
           body=("description", "enabled:bool"), require_one=True),
     route("radio-announcements", "rm", "DELETE", "/api/radio/announcements/{announcement_id}", "supprimer une annonce",

@@ -29,6 +29,7 @@ def _play(kind: str) -> Spec:
 
 SPECS: tuple[Spec, ...] = (
     route("media", "list", "GET", "/api/media", "médias de toutes les bibliothèques, avec leur identifiant de lecture",
-          query=("kind=" + "|".join(MEDIA_KINDS), "q", "limit:int", "offset:int"), human=_catalog_lines),
+          query=("kind=" + "|".join(MEDIA_KINDS), "q", "limit:int", "offset:int"), human=_catalog_lines,
+          helps={"kind": "type de média", "limit": "taille de page (total dans la réponse)"}),
     *(_play(kind) for kind in PLAYABLE_MEDIA),
 )
