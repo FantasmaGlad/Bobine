@@ -9,7 +9,7 @@ from app import release_channel
 from app.config import settings as runtime_settings
 from app.database.settings_store import get_setting
 from app.media.sidecar import media_native
-from app.utils._pydantic_compat import RowId
+from app.api.schema import RowId
 
 from . import themes, ui_language
 

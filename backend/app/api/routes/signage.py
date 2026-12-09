@@ -13,7 +13,6 @@ from app.database import get_db
 from app.models import Visual
 from app.signage import store
 from app.signage.playlist import SignageItem, parse_items, resolved_seconds
-from app.utils._pydantic_compat import pattern_arg
 from app.events.ws_manager import manager as ws_manager
 
 router = APIRouter(prefix="/api/signage", tags=["signage"])
@@ -50,7 +49,7 @@ def _check_channel(channel: str) -> str:
 
 
 @router.get("", response_model=SignageLoop)
-def get_signage(channel: str = Query(DEFAULT_CHANNEL, **pattern_arg(regex(CHANNELS))), db: Session = Depends(get_db)):
+def get_signage(channel: str = Query(DEFAULT_CHANNEL, pattern=regex(CHANNELS)), db: Session = Depends(get_db)):
     """Boucle de visuels du canal, dans l'ordre de diffusion ; un visuel supprimé n'y figure plus."""
     return _payload(db, channel, store.load(db, channel))
 

@@ -11,7 +11,7 @@ from app.api.stream_response import range_stream_response
 from app.database import get_db, release_session
 from app.models import RadioAnnouncement, RadioTrack
 from app.radio.track_files import content_type_for
-from app.utils._pydantic_compat import RowId
+from app.api.schema import RowId
 
 router = APIRouter()
 

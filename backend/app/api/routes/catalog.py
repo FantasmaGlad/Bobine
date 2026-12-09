@@ -2,16 +2,15 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.concurrency import run_in_threadpool
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.contract import MEDIA_KINDS, SEARCH_MAX_LENGTH, regex
-from app.api.encoded import encoded
 from app.api.paging import MAX_OFFSET
+from app.api.responses import encoded
 from app.catalog.programs import audio_programs, video_programs
 from app.catalog.search import catalog
 from app.database import get_db
-from app.utils._pydantic_compat import list_max_items, pattern_arg
 from app.imports.media.naming import parse_media_name
 
 router = APIRouter(prefix="/api/media", tags=["media"])
@@ -47,7 +46,7 @@ class MediaPage(BaseModel):
 
 @router.get("", response_model=MediaPage)
 async def list_media(
-    kind: str | None = Query(None, **pattern_arg(regex(MEDIA_KINDS))),
+    kind: str | None = Query(None, pattern=regex(MEDIA_KINDS)),
     q: str | None = Query(None, max_length=SEARCH_MAX_LENGTH),
     limit: int = Query(100, ge=1, le=1000),
     offset: int = Query(0, ge=0, le=MAX_OFFSET),
@@ -64,7 +63,7 @@ MAX_NAME_LENGTH = 512
 
 class NamesRequest(BaseModel):
     kind: str
-    names: list[str] = list_max_items(200)
+    names: list[str] = Field(max_length=200)
 
 
 class ProposedName(BaseModel):

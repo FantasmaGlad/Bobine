@@ -90,7 +90,6 @@ def test_local_client_detection():
     assert not locality.is_local_client(None)
 
 
-@pytest.mark.recent_stack
 def test_remote_client_reads_status_without_cookie(driver):
     response = remote("192.168.1.42").get("/api/devices/status")
     assert response.status_code == 200

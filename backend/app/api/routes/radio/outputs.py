@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.api.responses import DefaultPlaylists, RadioSound
 from app.database import get_db
 from app.models import RadioPlaylist
-from app.utils._pydantic_compat import RowId
+from app.api.schema import RowId
 
 router = APIRouter()
 

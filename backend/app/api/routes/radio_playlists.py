@@ -13,7 +13,7 @@ from app.database import get_db
 from app.models import ScheduleTargetType, RadioPlaylist, RadioPlaylistItem, RadioTrack
 from app.scheduling.targets import drop_schedules_targeting, remove_jobs
 from app.events.activity_log import log_activity
-from app.utils._pydantic_compat import RowId
+from app.api.schema import RowId
 
 logger = logging.getLogger(__name__)
 

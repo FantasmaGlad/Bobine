@@ -13,7 +13,7 @@ from app.models import Video, VideoChapter
 from app.api.routes.videos.lookup import video_or_404
 from app.media import chapters as chapter_utils
 from app.videos.events import notify_library
-from app.utils._pydantic_compat import RowId
+from app.api.schema import RowId
 
 logger = logging.getLogger(__name__)
 

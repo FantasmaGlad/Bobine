@@ -1,4 +1,3 @@
-import pytest
 
 from app.main import app
 
@@ -14,7 +13,6 @@ def _untyped(schema: dict) -> bool:
     return not schema or (schema.get("type") == "object" and "properties" not in schema and "additionalProperties" not in schema)
 
 
-@pytest.mark.recent_stack
 def test_every_json_operation_declares_its_response():
     missing = []
     for path, operations in app.openapi()["paths"].items():

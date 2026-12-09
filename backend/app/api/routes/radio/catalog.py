@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.responses import Message, RadioAlbum, RadioArtist, RadioTagCount, RadioTagEntry
 from app.database import get_db
 from app.models import RadioTag, RadioTrack, radio_track_tags
-from app.utils._pydantic_compat import RowId
+from app.api.schema import RowId
 
 from .schemas import TagInput
 

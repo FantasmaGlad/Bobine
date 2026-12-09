@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import Response
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
 
-from app.utils._pydantic_compat import OpenModel
+from app.api.schema import OpenModel
 
 
 class Message(BaseModel):
@@ -211,3 +212,17 @@ class UploadState(BaseModel):
 def binary(*media_types: str) -> dict:
     return {"response_class": Response,
             "responses": {200: {"description": "Fichier", "content": {kind: {} for kind in media_types}}}}
+
+
+@lru_cache(maxsize=None)
+def _adapter(shape: Any) -> TypeAdapter:
+    return TypeAdapter(shape)
+
+
+def encoded(model: type[BaseModel], content: Any, sub_response: Response | None = None) -> Response:
+    """JSON response of an object or a list of objects shaped by `model`, keeping the headers of `sub_response`."""
+    adapter = _adapter(List[model] if isinstance(content, list) else model)
+    response = Response(adapter.dump_json(adapter.validate_python(content, from_attributes=True)), media_type="application/json")
+    if sub_response is not None:
+        response.headers.raw.extend(sub_response.headers.raw)
+    return response

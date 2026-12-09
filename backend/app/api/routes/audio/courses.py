@@ -13,7 +13,7 @@ from app.api.responses import Message
 from app.catalog.programs import audio_programs
 from app.database import get_db
 from app.models import AudioCourse, AudioTrack
-from app.utils._pydantic_compat import RowId
+from app.api.schema import RowId
 
 from .schemas import AudioCourseDetailResponse, AudioCourseResponse, AudioCourseUpdate, AudioTrackWithCourseResponse, summary
 

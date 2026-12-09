@@ -10,11 +10,10 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.contract import SEARCH_MAX_LENGTH, SORT_ORDERS, VIDEO_SORT_FIELDS, regex
-from app.api.encoded import encoded
 from app.api.paging import Window, window
-from app.api.responses import Message
+from app.api.responses import Message, encoded
 from app.database import get_db
-from app.utils._pydantic_compat import RowId, pattern_arg
+from app.api.schema import RowId
 from app.utils.executors import MediaPriority, media_executor
 from app.media.rendition.compatibility import check_compatibility
 from app.media.probe.probe import extract_metadata
@@ -44,8 +43,8 @@ def list_videos(
     search: str | None = Query(None, max_length=SEARCH_MAX_LENGTH),
     program: str | None = None,
     release: str | None = None,
-    sort_by: str = Query("imported_at", **pattern_arg(regex(VIDEO_SORT_FIELDS))),
-    order: str = Query("desc", **pattern_arg(regex(SORT_ORDERS))),
+    sort_by: str = Query("imported_at", pattern=regex(VIDEO_SORT_FIELDS)),
+    order: str = Query("desc", pattern=regex(SORT_ORDERS)),
     db: Session = Depends(get_db),
     page: Window = Depends(window),
 ):

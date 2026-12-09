@@ -15,7 +15,7 @@ from app.models import (
 )
 from app.scheduling.occurrences import resolve_target_title
 from app.events.activity_log import log_activity
-from app.utils._pydantic_compat import RowId
+from app.api.schema import RowId
 
 from .schemas import OverrideInput, OverrideResponse
 from .validation import check_target_exists

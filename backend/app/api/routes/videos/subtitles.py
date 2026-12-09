@@ -14,7 +14,7 @@ from app.database import get_db
 from app.media.subtitles import MAX_SUBTITLE_BYTES
 from app.videos.subtitles import SubtitleRejected, delete_subtitle as remove_subtitle, save_uploaded_subtitle
 from app.videos.events import notify_library
-from app.utils._pydantic_compat import RowId
+from app.api.schema import RowId
 
 from .lookup import subtitle_or_404, video_or_404
 from .schemas import VideoSubtitleResponse, subtitle_response

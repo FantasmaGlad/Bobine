@@ -5,7 +5,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from app.api.responses import Message
 from app.api.paging import Window, window
-from app.utils._pydantic_compat import OrmModel, RowId
+from app.api.schema import OrmModel, RowId
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, joinedload, selectinload
 

@@ -12,14 +12,13 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.api.bounded_copy import copy_bounded
 from app.api.contract import IMAGE_UPLOAD_MAX_BYTES, SEARCH_MAX_LENGTH
-from app.api.encoded import encoded
 from app.api.paging import Window, window
 from app.catalog.query import ids as catalog_ids
-from app.api.responses import Message
+from app.api.responses import Message, encoded
 from app.config import settings
 from app.database import get_db
 from app.models import RadioTag, RadioTrack
-from app.utils._pydantic_compat import RowId, fields_set
+from app.api.schema import RowId
 from app.radio.track_files import save_cover_image
 
 from .schemas import RadioTrackResponse, RadioTrackUpdate, track_response
@@ -94,7 +93,7 @@ def update_track(track_id: RowId, payload: RadioTrackUpdate, db: Session = Depen
     if not track:
         raise HTTPException(status_code=404, detail="Morceau non trouvé")
 
-    provided = fields_set(payload)
+    provided = payload.model_fields_set
     text_fields = ("title", "artist", "album", "album_artist", "genre")
     for field in text_fields:
         if field in provided:

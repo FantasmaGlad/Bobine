@@ -14,7 +14,7 @@ from app.models import Video
 from app.media.rendition.web_profile import choose_rendition, client_can_decode, parse_accept
 from app.media.rendition.web_rendition import request_web_rendition
 from app.database.settings_store import get_setting
-from app.utils._pydantic_compat import RowId
+from app.api.schema import RowId
 
 logger = logging.getLogger(__name__)
 
