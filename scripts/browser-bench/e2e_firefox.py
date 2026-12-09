@@ -182,6 +182,14 @@ def check_hevc(workdir: Path) -> None:
         check_web_rendition(new[0]["id"])
 
 
+def check_cinema_grid_rendering() -> None:
+    api("/outputs/cable/mode", "PUT", {"mode": "cinema"})
+    wd.navigate(BASE + "/cinema/")
+    time.sleep(3)
+    scrollbar = wd.execute("return getComputedStyle(document.querySelector('.cinema-grid-layer')).scrollbarWidth")
+    check("cinéma : la grille plein écran n'affiche pas de barre de défilement", scrollbar == "none", f"scrollbar-width {scrollbar}")
+
+
 def check_cinema_seek_preview() -> None:
     def boards_ready():
         statuses = [fetch_status(f"fetch('/api/videos/{v['id']}/storyboard').then(r=>done(r.status))") for v in api("/videos")]
@@ -241,6 +249,7 @@ def main() -> int:
         check_api_not_found()
         check_chunked_import(workdir)
         check_hevc(workdir)
+        check_cinema_grid_rendering()
         check_cinema_seek_preview()
         if "--resume" in sys.argv:
             resume_after_network_cut(workdir)

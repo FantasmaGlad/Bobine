@@ -115,3 +115,14 @@ test("l'ordre d'import, qui porte la cascade, ne change qu'en connaissance de ca
   const digest = createHash("sha256").update(imports.join("\n")).digest("hex");
   assert.equal(digest, IMPORT_ORDER_SHA256, "ordre d'import modifié : vérifier les règles concurrentes déplacées, puis mettre à jour l'empreinte");
 });
+
+test("une barre de défilement masquée l'est aussi sans prise en charge de scrollbar-width", () => {
+  const missing = sheets.flatMap((path) => {
+    const css = readFileSync(join(SRC, path), "utf8");
+    return [...css.matchAll(/([^{}]+)\{[^{}]*scrollbar-width:\s*none[^{}]*\}/g)]
+      .flatMap((m) => m[1].split(",").map((selector) => selector.trim()))
+      .filter((selector) => !css.replace(/\s+/g, " ").includes(`${selector}::-webkit-scrollbar { display: none; }`))
+      .map((selector) => `${path} : ${selector}`);
+  });
+  assert.deepEqual(missing, []);
+});
