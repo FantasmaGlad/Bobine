@@ -15,7 +15,7 @@ from app.radio.manager import get_all_radio_managers
 from app.api.routes import (
     videos, playback, schedule, playlists, backgrounds, audio, audio_playlists,
     radio, radio_playlists, radio_announcements, settings as settings_router, logs, import_jobs,
-    updates, metrics, display, outputs, uploads, chapters, devices, diagnostics, storage, health, catalog, signage, visuals, reference,
+    updates, metrics, display, outputs, uploads, chapters, devices, diagnostics, storage, health, catalog, signage, visuals, reference, notifications,
 )
 from app.api.routes.videos.streams import reset_stale_web_rendition_status
 from app.api.static_files import mount_static_files
@@ -165,6 +165,7 @@ app.include_router(radio_announcements.router)
 app.include_router(settings_router.router)
 app.include_router(display.router)
 app.include_router(logs.router)
+app.include_router(notifications.router)
 app.include_router(import_jobs.router)
 app.include_router(uploads.router)
 app.include_router(diagnostics.router)

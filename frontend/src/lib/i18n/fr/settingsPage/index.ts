@@ -77,6 +77,11 @@ export const settingsPage: Dict = {
     hint: "Relance le serveur Bobine et ouvre l'écran quand l'appareil redémarre ou que l'application est mise à jour.",
     label: "Lancer Bobine au démarrage de l'appareil",
   },
+  notifications: {
+    title: "Notifications",
+    hint: "Évènements signalés par une notification du système sur l'ordinateur qui héberge Bobine. Chacun reste inscrit au journal d'activité, activé ou non.",
+    loadError: "Impossible de charger les évènements.",
+  },
   docSection: "Documentation",
   docHint: "Emplacements réels utilisés par l'application (lecture seule, définis à l'installation).",
   uninstallSectionTitle: "Désinstaller Bobine",

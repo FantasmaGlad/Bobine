@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 from . import (
-    audio, backgrounds, devices, inputs, library, logs, media, playlists, radio, radio_announcements, radio_playlists,
+    audio, backgrounds, devices, inputs, library, logs, media, notifications, playlists, radio, radio_announcements, radio_playlists,
     radio_settings, radio_tags, schedule, signage, storage, system, updates, visuals,
 )
 from .model import Arg, Call, Spec, UsageError
 
 MODULES = (
     media, library, playlists, schedule, audio, backgrounds, radio, radio_tags, radio_playlists, radio_announcements,
-    radio_settings, devices, inputs, signage, visuals, storage, logs, system, updates,
+    radio_settings, devices, inputs, signage, visuals, storage, logs, notifications, system, updates,
 )
 SPECS: tuple[Spec, ...] = tuple(spec for module in MODULES for spec in module.SPECS)
 COMMAND_HELP = {
@@ -28,6 +28,7 @@ COMMAND_HELP = {
     "interrupted": "lecture interrompue par un redémarrage",
     "inputs": "touches du clavier, de la télécommande et de la manette",
     "signage": "boucle de visuels diffusée sur un canal",
+    "notifications": "évènements notifiés et leur activation",
 }
 
 __all__ = ["Arg", "COMMAND_HELP", "Call", "SPECS", "Spec", "UsageError"]

@@ -8,6 +8,7 @@ import threading
 import time
 import urllib.request
 import webbrowser
+from collections.abc import Callable
 from urllib.parse import urlsplit
 
 import pystray
@@ -18,6 +19,7 @@ from app.network.port import DEFAULT_PORT, read_runtime
 
 from . import actions
 from .icon import _detect_current_channel, _load_icon_image
+from .notices import Notices
 from .supervisor import is_backend_running
 from .texts import Language
 from .urls import UPDATE_POLL_INTERVAL_SECONDS, UPDATE_STATUS_POLL_INTERVAL_SECONDS, _updates_check_url, _updates_status_url
@@ -31,28 +33,22 @@ _update_lock = threading.Lock()
 _update_state: dict = {"has_update": False, "latest_version": None, "download_url": None}
 
 
-def _check_for_update_once() -> None:
+def _check_for_update_once(announce: Callable[[str], None] | None = None) -> None:
     try:
         req = urllib.request.Request(_updates_check_url(), headers={"User-Agent": "BobineTray"})
         with urllib.request.urlopen(req, timeout=180) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         with _update_lock:
+            known = _update_state["latest_version"] if _update_state["has_update"] else None
             _update_state["has_update"] = bool(data.get("has_update"))
             _update_state["latest_version"] = data.get("latest_version")
             _update_state["download_url"] = data.get("download_url") or data.get("html_url")
         if _update_state["has_update"]:
             logger.info(f"Mise à jour disponible : {_update_state['latest_version']}")
+            if announce is not None and _update_state["latest_version"] != known:
+                announce(_update_state["latest_version"])
     except Exception as e:
         logger.info(f"Vérification de mise à jour indisponible : {e}")
-
-
-def _update_poll_loop() -> None:
-    deadline = time.time() + 30.0
-    while time.time() < deadline and not is_backend_running():
-        time.sleep(0.5)
-    while True:
-        _check_for_update_once()
-        time.sleep(UPDATE_POLL_INTERVAL_SECONDS)
 
 
 def _notify_best_effort(icon: "pystray.Icon", title: str, message: str) -> None:
@@ -62,7 +58,26 @@ def _notify_best_effort(icon: "pystray.Icon", title: str, message: str) -> None:
         logger.debug(f"Notification native indisponible ({title!r}) : {e}")
 
 
-def _port_fallback_notice(icon: "pystray.Icon", say: Language, wait_seconds: float = 120.0) -> None:
+def _notify_if_enabled(icon: "pystray.Icon", notices: Notices, notice_id: str, title: str, message: str) -> None:
+    if notices.enabled(notice_id):
+        _notify_best_effort(icon, title, message)
+    else:
+        logger.info("Notification désactivée, non montrée : %s", notice_id)
+
+
+def _update_poll_loop(icon: "pystray.Icon", say: Language, notices: Notices) -> None:
+    def announce(version: str) -> None:
+        _notify_if_enabled(icon, notices, "update_available", say("update_notice_title"), say("update_notice", version=version))
+
+    deadline = time.time() + 30.0
+    while time.time() < deadline and not is_backend_running():
+        time.sleep(0.5)
+    while True:
+        _check_for_update_once(announce)
+        time.sleep(UPDATE_POLL_INTERVAL_SECONDS)
+
+
+def _port_fallback_notice(icon: "pystray.Icon", say: Language, notices: Notices, wait_seconds: float = 120.0) -> None:
     deadline = time.time() + wait_seconds
     while time.time() < deadline:
         info = read_runtime()
@@ -70,8 +85,8 @@ def _port_fallback_notice(icon: "pystray.Icon", say: Language, wait_seconds: flo
             if info.get("fallback"):
                 port, preferred = info["port"], info.get("preferred", DEFAULT_PORT)
                 logger.warning("Backend sur le port de repli %s (port %s occupé)", port, preferred)
-                _notify_best_effort(
-                    icon,
+                _notify_if_enabled(
+                    icon, notices, "port_fallback",
                     say("port_fallback_title"),
                     say("port_fallback", preferred=preferred, port=port)
                     + (say("port_fallback_firewall", default=DEFAULT_PORT) if system.current().FIREWALL_HINT else ""),
@@ -80,7 +95,7 @@ def _port_fallback_notice(icon: "pystray.Icon", say: Language, wait_seconds: flo
         time.sleep(1.0)
 
 
-def _update_status_poll_loop(icon: "pystray.Icon", say: Language) -> None:
+def _update_status_poll_loop(icon: "pystray.Icon", say: Language, notices: Notices) -> None:
     last_notified_started_at = None
     current_channel = _detect_current_channel()
     while True:
@@ -111,9 +126,10 @@ def _update_status_poll_loop(icon: "pystray.Icon", say: Language) -> None:
         last_notified_started_at = started_at
 
         if step == "done":
-            _notify_best_effort(icon, say("update_done_title"), status.get("message") or say("update_done"))
+            _notify_if_enabled(icon, notices, "update_installed", say("update_done_title"), status.get("message") or say("update_done"))
         else:
-            _notify_best_effort(icon, say("update_failed_title"), status.get("error") or status.get("message") or say("update_failed"))
+            _notify_if_enabled(icon, notices, "update_failed", say("update_failed_title"),
+                               status.get("error") or status.get("message") or say("update_failed"))
 
 
 def _on_check_update(icon, item) -> None:

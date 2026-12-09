@@ -2086,6 +2086,62 @@
    "name": "metrics"
   },
   {
+   "actions": [
+    {
+     "arguments": [
+      {
+       "choices": null,
+       "flag": false,
+       "help": "identifiant du dernier évènement déjà vu",
+       "name": "--after",
+       "positional": false,
+       "repeat": false
+      },
+      {
+       "choices": null,
+       "flag": false,
+       "help": "instant de départ, en secondes Unix",
+       "name": "--since",
+       "positional": false,
+       "repeat": false
+      }
+     ],
+     "help": "évènements à notifier, les plus anciens d'abord",
+     "name": "list"
+    },
+    {
+     "arguments": [],
+     "help": "évènements notifiables et leur état",
+     "name": "events"
+    },
+    {
+     "arguments": [
+      {
+       "choices": null,
+       "flag": false,
+       "help": "identifiant de l'évènement",
+       "name": "event",
+       "positional": true,
+       "repeat": false
+      },
+      {
+       "choices": null,
+       "flag": false,
+       "help": "on ou off (on/off)",
+       "name": "enabled",
+       "positional": true,
+       "repeat": false
+      }
+     ],
+     "help": "activer ou désactiver la notification d'un évènement",
+     "name": "set"
+    }
+   ],
+   "arguments": [],
+   "help": "évènements notifiés et leur activation",
+   "name": "notifications"
+  },
+  {
    "actions": [],
    "arguments": [
     {

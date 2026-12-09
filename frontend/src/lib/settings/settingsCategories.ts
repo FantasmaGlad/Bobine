@@ -1,4 +1,4 @@
-export type SettingsCategoryId = "appearance" | "display" | "inputs" | "playback" | "sound" | "updates" | "data" | "system" | "help" | "danger";
+export type SettingsCategoryId = "appearance" | "display" | "inputs" | "playback" | "sound" | "updates" | "notifications" | "data" | "system" | "help" | "danger";
 
 export type SettingsGroupId = "general" | "playback" | "system";
 
@@ -21,6 +21,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
   { id: "playback", group: "playback", icon: "play_circle", sections: ["section-playback"] },
   { id: "sound", group: "playback", icon: "graphic_eq", sections: ["section-sound"] },
   { id: "updates", group: "system", icon: "system_update", sections: ["updates-section"] },
+  { id: "notifications", group: "system", icon: "notifications", sections: ["section-notifications"] },
   { id: "system", group: "system", icon: "settings_power", sections: ["section-startup"], requires: "nativeBridge" },
   { id: "data", group: "system", icon: "archive", sections: ["section-backup", "section-sync", "section-logs", "section-diagnostics"] },
   { id: "help", group: "system", icon: "description", sections: ["section-docs"] },

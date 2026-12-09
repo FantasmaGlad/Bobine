@@ -23,6 +23,11 @@ const LABELLED_EVENTS = new Set([
   "schedule_updated",
   "schedule_deleted",
   "schedule_override_created",
+  "schedule_launched",
+  "schedule_not_launched",
+  "import_failed",
+  "output_lost",
+  "disk_space_low",
 ]);
 
 export function eventTypeLabel(type: string, t: (key: string) => string): string {

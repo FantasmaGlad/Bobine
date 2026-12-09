@@ -51,6 +51,14 @@ def _updates_status_url() -> str:
     return f"{_admin_url()}/api/updates/status"
 
 
+def _notifications_url() -> str:
+    return f"{_admin_url()}/api/notifications"
+
+
+def _notification_events_url() -> str:
+    return f"{_notifications_url()}/events"
+
+
 HEALTH_POLL_INTERVAL_SECONDS = 30
 
 
@@ -61,3 +69,6 @@ UPDATE_POLL_INTERVAL_SECONDS = 6 * 60 * 60
 
 
 UPDATE_STATUS_POLL_INTERVAL_SECONDS = 15
+
+
+NOTIFICATION_POLL_INTERVAL_SECONDS = 15

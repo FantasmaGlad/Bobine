@@ -1613,6 +1613,65 @@
    ]
   },
   {
+   "name": "notifications",
+   "routes": [
+    {
+     "body": null,
+     "method": "GET",
+     "path": "/api/notifications",
+     "path_parameters": [],
+     "query": [
+      {
+       "choices": null,
+       "name": "after",
+       "required": false,
+       "type": "integer"
+      },
+      {
+       "choices": null,
+       "name": "since",
+       "required": false,
+       "type": "number"
+      }
+     ],
+     "summary": "Évènements activés du journal d'activité après l'identifiant `after` et l'instant `since` (secondes Unix), vingt au plus, les plus anciens d'abord."
+    },
+    {
+     "body": null,
+     "method": "GET",
+     "path": "/api/notifications/events",
+     "path_parameters": [],
+     "query": [],
+     "summary": "Évènements qui peuvent être notifiés, avec leur état et leur état par défaut."
+    },
+    {
+     "body": {
+      "fields": [
+       {
+        "choices": null,
+        "name": "enabled",
+        "required": true,
+        "type": "boolean"
+       }
+      ],
+      "format": "json"
+     },
+     "method": "PUT",
+     "path": "/api/notifications/events/{event}",
+     "path_parameters": [
+      {
+       "choices": null,
+       "name": "event",
+       "required": true,
+       "type": "string"
+      }
+     ],
+     "query": [],
+     "summary": "Active ou désactive la notification d'un évènement."
+    }
+   ]
+  },
+  {
    "name": "outputs",
    "routes": [
     {
