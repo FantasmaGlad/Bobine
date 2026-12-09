@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rampParam, setParamNow } from "../src/components/radio/engine/params.ts";
+import { rampParamLinear, setParamImmediate } from "../src/lib/audio/params.ts";
 import { crossfadeDurationMs, crossfadeTarget } from "../src/components/radio/engine/crossfade.ts";
 import { decideTrack, shouldSyncSameTrackGain, targetGain, transportAction, type Decks } from "../src/components/radio/engine/trackSync.ts";
 import { planAnnouncement } from "../src/components/radio/engine/announcements.ts";
@@ -24,19 +24,19 @@ const duck = { level: 15, fadeMs: 800 };
 
 test("valeur immédiate : annulation puis valeur, dans cet ordre", () => {
   const p = new FakeParam(0.4);
-  setParamNow(p, 0.7, 12);
+  setParamImmediate(p, 0.7, 12);
   assert.deepEqual(p.calls, [["cancel", 12], ["set", 0.7, 12]]);
 });
 
 test("rampe : annulation, ancrage sur la valeur courante, rampe linéaire", () => {
   const p = new FakeParam(0.8);
-  rampParam(p, 0, 5000, 3);
+  rampParamLinear(p, 0, 5000, 3);
   assert.deepEqual(p.calls, [["cancel", 3], ["set", 0.8, 3], ["ramp", 0, 8]]);
 });
 
 test("rampe de durée nulle : borne basse d'une milliseconde", () => {
   const p = new FakeParam(1);
-  rampParam(p, 0, 0, 2);
+  rampParamLinear(p, 0, 0, 2);
   assert.deepEqual(p.calls.at(-1), ["ramp", 0, 2.001]);
 });
 
