@@ -40,16 +40,16 @@ def run(argv):
 
 
 class AlignmentTests(unittest.TestCase):
-    def test_alignements_lus_sur_elf64_et_elf32(self):
+    def test_alignments_read_from_elf64_and_elf32(self):
         self.assertEqual(checker.load_alignments(elf64(16384, 65536)), [16384, 65536])
         self.assertEqual(checker.load_alignments(elf32(4096)), [4096])
 
-    def test_seuil_16_kio(self):
+    def test_16_kib_threshold(self):
         self.assertTrue(checker.is_aligned([16384, 65536]))
         self.assertFalse(checker.is_aligned([16384, 4096]))
         self.assertFalse(checker.is_aligned([20000]))
 
-    def test_fichier_invalide(self):
+    def test_invalid_file(self):
         for data in (b"MZ", elf64()[:10] + b"\x03" + elf64()[11:]):
             with self.assertRaises((ValueError, struct.error)):
                 checker.load_alignments(data)
@@ -66,7 +66,7 @@ class AlignmentTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
 
-    def test_apk_arm64_aligne_passe(self):
+    def test_aligned_arm64_apk_passes(self):
         apk = self.make_apk({
             "lib/arm64-v8a/libpython3.13.so": elf64(16384),
             "lib/arm64-v8a/libffmpeg.so": elf64(65536),
@@ -76,14 +76,14 @@ class AlignmentTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertEqual(out.count("alignés sur 16 Kio"), 3)
 
-    def test_apk_arm64_une_bibliotheque_4_kio_echoue_et_est_nommee(self):
+    def test_arm64_apk_with_a_4_kib_library_fails_and_names_it(self):
         apk = self.make_apk({"lib/arm64-v8a/libffmpeg.so": elf64(4096), "lib/arm64-v8a/libffprobe.so": elf64(16384)})
         code, out = run(["--apk", str(apk)])
         self.assertEqual(code, 1)
         self.assertIn("arm64-v8a/libffmpeg.so", out)
         self.assertIn("4096", out)
 
-    def test_abi_32_bits_et_emulateur_sont_signalees_sans_echec(self):
+    def test_32_bit_and_emulator_abis_are_reported_without_failure(self):
         apk = self.make_apk({
             "lib/arm64-v8a/libffmpeg.so": elf64(16384),
             "lib/armeabi-v7a/libffmpeg.so": elf32(4096),
@@ -95,10 +95,10 @@ class AlignmentTests(unittest.TestCase):
         code, _ = run(["--apk", str(apk), "--enforce-abi", "arm64-v8a", "--enforce-abi", "x86_64"])
         self.assertEqual(code, 1)
 
-    def test_apk_sans_bibliotheque_echoue(self):
+    def test_apk_without_library_fails(self):
         self.assertEqual(run(["--apk", str(self.make_apk({}))])[0], 1)
 
-    def test_dossier_jnilibs(self):
+    def test_jnilibs_folder(self):
         root = Path(self.tmp.name) / "jniLibs"
         (root / "arm64-v8a").mkdir(parents=True)
         (root / "arm64-v8a" / "libbobine_media.so").write_bytes(elf64(16384))

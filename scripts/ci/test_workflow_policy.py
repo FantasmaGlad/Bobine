@@ -11,7 +11,7 @@ RESOLVE = (ROOT / "scripts/ci/resolve-release.py").read_text(encoding="utf-8")
 
 
 class TagTriggerTests(unittest.TestCase):
-    def test_ci_n_ecoute_que_les_tags_que_resolve_release_accepte(self):
+    def test_ci_listens_only_to_tags_resolve_release_accepts(self):
         stable = re.search(r're\.fullmatch\(r"(V\\d\+\\\.\\d\+\\\.\\d\+)", stable_tag\)', RESOLVE)
         self.assertIsNotNone(stable, "motif des tags Stable introuvable dans resolve-release.py")
         match = re.search(r"^    tags: \[(.*)\]$", CI, flags=re.M)
@@ -20,7 +20,7 @@ class TagTriggerTests(unittest.TestCase):
 
 
 class TagCheckoutTests(unittest.TestCase):
-    def test_chaque_checkout_du_depot_construit_le_tag_demande(self):
+    def test_every_repository_checkout_builds_the_requested_tag(self):
         steps = re.findall(r"^      - uses: actions/checkout@[^\n]*\n((?:        [^\n]*\n|          [^\n]*\n)*)", CI, flags=re.M)
         self.assertGreater(len(steps), 20)
         for block in steps:
@@ -38,29 +38,29 @@ def jobs(text: str) -> dict[str, str]:
 
 
 class DroitsEtDelaisTests(unittest.TestCase):
-    def test_droits_du_jeton_reduits_au_niveau_du_workflow(self):
+    def test_token_permissions_are_reduced_at_workflow_level(self):
         self.assertRegex(CI, r"(?m)^permissions:\n  contents: read\n")
 
-    def test_chaque_job_a_un_delai_maximal(self):
+    def test_every_job_has_a_timeout(self):
         for name, body in jobs(CI).items():
             self.assertRegex(body, r"(?m)^    timeout-minutes: \d+$", f"job {name} sans timeout-minutes")
 
 
 class PipefailTests(unittest.TestCase):
-    def test_git_log_n_est_jamais_tronque_par_un_tube(self):
+    def test_git_log_is_never_truncated_by_a_pipe(self):
         for path in sorted((ROOT / ".github").rglob("*.yml")):
             text = path.read_text(encoding="utf-8")
             self.assertNotRegex(text, r"git log[^\n|]*\|\s*head\b", f"{path.name} : git log | head meurt en SIGPIPE sous pipefail, utiliser git log -n")
 
 
 class PlayBundlesTests(unittest.TestCase):
-    def test_les_bundles_play_ne_sont_jamais_publies_sur_la_release(self):
+    def test_play_bundles_are_never_published_on_the_release(self):
         for interdit in ("attach_to_release", "gh release", "contents: write"):
             self.assertNotIn(interdit, PLAY)
         self.assertRegex(PLAY, r"(?m)^permissions:\n  contents: read\n")
         self.assertRegex(PLAY, r"(?m)^    timeout-minutes: \d+$")
 
-    def test_les_fichiers_publies_ne_dependent_d_aucun_cache(self):
+    def test_published_files_depend_on_no_cache(self):
         parts = jobs(CI)
         publies = {name: parts[name] for name in (
             "android-build", "windows-build", "windows-build-arm64", "linux-deb", "macos-build",
@@ -79,7 +79,7 @@ class ToolchainRustTests(unittest.TestCase):
         "windows-build", "windows-build-arm64", "macos-build",
     )
 
-    def test_chaque_job_qui_appelle_cargo_installe_la_toolchain_avant(self):
+    def test_every_job_calling_cargo_installs_the_toolchain_first(self):
         parts = jobs(CI)
         self.assertIn("rustup toolchain install", parts["linux-deb"])
         for name in self.JOBS_RUST:
@@ -100,18 +100,18 @@ class DocumentationSeuleTests(unittest.TestCase):
         "windows-build-arm64": "packaging", "linux-deb": "packaging", "macos-build": "packaging",
     }
 
-    def test_chaque_job_de_construction_depend_de_la_portee(self):
+    def test_every_build_job_depends_on_the_scope(self):
         parts = jobs(CI)
         for name, portee in self.PORTEES.items():
             self.assertIn(f"    if: needs.version.outputs.{portee} == 'true'", parts[name], name)
 
-    def test_une_pull_request_ne_construit_aucun_paquet_sans_raison(self):
+    def test_a_pull_request_builds_no_package_without_reason(self):
         version = jobs(CI)["version"]
         self.assertIn('if [ "$GITHUB_EVENT_NAME" != pull_request ]; then\n            portee true; exit 0', version)
         for cle in ("frontend", "install", "packaging", "android", "media", "devices", "workflows"):
             self.assertIn(f'echo "{cle}=$(touche ', version)
 
-    def test_chaque_artefact_a_une_retention_courte(self):
+    def test_every_artifact_has_a_short_retention(self):
         for texte, duree in ((CI, "1"), (PLAY, "3")):
             envois = re.findall(
                 r"uses: actions/upload-artifact@[^\n]*\n(?:[^\n]*\n){0,2}? +with:\n +retention-days: " + duree + r"\n",
@@ -119,7 +119,7 @@ class DocumentationSeuleTests(unittest.TestCase):
             )
             self.assertEqual(len(envois), texte.count("actions/upload-artifact@"))
 
-    def test_une_execution_reussie_supprime_ses_artefacts(self):
+    def test_a_successful_run_deletes_its_artifacts(self):
         prune = jobs(CI)["prune-artifacts"]
         needs = re.search(r"needs: \[(.*)\]", prune).group(1).split(", ")
         terminal = {"ci-ok", "linux-package-signing", "release-stable", "release-gitlab", "release-beta", "release-canary", "publish-linux-packages"}
@@ -129,13 +129,13 @@ class DocumentationSeuleTests(unittest.TestCase):
         self.assertIn("gh api -X DELETE \"repos/$GITHUB_REPOSITORY/actions/artifacts/$id\"", prune)
         self.assertIn("      actions: write\n", prune)
 
-    def test_une_pull_request_fermee_supprime_ses_caches(self):
+    def test_a_closed_pull_request_deletes_its_caches(self):
         caches = (ROOT / ".github/workflows/pr-caches.yml").read_text(encoding="utf-8")
         self.assertIn("    types: [closed]\n", caches)
         self.assertIn("refs/pull/${{ github.event.pull_request.number }}/merge", caches)
         self.assertIn("gh api -X DELETE \"repos/$GITHUB_REPOSITORY/actions/caches/$id\"", caches)
 
-    def test_codeql_n_analyse_que_les_langages_touches(self):
+    def test_codeql_analyses_only_the_touched_languages(self):
         parts = jobs(CI)
         self.assertIn("    if: needs.version.outputs.codeql != '[]'\n", parts["codeql"])
         self.assertIn("        language: ${{ fromJSON(needs.version.outputs.codeql) }}\n", parts["codeql"])
@@ -145,11 +145,11 @@ class DocumentationSeuleTests(unittest.TestCase):
             self.assertIn(f"langues+=('\"{langue}\"')", parts["version"])
             self.assertIn(f'"{langue}"', parts["version"].split("portee() {", 1)[1].split("\n          }\n", 1)[0])
 
-    def test_tag_et_declenchement_manuel_construisent_tout(self):
+    def test_tag_and_manual_run_build_everything(self):
         version = jobs(CI)["version"]
         self.assertIn('[ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [[ "$GITHUB_REF" == refs/tags/* ]]', version)
 
-    def test_ci_ok_n_accepte_un_job_ignore_que_hors_de_sa_portee(self):
+    def test_ci_ok_accepts_a_skipped_job_only_outside_its_scope(self):
         ci_ok = jobs(CI)["ci-ok"]
         self.assertIn('{ [ "$3" = false ] && [ "$2" = skipped ]; }', ci_ok)
         for name, portee in self.PORTEES.items():
@@ -157,7 +157,7 @@ class DocumentationSeuleTests(unittest.TestCase):
 
 
 class MacosArchitecturesTests(unittest.TestCase):
-    def test_chaque_architecture_macos_publie_le_dmg_que_la_release_attend(self):
+    def test_every_macos_architecture_publishes_the_dmg_the_release_expects(self):
         job = jobs(CI)["macos-build"]
         entries = re.findall(
             r"- arch: (\S+)\n +runner: (\S+)\n +dmg_prefix: (\S+)\n +artifact: (\S+)\n", job)
