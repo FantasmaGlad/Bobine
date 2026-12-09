@@ -7,8 +7,10 @@ import subprocess
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from app.config import settings
-from app.database import init_db, SessionLocal
+from app.database import SessionLocal
 from app.models import Video, ImportSource
 from app.media.probe.probe import extract_metadata
 from app.media.rendition.compatibility import check_compatibility
@@ -17,6 +19,8 @@ from app.media.probe.container import read_mp4_duration_seconds
 from app.imports.media.video import import_video
 from app.api.routes.videos.library import update_video, upload_video_thumbnail
 from app.api.routes.videos.schemas import VideoUpdate
+
+pytestmark = pytest.mark.usefixtures("own_database")
 
 
 class TestVideoFlow(unittest.TestCase):
@@ -54,23 +58,12 @@ class TestVideoFlow(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        from app.database import engine
-        engine.dispose()
-        db_path = Path(settings.database_url.replace("sqlite:///", ""))
-        if db_path.exists():
-            try:
-                db_path.unlink()
-            except PermissionError:
-                pass
-
-
         for d in [settings.media_dir, settings.watch_dir, settings.thumbnails_dir]:
             p = Path(d)
             if p.exists():
                 shutil.rmtree(p)
 
     def setUp(self):
-        init_db()
         self.db = SessionLocal()
 
     def tearDown(self):

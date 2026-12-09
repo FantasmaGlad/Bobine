@@ -83,12 +83,17 @@ def test_simplified_ui_setting_roundtrip_and_validation(client):
     assert client.put("/api/settings", json={"simplified_ui": "peut-etre"}).status_code == 422
 
 
-def test_restart_endpoint_restarts_the_service(client, monkeypatch):
-    calls = []
-    monkeypatch.setattr(get_profile_handler().__class__, "restart_services", lambda self: calls.append("restart"))
+@pytest.fixture()
+def restart_without_delay(monkeypatch):
     async def no_wait(_seconds):
         return None
+
     monkeypatch.setattr("app.api.routes.settings.maintenance.asyncio.sleep", no_wait)
+
+
+def test_restart_endpoint_restarts_the_service(client, monkeypatch, restart_without_delay):
+    calls = []
+    monkeypatch.setattr(get_profile_handler().__class__, "restart_services", lambda self: calls.append("restart"))
     response = client.post("/api/settings/system/restart")
     assert response.status_code == 200 and response.json()["status"] == "restarting"
     assert calls == ["restart"]
@@ -120,13 +125,13 @@ def test_partial_build_falls_back_to_the_other_language(tmp_path):
     assert ui_language.build_dir(tmp_path, "en") == tmp_path / "fr"
 
 
-def test_restart_endpoint_is_logged(client, monkeypatch):
+def test_restart_endpoint_is_logged(client, monkeypatch, restart_without_delay):
     monkeypatch.setattr(get_profile_handler().__class__, "restart_services", lambda self: None)
     client.post("/api/settings/system/restart")
     assert any("Redémarrage demandé" in entry.get("message", "") for entry in client.get("/api/logs", params={"source": "activity"}).json().get("entries", []))
 
 
-def test_restart_reports_whether_a_relaunch_is_guaranteed(client, monkeypatch):
+def test_restart_reports_whether_a_relaunch_is_guaranteed(client, monkeypatch, restart_without_delay):
     from app.host.deployment_profiles.android import AndroidHandler
     from app.host.deployment_profiles.linux_desktop import LinuxDesktopHandler
 

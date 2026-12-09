@@ -4,12 +4,16 @@ import unittest
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from app.config import settings
-from app.database import init_db, SessionLocal
+from app.database import SessionLocal
 from app.models import Background, ImportSource
 from app.media_assets.importer import import_asset
 from app.media_assets.registry import BACKGROUNDS
 from app.playback.manager import PlaybackManager
+
+pytestmark = pytest.mark.usefixtures("own_database")
 
 
 class TestBackgroundFlow(unittest.IsolatedAsyncioTestCase):
@@ -40,22 +44,12 @@ class TestBackgroundFlow(unittest.IsolatedAsyncioTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        from app.database import engine
-        engine.dispose()
-        db_path = Path(settings.database_url.replace("sqlite:///", ""))
-        if db_path.exists():
-            try:
-                db_path.unlink()
-            except PermissionError:
-                pass
-
         for d in [settings.backgrounds_dir, settings.backgrounds_watch_dir, settings.thumbnails_dir]:
             p = Path(d)
             if p.exists():
                 shutil.rmtree(p)
 
     def setUp(self):
-        init_db()
         self.db = SessionLocal()
 
     def tearDown(self):

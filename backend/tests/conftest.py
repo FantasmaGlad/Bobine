@@ -1,5 +1,7 @@
+import contextlib
 import os
 import shutil
+import sqlite3
 import sys
 import tempfile
 from pathlib import Path
@@ -15,7 +17,8 @@ DATA_DIRS = (
 )
 os.environ.setdefault("BOBINE_MDNS", "0")
 os.environ["XDG_CONFIG_HOME"] = str(DATA_ROOT / "xdg-config")
-os.environ["BOBINE_DATABASE_URL"] = f"sqlite:///{DATA_ROOT / 'database.db'}"
+DATABASE = DATA_ROOT / "database.db"
+os.environ["BOBINE_DATABASE_URL"] = f"sqlite:///{DATABASE}"
 for _name in DATA_DIRS:
     os.environ[f"BOBINE_{_name.upper()}_DIR"] = str(DATA_ROOT / _name)
 
@@ -43,6 +46,36 @@ def _no_pending_config_mirror():
     cancel()
     yield
     cancel()
+
+
+def _fresh_database() -> None:
+    from app.database import engine, init_db
+
+    engine.dispose()
+    for suffix in ("", "-wal", "-shm"):
+        Path(f"{DATABASE}{suffix}").unlink(missing_ok=True)
+    init_db()
+
+
+@pytest.fixture(scope="module")
+def own_database():
+    _fresh_database()
+    yield
+    _fresh_database()
+
+
+def _has_tables() -> bool:
+    if not DATABASE.exists():
+        return False
+    with contextlib.closing(sqlite3.connect(DATABASE)) as connection:
+        return connection.execute("select count(*) from sqlite_master").fetchone()[0] > 0
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _session_database_outlives_the_module():
+    had_tables = _has_tables()
+    yield
+    assert not had_tables or _has_tables(), "ce module a supprimé la base de la session : demander la fixture own_database"
 
 
 @pytest.fixture()

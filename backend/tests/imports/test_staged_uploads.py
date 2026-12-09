@@ -89,7 +89,7 @@ def test_incomplete_session_cannot_be_taken(client):
 
 def test_unknown_and_malformed_ids_are_404(client):
     assert client.get("/api/uploads/" + "0" * 32).status_code == 404
-    assert client.get("/api/uploads/../../etc/passwd").status_code in (404, 405)
+    assert client.get("/api/uploads/..%2F..%2Fetc%2Fpasswd").status_code == 404
     assert client.get("/api/uploads/not-a-hex-id").status_code == 404
 
 

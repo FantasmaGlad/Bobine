@@ -5,8 +5,10 @@ import unittest
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from app.config import settings
-from app.database import init_db, SessionLocal
+from app.database import SessionLocal
 from app.models import AudioCourse, AudioTrack, PlaybackState, Playlist, PlaylistItem, Schedule, ScheduleTargetType, ScheduleType, Video, ImportSource
 from app.imports.audio_utils import parse_track_number_and_title
 from app.imports.audio_importer import (
@@ -28,6 +30,9 @@ def _make_mp3(path: str, duration: float = 1.0):
     subprocess.run(cmd, capture_output=True, check=True)
 
 
+pytestmark = pytest.mark.usefixtures("own_database")
+
+
 class TestAudioFlow(unittest.IsolatedAsyncioTestCase):
     @classmethod
     def setUpClass(cls):
@@ -36,14 +41,6 @@ class TestAudioFlow(unittest.IsolatedAsyncioTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        from app.database import engine
-        engine.dispose()
-        db_path = Path(settings.database_url.replace("sqlite:///", ""))
-        if db_path.exists():
-            try:
-                db_path.unlink()
-            except PermissionError:
-                pass
         for d in [settings.audio_dir, settings.audio_watch_dir]:
             p = Path(d)
             if p.exists():
@@ -54,7 +51,6 @@ class TestAudioFlow(unittest.IsolatedAsyncioTestCase):
 
         saved_managers = dict(playback_manager_module._managers)
         self.addCleanup(lambda: playback_manager_module._managers.update(saved_managers))
-        init_db()
         self.db = SessionLocal()
         self.scratch = Path(settings.audio_watch_dir) / "_scratch"
         self.scratch.mkdir(parents=True, exist_ok=True)

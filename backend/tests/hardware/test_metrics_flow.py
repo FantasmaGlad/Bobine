@@ -1,12 +1,11 @@
 import unittest
 from unittest.mock import patch
 from datetime import datetime, timezone
-from pathlib import Path
 
+import pytest
 from fastapi import HTTPException
 
-from app.config import settings
-from app.database import SessionLocal, init_db
+from app.database import SessionLocal
 from app.models import CourseRating, ImportSource, PlaybackSession, Video
 from app.api.routes.metrics import (
     RatingCreate,
@@ -28,23 +27,10 @@ from app.playback.session_tracker import (
     update_playback_session_progress,
 )
 
+pytestmark = pytest.mark.usefixtures("own_database")
+
 
 class TestMetricsFlow(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        init_db()
-
-    @classmethod
-    def tearDownClass(cls):
-        from app.database import engine
-        engine.dispose()
-        db_path = Path(settings.database_url.replace("sqlite:///", ""))
-        if db_path.exists():
-            try:
-                db_path.unlink()
-            except Exception:
-                pass
-
     def setUp(self):
         with SessionLocal() as db:
             db.query(CourseRating).delete()
@@ -192,6 +178,26 @@ class TestMetricsFlow(unittest.TestCase):
         s = get_storage()
         self.assertIn("storage_model", s)
         self.assertIn("used_percent", s)
+
+    def test_system_usage_survives_a_refused_proc_read(self):
+        usage = get_system_usage()
+        self.assertIn("cpu_percent", usage)
+        self.assertIn("memory_total_bytes", usage)
+        self.assertIn("memory_used_bytes", usage)
+        self.assertIn("memory_percent", usage)
+        self.assertIsInstance(usage["cpu_percent"], float)
+        self.assertIsInstance(usage["memory_total_bytes"], int)
+        self.assertGreater(usage["memory_total_bytes"], 0)
+
+        with patch("psutil.cpu_percent", side_effect=PermissionError(13, "Permission denied: '/proc/stat'")), \
+             patch("psutil.virtual_memory", side_effect=PermissionError(13, "Permission denied")):
+            fallback_usage = get_system_usage()
+            self.assertIn("cpu_percent", fallback_usage)
+            self.assertIn("memory_total_bytes", fallback_usage)
+            self.assertIn("memory_used_bytes", fallback_usage)
+            self.assertIn("memory_percent", fallback_usage)
+            self.assertIsInstance(fallback_usage["cpu_percent"], float)
+            self.assertIsInstance(fallback_usage["memory_total_bytes"], int)
 
     def test_hardware_helpers(self):
         cpu = get_cpu_model_name()

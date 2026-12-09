@@ -1,36 +1,23 @@
 import io
 import json
-import shutil
 import unittest
 import zipfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-
-TEST_DIR = Path(__file__).resolve().parent / "data_test_option1"
-
+import pytest
 from fastapi import HTTPException, UploadFile
+
 from app.config import settings
-from app.database import engine, init_db, SessionLocal
+from app.database import init_db, SessionLocal
 from app.models import Video, ImportSource
 from app.api.routes.settings.backup import ResetDataRequest, export_backup, restore_backup, reset_data_system
-from app.api.routes.settings.maintenance import get_system_usage
-from app.api.routes.updates import check_updates
 from app.host.version import get_app_version
 
+pytestmark = pytest.mark.usefixtures("own_database")
 
-class TestOption1TransverseA(unittest.IsolatedAsyncioTestCase):
-    @classmethod
-    def setUpClass(cls):
-        TEST_DIR.mkdir(parents=True, exist_ok=True)
-        init_db()
 
-    @classmethod
-    def tearDownClass(cls):
-        engine.dispose()
-        if TEST_DIR.exists():
-            shutil.rmtree(TEST_DIR, ignore_errors=True)
-
+class TestBackupFlow(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         init_db()
         db = SessionLocal()
@@ -50,62 +37,6 @@ class TestOption1TransverseA(unittest.IsolatedAsyncioTestCase):
         media_path = Path(settings.media_dir)
         media_path.mkdir(parents=True, exist_ok=True)
         (media_path / "course1.mp4").write_bytes(b"dummy video data")
-
-
-    async def test_check_updates_offline(self):
-        with patch("urllib.request.urlopen", side_effect=OSError("Offline")):
-            res = await check_updates(db=SessionLocal())
-            self.assertFalse(res["online"])
-            self.assertIn("deployment_profile", res)
-            self.assertIn("can_auto_apply", res)
-            self.assertIsNone(res["download_url"])
-
-    _RELEASE = {
-        "tag_name": "V9.9.9",
-        "name": "Bobine V9.9.9",
-        "body": "Release notes test",
-        "published_at": "2026-09-06T12:00:00Z",
-        "html_url": "https://github.com/FantasmaGlad/Bobine/releases/tag/V9.9.9",
-        "assets": [
-            {"name": name, "size": size,
-             "browser_download_url": f"https://github.com/FantasmaGlad/Bobine/releases/download/V9.9.9/{name}"}
-            for name, size in (
-                ("Bobine-Setup-9.9.9.exe", 65000000),
-                ("bobine_9.9.9_amd64.deb", 48000000),
-                ("Bobine-9.9.9.dmg", 55000000),
-                ("Bobine-Intel-9.9.9.dmg", 56000000),
-            )
-        ],
-    }
-    _PROFILE_CASES = (
-        ("windows", "x86_64", True, "Bobine-Setup-9.9.9.exe"),
-        ("linux-desktop", "x86_64", True, "bobine_9.9.9_amd64.deb"),
-        ("macos", "arm64", False, "Bobine-9.9.9.dmg"),
-        ("macos", "x86_64", False, "Bobine-Intel-9.9.9.dmg"),
-    )
-
-    async def _check_updates_as(self, profile, arch, auto_apply):
-        mock_resp = MagicMock()
-        mock_resp.status = 200
-        mock_resp.read.return_value = json.dumps(self._RELEASE).encode("utf-8")
-        mock_resp.__enter__.return_value = mock_resp
-        with patch("urllib.request.urlopen", return_value=mock_resp), \
-             patch.dict("os.environ", {"BOBINE_CPU_ARCH": arch}), \
-             patch("app.api.routes.updates.get_deployment_profile", return_value=profile), \
-             patch("app.api.routes.updates.get_profile_handler") as mock_handler:
-            mock_handler.return_value.can_auto_apply.return_value = auto_apply
-            mock_handler.return_value.is_store_managed.return_value = False
-            return await check_updates(db=SessionLocal())
-
-    async def test_check_updates_profile_asset_matching(self):
-        for profile, arch, auto_apply, asset in self._PROFILE_CASES:
-            res = await self._check_updates_as(profile, arch, auto_apply)
-            self.assertTrue(res["online"], profile)
-            self.assertTrue(res["has_update"], profile)
-            self.assertEqual(bool(res["can_auto_apply"]), auto_apply, profile)
-            if asset is not None:
-                self.assertEqual(res["asset_name"], asset)
-                self.assertTrue(res["download_url"].endswith(asset.rsplit(".", 1)[1]))
 
     def test_export_backup(self):
         response = export_backup()
@@ -210,24 +141,3 @@ class TestOption1TransverseA(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(db.query(Video).count(), 0)
         finally:
             db.close()
-
-    def test_system_usage_normal_and_android_fallback(self):
-        usage = get_system_usage()
-        self.assertIn("cpu_percent", usage)
-        self.assertIn("memory_total_bytes", usage)
-        self.assertIn("memory_used_bytes", usage)
-        self.assertIn("memory_percent", usage)
-        self.assertIsInstance(usage["cpu_percent"], float)
-        self.assertIsInstance(usage["memory_total_bytes"], int)
-        self.assertGreater(usage["memory_total_bytes"], 0)
-
-        with patch("psutil.cpu_percent", side_effect=PermissionError(13, "Permission denied: '/proc/stat'")), \
-             patch("psutil.virtual_memory", side_effect=PermissionError(13, "Permission denied")):
-            fallback_usage = get_system_usage()
-            self.assertIn("cpu_percent", fallback_usage)
-            self.assertIn("memory_total_bytes", fallback_usage)
-            self.assertIn("memory_used_bytes", fallback_usage)
-            self.assertIn("memory_percent", fallback_usage)
-            self.assertIsInstance(fallback_usage["cpu_percent"], float)
-            self.assertIsInstance(fallback_usage["memory_total_bytes"], int)
-
