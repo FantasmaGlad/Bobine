@@ -107,6 +107,3 @@ class PortableMixin:
             return
         await self._gio("mount", "-u", dev.uri, timeout=30.0)
 
-    def portable_root(self, device_id: str) -> str | None:
-        return None
-
