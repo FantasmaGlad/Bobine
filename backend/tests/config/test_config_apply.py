@@ -191,3 +191,37 @@ def test_radio_windows_that_only_touch_are_applied(single_names):
     document = _export()["schedule/network.json"]
     document["schedules"] = _radio_windows(([0, 2], "08:00", "10:00"), ([2], "10:00", "11:00"), ([1], "09:00", "12:00"))
     assert _apply({"schedule/network.json": document})["applied"] is True
+
+
+@pytest.mark.parametrize("name, mutate, refusal", [
+    ("settings.json", lambda d: d["settings"].update(default_coach_background="Forêt"), "settings.json : fond invalide : 'Forêt'"),
+    ("playlists/radio.json", lambda d: d["playlists"][0].update(tracks=["Morceau"]), "playlists/radio.json : morceau invalide : 'Morceau'"),
+    ("playlists/audio.json", lambda d: d["playlists"][0]["tracks"][0].update(track="Piste"), "playlists/audio.json : piste invalide : 'Piste'"),
+])
+def test_a_reference_that_is_not_an_object_is_refused_by_name(single_names, name, mutate, refusal):
+    document = _export()[name]
+    mutate(document)
+    with pytest.raises(ConfigErrors) as refused:
+        _apply({name: document})
+    assert refused.value.errors == [refusal]
+
+
+def test_an_unexpected_shape_is_refused_without_the_text_of_the_exception(single_names, caplog):
+    document = _export()["library/announcements.json"]
+    document["announcements"] = ["bouteille"]
+    with caplog.at_level("WARNING", logger="app.config_apply.runner"), pytest.raises(ConfigErrors) as refused:
+        _apply({"library/announcements.json": document})
+    assert refused.value.errors == ["library/announcements.json : document invalide : structure inattendue"]
+    assert "AttributeError" in caplog.text
+
+
+def test_a_write_the_database_refuses_is_reported_without_its_statement(single_names, monkeypatch, caplog):
+    def refused_flush(self, objects=None):
+        raise RuntimeError("INSERT INTO settings refusé")
+
+    document = _export()["settings.json"]
+    monkeypatch.setattr("sqlalchemy.orm.Session.flush", refused_flush)
+    with caplog.at_level("WARNING", logger="app.config_apply.runner"), pytest.raises(ConfigErrors) as refused:
+        _apply({"settings.json": document})
+    assert refused.value.errors == ["settings.json : écriture refusée par la base"]
+    assert "INSERT INTO settings refusé" in caplog.text

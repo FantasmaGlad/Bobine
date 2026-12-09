@@ -1,5 +1,6 @@
 """Point d'entrée : validation complète, écriture en une transaction, puis effets à chaud ou écart à blanc."""
 from __future__ import annotations
+import logging
 from typing import Any, Awaitable, Callable
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.exc import SQLAlchemyError
@@ -10,6 +11,8 @@ from app import config_mirror
 from app.config_apply.context import ConfigErrors, _Context
 from app.config_apply.registry import APPLIERS, ORDER
 from app.config_apply.values import _diff
+
+logger = logging.getLogger(__name__)
 
 
 async def apply(db: Session, files: dict[str, Any], *, dry_run: bool, include_machine: bool) -> dict[str, Any]:
@@ -51,12 +54,14 @@ def _apply_document(db: Session, ctx: _Context, name: str, document: dict) -> No
         try:
             APPLIERS[name](ctx, name, document)
         except (AttributeError, IndexError, KeyError, TypeError, ValueError, SQLAlchemyError) as exc:
-            ctx.fail(name, f"document invalide : {exc}")
+            logger.warning("%s refusé : structure inattendue", name, exc_info=exc)
+            ctx.fail(name, "document invalide : structure inattendue")
     if not ctx.errors:
         try:
             db.flush()
         except Exception as exc:
-            ctx.fail(name, f"écriture refusée par la base : {exc}")
+            logger.warning("%s refusé par la base", name, exc_info=exc)
+            ctx.fail(name, "écriture refusée par la base")
 
 
 def _finish(db: Session, ctx: _Context, dry_run: bool) -> None:
@@ -67,7 +72,8 @@ def _finish(db: Session, ctx: _Context, dry_run: bool) -> None:
         db.flush()
     except Exception as exc:
         db.rollback()
-        raise ConfigErrors([f"écriture refusée par la base : {exc}"]) from exc
+        logger.warning("Configuration refusée par la base", exc_info=exc)
+        raise ConfigErrors(["écriture refusée par la base"]) from exc
     if dry_run:
         db.rollback()
     else:
