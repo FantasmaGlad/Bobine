@@ -3,22 +3,16 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+from app.config import settings
+
 logger = logging.getLogger(__name__)
 
 
 def get_storage_usage() -> dict[str, Any]:
-    """Mesure l'espace disque réel sur le dossier média applicatif (et non sur / qui est un ramdisk système de 700 Mo en lecture seule sous Android)."""
-    try:
-        from app.config import runtime_settings
-        media_dir = Path(runtime_settings.media_dir)
-    except Exception:
-        media_dir = Path("data")
-
-    probe = media_dir
+    """Espace disque du volume qui porte le dossier des médias."""
+    probe = Path(settings.media_dir)
     while not probe.exists() and probe != probe.parent:
         probe = probe.parent
-    if not probe.exists():
-        probe = Path(".")
 
     try:
         usage = shutil.disk_usage(probe)
