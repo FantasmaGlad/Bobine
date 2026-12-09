@@ -1,7 +1,7 @@
 """Sorties de diffusion : une seule table, d'où viennent canaux, sorties radio, modes d'écran et capacités."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -14,12 +14,17 @@ class Output:
     wired: bool = False
     coach: bool = False
     schedule_first: bool = False
+    label_en: str = field(kw_only=True)
+    radio_label_en: str = field(kw_only=True)
 
 
 OUTPUTS: tuple[Output, ...] = (
-    Output("cable", "Câblé", "Radio câblée", "radio_cable", ("kiosk", "cinema", "radio", "signage"), wired=True, coach=True, schedule_first=True),
-    Output("network", "Réseau 1", "Radio Réseau 1", "radio_network", ("kiosk", "cinema", "radio", "signage")),
-    Output("network_2", "Réseau 2", "Radio Réseau 2", "radio_network_2", ("kiosk", "cinema", "radio", "signage")),
+    Output("cable", "Câblé", "Radio câblée", "radio_cable", ("kiosk", "cinema", "radio", "signage"), wired=True, coach=True, schedule_first=True,
+           label_en="Wired", radio_label_en="Wired radio"),
+    Output("network", "Réseau 1", "Radio Réseau 1", "radio_network", ("kiosk", "cinema", "radio", "signage"),
+           label_en="Network 1", radio_label_en="Network 1 radio"),
+    Output("network_2", "Réseau 2", "Radio Réseau 2", "radio_network_2", ("kiosk", "cinema", "radio", "signage"),
+           label_en="Network 2", radio_label_en="Network 2 radio"),
 )
 
 _BY_ID = {output.id: output for output in OUTPUTS}

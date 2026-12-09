@@ -42,3 +42,7 @@ def ensure_launch_agent() -> None:
 
 def ensure_desktop_shortcut() -> None:
     return None
+
+
+def on_ui_thread(callback) -> None:
+    callback()

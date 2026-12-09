@@ -15,8 +15,8 @@ from .other import BACKEND_CREATIONFLAGS, FIREWALL_HINT
 
 __all__ = [
     "BACKEND_CREATIONFLAGS", "FIREWALL_HINT", "SOURCE_LABEL", "ensure_desktop_shortcut", "ensure_launch_agent",
-    "MONITOR_ORDER", "find_kiosk_browser", "find_native_projector", "keep_awake_while", "launch_kiosk", "probe_monitors",
-    "set_display_always_on",
+    "MONITOR_ORDER", "find_kiosk_browser", "find_native_projector", "keep_awake_while", "launch_kiosk", "on_ui_thread",
+    "probe_monitors", "set_display_always_on",
 ]
 
 logger = logging.getLogger(__name__)
@@ -27,6 +27,12 @@ _KIOSK_APPS = (("Google Chrome", "Google Chrome"), ("Chromium", "Chromium"))
 
 def set_display_always_on(enabled: bool) -> None:
     return None
+
+
+def on_ui_thread(callback) -> None:
+    from PyObjCTools import AppHelper
+
+    AppHelper.callAfter(callback)
 
 
 def keep_awake_while(process) -> None:

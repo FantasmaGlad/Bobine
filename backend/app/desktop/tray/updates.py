@@ -19,6 +19,7 @@ from app.network.port import DEFAULT_PORT, read_runtime
 from . import actions
 from .icon import _detect_current_channel, _load_icon_image
 from .supervisor import is_backend_running
+from .texts import Language
 from .urls import UPDATE_POLL_INTERVAL_SECONDS, UPDATE_STATUS_POLL_INTERVAL_SECONDS, _updates_check_url, _updates_status_url
 
 logger = logging.getLogger(__name__)
@@ -61,7 +62,7 @@ def _notify_best_effort(icon: "pystray.Icon", title: str, message: str) -> None:
         logger.debug(f"Notification native indisponible ({title!r}) : {e}")
 
 
-def _port_fallback_notice(icon: "pystray.Icon", wait_seconds: float = 120.0) -> None:
+def _port_fallback_notice(icon: "pystray.Icon", say: Language, wait_seconds: float = 120.0) -> None:
     deadline = time.time() + wait_seconds
     while time.time() < deadline:
         info = read_runtime()
@@ -71,16 +72,15 @@ def _port_fallback_notice(icon: "pystray.Icon", wait_seconds: float = 120.0) -> 
                 logger.warning("Backend sur le port de repli %s (port %s occupé)", port, preferred)
                 _notify_best_effort(
                     icon,
-                    "Bobine — port de repli",
-                    f"Le port {preferred} est occupé : Bobine écoute sur le port {port}. "
-                    f"Autres appareils : http://<adresse>:{port}."
-                    + ("" if not system.current().FIREWALL_HINT else f" Si un pare-feu est actif, ouvrez ce port (firewalld : {DEFAULT_PORT} seulement)."),
+                    say("port_fallback_title"),
+                    say("port_fallback", preferred=preferred, port=port)
+                    + (say("port_fallback_firewall", default=DEFAULT_PORT) if system.current().FIREWALL_HINT else ""),
                 )
             return
         time.sleep(1.0)
 
 
-def _update_status_poll_loop(icon: "pystray.Icon") -> None:
+def _update_status_poll_loop(icon: "pystray.Icon", say: Language) -> None:
     last_notified_started_at = None
     current_channel = _detect_current_channel()
     while True:
@@ -111,9 +111,9 @@ def _update_status_poll_loop(icon: "pystray.Icon") -> None:
         last_notified_started_at = started_at
 
         if step == "done":
-            _notify_best_effort(icon, "Bobine — Mise à jour installée", status.get("message") or "Mise à jour terminée avec succès.")
+            _notify_best_effort(icon, say("update_done_title"), status.get("message") or say("update_done"))
         else:
-            _notify_best_effort(icon, "Bobine — Échec de la mise à jour", status.get("error") or status.get("message") or "La mise à jour a échoué.")
+            _notify_best_effort(icon, say("update_failed_title"), status.get("error") or status.get("message") or say("update_failed"))
 
 
 def _on_check_update(icon, item) -> None:
@@ -127,8 +127,7 @@ def _on_check_update(icon, item) -> None:
         threading.Thread(target=_check_for_update_once, daemon=True, name="bobine-tray-update-check-now").start()
 
 
-def _update_text(item) -> str:
+def _update_text(say: Language) -> str:
     with _update_lock:
-        if _update_state["has_update"]:
-            return f"Mise à jour disponible ({_update_state['latest_version']}) — Télécharger"
-        return "Aucune mise à jour disponible (cliquer pour vérifier)"
+        has_update, version = _update_state["has_update"], _update_state["latest_version"]
+    return say("update_available", version=version) if has_update else say("update_none")
