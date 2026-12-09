@@ -21,6 +21,6 @@ if __name__ == "__main__":
 
         sys.exit(main(sys.argv[1:]))
 
-    from app.desktop.tray import run
+    from app.desktop.tray.entry import run
 
     run()

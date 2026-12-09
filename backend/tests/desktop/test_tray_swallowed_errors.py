@@ -1,6 +1,6 @@
 import urllib.request
 
-from app.desktop import tray_display, tray_urls
+from app.desktop.tray import display as tray_display, urls as tray_urls
 from app.network import port
 
 

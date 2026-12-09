@@ -9,9 +9,9 @@ import pytest
 @pytest.fixture
 def tray_updates(monkeypatch):
     monkeypatch.setitem(sys.modules, "pystray", MagicMock())
-    monkeypatch.delitem(sys.modules, "app.desktop.tray_updates", raising=False)
-    yield importlib.import_module("app.desktop.tray_updates")
-    sys.modules.pop("app.desktop.tray_updates", None)
+    monkeypatch.delitem(sys.modules, "app.desktop.tray.updates", raising=False)
+    yield importlib.import_module("app.desktop.tray.updates")
+    sys.modules.pop("app.desktop.tray.updates", None)
 
 
 @pytest.fixture

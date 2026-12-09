@@ -13,7 +13,7 @@ from pathlib import Path
 
 from app.desktop import system
 
-from .tray_urls import HEALTH_FAILURES_BEFORE_RESTART, HEALTH_POLL_INTERVAL_SECONDS, _health_url
+from .urls import HEALTH_FAILURES_BEFORE_RESTART, HEALTH_POLL_INTERVAL_SECONDS, _health_url
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +24,7 @@ def _backend_command() -> list[str]:
         candidate = exe_dir / name
         if candidate.exists():
             return [str(candidate)]
-    return [sys.executable, str(Path(__file__).resolve().parents[2] / "run_backend.py")]
+    return [sys.executable, str(Path(__file__).resolve().parents[3] / "run_backend.py")]
 
 
 class BackendSupervisor:

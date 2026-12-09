@@ -11,7 +11,6 @@ PENDING = {
     "app/api/routes/playback": 13,
     "app/cli": 14,
     "app/cli/specs": 24,
-    "app/desktop": 18,
     "app/devices": 13,
     "app/playback": 13,
     "app/radio": 14,

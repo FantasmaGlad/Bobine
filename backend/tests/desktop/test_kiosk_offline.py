@@ -14,7 +14,8 @@ def test_projector_kiosk_never_calls_vendor_services():
 
 
 def test_the_tray_kiosk_uses_the_same_browser_flags_as_the_projector(monkeypatch, tmp_path):
-    from app.desktop import system, tray_display
+    from app.desktop import system
+    from app.desktop.tray import display as tray_display
     from app.desktop.chromium import KIOSK_FLAGS
 
     launched = []

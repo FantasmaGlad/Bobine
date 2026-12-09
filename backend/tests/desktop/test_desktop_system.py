@@ -27,7 +27,7 @@ def test_unknown_system_falls_back_to_the_browser(monkeypatch):
     opened = []
     monkeypatch.setattr(platform, "system", lambda: "FreeBSD")
     monkeypatch.setattr("webbrowser.open", opened.append)
-    from app.desktop import tray_display
+    from app.desktop.tray import display as tray_display
 
     tray_display.launch_kiosk_browser("http://k")
     tray_display._keep_awake_while_projecting(types.SimpleNamespace(pid=1))
