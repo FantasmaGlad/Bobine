@@ -10,9 +10,9 @@ from typing import Any, Callable
 from sqlalchemy.orm import Session
 
 from app.api.contract import CHANNELS, SCHEDULE_CHANNELS
-from app.config_files import PORTABLE_SETTINGS, envelope, schedule_path
+from app.config_files import envelope, schedule_path
 from app.paths.names import file_name
-from app.settings.model import BOOLEAN_SETTINGS
+from app.settings.model import PORTABLE_SETTINGS, SETTINGS
 from app.settings.display_output import get_display_output_value
 from app.settings.values import read_settings
 from app.config_library import build_library_audio, build_library_backgrounds, build_library_radio, build_library_videos
@@ -75,7 +75,7 @@ def _settings_values(db: Session) -> dict[str, Any]:
 
 
 def _typed(key: str, value: Any) -> Any:
-    return value == "true" if key in BOOLEAN_SETTINGS and isinstance(value, str) else value
+    return value == "true" if SETTINGS[key].kind == "flag" and isinstance(value, str) else value
 
 
 def _stored_int(db: Session, key: str, fallback: int) -> int:

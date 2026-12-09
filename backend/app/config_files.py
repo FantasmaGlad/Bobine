@@ -55,13 +55,6 @@ def canonical_name(name: str) -> str:
     return LEGACY_NAMES.get(name.replace("\\", "/"), name.replace("\\", "/"))
 
 
-PORTABLE_SETTINGS = (
-    "theme", "theme_mode", "language", "active_logo", "update_channel", "auto_update_enabled", "auto_update_time",
-    "wait_time_between_courses", "volume_default", "audio_chain_timer_seconds", "logs_retention_days",
-    "radio_announcement_fade_ms", "auto_web_rendition", "simplified_ui",
-)
-
-
 def dumps(document: dict[str, Any]) -> str:
     return json.dumps(document, ensure_ascii=False, indent=2) + "\n"
 
