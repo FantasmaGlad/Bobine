@@ -25,6 +25,7 @@ from app.api.routes.playback.state import dismiss_interrupted_state, resume_inte
 from app.api.routes.schedule.overrides import create_override
 from app.api.routes.schedule.schedules import create_schedule, delete_schedule, get_next_schedule, get_schedule, list_schedules, update_schedule
 from app.api.routes.schedule.schemas import OverrideInput, ScheduleInput
+from app.scheduling import jobs
 from app.scheduling.jobs import start_scheduler, stop_scheduler
 from app.scheduling.launch import fire_schedule
 from app.scheduling.occurrences import expand_occurrences
@@ -336,18 +337,19 @@ class TestScheduleFlow(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(manager.state["current_video"])
         self.assertEqual(len(broadcasts), 0)
 
-    async def test_scheduler_real_timer_fires_job(self):
-        broadcasts = []
+    async def test_scheduler_runs_the_job_it_registered(self):
+        fired = asyncio.Event()
 
         async def mock_broadcast(payload):
-            broadcasts.append(payload)
+            if get_playback_manager().state["current_video"] is not None:
+                fired.set()
 
         init_playback_managers(mock_broadcast)
         manager = get_playback_manager()
 
         start_scheduler()
-        run_at = datetime.now(timezone.utc) + timedelta(seconds=1.5)
-        await create_schedule(
+        run_at = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(microsecond=0)
+        created = await create_schedule(
             ScheduleInput(
                 target_type=ScheduleTargetType.video,
                 target_id=self.video1.id,
@@ -357,7 +359,10 @@ class TestScheduleFlow(unittest.IsolatedAsyncioTestCase):
             self.db,
         )
 
-        await asyncio.sleep(3)
+        job = jobs._scheduler.get_job(jobs._job_id(created["id"]))
+        self.assertEqual(job.next_run_time, run_at)
+        job.modify(next_run_time=datetime.now(timezone.utc))
+        await asyncio.wait_for(fired.wait(), timeout=10)
 
         self.assertIsNotNone(manager.state["current_video"])
         self.assertEqual(manager.state["current_video"]["id"], self.video1.id)

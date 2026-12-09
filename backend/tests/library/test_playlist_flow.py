@@ -1,5 +1,6 @@
 import unittest
 import asyncio
+from unittest import mock
 from pathlib import Path
 
 from app.api.paging import whole
@@ -140,8 +141,6 @@ class TestPlaylistFlow(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(manager.state["playlist_name"])
 
     async def test_playlist_waiting_period_auto_advances(self):
-        import time as _time
-
         item1 = PlaylistItemInput(video_id=self.video1.id, position=0)
         item2 = PlaylistItemInput(video_id=self.video2.id, position=1)
         payload = PlaylistInput(name="Auto-advance Playlist", items=[item1, item2])
@@ -165,20 +164,26 @@ class TestPlaylistFlow(unittest.IsolatedAsyncioTestCase):
 
         original_wait = settings.wait_time_between_courses
         settings.wait_time_between_courses = 2
+        waits = []
+        real_sleep = asyncio.sleep
+
+        async def simulated_sleep(seconds):
+            waits.append(seconds)
+            await real_sleep(0)
+
         try:
-            start = _time.monotonic()
-            await manager.video_ended()
-            self.assertEqual(manager.state["state"], "playlist_waiting")
-            await asyncio.wait_for(manager._waiting_task, timeout=8)
-            elapsed = _time.monotonic() - start
+            with mock.patch("app.playback.playlist.asyncio.sleep", simulated_sleep):
+                await manager.video_ended()
+                self.assertEqual(manager.state["state"], "playlist_waiting")
+                await asyncio.wait_for(manager._waiting_task, timeout=8)
         finally:
             settings.wait_time_between_courses = original_wait
 
         self.assertEqual(manager.state["state"], "playing")
         self.assertEqual(manager.state["current_video"]["id"], self.video2.id)
         self.assertEqual(manager.state["playlist_index"], 1)
-        self.assertLess(elapsed, 3.6, f"Décompte trop lent ({elapsed:.1f}s pour 2s d'attente)")
-        self.assertIn(0.0, ticks)
+        self.assertEqual(waits, [1.0, 1.0])
+        self.assertEqual(ticks, [1.0, 0.0])
         load_events = [d for (cause, d) in events if cause == "load"]
         self.assertTrue(load_events, "aucun évènement 'load' diffusé pour le cours suivant")
         self.assertEqual(load_events[-1]["current_video"]["id"], self.video2.id)
