@@ -9,7 +9,7 @@ from typing import List
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Path as PathParam, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
 from sqlalchemy.orm import Session
 
 from app.api.contract import ROW_ID_MAX, ROW_ID_MIN
@@ -18,7 +18,7 @@ from app.api.responses import Message, binary
 from app.api.stream_response import range_stream_response
 from app.database import SessionLocal, get_db, release_session
 from app.models import ImportSource
-from app.utils._pydantic_compat import FileName, OrmModel, _ComputedFieldsCompatMixin, computed_field
+from app.api.schema import FileName, OrmModel
 from app.imports.archive_import import import_media_archive
 from app.utils.executors import MediaPriority, media_executor
 from app.imports.import_jobs import JobCancelledError, create_job, register_job_future, update_job
@@ -37,7 +37,7 @@ class AssetUpdate(BaseModel):
     title: str | None = None
 
 
-class AssetResponse(_ComputedFieldsCompatMixin, OrmModel):
+class AssetResponse(OrmModel):
     id: int
     file_name: str
     title: str

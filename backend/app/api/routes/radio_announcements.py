@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.api.responses import AnnouncementPlayed, Message
 from app.api.paging import Window, window
-from app.utils._pydantic_compat import RowId, fields_set
+from app.api.schema import RowId
 from app.database import get_db
 from app.models import RadioAnnouncement, RadioAnnouncementRule, RadioAnnouncementRuleType
 from app.api.bounded_copy import copy_bounded
@@ -176,7 +176,7 @@ def update_announcement(announcement_id: RowId, payload: RadioAnnouncementUpdate
     if not announcement:
         raise HTTPException(status_code=404, detail="Rappel non trouvé")
 
-    provided = fields_set(payload)
+    provided = payload.model_fields_set
     if "description" in provided:
         description = (payload.description or "").strip()
         if not description:

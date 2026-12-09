@@ -11,7 +11,7 @@ from app.models import (
     ScheduleTargetType,
     ScheduleType,
 )
-from app.utils._pydantic_compat import FileName, RowId
+from app.api.schema import FileName, RowId
 
 
 class ScheduleInput(BaseModel):

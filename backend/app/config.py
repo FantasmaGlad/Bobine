@@ -3,12 +3,8 @@ import os
 import sys
 import tomllib
 from pathlib import Path
-try:
-    from pydantic_settings import BaseSettings, SettingsConfigDict
-except ImportError:
-    from pydantic import BaseSettings
 
-    SettingsConfigDict = None
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.api.contract import CONFIG_FILE_MAX_BYTES, DEFAULT_PORT
 from app.paths import ROOT_DIR, data_root, global_config_path, internal_root
@@ -71,12 +67,7 @@ class Settings(BaseSettings):
     radio_announcement_fade_ms: int = 1500
     radio_autostart_on_boot: bool = True
 
-    if SettingsConfigDict is not None:
-        model_config = SettingsConfigDict(env_prefix="BOBINE_")
-    else:
-
-        class Config:
-            env_prefix = "BOBINE_"
+    model_config = SettingsConfigDict(env_prefix="BOBINE_")
 
     @property
     def technical_log_path(self) -> Path:

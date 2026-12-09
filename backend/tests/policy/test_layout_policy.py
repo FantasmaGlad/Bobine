@@ -4,7 +4,7 @@ from pathlib import Path, PurePosixPath
 
 BACKEND = Path(__file__).resolve().parents[2]
 MAX_FILES_PER_FOLDER = 12
-UTILS = {"_pydantic_compat.py", "executors.py", "launch_agent.py", "log_once.py", "uid.py"}
+UTILS = {"executors.py", "launch_agent.py", "log_once.py", "uid.py"}
 PENDING = {
     "app/api": 14,
     "app/api/routes": 20,

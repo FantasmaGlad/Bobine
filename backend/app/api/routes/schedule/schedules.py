@@ -17,7 +17,7 @@ from app.models import (
 from app.scheduling.jobs import remove_schedule_job, sync_schedule_job
 from app.scheduling.occurrences import ensure_utc, expand_occurrences, resolve_target_title
 from app.events.activity_log import log_activity
-from app.utils._pydantic_compat import RowId
+from app.api.schema import RowId
 
 from .schemas import OccurrenceResponse, ScheduleInput, ScheduleResponse
 from .validation import (

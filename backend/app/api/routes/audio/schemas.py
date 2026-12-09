@@ -5,7 +5,7 @@ from typing import List
 from pydantic import BaseModel
 
 from app.models import AudioCourse
-from app.utils._pydantic_compat import FileName, OrmModel, RowId
+from app.api.schema import FileName, OrmModel, RowId
 
 
 class AudioTrackResponse(OrmModel):

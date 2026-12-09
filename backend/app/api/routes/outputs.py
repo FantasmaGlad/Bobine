@@ -8,9 +8,8 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.contract import PLAYBACK_ACTIONS, RADIO_ACTIONS
-from app.api.encoded import encoded
 from app.api.paging import TOTAL_HEADER, Window, window
-from app.api.responses import OutputState, RadioQueueTrack
+from app.api.responses import OutputState, RadioQueueTrack, encoded
 from app.api.routes.playback.commands import execute_command
 from app.api.routes.playback.core import CommandRejected
 from app.settings.display_output import get_display_output_value

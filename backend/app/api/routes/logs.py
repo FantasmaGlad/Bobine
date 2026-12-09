@@ -9,7 +9,7 @@ from typing import Any, BinaryIO, List
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import PlainTextResponse
 from app.api.responses import binary, DeletedEntries, Message
-from app.utils._pydantic_compat import OrmModel, RowId
+from app.api.schema import OrmModel, RowId
 from sqlalchemy.orm import Session
 
 from app.api.contract import LOG_LEVELS, LOG_SOURCES

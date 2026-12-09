@@ -14,7 +14,7 @@ from app.host.registry import os_key
 from app.api.routes.devices.access import Access, fail, require_access
 from app.storage import fsadvisor
 from app.storage.paths import PathError
-from app.utils._pydantic_compat import RowId, list_max_items
+from app.api.schema import RowId
 from app.storage.service import service
 from app.storage.verified_copy import TransferError
 
@@ -56,14 +56,14 @@ class Selection(BaseModel):
 
 
 class TransferRequest(BaseModel):
-    entries: list[Selection] = list_max_items(500)
+    entries: list[Selection] = Field(max_length=500)
     kind: str
     force: bool = False
 
 
 class ExportRequest(BaseModel):
     kind: str
-    ids: list[RowId] = list_max_items(2000)
+    ids: list[RowId] = Field(max_length=2000)
     dest: str | None = Field(default=None, max_length=1024)
 
 
@@ -203,7 +203,7 @@ async def portable_unmount(device_id: str, _: Access = Depends(require_access)) 
 
 class FormatPlanRequest(BaseModel):
     key: str = Field(max_length=80)
-    travels: list[str] = list_max_items(4, default_factory=list)
+    travels: list[str] = Field(max_length=4, default_factory=list)
 
 
 class FormatExecuteRequest(BaseModel):
