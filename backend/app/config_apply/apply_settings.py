@@ -6,13 +6,12 @@ from typing import Any
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from app.settings import ui_language
-from app import config_files
 from app import config_builders
 from app.config_apply.context import _Context
 from app.config_apply.resolve import _background
 from app.database.settings_store import put_setting
 from app.settings.display_output import get_display_output_value
-from app.settings.model import SettingsUpdate
+from app.settings.model import PORTABLE_SETTINGS, SettingsUpdate
 from app.settings.values import after_settings_change, settings_updates, stage_settings
 from app.settings.display_switch import apply_display_output
 
@@ -26,11 +25,11 @@ def _apply_settings(ctx: _Context, file: str, document: dict) -> None:
     if not isinstance(body, dict):
         ctx.fail(file, "« settings » doit être un objet")
         return
-    unknown = sorted(set(body) - set(config_files.PORTABLE_SETTINGS) - {"default_coach_background", "radio"})
+    unknown = sorted(set(body) - set(PORTABLE_SETTINGS) - {"default_coach_background", "radio"})
     for key in unknown:
         ctx.fail(file, f"réglage inconnu : {key}")
     values: dict[str, Any] = {}
-    for key in config_files.PORTABLE_SETTINGS:
+    for key in PORTABLE_SETTINGS:
         if key in body:
             value = body[key]
             values[key] = ("true" if value else "false") if isinstance(value, bool) else value
@@ -38,7 +37,7 @@ def _apply_settings(ctx: _Context, file: str, document: dict) -> None:
         background = _background(ctx, file, body["default_coach_background"])
         values["default_coach_background_id"] = background.id if background else 0
     _stage(ctx, file, values, SettingsUpdate, settings_updates, stage_settings, after_settings_change)
-    if values.get("language") in ("fr", "en") and values["language"] != ui_language.served():
+    if values.get("language") in ui_language.LANGUAGES and values["language"] != ui_language.served():
         ctx.restart_required.append("language")
     radio_value = body.get("radio")
     if radio_value is None:

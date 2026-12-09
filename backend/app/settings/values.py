@@ -14,7 +14,7 @@ from app.database.settings_store import get_setting, put_setting, settings_batch
 from app.outputs import WIRED_OUTPUT
 from app.media.sidecar import media_native
 from app.host.deployment import get_deployment_profile, get_profile_handler, resolve_update_channel
-from app.outputs.display_state import VALID_DISPLAY_MODE_SETTINGS, get_hardware_state
+from app.outputs.display_state import get_hardware_state
 from app.network.mdns import get_status as get_mdns_status
 from app.network.network import lan_addresses
 from app.network.port import active_port
@@ -23,24 +23,18 @@ from app.events.ws_manager import manager as ws_manager
 from . import themes, ui_language
 from .access import _access_links, _get_local_ip, _mdns_url, _port80_redirect
 from .display_mode import get_display_mode_setting, get_effective_wired_display_mode
-from .model import (
-    BOOLEAN_SETTINGS,
-    _DEFAULTS,
-    _VALID_ACTIVE_LOGOS,
-    _VALID_THEME_MODES,
-    _VALID_THEMES,
-    _WRITABLE_NUMERIC_FIELDS,
-    _WRITABLE_STRING_FIELDS,
-    SettingsUpdate,
-    _logo_path,
-)
+from .model import SETTINGS, SettingsUpdate, _logo_path
 
 logger = logging.getLogger(__name__)
 
 
+def _stored_or_default(db: Session, key: str) -> str | None:
+    return get_setting(db, key) or SETTINGS[key].default
+
+
 def _int_setting(db: Session, key: str, fallback: int) -> int:
     try:
-        return int(get_setting(db, key) or _DEFAULTS[key])
+        return int(_stored_or_default(db, key))
     except ValueError:
         return fallback
 
@@ -71,9 +65,9 @@ def _profile_settings(db: Session) -> dict[str, Any]:
 
 def _appearance_settings(db: Session) -> dict[str, Any]:
     theme, theme_mode = themes.resolve(get_setting(db, "theme"), get_setting(db, "theme_mode"))
-    language = get_setting(db, "language") or _DEFAULTS["language"]
+    language = _stored_or_default(db, "language")
     has_custom = _logo_path().exists()
-    active_logo = get_setting(db, "active_logo") or _DEFAULTS["active_logo"]
+    active_logo = _stored_or_default(db, "active_logo")
     if active_logo == "custom" and not has_custom:
         active_logo = "default"
     return {
@@ -98,9 +92,9 @@ def _channel_and_display_settings(db: Session) -> dict[str, Any]:
         "wired_display_mode": get_effective_wired_display_mode(db),
         "display_mode_setting": get_display_mode_setting(db),
         "display_external_count": get_hardware_state().external_count,
-        "auto_update_enabled": get_setting(db, "auto_update_enabled") or _DEFAULTS["auto_update_enabled"],
-        "auto_update_time": get_setting(db, "auto_update_time") or _DEFAULTS["auto_update_time"],
-        "auto_web_rendition": get_setting(db, "auto_web_rendition") or _DEFAULTS["auto_web_rendition"],
+        "auto_update_enabled": _stored_or_default(db, "auto_update_enabled"),
+        "auto_update_time": _stored_or_default(db, "auto_update_time"),
+        "auto_web_rendition": _stored_or_default(db, "auto_web_rendition"),
         "media_native": "true" if media_native.stored_enabled(get_setting(db, "media_native")) else "false",
     }
 
@@ -154,24 +148,6 @@ def settings_updates(payload: SettingsUpdate) -> dict[str, Any]:
     return updates
 
 
-_BOOLEAN_TEXT = ("true", "false")
-
-
-def _string_choices() -> dict[str, tuple[Any, str]]:
-    channels = ", ".join(f"'{channel_id}'" for channel_id in release_channel.CHANNEL_IDS)
-    return {
-        **{key: (_BOOLEAN_TEXT, f"{key} invalide (attendu 'true' ou 'false')") for key in BOOLEAN_SETTINGS},
-        "language": (("fr", "en"), "Langue invalide (attendu 'fr' ou 'en')"),
-        "simplified_ui": (_BOOLEAN_TEXT, "Interface simplifiée invalide (attendu 'true' ou 'false')"),
-        "theme_mode": (_VALID_THEME_MODES, f"Mode de thème invalide (attendu l'un de : {', '.join(themes.MODES)})"),
-        "theme": (_VALID_THEMES, f"Thème invalide (attendu l'un de : {', '.join(sorted(_VALID_THEMES))})"),
-        "active_logo": (_VALID_ACTIVE_LOGOS, "Logo actif invalide (attendu 'default' ou 'custom')"),
-        "update_channel": (release_channel.CHANNEL_IDS, f"Canal de mise à jour invalide (attendu l'un de : {channels})"),
-        **{key: (VALID_DISPLAY_MODE_SETTINGS, f"Mode d'affichage invalide (attendu l'un de : {', '.join(VALID_DISPLAY_MODE_SETTINGS)})")
-           for key in ("display_mode_setting", "wired_display_mode")},
-    }
-
-
 def _refuse(status: int, detail: str) -> None:
     raise HTTPException(status_code=status, detail=detail)
 
@@ -179,9 +155,9 @@ def _refuse(status: int, detail: str) -> None:
 def _check_string(key: str, value: str) -> None:
     if key == "update_channel" and get_profile_handler().is_store_managed() and value != release_channel.DEFAULT_CHANNEL:
         _refuse(409, "Cette installation est gérée par une boutique : seul le canal Stable est disponible.")
-    allowed, message = _string_choices().get(key, (None, ""))
-    if allowed is not None and value not in allowed:
-        _refuse(422, message)
+    setting = SETTINGS[key]
+    if setting.choices is not None and value not in setting.choices:
+        _refuse(422, setting.refusal)
     if key == "active_logo" and value == "custom" and not _logo_path().exists():
         _refuse(409, "Aucun logo personnalisé n'a été importé")
     if key == "auto_update_time" and not TIME_OF_DAY.fullmatch(value):
@@ -221,10 +197,9 @@ def _stored_value(key: str, value: Any, db: Session) -> str:
         if key != "default_coach_background_id":
             _refuse(422, f"{key} ne peut pas être nul")
         return ""
-    if key in _WRITABLE_NUMERIC_FIELDS:
+    if SETTINGS[key].kind == "number":
         return _check_number(key, value, db, str(value))
-    if key in _WRITABLE_STRING_FIELDS:
-        _check_string(key, value)
+    _check_string(key, value)
     return str(value)
 
 
@@ -236,10 +211,7 @@ def stage_settings(updates: dict[str, Any], db: Session) -> None:
             put_setting(db, key, _stored_value(key, value, db))
 
 
-_BROADCAST_KEYS = frozenset({
-    "theme", "theme_mode", "language", "active_logo", "wired_display_mode", "display_mode_setting", "update_channel",
-    "simplified_ui", "wait_time_between_courses",
-})
+_BROADCAST_KEYS = frozenset(key for key, setting in SETTINGS.items() if setting.broadcast)
 _BROADCAST_FIELDS = (
     "theme", "theme_mode", "language", "ui_language", "simplified_ui", "has_custom_logo", "active_logo",
     "wired_display_mode", "update_channel", "wait_time_between_courses",
@@ -248,7 +220,7 @@ _BROADCAST_FIELDS = (
 
 def _effective_settings(updates: dict[str, Any], db: Session) -> dict[str, Any]:
     for key, value in updates.items():
-        if key in _WRITABLE_NUMERIC_FIELDS and hasattr(runtime_settings, key) and value is not None:
+        if SETTINGS[key].kind == "number" and hasattr(runtime_settings, key) and value is not None:
             setattr(runtime_settings, key, int(value))
     return read_settings(db)
 
