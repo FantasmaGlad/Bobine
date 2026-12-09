@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 
-from .specs.glossary import field_help
+from .specs.fields import field_help
 
 def _positive(raw: str) -> int:
     value = int(raw)

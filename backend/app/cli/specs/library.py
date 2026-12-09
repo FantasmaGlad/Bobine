@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from .model import Arg, Call, Spec
 from .route import route
-from .fields import provided
-from .glossary import field_help
+from .fields import field_help, provided
 
 
 SPECS: tuple[Spec, ...] = (

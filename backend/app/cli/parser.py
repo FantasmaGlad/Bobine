@@ -23,7 +23,7 @@ from .core import DEFAULT_TIMEOUT, EXIT_OK, Output
 from .declared import add_import_commands, add_spec_commands
 from .paging import paged
 from .output import add_output_command
-from .specs.glossary import field_help
+from .specs.fields import field_help
 from .read import cmd_devices, cmd_imports, cmd_library, cmd_logs, cmd_metrics, cmd_playlists, cmd_reference, cmd_schedule, cmd_status, cmd_storage, cmd_version
 
 

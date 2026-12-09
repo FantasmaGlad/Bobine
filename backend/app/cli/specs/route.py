@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-from .glossary import field_help
+from .fields import field_help
 from .model import Arg, Call, Spec, UsageError
 from .render import describe, summary
 
