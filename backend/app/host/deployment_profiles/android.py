@@ -84,7 +84,7 @@ class AndroidHandler(ProfileHandler):
 
         from java import jclass
 
-        raw = getattr(jclass("com.bobine.app.StoreUpdates").INSTANCE, method)(_get_android_context())
+        raw = getattr(jclass("com.bobine.app.update.StoreUpdates").INSTANCE, method)(_get_android_context())
         data = json.loads(str(raw))
         return data if isinstance(data, dict) else {"state": "unavailable"}
 
@@ -147,7 +147,7 @@ class AndroidHandler(ProfileHandler):
         try:
             from java import jclass
             context = _get_android_context()
-            update_mgr = jclass("com.bobine.app.UpdateManager")
+            update_mgr = jclass("com.bobine.app.update.UpdateManager")
             update_mgr.INSTANCE.downloadAndInstall(context, download_url, asset_digest)
         except Exception as exc:
             logger.exception("Échec du déclenchement de la mise à jour Android via UpdateManager")
