@@ -7,6 +7,8 @@ import json
 import logging
 from typing import Any, Callable
 
+from app.utils import log_once
+
 from .base import CAPABILITY_KEYS, DeviceDriver, DeviceError, unsupported
 
 logger = logging.getLogger(__name__)
@@ -26,14 +28,18 @@ _NO_ROUTE = "Android choisit lui-même la sortie du son : le routage de la radio
 _NO_BT_CONNECT = "Android ne permet pas de connecter ou d'oublier un appareil déjà appairé : utilisez les réglages Bluetooth."
 
 
-BRIDGES = {"audio": "AudioBridge", "bluetooth": "BluetoothBridge", "settings": "SettingsBridge"}
+BRIDGES = {
+    "audio": "com.bobine.app.bridge.AudioBridge",
+    "bluetooth": "com.bobine.app.bridge.BluetoothBridge",
+    "settings": "com.bobine.app.bridge.SettingsBridge",
+}
 
 
 def _default_bridges() -> tuple[dict[str, Any], Any]:
     from com.chaquo.python import Python
     from java import jclass
 
-    bridges = {domain: jclass(f"com.bobine.app.{name}").INSTANCE for domain, name in BRIDGES.items()}
+    bridges = {domain: jclass(name).INSTANCE for domain, name in BRIDGES.items()}
     return bridges, Python.getPlatform().getApplication()
 
 
@@ -51,6 +57,7 @@ class AndroidDriver(DeviceDriver):
             try:
                 self._bridges, self._context = self._factory()
             except Exception as exc:
+                log_once.failure(logger, "devices:android-bridges", "Ponts Android des périphériques indisponibles : %s", exc)
                 raise DeviceError("bridge_unavailable", "Le pont Android des périphériques est indisponible.", 501) from exc
         return self._bridges, self._context
 

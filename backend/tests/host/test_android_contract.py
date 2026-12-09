@@ -2,6 +2,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
+
+from app.devices import android
 
 REPO = Path(__file__).resolve().parents[3]
 GENERATOR = REPO / "scripts" / "generators" / "export_android_contract.py"
@@ -32,3 +35,23 @@ def test_every_class_named_by_string_is_declared():
     named -= GENERATED_CLASSES
     assert named
     assert named - _declared_classes() == set()
+
+
+def test_the_device_bridges_load_declared_classes(monkeypatch):
+    asked = []
+
+    def jclass(name):
+        asked.append(name)
+        return SimpleNamespace(INSTANCE=object())
+
+    java = ModuleType("java")
+    java.jclass = jclass
+    python = ModuleType("com.chaquo.python")
+    python.Python = SimpleNamespace(getPlatform=lambda: SimpleNamespace(getApplication=object))
+    for name, module in (("java", java), ("com", ModuleType("com")), ("com.chaquo", ModuleType("com.chaquo")), ("com.chaquo.python", python)):
+        monkeypatch.setitem(sys.modules, name, module)
+
+    bridges, _ = android._default_bridges()
+
+    assert set(bridges) == set(android.BRIDGES)
+    assert set(asked) - _declared_classes() == set()
