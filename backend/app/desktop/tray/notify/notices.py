@@ -13,7 +13,7 @@ from collections.abc import Callable
 from app.notifications.catalog import get_notice
 from app.utils import log_once
 
-from .urls import NOTIFICATION_POLL_INTERVAL_SECONDS, _notification_events_url, _notifications_url
+from ..urls import NOTIFICATION_POLL_INTERVAL_SECONDS, _notification_events_url, _notifications_url
 
 logger = logging.getLogger(__name__)
 

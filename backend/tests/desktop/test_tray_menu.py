@@ -10,7 +10,7 @@ import pytest
 
 from app.desktop.tray import refresh as tray_refresh, texts as tray_texts
 from app.desktop.tray.actions import Controls
-from app.desktop.tray.notices import Notices
+from app.desktop.tray.notify.notices import Notices
 from app.desktop.tray.texts import Language
 from app.utils import log_once
 

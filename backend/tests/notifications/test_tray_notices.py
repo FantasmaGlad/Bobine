@@ -7,8 +7,8 @@ import urllib.request
 
 import pytest
 
-from app.desktop.tray import notices as tray_notices
-from app.desktop.tray.notices import Notices
+from app.desktop.tray.notify import notices as tray_notices
+from app.desktop.tray.notify.notices import Notices
 from app.desktop.tray.texts import Language
 from app.notifications.catalog import CATALOG
 from app.utils import log_once
