@@ -21,8 +21,8 @@ def main():
     parser.add_argument("--source", type=Path, default=Path.cwd())
     args = parser.parse_args()
     version = resolve(os.environ["PLAY_TAG"], (args.source / "VERSION").read_text())
-    count = subprocess.check_output(["git", "rev-list", "--count", "HEAD"], cwd=args.source, text=True).strip()
-    revision = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=args.source, text=True).strip()
+    count = subprocess.check_output(["git", "rev-list", "--count", "HEAD"], cwd=args.source, text=True, timeout=60).strip()
+    revision = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=args.source, text=True, timeout=60).strip()
     if not count.isdecimal() or int(count) < 1:
         raise ValueError("Invalid Android versionCode")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:

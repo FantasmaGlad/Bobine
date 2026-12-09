@@ -67,7 +67,7 @@ def main():
     result = resolve(
         (ROOT / "VERSION").read_text().strip(), os.environ["GITHUB_EVENT_NAME"], os.environ["GITHUB_REF"],
         os.environ.get("RELEASE_TAG", ""), *values, os.environ["GITHUB_RUN_NUMBER"],
-        subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip(),
+        subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True, timeout=60).strip(),
     )
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         for key, value in result.items():

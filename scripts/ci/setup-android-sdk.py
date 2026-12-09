@@ -151,7 +151,7 @@ def prepare(sdk: Path, config: dict, check_only: bool, ndk_only: bool) -> dict[s
             manager = shutil.which("sdkmanager")
             if manager is None:
                 raise ValueError("sdkmanager is missing")
-            subprocess.run([manager, f"--sdk_root={sdk}", f"platforms;{config['platform']}", f"build-tools;{config['build_tools']}"], check=True)
+            subprocess.run([manager, f"--sdk_root={sdk}", f"platforms;{config['platform']}", f"build-tools;{config['build_tools']}"], check=True, timeout=900)
         if not (sdk / f"platforms/{config['platform']}/android.jar").is_file():
             raise ValueError("Pinned Android platform is missing")
         for name in ("aapt2", "apksigner", "zipalign"):
