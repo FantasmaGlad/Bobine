@@ -30,6 +30,7 @@ import com.bobine.app.display.WiredDisplayMode
 import com.bobine.app.display.builtInScreenPath
 import com.bobine.app.display.externalDisplays
 import com.bobine.app.network.BackendEndpoint
+import com.bobine.app.network.PageRoute
 import com.bobine.app.update.UpdateManager
 
 private const val BACKEND_POLL_MS = 200L
@@ -117,34 +118,15 @@ class MainActivity : AppCompatActivity() {
                 request: WebResourceRequest
             ): Boolean {
                 val uri = request.url
-                val path = uri.path ?: ""
-                val host = uri.host ?: ""
-                val isLocal = host == "127.0.0.1" || host == "localhost"
-
-                if (!isTv) {
-                    if (path != "/grid" && !path.startsWith("/grid/") && !DisplayAwake.isScreenPath(path)) {
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW, uri)
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            view.context.startActivity(intent)
-                            return true
-                        } catch (e: Exception) {
-                            Log.w("MainActivity", "Impossible d'ouvrir le navigateur externe pour $uri", e)
-                        }
-                    }
-                } else {
-                    if (!isLocal) {
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW, uri)
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            view.context.startActivity(intent)
-                            return true
-                        } catch (e: Exception) {
-                            Log.w("MainActivity", "Impossible d'ouvrir le lien externe pour $uri", e)
-                        }
-                    }
+                val onBackend = BackendEndpoint.isBackendUrl(this@MainActivity, uri.toString())
+                if (PageRoute.staysInApp(isTv, onBackend, uri.host ?: "", uri.path ?: "")) return false
+                return try {
+                    view.context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    true
+                } catch (e: Exception) {
+                    Log.w("MainActivity", "Impossible d'ouvrir le navigateur externe pour $uri", e)
+                    !isTv && !onBackend
                 }
-                return false
             }
         }
         rootLayout.addView(webView, 0, android.widget.FrameLayout.LayoutParams(
