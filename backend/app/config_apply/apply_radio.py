@@ -167,7 +167,7 @@ def _apply_announcement_rules(ctx: _Context, file: str, document: dict) -> None:
             ctx.fail(file, "n_tracks (entier, au moins 1) requis pour every_n_tracks")
         if rule_type == RadioAnnouncementRuleType.every_x_minutes and not (isinstance(entry.get("interval_minutes"), int) and entry["interval_minutes"] >= 1):
             ctx.fail(file, "interval_minutes (entier, au moins 1) requis pour every_x_minutes")
-        if rule_type == RadioAnnouncementRuleType.fixed_times and (not times or not all(isinstance(t, str) and TIME_OF_DAY.match(t) for t in times)):
+        if rule_type == RadioAnnouncementRuleType.fixed_times and (not times or not all(isinstance(t, str) and TIME_OF_DAY.fullmatch(t) for t in times)):
             ctx.fail(file, "times_of_day (liste d'horaires HH:MM) requis pour fixed_times")
         rule = RadioAnnouncementRule(
             rule_type=rule_type, target=target,

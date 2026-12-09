@@ -32,7 +32,7 @@ _active: set[str] = set()
 
 def short_id(upload_id: str | None) -> str:
     """Identifiant abrégé pour les journaux (8 premiers caractères) ; une valeur qui n'a pas la forme d'un identifiant n'est jamais recopiée telle quelle (entrée du client)."""
-    return upload_id[:8] if upload_id and _ID_RE.match(upload_id) else "invalide"
+    return upload_id[:8] if upload_id and _ID_RE.fullmatch(upload_id) else "invalide"
 
 
 def staging_dir() -> Path:
@@ -42,7 +42,7 @@ def staging_dir() -> Path:
 
 
 def _validate_id(upload_id: str) -> str:
-    if not _ID_RE.match(upload_id or ""):
+    if not _ID_RE.fullmatch(upload_id or ""):
         raise HTTPException(status_code=404, detail="Téléversement introuvable")
     return upload_id
 

@@ -22,3 +22,13 @@ def test_values_outside_the_bounds_are_refused_and_edges_accepted(client, key):
             assert client.get("/api/settings").json()[key] == value
     finally:
         client.put("/api/settings", json={key: original})
+
+
+@pytest.mark.parametrize("value", ["3:00", "24:00", "03:00\n", "03:00 ", "0\u0663:00"])
+def test_a_malformed_update_time_is_refused(client, value):
+    original = client.get("/api/settings").json()["auto_update_time"]
+    try:
+        assert client.put("/api/settings", json={"auto_update_time": value}).status_code == 422
+        assert client.get("/api/settings").json()["auto_update_time"] == original
+    finally:
+        client.put("/api/settings", json={"auto_update_time": original})

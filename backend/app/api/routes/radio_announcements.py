@@ -21,7 +21,7 @@ from app.api.schema import RowId
 from app.database import get_db
 from app.models import RadioAnnouncement, RadioAnnouncementRule, RadioAnnouncementRuleType
 from app.api.bounded_copy import copy_bounded
-from app.api.contract import AUDIO_UPLOAD_MAX_BYTES, RADIO_CHANNELS
+from app.api.contract import AUDIO_UPLOAD_MAX_BYTES, RADIO_CHANNELS, TIME_OF_DAY
 from app.radio.channels import DEFAULT_RADIO_CHANNEL, normalize_radio_channel
 from app.utils.executors import io_executor
 from app.imports.import_jobs import create_job, run_import_job
@@ -78,12 +78,8 @@ class RadioAnnouncementRuleInput(BaseModel):
         if not value:
             return value
         for t in value:
-            parts = t.split(":")
-            if len(parts) != 2 or not all(p.isdigit() for p in parts):
+            if not TIME_OF_DAY.fullmatch(t):
                 raise ValueError(f"Horaire invalide : {t!r} (attendu HH:MM)")
-            h, m = int(parts[0]), int(parts[1])
-            if not (0 <= h < 24 and 0 <= m < 60):
-                raise ValueError(f"Horaire invalide : {t!r}")
         return value
 
 

@@ -142,6 +142,8 @@ def test_default_ambiance_can_name_a_playlist_created_in_the_same_batch(single_n
     ("playlists/video.json", lambda d: d["playlists"][0].update(video=d["playlists"][0].pop("videos")), "« videos » doit être une liste"),
     ("settings.json", lambda d: d["settings"].update(volume_defaut=42), "réglage inconnu : volume_defaut"),
     ("library/announcements.json", lambda d: d["announcements"][0].update(enabled="false"), "doit être un booléen"),
+    ("schedule/cable.json", lambda d: d["schedules"][0]["recurrence"].update(time="19:00\n"), "recurrence invalide"),
+    ("radio/announcement-rules.json", lambda d: d["rules"][0].update(times_of_day=["09:00\n"]), "times_of_day (liste d'horaires HH:MM) requis"),
 ])
 def test_malformed_documents_are_refused_not_crashing(single_names, name, mutate, message):
     document = _export()[name]
@@ -175,6 +177,14 @@ def test_overlapping_radio_windows_of_an_output_are_refused(single_names):
     with pytest.raises(ConfigErrors) as refused:
         _apply({"schedule/network.json": document})
     assert "fenêtres radio qui se chevauchent : 08:00-10:00 et 09:30-11:00" in " ".join(refused.value.errors)
+
+
+def test_a_radio_window_end_followed_by_a_newline_is_refused(single_names):
+    document = _export()["schedule/network.json"]
+    document["schedules"] = _radio_windows(([0], "08:00", "10:00\n"))
+    with pytest.raises(ConfigErrors) as refused:
+        _apply({"schedule/network.json": document})
+    assert "end_time invalide" in " ".join(refused.value.errors)
 
 
 def test_radio_windows_that_only_touch_are_applied(single_names):

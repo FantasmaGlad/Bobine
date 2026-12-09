@@ -18,5 +18,5 @@ def new_uid(prefix: str) -> str:
 
 def is_uid(value: object, prefix: str | None = None) -> bool:
     """Vrai pour un identifiant bien formé (du préfixe donné, le cas échéant)."""
-    match = _UID_RE.match(value) if isinstance(value, str) else None
+    match = _UID_RE.fullmatch(value) if isinstance(value, str) else None
     return bool(match) and match.group(1) in PREFIXES and (prefix is None or match.group(1) == prefix)
