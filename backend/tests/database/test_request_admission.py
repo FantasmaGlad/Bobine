@@ -1,4 +1,5 @@
 import asyncio
+from pathlib import Path
 
 import pytest
 
@@ -8,6 +9,8 @@ from app.main import app
 from app.models import Playlist
 
 CLIENTS = 64
+REPO_ROOT = Path(__file__).resolve().parents[3]
+LAUNCHERS = ("backend/run_backend.py", "android/app/src/main/python/bobine_bootstrap.py")
 
 
 def _scope(path: str) -> dict:
@@ -105,3 +108,8 @@ def test_a_socket_is_never_queued():
 
     asyncio.run(run())
     assert seen == ["websocket"]
+
+
+@pytest.mark.parametrize("launcher", LAUNCHERS)
+def test_no_launcher_refuses_the_connections_the_queue_holds(launcher):
+    assert "limit_concurrency" not in (REPO_ROOT / launcher).read_text(encoding="utf-8")
