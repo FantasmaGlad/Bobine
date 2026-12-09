@@ -188,6 +188,13 @@ def check_cinema_grid_rendering() -> None:
     time.sleep(3)
     scrollbar = wd.execute("return getComputedStyle(document.querySelector('.cinema-grid-layer')).scrollbarWidth")
     check("cinéma : la grille plein écran n'affiche pas de barre de défilement", scrollbar == "none", f"scrollbar-width {scrollbar}")
+    shapes = wd.execute(
+        "return [...document.querySelectorAll('.cinema-hero-play, .cinema-card, .cinema-all-item')].map((el) => {"
+        "const own = getComputedStyle(el).borderTopLeftRadius; el.classList.add('kiosk-remote-focus');"
+        "const focused = getComputedStyle(el).borderTopLeftRadius; el.classList.remove('kiosk-remote-focus');"
+        "return [el.className.split(' ')[0], own, focused]; })")
+    changed = sorted({f"{name} {own} -> {focused}" for name, own, focused in shapes if own != focused})
+    check("cinéma : le focus de la télécommande garde la forme de chaque élément", bool(shapes) and not changed, ", ".join(changed) or f"{len(shapes)} éléments")
 
 
 def check_cinema_seek_preview() -> None:

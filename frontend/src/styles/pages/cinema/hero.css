@@ -179,8 +179,9 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
+  --remote-focus-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--specular) 40%, transparent);
-  border-radius: 9999px;
+  border-radius: var(--remote-focus-radius);
   padding: 12px 28px;
   font-size: 1rem;
   font-weight: 800;
