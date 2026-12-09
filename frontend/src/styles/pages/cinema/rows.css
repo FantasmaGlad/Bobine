@@ -127,8 +127,9 @@
   align-items: center;
   gap: 14px;
   background: var(--bg-surface);
+  --remote-focus-radius: 12px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--remote-focus-radius);
   padding: 10px 14px 10px 10px;
   text-align: left;
   color: inherit;

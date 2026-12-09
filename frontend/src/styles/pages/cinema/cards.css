@@ -1,13 +1,17 @@
 .cinema-grid-layer {
   overflow-y: auto;
   scroll-behavior: smooth;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.cinema-grid-layer::-webkit-scrollbar {
+  display: none;
 }
 
 .cinema-grid-layer .kiosk-remote-focus {
   transform: scale(var(--remote-focus-scale)) !important;
   box-shadow: none !important;
-  border-radius: 0 !important;
+  border-radius: var(--remote-focus-radius, 0) !important;
   transition: transform var(--remote-focus-ease) !important;
   z-index: 15 !important;
   outline: none !important;
