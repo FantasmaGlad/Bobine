@@ -17,12 +17,12 @@ from app.desktop import system
 from app.utils import log_once
 from app.network.port import DEFAULT_PORT, read_runtime
 
-from . import actions
-from .icon import _detect_current_channel, _load_icon_image
-from .notify.notices import Notices
-from .supervisor import is_backend_running
-from .texts import Language
-from .urls import UPDATE_POLL_INTERVAL_SECONDS, UPDATE_STATUS_POLL_INTERVAL_SECONDS, _updates_check_url, _updates_status_url
+from .. import actions
+from ..icon import _detect_current_channel, _load_icon_image
+from .notices import Notices
+from ..supervisor import is_backend_running
+from ..texts import Language
+from ..urls import UPDATE_POLL_INTERVAL_SECONDS, UPDATE_STATUS_POLL_INTERVAL_SECONDS, _updates_check_url, _updates_status_url
 
 logger = logging.getLogger(__name__)
 

@@ -18,7 +18,7 @@ from .notify.notices import Notices, feed_loop
 from .refresh import refresh_loop
 from .supervisor import BackendSupervisor, _acquire_single_instance_lock, _backend_command, is_backend_running
 from .texts import Language
-from .updates import _notify_best_effort, _port_fallback_notice, _update_poll_loop, _update_status_poll_loop
+from .notify.updates import _notify_best_effort, _port_fallback_notice, _update_poll_loop, _update_status_poll_loop
 from .urls import _admin_url
 
 logger = logging.getLogger(__name__)
