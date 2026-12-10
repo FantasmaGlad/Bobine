@@ -49,8 +49,8 @@ class RollingReleaseTests(unittest.TestCase):
     def test_the_assembly_is_shared_and_strict(self):
         self.assertNotIn("continue-on-error", ASSEMBLE_ACTION)
         self.assertIn('scripts/ci/verify-release-assets.sh release-assets "$SUFFIX"', ASSEMBLE_ACTION)
-        self.assertLess(ASSEMBLE_ACTION.index("Signer la liste des empreintes"), ASSEMBLE_ACTION.index("Vérifier la complétude"))
-        self.assertIn("if: always()", ASSEMBLE_ACTION[ASSEMBLE_ACTION.index("Retirer la clé privée"):])
+        self.assertLess(ASSEMBLE_ACTION.index("Sign the checksum list"), ASSEMBLE_ACTION.index("Check that every asset is present"))
+        self.assertIn("if: always()", ASSEMBLE_ACTION[ASSEMBLE_ACTION.index("Remove the private key"):])
         stable = job("release-stable")
         self.assertIn("suffix: ${{ needs.version.outputs.filename_version }}", stable)
         self.assertIn("winget-tag: ${{ needs.version.outputs.tag_name }}", stable)

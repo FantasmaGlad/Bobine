@@ -4,21 +4,21 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag Stable à publier (ex. V5.0.0)
+        description: Stable tag to publish (for example V5.0.0)
         required: true
         type: string
       source_ref:
-        description: Branche ou tag à construire (vide = le tag lui-même). Utile pour construire le build Play depuis main sans déplacer le tag.
+        description: Branch or tag to build (empty for the tag itself), to build the Play bundles from main without moving the tag.
         required: false
         default: ''
         type: string
       upload_to_play:
-        description: Envoyer les bundles sur Google Play (brouillons, compte de service requis)
+        description: Upload the bundles to Google Play (drafts, service account required)
         required: false
         default: false
         type: boolean
       play_track:
-        description: Piste Google Play (utilisée seulement si le compte de service est configuré)
+        description: Google Play track (used only when the service account is set)
         required: false
         default: internal
         type: choice
@@ -33,20 +33,20 @@ concurrency:
 
 jobs:
   aab:
-    name: Bundles Google Play (${{ inputs.tag }})
+    name: Google Play bundles (${{ inputs.tag }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment:
       name: android-signing
       deployment: false
     steps:
-      - name: Révision construite autorisée
+      - name: Check that the source ref may be built
         env:
           SOURCE_REF: ${{ inputs.source_ref }}
         run: |
           case "$SOURCE_REF" in
             ""|main|V[0-9]*) ;;
-            *) echo "::error::source_ref doit être vide, main ou un tag V*"; exit 1 ;;
+            *) echo "::error::source_ref must be empty, main or a V* tag"; exit 1 ;;
           esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,12 +62,12 @@ jobs:
             android/toolchain.json
             rust-toolchain.toml
           persist-credentials: false
-      - name: Résoudre la version
+      - name: Resolve the version
         id: ref
         env:
           PLAY_TAG: ${{ inputs.tag }}
         run: python .workflow-tools/scripts/ci/resolve-play-version.py
-      - name: Vérifier que les secrets de signature sont configurés
+      - name: Check that the signing secrets are set
         id: check_secrets
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -80,7 +80,7 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Installer les dépendances npm (node_modules absent d'un checkout frais — la tâche Gradle buildFrontendStatic suppose qu'elles existent déjà)
+      - name: Install the npm dependencies read by the Gradle task buildFrontendStatic
         if: steps.check_secrets.outputs.configured == 'true'
         working-directory: frontend
         run: npm ci
@@ -99,15 +99,15 @@ jobs:
         if: steps.check_secrets.outputs.configured == 'true'
         with:
           packages: "platform-tools"
-      - name: Installer les plateformes/outils Android requis
+      - name: Install the required Android platforms and tools
         if: steps.check_secrets.outputs.configured == 'true'
         run: python .workflow-tools/scripts/ci/setup-android-sdk.py
-      - name: Décoder le keystore depuis le secret
+      - name: Decode the keystore from the secret
         if: steps.check_secrets.outputs.configured == 'true'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bobine-release.keystore"
-      - name: Identifiants de build (COMMIT bundlé)
+      - name: Write the build identifiers (bundled COMMIT)
         if: steps.check_secrets.outputs.configured == 'true'
         env:
           COMMIT_SHORT: ${{ steps.ref.outputs.commit_short }}
@@ -117,19 +117,19 @@ jobs:
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           scripts/ci/apt-update.sh -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
-      - name: Fournir ffmpeg/ffprobe aux ABI Android (NDK r28c)
+      - name: Provide ffmpeg and ffprobe for the Android ABIs (NDK r28c)
         if: steps.check_secrets.outputs.configured == 'true'
         run: android/scripts/provision_ffmpeg.sh
-      - name: Sélectionner le compilateur Rust du workflow
+      - name: Select the Rust compiler of the workflow
         if: steps.check_secrets.outputs.configured == 'true'
         run: |
           RUST_VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open(".workflow-tools/rust-toolchain.toml", "rb"))["toolchain"]["channel"])')"
           rustup toolchain install "$RUST_VERSION" --profile minimal
           echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
-      - name: Compiler le composant audio Android (Bionic, chaque ABI publiée)
+      - name: Build the Android audio component (Bionic, every published ABI)
         if: steps.check_secrets.outputs.configured == 'true'
         run: scripts/ci/build-media-android.sh
-      - name: Construire les bundles (.aab)
+      - name: Build the bundles (.aab)
         if: steps.check_secrets.outputs.configured == 'true'
         working-directory: android
         env:
@@ -140,7 +140,7 @@ jobs:
           ANDROID_VERSION_NAME: ${{ steps.ref.outputs.version_name }}
           ANDROID_VERSION_CODE: ${{ steps.ref.outputs.version_code }}
         run: ./gradlew :app:bundleMobilePlay :app:bundleTvPlay :app:assembleMobilePlay :app:assembleTvPlay --no-daemon
-      - name: Nommer et vérifier les bundles
+      - name: Name and verify the bundles
         if: steps.check_secrets.outputs.configured == 'true'
         env:
           VERSION_NAME: ${{ steps.ref.outputs.version_name }}
@@ -179,7 +179,7 @@ jobs:
             aab-out/*.aab
             aab-out/*-play.apk
           if-no-files-found: error
-      - name: Vérifier la présence du compte de service Google Play
+      - name: Check that the Google Play service account is set
         if: steps.check_secrets.outputs.configured == 'true'
         id: play_secret
         env:
@@ -194,7 +194,7 @@ jobs:
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Envoyer l'application téléphone sur Google Play (brouillon)
+      - name: Upload the phone application to Google Play (draft)
         if: inputs.upload_to_play && steps.play_secret.outputs.configured == 'true'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
@@ -203,7 +203,7 @@ jobs:
           releaseFiles: aab-out/Bobine-${{ steps.ref.outputs.version_name }}.aab
           track: ${{ inputs.play_track }}
           status: draft
-      - name: Envoyer l'application Android TV sur Google Play (brouillon)
+      - name: Upload the Android TV application to Google Play (draft)
         if: inputs.upload_to_play && steps.play_secret.outputs.configured == 'true'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
