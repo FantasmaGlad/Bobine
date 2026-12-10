@@ -27,7 +27,7 @@ def get_power_watts() -> float | None:
         try:
             watts = probe()
         except Exception as exc:
-            logger.debug("Sonde de puissance %s en échec : %s", probe.__name__, exc)
+            logger.debug("Power probe %s failed: %s", probe.__name__, exc)
             continue
         if watts is not None:
             return watts

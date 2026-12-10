@@ -76,7 +76,7 @@ def _radio_output_is_audible(db: Session, radio_channel: str) -> bool:
 def _playlist_tracks(db: Session, playlist_id: int) -> tuple[int, str, list[dict]] | None:
     playlist = db.query(RadioPlaylist).filter(RadioPlaylist.id == playlist_id).first()
     if not playlist:
-        logger.warning(f"Cible programmée introuvable : playlist radio {playlist_id}")
+        logger.warning(f"Scheduled target not found: radio playlist {playlist_id}")
         return None
     sorted_items = sorted(playlist.items, key=lambda item: item.position)
     return playlist.id, playlist.name, [radio_track_dict(item.track) for item in sorted_items if item.track]
@@ -90,7 +90,7 @@ async def _launch_radio_target(
         return
     ident, name, tracks = found
     if not tracks:
-        logger.warning(f"Playlist radio {playlist_id} vide, rien à lancer")
+        logger.warning(f"Radio playlist {playlist_id} empty, nothing to launch")
         return
     await get_radio_manager(radio_channel).load_playlist(
         ident, name, tracks, repeat="playlist", start_paused=start_paused,
@@ -131,7 +131,7 @@ async def activate_radio_output(db: Session, radio_channel: str) -> None:
     if state == "idle":
         name = await start_radio_ambiance(db, radio_channel)
         if name is None:
-            logger.info(f"Sortie {manager.channel} : bibliothèque radio vide, rien à lancer")
+            logger.info(f"Output {manager.channel}: radio library empty, nothing to launch")
     elif state == "paused":
         await manager.play()
 
@@ -150,9 +150,9 @@ async def autostart_default_radio_playlist() -> None:
                 continue
             name = await start_radio_ambiance(db, radio_channel)
             if name is not None:
-                logger.info(f"Auto-démarrage radio ({radio_channel}) : « {name} »")
+                logger.info(f"Radio auto-start ({radio_channel}): '{name}'")
             else:
-                logger.info(f"Auto-démarrage radio ({radio_channel}) : bibliothèque vide, rien à lancer")
+                logger.info(f"Radio auto-start ({radio_channel}): library empty, nothing to launch")
 
 
 async def _revert_radio_to_default(db: Session, radio_channel: str = DEFAULT_RADIO_CHANNEL) -> None:

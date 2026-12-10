@@ -9,28 +9,24 @@ on:
     inputs:
       tag:
         description: >-
-          Tag Stable déjà poussé à (re)publier (ex. V3.0.1) : tous les jobs
-          construisent le commit de ce tag, comme play-aab.yml, et non la
-          référence choisie ci-dessus. Laisser vide si publish_beta ou
-          publish_canary est coché.
+          Stable tag already pushed, to publish again (for example V3.0.1):
+          every job builds the commit of this tag, as play-aab.yml does, not
+          the ref chosen above. Leave empty when publish_beta or
+          publish_canary is checked.
         required: false
       publish_beta:
         description: >-
-          Publier/mettre à jour la release Bêta curée (tag mobile unique
-          "beta") depuis la référence choisie ci-dessus (Use workflow from)
-          — un seul fichier de release Bêta sur GitHub, republié en place à
-          chaque déclenchement plutôt qu'un nouveau tag par itération.
-          Jamais automatique : seul un déclenchement manuel publie sur ce
-          canal.
+          Publish or update the Beta release (single moving tag "beta") from
+          the ref chosen above (Use workflow from): one Beta release on
+          GitHub, replaced in place at each run. Never automatic: only a
+          manual run publishes on this channel.
         type: boolean
         default: false
       publish_canary:
         description: >-
-          Publier/mettre à jour la release Canary (tag mobile unique
-          "canary", rolling) depuis la référence choisie ci-dessus — utile
-          pour republier sans nouveau commit (ex. après un correctif
-          d'infra CI). Un push direct sur main publie déjà automatiquement
-          sur ce canal ; cette case sert aux republications manuelles.
+          Publish or update the Canary release (single moving tag "canary")
+          from the ref chosen above, to publish again without a new commit.
+          A push to main already publishes on this channel.
         type: boolean
         default: false
 
@@ -71,7 +67,7 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           persist-credentials: false
-      - name: Portée de la modification (code ou documentation seule)
+      - name: Scope of the change (code or documentation only)
         id: scope
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
@@ -118,7 +114,7 @@ jobs:
           python3 -m unittest discover -s scripts/ci -p 'test_*.py' -q
           python3 scripts/ci/test-package-versions.py --family debian
           pwsh -NoProfile -File scripts/ci/test-install-signature.ps1
-      - name: Résoudre version, canal et identifiants de build
+      - name: Resolve the version, channel and build identifiers
         id: resolve
         env:
           RELEASE_TAG: ${{ inputs.tag }}
@@ -267,10 +263,10 @@ jobs:
           cache-dependency-path: |
             backend/requirements*.txt
             backend/constraints-desktop.txt
-      - name: Image du runner
+      - name: Runner image
         id: image
         run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
-      - name: Paquets ffmpeg en cache
+      - name: Cached ffmpeg packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: ~/ffmpeg-debs
@@ -335,14 +331,14 @@ jobs:
         run: |
           python -m pip install pip==26.3
           python -m pip install -r backend/requirements.txt
-      - name: Vérifier les dépendances résolues
+      - name: Check the resolved dependencies
         run: python -m pip check
       - name: Syntax check (compile all sources)
         run: python -m compileall -q backend/app scripts
-      - name: Image du runner
+      - name: Runner image
         id: image
         run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
-      - name: Paquets ffmpeg en cache
+      - name: Cached ffmpeg packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: ~/ffmpeg-debs
@@ -354,13 +350,13 @@ jobs:
           ffmpeg -hide_banner -version | head -n 1
       - name: Install test dependencies
         run: python -m pip install -r backend/requirements-test.txt
-      - name: Code mort et noms indéfinis (ruff)
+      - name: Dead code and undefined names (ruff)
         run: python -m ruff check .
-      - name: Installer la toolchain Rust
+      - name: Install the Rust toolchain
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
           rustup toolchain install
-      - name: Cache cargo du composant média
+      - name: Cargo cache of the media component
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: |
@@ -368,13 +364,13 @@ jobs:
             ~/.cargo/git
             native/target
           key: cargo-media-release-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'native/Cargo.toml', 'native/media/Cargo.toml', 'native/devices/Cargo.toml', 'native/Cargo.lock') }}
-      - name: Construire le composant média pour les tests qui l'appellent
+      - name: Build the media component for the tests that call it
         working-directory: native/media
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: cargo build --release --locked
-      - name: Construire le composant des périphériques pour le test qui l'appelle
+      - name: Build the devices component for the test that calls it
         working-directory: native/devices
         env:
           CARGO_NET_RETRY: "10"
@@ -403,22 +399,22 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Installer les versions épinglées pour Android
+      - name: Install the versions pinned for Android
         run: |
           grep -v '^-c ' backend/requirements.txt > "$RUNNER_TEMP/android-backend.txt"
           python -m pip install -r "$RUNNER_TEMP/android-backend.txt" -r backend/requirements-test.txt -c android/app/requirements.txt
-      - name: Image du runner
+      - name: Runner image
         id: image
         run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
-      - name: Paquets ffmpeg en cache
+      - name: Cached ffmpeg packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: ~/ffmpeg-debs
           key: ffmpeg-debs-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.version }}
           restore-keys: ffmpeg-debs-${{ runner.os }}-${{ runner.arch }}-
-      - name: Installer ffmpeg
+      - name: Install ffmpeg
         run: scripts/ci/apt-install-cached.sh ~/ffmpeg-debs ffmpeg
-      - name: Suite de tests sous le profil Android
+      - name: Test suite under the Android profile
         run: |
           python - <<'PYTHON'
           from pathlib import Path
@@ -452,11 +448,11 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           persist-credentials: false
-      - name: Installer la toolchain Rust
+      - name: Install the Rust toolchain
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
           rustup toolchain install
-      - name: Cache cargo
+      - name: Cargo cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: |
@@ -467,7 +463,7 @@ jobs:
       - name: Clippy
         run: |
           cargo clippy --locked --all-targets -- -D warnings
-      - name: Clippy pour Windows et macOS (code natif propre à chaque système)
+      - name: Clippy for Windows and macOS (native code of each system)
         run: |
           rustup target add x86_64-pc-windows-msvc aarch64-apple-darwin
           cargo clippy --locked --target x86_64-pc-windows-msvc -- -D warnings
@@ -497,11 +493,11 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           persist-credentials: false
-      - name: Installer la toolchain Rust
+      - name: Install the Rust toolchain
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
           rustup toolchain install
-      - name: Cache cargo
+      - name: Cargo cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: |
@@ -509,17 +505,17 @@ jobs:
             ~/.cargo/git
             native/target
           key: cargo-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'native/Cargo.toml', 'native/media/Cargo.toml', 'native/Cargo.lock') }}
-      - name: Format et Clippy
+      - name: Format and Clippy
         run: |
           cargo fmt --all --check
           cargo clippy --locked --all-targets -p bobine-media -p bobine-protocol -- -D warnings
       - name: Tests
         run: cargo test --locked -p bobine-media -p bobine-protocol
-      - name: Licences des dépendances embarquées
+      - name: Licenses of the bundled dependencies
         if: runner.os == 'Linux' && runner.arch == 'X64'
         working-directory: .
         run: python3 scripts/ci/check-media-licenses.py
-      - name: Compiler et relever la taille
+      - name: Build and record the size
         run: |
           cargo build --release --locked
           find ../target/release -maxdepth 1 -name 'bobine-media*' ! -name '*.d' -exec wc -c {} +
@@ -543,36 +539,36 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Dépendances Python du backend
+      - name: Python dependencies of the backend
         working-directory: backend
         run: |
           python -m pip install "pip-audit==$PIP_AUDIT_VERSION"
           pip-audit -r requirements.txt --progress-spinner off
-      - name: Dépendances Python d'Android
+      - name: Python dependencies of Android
         run: pip-audit -r android/app/requirements.txt --no-deps --disable-pip --progress-spinner off
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           node-version: 22
-      - name: Dépendances npm de production du frontend
+      - name: Production npm dependencies of the frontend
         working-directory: frontend
         run: npm audit --omit=dev --audit-level=low
-      - name: Cache cargo-audit
+      - name: cargo-audit cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: ~/.cargo/bin/cargo-audit
           key: cargo-audit-${{ runner.os }}-${{ env.CARGO_AUDIT_VERSION }}
-      - name: Dépendances Cargo des composants natifs
+      - name: Cargo dependencies of the native components
         env:
           RUSTUP_TOOLCHAIN: stable
         run: |
           command -v cargo-audit >/dev/null || cargo install cargo-audit --version "$CARGO_AUDIT_VERSION" --locked
           (cd native && cargo audit)
-      - name: Cache cargo-deny
+      - name: cargo-deny cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: ~/.cargo/bin/cargo-deny
           key: cargo-deny-${{ runner.os }}-${{ env.CARGO_DENY_VERSION }}
-      - name: Licences, sources et avis des dépendances Cargo
+      - name: Licenses, sources and advisories of the Cargo dependencies
         env:
           RUSTUP_TOOLCHAIN: stable
         run: |
@@ -597,25 +593,25 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           persist-credentials: false
-      - name: Installer la toolchain et cargo-fuzz
+      - name: Install the toolchain and cargo-fuzz
         run: |
           rustup toolchain install "$FUZZ_TOOLCHAIN" --profile minimal
           cargo +"$FUZZ_TOOLCHAIN" install cargo-fuzz --version 0.13.2 --locked
-      - name: Cache cargo
+      - name: Cargo cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: # zizmor: ignore[cache-poisoning] test job, publishes nothing
           path: |
             ~/.cargo/registry
             native/media/fuzz/target
           key: cargo-media-fuzz-${{ hashFiles('native/Cargo.lock', 'native/media/fuzz/Cargo.lock') }}
-      - name: Lancer chaque cible
+      - name: Run every target
         run: |
           cargo +"$FUZZ_TOOLCHAIN" fuzz build
           for target in $(cargo +"$FUZZ_TOOLCHAIN" fuzz list); do
             mkdir -p "corpus/$target"
             cargo +"$FUZZ_TOOLCHAIN" fuzz run "$target" "corpus/$target" "seeds/$target" -- -max_total_time=30 -rss_limit_mb=2048
           done
-      - name: Garder les cas en échec
+      - name: Keep the failing cases
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -624,7 +620,7 @@ jobs:
           path: native/media/fuzz/artifacts
 
   android-build:
-    name: Android (Chaquopy) — build & sign
+    name: Android (Chaquopy), build and sign
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: [version]
@@ -638,7 +634,7 @@ jobs:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Vérifier que les secrets de signature sont configurés
+      - name: Check that the signing secrets are set
         id: check_secrets
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -646,7 +642,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: python scripts/ci/check-android-signing.py ${{ github.event_name == 'pull_request' && '--allow-missing' || '' }}
-      - name: Installer la toolchain Rust
+      - name: Install the Rust toolchain
         if: steps.check_secrets.outputs.configured == 'true'
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
@@ -656,7 +652,7 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Installer les dépendances npm (node_modules absent d'un checkout frais — la tâche Gradle buildFrontendStatic suppose qu'elles existent déjà)
+      - name: Install the npm dependencies read by the Gradle task buildFrontendStatic
         if: steps.check_secrets.outputs.configured == 'true'
         working-directory: frontend
         run: npm ci
@@ -675,19 +671,19 @@ jobs:
         if: steps.check_secrets.outputs.configured == 'true'
         with:
           packages: "platform-tools"
-      - name: Installer les plateformes/outils Android requis
+      - name: Install the required Android platforms and tools
         if: steps.check_secrets.outputs.configured == 'true'
         run: python scripts/ci/setup-android-sdk.py
-      - name: Décoder le keystore depuis le secret
+      - name: Decode the keystore from the secret
         if: steps.check_secrets.outputs.configured == 'true'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bobine-release.keystore"
-      - name: Résoudre versionName/versionCode dynamiques
+      - name: Resolve versionName and versionCode
         if: steps.check_secrets.outputs.configured == 'true'
         id: android_version
         run: echo "version_code=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Identifiants de build (COMMIT bundlé)
+      - name: Write the build identifiers (bundled COMMIT)
         if: steps.check_secrets.outputs.configured == 'true'
         env:
           COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
@@ -697,13 +693,13 @@ jobs:
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           scripts/ci/apt-update.sh -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
-      - name: Fournir ffmpeg/ffprobe aux ABI Android (NDK r28c)
+      - name: Provide ffmpeg and ffprobe for the Android ABIs (NDK r28c)
         if: steps.check_secrets.outputs.configured == 'true'
         run: android/scripts/provision_ffmpeg.sh
-      - name: Compiler le composant audio Android (Bionic, chaque ABI publiée)
+      - name: Build the Android audio component (Bionic, every published ABI)
         if: steps.check_secrets.outputs.configured == 'true'
         run: scripts/ci/build-media-android.sh
-      - name: Build + signature (Gradle)
+      - name: Build and sign (Gradle)
         if: steps.check_secrets.outputs.configured == 'true'
         working-directory: android
         env:
@@ -714,12 +710,12 @@ jobs:
           ANDROID_VERSION_NAME: ${{ needs.version.outputs.display_version }}
           ANDROID_VERSION_CODE: ${{ steps.android_version.outputs.version_code }}
         run: ./gradlew :app:assembleMobileRelease :app:assembleTvRelease --no-daemon
-      - name: Vérifier les ABI natives des APKs (garde-fou INSTALL_FAILED_NO_MATCHING_ABIS)
+      - name: Check the native ABIs of the APKs (INSTALL_FAILED_NO_MATCHING_ABIS)
         if: steps.check_secrets.outputs.configured == 'true'
         run: |
           scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/mobile/release/*.apk)" mobile
           scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/tv/release/*.apk)" tv
-      - name: Construire les bundles Google Play (.aab)
+      - name: Build the Google Play bundles (.aab)
         if: steps.check_secrets.outputs.configured == 'true'
         working-directory: android
         env:
@@ -730,16 +726,16 @@ jobs:
           ANDROID_VERSION_NAME: ${{ needs.version.outputs.display_version }}
           ANDROID_VERSION_CODE: ${{ steps.android_version.outputs.version_code }}
         run: ./gradlew :app:bundleMobileRelease :app:bundleTvRelease --no-daemon
-      - name: Vérifier signature et contenu des bundles
+      - name: Verify the signature and content of the bundles
         if: steps.check_secrets.outputs.configured == 'true'
         run: |
           python3 scripts/ci/verify-android-bundles.py android/app/build/outputs/bundle/mobileRelease/app-mobile-release.aab
           python3 scripts/ci/verify-android-bundles.py android/app/build/outputs/bundle/tvRelease/app-tv-release.aab --tv
-      - name: Vérifier la signature des APKs produits
+      - name: Verify the signature of the built APKs
         if: steps.check_secrets.outputs.configured == 'true'
         run: |
           while IFS= read -r -d '' APK; do
-            echo "Vérification signature : $APK"
+            echo "Verifying the signature: $APK"
             "${BOBINE_ANDROID_BUILD_TOOLS}/apksigner" verify --print-certs "$APK"
             scripts/ci/verify-apk-cert.sh "$APK"
             "${BOBINE_ANDROID_BUILD_TOOLS}/zipalign" -c -P 16 4 "$APK"
@@ -798,11 +794,11 @@ jobs:
         with:
           packages: platform-tools
       - run: python scripts/ci/setup-android-sdk.py
-      - name: Installer la toolchain Rust
+      - name: Install the Rust toolchain
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
           rustup toolchain install
-      - name: Cache des binaires ffmpeg/ffprobe Android
+      - name: Cache of the Android ffmpeg and ffprobe binaries
         if: matrix.flavor == 'mobile'
         id: ffmpeg_android_cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -816,13 +812,13 @@ jobs:
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           scripts/ci/apt-update.sh -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
-      - name: Fournir les binaires natifs de l'ABI de l'émulateur (publiée dans l'APK mobile)
+      - name: Provide the native binaries of the emulator ABI (published in the phone APK)
         if: matrix.flavor == 'mobile'
         run: |
           mapfile -t ABIS < <(python3 scripts/ci/android_abis.py emulator)
           android/scripts/provision_ffmpeg.sh "${ABIS[@]}"
           scripts/ci/build-media-android.sh "${ABIS[@]}"
-      - name: Construire l'APK de test avec le backend embarqué
+      - name: Build the test APK with the embedded backend
         working-directory: android
         env:
           ANDROID_VERSION_NAME: ${{ needs.version.outputs.display_version }}
@@ -832,16 +828,16 @@ jobs:
           else
             ./gradlew :app:assembleTvDebug :app:testTvDebugUnitTest -PbobineEmulator=true --no-daemon
           fi
-      - name: Refuser les permissions de l'installation directe dans la variante Google Play
+      - name: Refuse the direct-install permissions in the Google Play variant
         run: |
           (cd android && ./gradlew ":app:process${{ matrix.flavor == 'mobile' && 'Mobile' || 'Tv' }}PlayManifest" --no-daemon)
           python3 scripts/ci/check-play-manifest.py android/app/build/intermediates/merged_manifests/${{ matrix.flavor }}Play/process*PlayManifest/AndroidManifest.xml
-      - name: Activer KVM
+      - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Installer, démarrer et interroger le serveur dans l'APK
+      - name: Install the APK, start its server and query it
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
@@ -850,7 +846,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader -noaudio -no-boot-anim -camera-back none
           script: scripts/ci/smoke-android-apk.sh "${{ matrix.flavor }}"
-      - name: Conserver le diagnostic de démarrage
+      - name: Keep the startup diagnostics
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -870,7 +866,7 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           persist-credentials: false
-      - name: Vérification de syntaxe du script PowerShell
+      - name: Check the syntax of the PowerShell script
         shell: pwsh
         run: |
           $errors = $null
@@ -888,13 +884,13 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           persist-credentials: false
-      - name: Installer la toolchain Rust (avant pip)
+      - name: Install the Rust toolchain (before pip)
         run: rustup toolchain install
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Build du frontend (export statique)
+      - name: Build the frontend (static export)
         working-directory: frontend
         run: |
           npm ci
@@ -902,13 +898,13 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Installer les dépendances Python + PyInstaller
+      - name: Install the Python dependencies and PyInstaller
         run: |
           python -m pip install pip==26.3
           python -m pip install -r backend/requirements.txt
           python -m pip install -r backend/requirements-build.txt
           python -m pip check
-      - name: Identifiants de build (VERSION bundlée + COMMIT)
+      - name: Write the build identifiers (bundled VERSION and COMMIT)
         shell: bash
         env:
           COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
@@ -919,10 +915,10 @@ jobs:
           if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "canary" ]; then
             echo "$DISPLAY_VERSION" > VERSION
           fi
-      - name: Construire BobineBackend.exe + BobineTray.exe
+      - name: Build BobineBackend.exe and BobineTray.exe
         working-directory: backend
         run: pyinstaller ../packaging/windows/bobine.spec
-      - name: Compiler le sidecar des périphériques (bobine-devices.exe)
+      - name: Build the devices sidecar (bobine-devices.exe)
         working-directory: native/devices
         shell: pwsh
         env:
@@ -932,21 +928,21 @@ jobs:
           cargo test --locked
           cargo build --profile release-size --locked
           Copy-Item "..\target\release-size\bobine-devices.exe" ..\..\backend\dist\Bobine\
-      - name: Compiler et embarquer le composant audio natif (bobine-media.exe)
+      - name: Build and bundle the native audio component (bobine-media.exe)
         shell: pwsh
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: |
           python scripts/ci/stage-media.py --dest backend\dist\Bobine
-          if (-not (Test-Path backend\dist\Bobine\bobine-media.exe)) { throw "bobine-media.exe manquant" }
-      - name: Fournir FFmpeg/FFprobe x64 (archive et architecture vérifiées)
+          if (-not (Test-Path backend\dist\Bobine\bobine-media.exe)) { throw "bobine-media.exe missing" }
+      - name: Provide FFmpeg and FFprobe x64 (archive and architecture verified)
         shell: pwsh
         run: packaging/windows/stage-ffmpeg.ps1 -Architecture x64
-      - name: Vérifier que BobineBackend.exe démarre et répond à /api/health
+      - name: Check that BobineBackend.exe starts and answers /api/health
         shell: pwsh
         run: scripts/ci/smoke-windows-backend.ps1 -Exe backend\dist\Bobine\BobineBackend.exe -LogDir "$env:RUNNER_TEMP\bobine-dist-logs" -DataRoot "$env:RUNNER_TEMP\bobine-dist-data"
-      - name: Compiler l'installeur (Inno Setup, préinstallé sur windows-latest)
+      - name: Build the installer (Inno Setup, preinstalled on windows-latest)
         env:
           DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
           FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
@@ -957,23 +953,23 @@ jobs:
           name: bobine-windows-installer
           path: dist-installer/*.exe
           if-no-files-found: error
-      - name: Installer Bobine-Setup en silence (dossier de test, journal conservé)
+      - name: Install Bobine-Setup silently (test folder, log kept)
         shell: pwsh
         env:
           FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
         run: scripts/ci/smoke-windows-installer.ps1 -Action Install -Installer "dist-installer\Bobine-Setup-$env:FILENAME_VERSION.exe" -InstallDir "$env:RUNNER_TEMP\bobine-installed" -LogDir "$env:RUNNER_TEMP\bobine-installer-logs"
-      - name: Vérifier l'arborescence installée
+      - name: Check the installed tree
         shell: pwsh
         env:
           DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
         run: scripts/ci/smoke-windows-installer.ps1 -Action Verify -InstallDir "$env:RUNNER_TEMP\bobine-installed" -LogDir "$env:RUNNER_TEMP\bobine-installer-logs" -DistDir backend\dist\Bobine -ExpectedVersion $env:DISPLAY_VERSION
-      - name: Lancer le backend installé et sonder /api/health
+      - name: Start the installed backend and probe /api/health
         shell: pwsh
         run: scripts/ci/smoke-windows-backend.ps1 -Exe "$env:RUNNER_TEMP\bobine-installed\BobineBackend.exe" -LogDir "$env:RUNNER_TEMP\bobine-installer-logs" -DataRoot "$env:RUNNER_TEMP\bobine-installed-data"
-      - name: Désinstaller en silence et vérifier le retrait
+      - name: Uninstall silently and check the removal
         shell: pwsh
         run: scripts/ci/smoke-windows-installer.ps1 -Action Uninstall -InstallDir "$env:RUNNER_TEMP\bobine-installed" -LogDir "$env:RUNNER_TEMP\bobine-installer-logs"
-      - name: Journaux de l'installeur et du backend installé
+      - name: Logs of the installer and of the installed backend
         if: failure()
         shell: pwsh
         run: scripts/ci/smoke-windows-installer.ps1 -Action Logs -InstallDir "$env:RUNNER_TEMP\bobine-installed" -LogDir "$env:RUNNER_TEMP\bobine-installer-logs"
@@ -989,13 +985,13 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           persist-credentials: false
-      - name: Installer la toolchain Rust (avant pip)
+      - name: Install the Rust toolchain (before pip)
         run: rustup toolchain install
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Build du frontend (export statique)
+      - name: Build the frontend (static export)
         working-directory: frontend
         run: |
           npm ci
@@ -1004,13 +1000,13 @@ jobs:
         with:
           python-version: "3.12"
           architecture: arm64
-      - name: Installer les dépendances Python + PyInstaller
+      - name: Install the Python dependencies and PyInstaller
         run: |
           python -m pip install pip==26.3
           python -m pip install -r backend/requirements.txt
           python -m pip install -r backend/requirements-build.txt
           python -m pip check
-      - name: Identifiants de build (VERSION bundlée + COMMIT)
+      - name: Write the build identifiers (bundled VERSION and COMMIT)
         shell: bash
         env:
           COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
@@ -1021,10 +1017,10 @@ jobs:
           if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "canary" ]; then
             echo "$DISPLAY_VERSION" > VERSION
           fi
-      - name: Construire BobineBackend.exe + BobineTray.exe (ARM64)
+      - name: Build BobineBackend.exe and BobineTray.exe (ARM64)
         working-directory: backend
         run: pyinstaller ../packaging/windows/bobine.spec
-      - name: Compiler le sidecar des périphériques (ARM64)
+      - name: Build the devices sidecar (ARM64)
         working-directory: native/devices
         shell: pwsh
         env:
@@ -1034,20 +1030,20 @@ jobs:
           cargo test --locked
           cargo build --profile release-size --locked
           Copy-Item "..\target\release-size\bobine-devices.exe" ..\..\backend\dist\Bobine\
-      - name: Compiler et embarquer le composant audio natif (ARM64)
+      - name: Build and bundle the native audio component (ARM64)
         shell: pwsh
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: |
           python scripts/ci/stage-media.py --dest backend\dist\Bobine
-      - name: Fournir FFmpeg/FFprobe arm64 (archive et architecture vérifiées)
+      - name: Provide FFmpeg and FFprobe arm64 (archive and architecture verified)
         shell: pwsh
         run: packaging/windows/stage-ffmpeg.ps1 -Architecture arm64
-      - name: Vérifier que BobineBackend.exe démarre et répond à /api/health
+      - name: Check that BobineBackend.exe starts and answers /api/health
         shell: pwsh
         run: scripts/ci/smoke-windows-backend.ps1 -Exe backend\dist\Bobine\BobineBackend.exe -LogDir "$env:RUNNER_TEMP\bobine-dist-logs" -DataRoot "$env:RUNNER_TEMP\bobine-dist-data"
-      - name: Compiler l'installeur ARM64 (Inno Setup)
+      - name: Build the ARM64 installer (Inno Setup)
         shell: pwsh
         env:
           DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
@@ -1064,29 +1060,29 @@ jobs:
           name: bobine-windows-installer-arm64
           path: dist-installer/Bobine-Setup-*-arm64.exe
           if-no-files-found: error
-      - name: Installer Bobine-Setup en silence (dossier de test, journal conservé)
+      - name: Install Bobine-Setup silently (test folder, log kept)
         shell: pwsh
         env:
           FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
         run: scripts/ci/smoke-windows-installer.ps1 -Action Install -Installer "dist-installer\Bobine-Setup-$env:FILENAME_VERSION-arm64.exe" -InstallDir "$env:RUNNER_TEMP\bobine-installed" -LogDir "$env:RUNNER_TEMP\bobine-installer-logs"
-      - name: Vérifier l'arborescence installée
+      - name: Check the installed tree
         shell: pwsh
         env:
           DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
         run: scripts/ci/smoke-windows-installer.ps1 -Action Verify -InstallDir "$env:RUNNER_TEMP\bobine-installed" -LogDir "$env:RUNNER_TEMP\bobine-installer-logs" -DistDir backend\dist\Bobine -ExpectedVersion $env:DISPLAY_VERSION
-      - name: Lancer le backend installé et sonder /api/health
+      - name: Start the installed backend and probe /api/health
         shell: pwsh
         run: scripts/ci/smoke-windows-backend.ps1 -Exe "$env:RUNNER_TEMP\bobine-installed\BobineBackend.exe" -LogDir "$env:RUNNER_TEMP\bobine-installer-logs" -DataRoot "$env:RUNNER_TEMP\bobine-installed-data"
-      - name: Désinstaller en silence et vérifier le retrait
+      - name: Uninstall silently and check the removal
         shell: pwsh
         run: scripts/ci/smoke-windows-installer.ps1 -Action Uninstall -InstallDir "$env:RUNNER_TEMP\bobine-installed" -LogDir "$env:RUNNER_TEMP\bobine-installer-logs"
-      - name: Journaux de l'installeur et du backend installé
+      - name: Logs of the installer and of the installed backend
         if: failure()
         shell: pwsh
         run: scripts/ci/smoke-windows-installer.ps1 -Action Logs -InstallDir "$env:RUNNER_TEMP\bobine-installed" -LogDir "$env:RUNNER_TEMP\bobine-installer-logs"
 
   linux-deb:
-    name: Paquet APT (.deb ${{ matrix.deb_arch }})
+    name: APT package (.deb ${{ matrix.deb_arch }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     needs: [version]
@@ -1106,7 +1102,7 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           persist-credentials: false
-      - name: Installer la toolchain Rust (avant pip)
+      - name: Install the Rust toolchain (before pip)
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
           rustup toolchain install
@@ -1114,7 +1110,7 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Build du frontend (export statique)
+      - name: Build the frontend (static export)
         working-directory: frontend
         run: |
           npm ci
@@ -1122,13 +1118,13 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Installer les dépendances Python + PyInstaller
+      - name: Install the Python dependencies and PyInstaller
         run: |
           python -m pip install pip==26.3
           python -m pip install -r backend/requirements.txt
           python -m pip install -r backend/requirements-build.txt
           python -m pip check
-      - name: Identifiants de build (VERSION bundlée + COMMIT)
+      - name: Write the build identifiers (bundled VERSION and COMMIT)
         env:
           COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
           CHANNEL: ${{ needs.version.outputs.channel }}
@@ -1138,14 +1134,14 @@ jobs:
           if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "canary" ]; then
             echo "$DISPLAY_VERSION" > VERSION
           fi
-      - name: Compiler et contrôler le composant audio natif (bobine-media)
+      - name: Build and check the native audio component (bobine-media)
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: |
           mkdir -p "$RUNNER_TEMP/media-stage"
           python3 scripts/ci/stage-media.py --dest "$RUNNER_TEMP/media-stage"
-      - name: Compiler le composant des écrans (bobine-devices)
+      - name: Build the displays component (bobine-devices)
         working-directory: native/devices
         env:
           CARGO_NET_RETRY: "10"
@@ -1160,14 +1156,14 @@ jobs:
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           sudo apt-get $APT_OPTIONS install -y --no-install-recommends patchelf
           ./packaging/linux/build_deb.sh
-      - name: Valider les métadonnées d'application (AppStream, .desktop)
+      - name: Validate the application metadata (AppStream, .desktop)
         if: matrix.deb_arch == 'amd64'
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           sudo apt-get $APT_OPTIONS install -y --no-install-recommends appstream desktop-file-utils
           appstreamcli validate --pedantic --no-net packaging/linux/bobine.metainfo.xml
           desktop-file-validate packaging/linux/bobine.desktop
-      - name: Inspecter et valider la structure du paquet .deb
+      - name: Inspect and validate the structure of the .deb package
         run: |
           dpkg-deb -I dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
           dpkg-deb -c dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
@@ -1267,9 +1263,9 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           persist-credentials: false
-      - name: Vérifier l'architecture du runner
+      - name: Check the architecture of the runner
         run: test "$(uname -m)" = "${{ matrix.arch }}"
-      - name: Installer la toolchain Rust (avant pip)
+      - name: Install the Rust toolchain (before pip)
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
           rustup toolchain install
@@ -1277,7 +1273,7 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Build du frontend (export statique)
+      - name: Build the frontend (static export)
         working-directory: frontend
         run: |
           npm ci
@@ -1285,7 +1281,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Construire les roues pures des paquets sans roue macOS pour cette architecture
+      - name: Build pure wheels for the packages without a macOS wheel for this architecture
         if: matrix.pure_wheels
         run: |
           while read -r name sha256; do
@@ -1293,13 +1289,13 @@ jobs:
             python3 android/scripts/pure_wheel.py "$name" "$version" "$sha256" "$RUNNER_TEMP/pure-wheels"
           done < android/scripts/pure-wheels.txt
           echo "PIP_FIND_LINKS=$RUNNER_TEMP/pure-wheels" >> "$GITHUB_ENV"
-      - name: Installer les dépendances Python + PyInstaller
+      - name: Install the Python dependencies and PyInstaller
         run: |
           python -m pip install pip==26.3
           python -m pip install -r backend/requirements.txt
           python -m pip install -r backend/requirements-build.txt
           python -m pip check
-      - name: Identifiants de build (VERSION bundlée + COMMIT)
+      - name: Write the build identifiers (bundled VERSION and COMMIT)
         env:
           COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
           CHANNEL: ${{ needs.version.outputs.channel }}
@@ -1309,10 +1305,10 @@ jobs:
           if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "canary" ]; then
             echo "$DISPLAY_VERSION" > VERSION
           fi
-      - name: Construire Bobine.app
+      - name: Build Bobine.app
         working-directory: backend
         run: pyinstaller ../packaging/macos/bobine.spec
-      - name: Tester et construire la fenêtre native du projecteur
+      - name: Test and build the native projector window
         working-directory: native/projector
         env:
           CARGO_NET_RETRY: "10"
@@ -1322,7 +1318,7 @@ jobs:
           cargo test --locked
           cargo build --profile release-size --locked
           cp ../target/release-size/bobine-projector ../../backend/dist/Bobine.app/Contents/MacOS/bobine-projector
-      - name: Tester et construire le sidecar des périphériques
+      - name: Test and build the devices sidecar
         working-directory: native/devices
         env:
           CARGO_NET_RETRY: "10"
@@ -1331,20 +1327,20 @@ jobs:
           cargo test --locked
           cargo build --profile release-size --locked
           cp ../target/release-size/bobine-devices ../../backend/dist/Bobine.app/Contents/MacOS/bobine-devices
-      - name: Compiler et embarquer le composant audio natif
+      - name: Build and bundle the native audio component
         env:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: python3 scripts/ci/stage-media.py --dest backend/dist/Bobine.app/Contents/MacOS
-      - name: Vérifier la présence de l'icône dans le bundle
+      - name: Check that the icon is in the bundle
         run: test -f backend/dist/Bobine.app/Contents/Resources/bobine.icns
-      - name: Signature ad-hoc (requise par le noyau sur Apple Silicon)
+      - name: Ad hoc signature (required by the kernel on Apple Silicon)
         run: codesign --force --deep -s - backend/dist/Bobine.app
-      - name: Vérifier l'architecture de chaque binaire du bundle
+      - name: Check the architecture of every binary of the bundle
         run: scripts/ci/check-macos-arch.sh backend/dist/Bobine.app "${{ matrix.arch }}"
-      - name: Vérifier que BobineBackend démarre et répond à /api/health
+      - name: Check that BobineBackend starts and answers /api/health
         run: scripts/ci/smoke-macos-backend.sh backend/dist/Bobine.app/Contents/MacOS/BobineBackend --home "$RUNNER_TEMP/bobine-dist-home" --log-dir "$RUNNER_TEMP/bobine-dist-logs"
-      - name: Créer le .dmg (hdiutil)
+      - name: Create the .dmg (hdiutil)
         run: |
           mkdir -p dmg-root dist-dmg
           cp -R backend/dist/Bobine.app dmg-root/
@@ -1356,11 +1352,11 @@ jobs:
           name: ${{ matrix.artifact }}
           path: dist-dmg/*.dmg
           if-no-files-found: error
-      - name: Monter le .dmg, copier Bobine.app et lancer son backend
+      - name: Mount the .dmg, copy Bobine.app and start its backend
         run: scripts/ci/smoke-macos-dmg.sh "dist-dmg/$DMG_NAME" "$RUNNER_TEMP/bobine-dmg" "${{ matrix.arch }}"
 
   linux-packages:
-    name: Paquets DNF et pacman (${{ matrix.arch }})
+    name: DNF and pacman packages (${{ matrix.arch }})
     needs: [version, linux-deb]
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -1385,14 +1381,14 @@ jobs:
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           scripts/ci/apt-update.sh && sudo apt-get $APT_OPTIONS install -y rpm zstd
-      - name: Construire et vérifier les paquets
+      - name: Build and verify the packages
         env:
           FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
         run: |
           deb="$(find deb-input -name '*.deb' | head -1)"
           bash scripts/ci/build-linux-packages.sh "$deb" '${{ matrix.arch }}'
           bash scripts/ci/check-package-parity.sh "$deb" "$(find dist-rpm -name '*.rpm' | head -1)" "$(find dist-arch -name '*.pkg.tar.zst' | head -1)"
-      - name: Vérifier que le rpm est refusé sur AlmaLinux 9 (plancher glibc)
+      - name: Check that AlmaLinux 9 refuses the rpm (glibc floor)
         if: matrix.arch == 'x86_64'
         run: bash scripts/ci/test-glibc-floor.sh rpm "$(find dist-rpm -name '*.x86_64.rpm' | head -1)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1405,7 +1401,7 @@ jobs:
           if-no-files-found: error
 
   linux-rpm-aarch64:
-    name: Paquet DNF aarch64 installé et lancé (Fedora arm64)
+    name: DNF aarch64 package installed and started (Fedora arm64)
     needs: [linux-packages]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
@@ -1418,14 +1414,14 @@ jobs:
         with:
           name: bobine-linux-packages-aarch64
           path: rpm-input
-      - name: Installer et lancer le rpm dans Fedora arm64
+      - name: Install and start the rpm in Fedora arm64
         run: |
           . scripts/ci/container-images.sh
           rpm="$(find rpm-input -name '*.aarch64.rpm' | head -1)"
           test -n "$rpm"
           docker run --rm -v "$PWD:/src:ro" -v "$PWD/$(dirname "$rpm"):/pkg:ro" "$FEDORA_IMAGE" \
             bash -c 'test "$(uname -m)" = aarch64 && dnf -y -q install desktop-file-utils && /src/packaging/rpm/test_rpm.sh "$1"' -- "/pkg/$(basename "$rpm")"
-      - name: Vérifier que le rpm est refusé sur AlmaLinux 9 arm64 (plancher glibc)
+      - name: Check that AlmaLinux 9 arm64 refuses the rpm (glibc floor)
         run: bash scripts/ci/test-glibc-floor.sh rpm "$(find rpm-input -name '*.aarch64.rpm' | head -1)"
 
   ci-ok:
@@ -1435,7 +1431,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Tous les contrôles sont verts
+      - name: Every check is green
         env:
           CODE: ${{ needs.version.outputs.code }}
           FRONTEND: ${{ needs.version.outputs.frontend }}
@@ -1448,10 +1444,10 @@ jobs:
           CODEQL: ${{ needs.version.outputs.codeql != '[]' }}
         run: |
           set -eu
-          [ "${{ needs.version.result }}" = success ] || { echo "::error::job version en échec"; exit 1; }
+          [ "${{ needs.version.result }}" = success ] || { echo "::error::the version job failed"; exit 1; }
           controle() {
             echo "$1 : $2 (attendu : $3)"
-            [ "$2" = success ] || { [ "$3" = false ] && [ "$2" = skipped ]; } || { echo "::error::$1 a échoué ou a été ignoré ($2)"; exit 1; }
+            [ "$2" = success ] || { [ "$3" = false ] && [ "$2" = skipped ]; } || { echo "::error::$1 failed or was skipped ($2)"; exit 1; }
           }
           controle workflow-checks "${{ needs.workflow-checks.result }}" "$WORKFLOWS"
           controle codeql "${{ needs.codeql.result }}" "$CODEQL"
@@ -1477,7 +1473,7 @@ jobs:
           controle linux-rpm-aarch64 "${{ needs.linux-rpm-aarch64.result }}" "$PACKAGING"
 
   linux-package-signing:
-    name: Signer les paquets Linux publiables
+    name: Sign the Linux packages to publish
     needs: [version, ci-ok, linux-packages]
     if: github.event_name != 'pull_request' && contains(fromJSON('["stable","beta","canary"]'), needs.version.outputs.channel)
     runs-on: ubuntu-latest
@@ -1499,7 +1495,7 @@ jobs:
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           scripts/ci/apt-update.sh && sudo apt-get $APT_OPTIONS install -y rpm gnupg
-      - name: Importer la clé et signer
+      - name: Import the key and sign
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
           GNUPGHOME: ${{ runner.temp }}/bobine-signing
@@ -1514,7 +1510,7 @@ jobs:
           name: bobine-linux-packages-signed
           path: package-assets/
           if-no-files-found: error
-      - name: Retirer la clé privée du runner
+      - name: Remove the private key from the runner
         if: always()
         env:
           GNUPGHOME: ${{ runner.temp }}/bobine-signing
@@ -1544,7 +1540,7 @@ jobs:
         with:
           path: .workflow-tools
           persist-credentials: false
-      - name: Assembler les assets de la release
+      - name: Assemble the release assets
         uses: ./.workflow-tools/.github/actions/assemble-release-assets # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           suffix: ${{ needs.version.outputs.filename_version }}
@@ -1556,7 +1552,7 @@ jobs:
           TAG: ${{ needs.version.outputs.tag_name }}
         run: |
           if [ ! -f "docs/releases/${TAG}.md" ]; then
-            echo "::error::docs/releases/${TAG}.md est introuvable — écrire les notes de version avant de publier le tag ${TAG}."
+            echo "::error::docs/releases/${TAG}.md is missing: write the release notes before publishing the tag ${TAG}."
             exit 1
           fi
           echo "body_path=docs/releases/${TAG}.md" >> "$GITHUB_OUTPUT"
@@ -1623,12 +1619,12 @@ jobs:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Assembler les assets de la release
+      - name: Assemble the release assets
         uses: ./.github/actions/assemble-release-assets # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           suffix: canary
           signing-key: ${{ secrets.APT_GPG_PRIVATE_KEY }}
-      - name: Publier la release canary
+      - name: Publish the canary release
         id: rolling
         uses: ./.github/actions/publish-rolling-release # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
@@ -1663,12 +1659,12 @@ jobs:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Assembler les assets de la release
+      - name: Assemble the release assets
         uses: ./.github/actions/assemble-release-assets # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           suffix: beta
           signing-key: ${{ secrets.APT_GPG_PRIVATE_KEY }}
-      - name: Publier la release beta
+      - name: Publish the beta release
         id: rolling
         uses: ./.github/actions/publish-rolling-release # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
@@ -1680,7 +1676,7 @@ jobs:
           token: ${{ github.token }}
 
   publish-linux-packages:
-    name: Publier les dépôts Linux (packages.bobine.fit)
+    name: Publish the Linux repositories (packages.bobine.fit)
     needs: [version, linux-deb, linux-package-signing, release-stable, release-beta, release-canary]
     if: |
       always() && !cancelled() && needs.linux-package-signing.result == 'success' &&
@@ -1725,7 +1721,7 @@ jobs:
           sudo apt-get $APT_OPTIONS install -y reprepro rpm gnupg createrepo-c
           . scripts/ci/container-images.sh
           docker pull "$ARCH_IMAGE"
-      - name: Préparer et vérifier les dépôts signés (Debian, RPM et Arch)
+      - name: Prepare and verify the signed repositories (Debian, RPM and Arch)
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
           GNUPGHOME: ${{ runner.temp }}/bobine-signing
@@ -1739,20 +1735,20 @@ jobs:
           bash scripts/ci/prepare-package-repository.sh deb "$CHANNEL" package-assets package-repo
           bash scripts/ci/prepare-package-repository.sh rpm "$CHANNEL" package-assets package-repo
           bash scripts/ci/prepare-package-repository.sh arch "$CHANNEL" package-assets package-repo
-      - name: Vérifier toute la chaîne APT, DNF et Pacman avant publication
+      - name: Verify the whole APT, DNF and Pacman chain before publication
         run: |
           sudo chown -R "$(id -u):$(id -g)" package-repo
           python3 scripts/ci/verify-package-repository.py package-repo
           python3 scripts/ci/verify-package-repository-refusals.py package-repo
           size=$(du -sb --exclude=.git package-repo | cut -f1)
-          echo "Taille du site de paquets : $size octets"
+          echo "Size of the package site: $size bytes"
           test "$size" -lt 950000000
-      - name: Publier sur gh-pages sans écraser les pages vitrines
+      - name: Publish to gh-pages without replacing the portal pages
         env:
           CHANNEL: ${{ needs.version.outputs.channel }}
         run: |
           bash scripts/ci/commit-package-repository.sh package-repo "chore(packages): refresh the debian, fedora and arch repositories ($CHANNEL)"
-      - name: Retirer la clé privée du runner
+      - name: Remove the private key from the runner
         if: always()
         env:
           GNUPGHOME: ${{ runner.temp }}/bobine-signing

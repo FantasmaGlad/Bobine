@@ -145,7 +145,7 @@ async def _handle_command(
     channel = _resolve_channel(raw_channel)
     handler = _HANDLERS.get(command)
     if handler is None:
-        logger.warning(f"Commande WebSocket inconnue reçue : {command}")
+        logger.warning(f"Unknown WebSocket command received: {command}")
         raise CommandRejected("unknown_command", channel, f"Commande inconnue : {command}.", 400)
     require_numbers(command, params, channel)
     await handler(Command(command, params, client_ts, db, websocket, is_kiosk, channel, get_playback_manager(channel)))

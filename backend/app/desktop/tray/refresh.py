@@ -33,6 +33,6 @@ def refresh_loop(icon, wait: Callable[[float], object] = time.sleep) -> None:
         try:
             shown = refresh_once(icon, shown)
         except Exception as exc:
-            log_once.failure(logger, "tray:menu", "Menu du plateau non rafraîchi : %s", exc)
+            log_once.failure(logger, "tray:menu", "Tray menu not refreshed: %s", exc)
         else:
-            log_once.recovered(logger, "tray:menu", "Menu du plateau de nouveau rafraîchi")
+            log_once.recovered(logger, "tray:menu", "Tray menu refreshed again")

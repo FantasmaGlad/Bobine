@@ -1,9 +1,9 @@
-"""Canal du build et icônes par canal, lus du registre backend/app/release_channel.py.
+"""Build channel and icons per channel, read from the registry backend/app/release_channel.py.
 
-  channel.py channel-of-version <version>   canal d'une version
-  channel.py package-fields <version>       champs de version des paquets
-  channel.py is-channel <nom>               code 0 si c'est un canal
-  channel.py is-rolling <nom>               code 0 si le canal est glissant
+  channel.py channel-of-version <version>   channel of a version
+  channel.py package-fields <version>       version fields of the packages
+  channel.py is-channel <name>              code 0 when it is a channel
+  channel.py is-rolling <name>              code 0 when the channel is rolling
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ def channel_of_version(version: str, repo_dir: Path = REPO_DIR) -> str:
 
 
 def build_channel(repo_dir: Path = REPO_DIR) -> str:
-    """Canal du build en cours, d'après le fichier VERSION (la CI y ajoute le suffixe avant PyInstaller)."""
+    """Channel of the current build, read from the VERSION file (CI appends the suffix before PyInstaller)."""
     registry = _registry(str(repo_dir))
     version_file = Path(repo_dir) / "VERSION"
     if not version_file.exists():
@@ -45,19 +45,19 @@ def build_channel(repo_dir: Path = REPO_DIR) -> str:
 
 
 def runtime_icon_datas(repo_dir: Path = REPO_DIR) -> list[tuple[str, str]]:
-    """Icônes embarquées à plat à côté de l'exécutable (ou dans Contents/Resources sur macOS) : la barre système en choisit une d'après le canal courant (backend/app/desktop/channel_icon.py)."""
+    """Icons bundled flat next to the executable (or in Contents/Resources on macOS): the system tray picks one from the current channel (backend/app/desktop/channel_icon.py)."""
     images = Path(repo_dir) / "Assets" / "Images"
     names = ["logo_bobine_icon.png"] + [f"logo_bobine_icon_{channel}.png" for channel in channels(repo_dir)]
     missing = [name for name in names if not (images / name).exists()]
     if missing:
         raise FileNotFoundError(
-            f"Icônes absentes dans Assets/Images : {', '.join(missing)} — lancer scripts/generators/generate_channel_icons.py"
+            f"Icons missing from Assets/Images: {', '.join(missing)}: run scripts/generators/generate_channel_icons.py"
         )
     return [(str(images / name), ".") for name in names]
 
 
 def stage_icon(source: Path, work_dir: Path, fixed_name: str) -> str:
-    """Copie `source` sous un nom FIXE dans `work_dir` et renvoie le chemin copié."""
+    """Copies `source` under a fixed name into `work_dir` and returns the copied path."""
     work_dir = Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     destination = work_dir / fixed_name
@@ -73,7 +73,7 @@ def _main(argv: list[str]) -> int:
         try:
             parsed = _registry(str(REPO_DIR)).parse_package_version(argv[2])
         except ValueError as exc:
-            print(f"Erreur: {exc}", file=sys.stderr)
+            print(f"Error: {exc}", file=sys.stderr)
             return 1
         print(parsed.base, parsed.channel, parsed.build or "0", parsed.rpm_release, parsed.arch_version)
         return 0

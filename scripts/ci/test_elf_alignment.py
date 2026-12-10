@@ -74,7 +74,7 @@ class AlignmentTests(unittest.TestCase):
         })
         code, out = run(["--apk", str(apk)])
         self.assertEqual(code, 0, out)
-        self.assertEqual(out.count("alignés sur 16 Kio"), 3)
+        self.assertEqual(out.count("aligned on 16 KiB"), 3)
 
     def test_arm64_apk_with_a_4_kib_library_fails_and_names_it(self):
         apk = self.make_apk({"lib/arm64-v8a/libffmpeg.so": elf64(4096), "lib/arm64-v8a/libffprobe.so": elf64(16384)})

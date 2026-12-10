@@ -1,4 +1,4 @@
-name: Sonde des dépôts de paquets
+name: Package repository probe
 
 on:
   schedule:
@@ -10,18 +10,18 @@ permissions:
 
 jobs:
   probe:
-    name: Contrôler les dépôts publiés
+    name: Check the published repositories
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Lire les assets des releases Canary et Beta
+      - name: Read the assets of the Canary and Beta releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api repos/${{ github.repository }}/releases/tags/canary > "$RUNNER_TEMP/canary.json"
           gh api repos/${{ github.repository }}/releases/tags/beta > "$RUNNER_TEMP/beta.json"
-      - name: Contrôler les dépôts
+      - name: Check the repositories
         run: python3 scripts/ci/probe-package-repositories.py --release canary="$RUNNER_TEMP/canary.json" --release beta="$RUNNER_TEMP/beta.json"

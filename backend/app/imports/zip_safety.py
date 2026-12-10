@@ -46,7 +46,7 @@ def _check_archive_budget(dest_dir: Path, total_bytes: int) -> None:
     try:
         free = shutil.disk_usage(probe).free
     except OSError as exc:
-        logger.warning("Espace libre de %s inconnu, budget de l'archive non contrôlé : %s", probe, exc)
+        logger.warning("Free space of %s unknown, archive budget not checked: %s", probe, exc)
         return
     if total_bytes > free * MAX_ARCHIVE_FREE_SPACE_RATIO:
         raise UnsafeZipError(

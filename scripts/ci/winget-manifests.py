@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Manifestes winget d'une release Stable, écrits à partir de son SHA256SUMS ; rien n'est soumis.
+"""winget manifests of a Stable release, written from its SHA256SUMS; nothing is submitted.
 
-Usage : winget-manifests.py <SHA256SUMS> <tag Vx.y.z> <dossier de sortie>
+Usage: winget-manifests.py <SHA256SUMS> <tag Vx.y.z> <output folder>
 """
 import re
 import sys
@@ -22,7 +22,7 @@ PRODUCTS = {
 
 
 def yaml_scalar(value: str) -> str:
-    """Guillemets simples YAML : une description contenant « : » reste une chaîne."""
+    """YAML single quotes: a description holding a colon stays a string."""
     return "'" + value.replace("'", "''") + "'"
 
 
@@ -36,12 +36,12 @@ def read_sums(path: Path) -> dict[str, str]:
 
 
 def product_of(tag: str) -> tuple[str, str]:
-    """(produit, version) d'un tag Stable ; refuse un tag glissant ou inconnu."""
+    """(product, version) of a Stable tag; refuses a rolling or unknown tag."""
     for product, spec in PRODUCTS.items():
         match = re.fullmatch(spec["tag"], tag)
         if match:
             return product, match.group(1)
-    raise SystemExit(f"tag Stable attendu (Vx.y.z) : {tag}")
+    raise SystemExit(f"Stable tag expected (Vx.y.z): {tag}")
 
 
 def manifests(sums: dict[str, str], tag: str) -> dict[str, str]:
@@ -53,7 +53,7 @@ def manifests(sums: dict[str, str], tag: str) -> dict[str, str]:
 
     def installer(arch: str, name: str) -> str:
         if name not in sums:
-            raise SystemExit(f"installeur absent de SHA256SUMS : {name}")
+            raise SystemExit(f"installer missing from SHA256SUMS: {name}")
         return (
             f"  - Architecture: {arch}\n"
             f"    InstallerUrl: https://github.com/{REPO}/releases/download/{tag}/{name}\n"
@@ -96,7 +96,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     for name, content in manifests(read_sums(sums_path), tag).items():
         (out / name).write_text(content, encoding="utf-8")
-    print(f"manifestes winget écrits dans {out}")
+    print(f"winget manifests written to {out}")
 
 
 if __name__ == "__main__":

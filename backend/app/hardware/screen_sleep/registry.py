@@ -13,6 +13,6 @@ def diagnose() -> dict[str, Any]:
     try:
         timeout, can_disable = android.read()
     except Exception as exc:
-        logger.warning("Lecture du délai de mise en veille Android impossible : %s", exc)
+        logger.warning("Cannot read the Android screen timeout: %s", exc)
         return rules.unsupported()
     return rules.report(timeout, can_disable)

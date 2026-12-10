@@ -6,12 +6,12 @@ from typing import Any
 from app.cli.core import EXIT_ERROR, EXIT_NOT_FOUND, EXIT_OK, EXIT_REFUSED, EXIT_UNREACHABLE, EXIT_USAGE
 
 EXIT_CODES = (
-    (EXIT_OK, "succès"),
-    (EXIT_ERROR, "échec de l'opération ou problème détecté"),
-    (EXIT_USAGE, "arguments ou valeur invalides"),
-    (EXIT_UNREACHABLE, "Bobine injoignable"),
-    (EXIT_REFUSED, "refusé par l'état courant (conflit, interdit, indisponible)"),
-    (EXIT_NOT_FOUND, "cible introuvable"),
+    (EXIT_OK, "success"),
+    (EXIT_ERROR, "operation failed or problem detected"),
+    (EXIT_USAGE, "invalid arguments or value"),
+    (EXIT_UNREACHABLE, "Bobine unreachable"),
+    (EXIT_REFUSED, "refused by the current state (conflict, forbidden, unavailable)"),
+    (EXIT_NOT_FOUND, "target not found"),
 )
 
 

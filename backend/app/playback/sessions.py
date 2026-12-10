@@ -11,7 +11,7 @@ def _db_start_session(video_id: int, channel: str, launch_type: str, duration: f
         with SessionLocal() as db:
             return start_playback_session(db, video_id, channel, launch_type, duration)
     except Exception as e:
-        logger.error(f"Erreur DB start session : {e}")
+        logger.error(f"Database error, start session: {e}")
         return None
 
 
@@ -22,7 +22,7 @@ def _db_update_session(session_id: int, position: float) -> None:
         with SessionLocal() as db:
             update_playback_session_progress(db, session_id, position)
     except Exception as e:
-        logger.debug(f"Erreur DB update session : {e}")
+        logger.debug(f"Database error, update session: {e}")
 
 
 def _db_close_scheduled_launch(channel: str) -> None:
@@ -32,7 +32,7 @@ def _db_close_scheduled_launch(channel: str) -> None:
         with SessionLocal() as db:
             scheduled_launch_store.close(db, channel)
     except Exception as e:
-        logger.error(f"Erreur DB clôture du lancement programmé : {e}")
+        logger.error(f"Database error, closing the scheduled launch: {e}")
 
 
 def _db_close_session(session_id: int, position: float | None = None, completed: bool | None = None) -> None:
@@ -42,4 +42,4 @@ def _db_close_session(session_id: int, position: float | None = None, completed:
         with SessionLocal() as db:
             close_playback_session(db, session_id, position, completed)
     except Exception as e:
-        logger.error(f"Erreur DB close session : {e}")
+        logger.error(f"Database error, close session: {e}")

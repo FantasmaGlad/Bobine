@@ -1,18 +1,18 @@
-name: Assembler les assets d'une release de Bobine
+name: Assemble the assets of a Bobine release
 description: >-
-  Télécharge les artefacts des builds, nomme les APK, rassemble les paquets Linux, signe SHA256SUMS et vérifie la
-  complétude (scripts/ci/verify-release-assets.sh). Commun aux releases Stable, Canary et Bêta ; le dépôt doit déjà
-  être récupéré (checkout). Résultat : le dossier release-assets/.
+  Downloads the build artifacts, names the APKs, gathers the Linux packages, signs SHA256SUMS and checks that every
+  asset is present (scripts/ci/verify-release-assets.sh). Shared by the Stable, Canary and Beta releases; the
+  repository must already be checked out. Result: the release-assets/ folder.
 inputs:
   suffix:
-    description: Suffixe des noms d'assets, la version (5.1.0) pour la Stable, le canal (canary, beta) sinon.
+    description: Suffix of the asset names, the version (5.1.0) for Stable, the channel (canary, beta) otherwise.
     required: true
   winget-tag:
-    description: Tag Stable pour lequel joindre les manifestes winget (vide = aucun manifeste).
+    description: Stable tag whose winget manifests are attached (empty for none).
     required: false
     default: ''
   signing-key:
-    description: Clé privée GPG de signature de SHA256SUMS (secret APT_GPG_PRIVATE_KEY, à passer par l'appelant).
+    description: GPG private key that signs SHA256SUMS (secret APT_GPG_PRIVATE_KEY, passed by the caller).
     required: true
 runs:
   using: composite
@@ -67,22 +67,22 @@ runs:
       run: |
         APK_SRC=$(ls android-artifact/*.apk | head -1)
         cp "$APK_SRC" "release-assets/Bobine-${SUFFIX}.apk"
-        echo "Android APK copié : release-assets/Bobine-${SUFFIX}.apk"
+        echo "Android APK copied: release-assets/Bobine-${SUFFIX}.apk"
         APK_TV_SRC=$(ls android-tv-artifact/*.apk | head -1)
         cp "$APK_TV_SRC" "release-assets/Bobine-TV-${SUFFIX}.apk"
-        echo "Android TV APK copié : release-assets/Bobine-TV-${SUFFIX}.apk"
-    - name: Télécharger les paquets Fedora et Arch
+        echo "Android TV APK copied: release-assets/Bobine-TV-${SUFFIX}.apk"
+    - name: Download the Fedora and Arch packages
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: bobine-linux-packages-signed
         path: package-assets
-    - name: Rassembler les paquets Linux
+    - name: Gather the Linux packages
       shell: bash
       run: find package-assets -type f \( -name '*.rpm' -o -name '*.pkg.tar.zst' -o -name '*.pkg.tar.zst.sig' \) -exec cp {} release-assets/ \;
-    - name: Joindre l'installateur Windows en une commande
+    - name: Attach the one-command Windows installer
       shell: bash
       run: cp packaging/windows/install.ps1 release-assets/
-    - name: Manifestes winget (joints à la release, soumission manuelle)
+    - name: Attach the winget manifests (submitted by hand)
       if: inputs.winget-tag != ''
       shell: bash
       env:
@@ -90,7 +90,7 @@ runs:
       run: |
         (cd release-assets && sha256sum Bobine-Setup-*.exe) > "$RUNNER_TEMP/winget-SHA256SUMS"
         python3 scripts/ci/winget-manifests.py "$RUNNER_TEMP/winget-SHA256SUMS" "$WINGET_TAG" release-assets
-    - name: Signer la liste des empreintes (SHA256SUMS)
+    - name: Sign the checksum list (SHA256SUMS)
       shell: bash
       env:
         APT_GPG_PRIVATE_KEY: ${{ inputs.signing-key }}
@@ -100,7 +100,7 @@ runs:
         printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
         bash scripts/ci/sign-release-checksums.sh release-assets
         pwsh -NoProfile -File scripts/ci/test-install-signature.ps1 release-assets
-    - name: Retirer la clé privée du runner
+    - name: Remove the private key from the runner
       if: always()
       shell: bash
       env:
@@ -108,12 +108,12 @@ runs:
       run: |
         gpgconf --kill gpg-agent || true
         rm -rf "$GNUPGHOME"
-    - name: Vérifier la complétude des assets
+    - name: Check that every asset is present
       shell: bash
       env:
         SUFFIX: ${{ inputs.suffix }}
       run: scripts/ci/verify-release-assets.sh release-assets "$SUFFIX"
-    - name: Attester la provenance des assets
+    - name: Attest the provenance of the assets
       uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
       with:
         subject-checksums: release-assets/SHA256SUMS

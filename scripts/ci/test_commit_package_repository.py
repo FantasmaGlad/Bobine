@@ -61,7 +61,7 @@ class CommitPackageRepositoryTests(unittest.TestCase):
         self.assertIn("bobine.repo", written)
         published = SCRIPT.read_text(encoding="utf-8")
         for name in sorted(written):
-            self.assertIn(name, published, f"{name} est écrit à la racine mais jamais ajouté au commit")
+            self.assertIn(name, published, f"{name} is written at the root but never added to the commit")
 
     def test_showcase_pages_are_not_swept_into_the_commit(self):
         (self.work / "index.html").write_text("portal edited locally")
@@ -75,7 +75,7 @@ class CommitPackageRepositoryTests(unittest.TestCase):
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(git(self.remote, "rev-parse", "gh-pages"), before)
-        self.assertIn("Aucun changement", result.stdout)
+        self.assertIn("Nothing to publish", result.stdout)
 
     def test_a_concurrent_push_on_other_files_is_rebased_over(self):
         (self.other / "index.html").write_text("portal v2")
@@ -107,8 +107,8 @@ class CommitPackageRepositoryTests(unittest.TestCase):
         (self.work / "debian/Release").write_text("release v2")
         result = self.run_script(PUSH_ATTEMPTS="2")
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(result.stderr.count("Poussée refusée"), 1)
-        self.assertIn("après 2 essais", result.stderr)
+        self.assertEqual(result.stderr.count("Push refused"), 1)
+        self.assertIn("after 2 attempts", result.stderr)
 
     def test_dry_run_commits_locally_and_pushes_nothing(self):
         before = git(self.remote, "rev-parse", "gh-pages")

@@ -105,4 +105,4 @@ def test_uninstall_reports_when_every_command_fails(commands, caplog):
     codes.extend([1, 1, 1])
     with caplog.at_level("ERROR"):
         linux_desktop._uninstall_after_reply(linux_desktop.uninstall_commands(".deb"))
-    assert "aucune commande de retrait" in caplog.text
+    assert "no removal command succeeded" in caplog.text

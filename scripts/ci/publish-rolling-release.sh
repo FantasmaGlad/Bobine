@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export LC_ALL=C
-tag="${1:?tag mobile (canary ou beta)}"; dir="${2:?dossier des assets}"; title="${3:?titre}"; notes="${4:?fichier de notes}"
+tag="${1:?moving tag (canary or beta)}"; dir="${2:?assets folder}"; title="${3:?title}"; notes="${4:?notes file}"
 target="${5:-}"
-[ -d "$dir" ] && [ -s "$notes" ] || { echo "Assets ou notes introuvables." >&2; exit 2; }
+[ -d "$dir" ] && [ -s "$notes" ] || { echo "Assets or notes not found." >&2; exit 2; }
 shopt -s nullglob
 assets=("$dir"/*)
-[ "${#assets[@]}" -gt 0 ] || { echo "Aucun asset à publier." >&2; exit 2; }
+[ "${#assets[@]}" -gt 0 ] || { echo "No asset to publish." >&2; exit 2; }
 checksums=()
 others=()
 for asset in "${assets[@]}"; do
@@ -32,4 +32,4 @@ while IFS= read -r name; do
     [ -n "$name" ] && [ ! -e "$dir/$name" ] && gh release delete-asset "$tag" "$name" --yes
 done <<< "$lookup"
 gh release edit "$tag" --title "$title" --notes-file "$notes" --prerelease --draft=false
-echo "Release $tag mise à jour en place : ${#assets[@]} assets."
+echo "Release $tag updated in place: ${#assets[@]} assets."

@@ -48,7 +48,7 @@ class BroadcastMixin:
         duration = (current or {}).get("duration_seconds")
         if not duration or self._clock.position() < duration + VIDEO_END_GRACE_SECONDS:
             return False
-        logger.info(f"Canal {self.channel} : fin de cours déclenchée par l'horloge serveur")
+        logger.info(f"Channel {self.channel}: end of course triggered by the server clock")
         await self.video_ended(video_id=current["id"])
         return True
 
@@ -56,6 +56,6 @@ class BroadcastMixin:
         duration = self._track_duration()
         if not duration or self._audio_clock.position() < duration + AUDIO_END_GRACE_SECONDS:
             return False
-        logger.info(f"Canal {self.channel} : fin de piste déclenchée par l'horloge serveur")
+        logger.info(f"Channel {self.channel}: end of track triggered by the server clock")
         await self.audio_track_ended(track_index=self.state.get("audio_track_index"))
         return True

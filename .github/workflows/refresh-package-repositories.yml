@@ -1,4 +1,4 @@
-name: Rafraîchir les dépôts de paquets
+name: Refresh the package repositories
 
 on:
   schedule:
@@ -7,8 +7,8 @@ on:
     inputs:
       dry_run:
         description: >-
-          Essai sans publication : ré-exporte, re-signe et vérifie la copie locale, affiche le changement, ne pousse rien.
-          Décocher pour publier réellement.
+          Dry run: exports, signs and verifies the local copy again, shows the change, pushes nothing.
+          Uncheck to publish.
         type: boolean
         default: true
 
@@ -24,7 +24,7 @@ env:
 
 jobs:
   refresh:
-    name: Ré-exporter et re-signer les fichiers Release APT
+    name: Export and sign the APT Release files again
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
@@ -44,7 +44,7 @@ jobs:
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           scripts/ci/apt-update.sh && sudo apt-get $APT_OPTIONS install -y reprepro gnupg
-      - name: Ré-exporter et re-signer les fichiers Release
+      - name: Export and sign the Release files again
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
           GNUPGHOME: ${{ runner.temp }}/bobine-signing
@@ -52,15 +52,15 @@ jobs:
           install -d -m 0700 "$GNUPGHOME"
           printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
           bash scripts/ci/refresh-apt-release.sh package-repo
-      - name: Vérifier toute la chaîne avant publication
+      - name: Verify the whole chain before publication
         run: |
           python3 scripts/ci/verify-package-repository.py package-repo
-      - name: Publier sur gh-pages
+      - name: Publish to gh-pages
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           bash scripts/ci/commit-package-repository.sh package-repo "chore(packages): refresh the release files of the debian repository"
-      - name: Retirer la clé privée du runner
+      - name: Remove the private key from the runner
         if: always()
         env:
           GNUPGHOME: ${{ runner.temp }}/bobine-signing

@@ -32,7 +32,7 @@ def _apply_normalized_metadata(video: Video, new_path: Path) -> None:
     try:
         video.thumbnail_path = generate_thumbnail(str(new_path), settings.thumbnails_dir, meta["duration_seconds"])
     except Exception as exc:
-        logger.error("Miniature post-normalisation échouée : %s", exc)
+        logger.error("Thumbnail after normalization failed: %s", exc)
 
 
 def _normalize_in_place(db, video: Video, actions: list, source_metadata: dict | None) -> None:
@@ -63,6 +63,6 @@ def bg_normalize(video_id: int, actions: list, source_metadata: dict | None = No
             if not video:
                 return
             _normalize_in_place(db, video, actions, source_metadata)
-        logger.info("Vidéo ID %s normalisée en tâche de fond.", video_id)
+        logger.info("Video ID %s normalized in the background.", video_id)
     except Exception as exc:
-        logger.error("Erreur lors de la normalisation en tâche de fond de la vidéo %s : %s", video_id, exc)
+        logger.error("Error during the background normalization of video %s: %s", video_id, exc)

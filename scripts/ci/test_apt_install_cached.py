@@ -21,7 +21,7 @@ class AptCacheBoundTests(unittest.TestCase):
             for cache in ("/", "/usr", home, f"{home}/../elsewhere"):
                 result = self.run_with_home(home, cache, bin_dir)
                 self.assertEqual(result.returncode, 2, cache)
-                self.assertIn("hors du dossier personnel", result.stderr)
+                self.assertIn("outside the home folder", result.stderr)
             self.assertFalse(marker.exists())
 
     def test_a_cache_under_home_reaches_the_install(self):

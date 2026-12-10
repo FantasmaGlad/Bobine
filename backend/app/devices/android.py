@@ -57,7 +57,7 @@ class AndroidDriver(DeviceDriver):
             try:
                 self._bridges, self._context = self._factory()
             except Exception as exc:
-                log_once.failure(logger, "devices:android-bridges", "Ponts Android des périphériques indisponibles : %s", exc)
+                log_once.failure(logger, "devices:android-bridges", "Android device bridges unavailable: %s", exc)
                 raise DeviceError("bridge_unavailable", "Le pont Android des périphériques est indisponible.", 501) from exc
         return self._bridges, self._context
 
@@ -71,7 +71,7 @@ class AndroidDriver(DeviceDriver):
         except DeviceError:
             raise
         except Exception as exc:
-            logger.warning("Pont Android %s.%s en échec : %s", domain, method, exc)
+            logger.warning("Android bridge %s.%s failed: %s", domain, method, exc)
             raise DeviceError("bridge_error", "L'appel au système Android a échoué.", 502) from exc
         try:
             data = json.loads(str(raw))
@@ -90,7 +90,7 @@ class AndroidDriver(DeviceDriver):
         try:
             return await asyncio.get_running_loop().run_in_executor(None, invoke)
         except Exception as exc:
-            logger.warning("Détection du Bluetooth Android impossible : %s", exc)
+            logger.warning("Cannot detect Android Bluetooth: %s", exc)
             return False
 
     async def capabilities(self) -> dict[str, dict[str, Any]]:

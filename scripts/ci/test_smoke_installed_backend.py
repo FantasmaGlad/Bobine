@@ -41,7 +41,7 @@ def port_1903_is_free() -> bool:
         return probe.connect_ex(("127.0.0.1", 1903)) != 0
 
 
-@unittest.skipUnless(sys.platform.startswith("linux") and port_1903_is_free(), "Linux et port 1903 libre requis")
+@unittest.skipUnless(sys.platform.startswith("linux") and port_1903_is_free(), "Linux and a free port 1903 required")
 class SmokeInstalledBackendTests(unittest.TestCase):
     def run_smoke(self, body: str, attempts: int = 8) -> subprocess.CompletedProcess:
         with tempfile.TemporaryDirectory() as tmp:
@@ -56,12 +56,12 @@ class SmokeInstalledBackendTests(unittest.TestCase):
     def test_healthy_backend_passes(self):
         result = self.run_smoke(HEALTHY)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("opérationnel", result.stdout)
+        self.assertIn("ready", result.stdout)
 
     def test_backend_that_exits_fails(self):
         result = self.run_smoke(EXITS)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("s'est arrêté", result.stderr)
+        self.assertIn("stopped", result.stderr)
 
     def test_backend_without_http_200_fails(self):
         result = self.run_smoke(UNHEALTHY, attempts=3)
@@ -79,7 +79,7 @@ class SmokeInstalledBackendTests(unittest.TestCase):
             occupant.listen()
             result = self.run_smoke(HEALTHY)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("occupé", result.stderr)
+        self.assertIn("in use", result.stderr)
 
 
 if __name__ == "__main__":

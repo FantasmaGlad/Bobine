@@ -15,13 +15,13 @@ def _schedule_body(args, base: dict | None = None) -> dict:
     if getattr(args, "channel", None):
         body["channel"] = args.channel
     if args.at and (args.days or args.time):
-        raise UsageError("--at (ponctuelle) et --days/--time (récurrente) s'excluent")
+        raise UsageError("--at (one-off) and --days/--time (recurring) are mutually exclusive")
     if args.at:
         body.update(schedule_type="once", run_at=args.at, days_of_week=None, time_of_day=None)
     elif args.days or args.time:
         days = [int(d) for d in args.days.split(",")] if args.days else body.get("days_of_week")
         if not days or not (args.time or body.get("time_of_day")):
-            raise UsageError("une programmation récurrente demande --days (0 lundi à 6 dimanche) et --time HH:MM")
+            raise UsageError("a recurring schedule needs --days (0 Monday to 6 Sunday) and --time HH:MM")
         body.update(schedule_type="recurring", days_of_week=days, time_of_day=args.time or body.get("time_of_day"), run_at=None)
     if args.end is not None:
         body["end_time"] = args.end
@@ -38,7 +38,7 @@ def _schedule_add(client, args) -> Call:
     body = {"channel": DEFAULT_CHANNEL, "active": True}
     body = _schedule_body(args, body)
     if "schedule_type" not in body:
-        raise UsageError("indiquer --at (ponctuelle) ou --days et --time (récurrente)")
+        raise UsageError("give --at (one-off) or --days and --time (recurring)")
     return Call("POST", "/api/schedule", body)
 
 
@@ -53,47 +53,47 @@ def _override(client, args) -> Call:
     body: dict[str, Any] = {"occurrence_date": args.date, "action": args.action}
     if args.action == "replaced":
         if not args.replace_type or args.replace_id is None:
-            raise UsageError("--action replaced demande --replace-type et --replace-id")
+            raise UsageError("--action replaced needs --replace-type and --replace-id")
         body.update(replacement_target_type=args.replace_type, replacement_target_id=args.replace_id)
     return Call("POST", f"/api/schedule/{args.schedule_id}/overrides", body)
 
 
 
 SCHEDULE_OPTIONS = (
-    Arg(("--at",), "date et heure ISO 8601 d'une programmation ponctuelle (2026-12-24T09:00:00+01:00)"),
-    Arg(("--days",), "jours d'une récurrence, de 0 (lundi) à 6 (dimanche), séparés par des virgules"),
-    Arg(("--time",), "heure d'une récurrence, HH:MM"),
-    Arg(("--end",), "fin de la fenêtre radio, HH:MM"),
-    Arg(("--all-day",), "radio : toute la journée (24 h sur 24)", action="store_true"),
-    Arg(("--active",), "activer la programmation", action="store_true"),
-    Arg(("--inactive",), "la désactiver", action="store_true"),
+    Arg(("--at",), "ISO 8601 date and time of a one-off schedule (2026-12-24T09:00:00+01:00)"),
+    Arg(("--days",), "days of a recurrence, from 0 (Monday) to 6 (Sunday), comma-separated"),
+    Arg(("--time",), "time of a recurrence, HH:MM"),
+    Arg(("--end",), "end of the radio window, HH:MM"),
+    Arg(("--all-day",), "radio: all day (24 hours a day)", action="store_true"),
+    Arg(("--active",), "enable the schedule", action="store_true"),
+    Arg(("--inactive",), "disable it", action="store_true"),
 )
 
 
 
 SPECS: tuple[Spec, ...] = (
-    Spec("schedule", "add", "créer une programmation (ponctuelle ou récurrente)", _schedule_add, ("POST /api/schedule",),
-         (Arg(("target_type",), "ce qui est diffusé", choices=SCHEDULE_TARGETS), Arg(("target_id",), "identifiant de la vidéo ou de la playlist", int),
-          Arg(("--channel",), "canal (câblé par défaut)", choices=SCHEDULE_CHANNELS), *SCHEDULE_OPTIONS),
-         lambda p, a: f"Programmation {p.get('id')} créée ({p.get('channel')})."),
-    Spec("schedule", "set", "modifier une programmation (les champs non cités restent)", _schedule_set, ("PUT /api/schedule/{schedule_id}",),
-         (Arg(("schedule_id",), "identifiant de la programmation", int), *SCHEDULE_OPTIONS),
-         lambda p, a: f"Programmation {a.schedule_id} mise à jour.", needs_one_of=("at", "days", "time", "end", "all_day", "active", "inactive")),
-    Spec("schedule", "rm", "supprimer une programmation", lambda c, a: Call("DELETE", f"/api/schedule/{a.schedule_id}"),
-         ("DELETE /api/schedule/{schedule_id}",), (Arg(("schedule_id",), "identifiant de la programmation", int),),
-         lambda p, a: f"Programmation {a.schedule_id} supprimée.", confirm="Supprimer la programmation {schedule_id} ?"),
-    Spec("schedule", "override", "annuler ou remplacer une occurrence d'une programmation récurrente", _override,
+    Spec("schedule", "add", "create a schedule (one-off or recurring)", _schedule_add, ("POST /api/schedule",),
+         (Arg(("target_type",), "what is played", choices=SCHEDULE_TARGETS), Arg(("target_id",), "identifier of the video or the playlist", int),
+          Arg(("--channel",), "channel (wired by default)", choices=SCHEDULE_CHANNELS), *SCHEDULE_OPTIONS),
+         lambda p, a: f"Schedule {p.get('id')} created ({p.get('channel')})."),
+    Spec("schedule", "set", "change a schedule (fields not given stay)", _schedule_set, ("PUT /api/schedule/{schedule_id}",),
+         (Arg(("schedule_id",), "schedule identifier", int), *SCHEDULE_OPTIONS),
+         lambda p, a: f"Schedule {a.schedule_id} updated.", needs_one_of=("at", "days", "time", "end", "all_day", "active", "inactive")),
+    Spec("schedule", "rm", "delete a schedule", lambda c, a: Call("DELETE", f"/api/schedule/{a.schedule_id}"),
+         ("DELETE /api/schedule/{schedule_id}",), (Arg(("schedule_id",), "schedule identifier", int),),
+         lambda p, a: f"Schedule {a.schedule_id} deleted.", confirm="Delete the schedule {schedule_id}?"),
+    Spec("schedule", "override", "cancel or replace an occurrence of a recurring schedule", _override,
          ("POST /api/schedule/{schedule_id}/overrides",),
-         (Arg(("schedule_id",), "identifiant de la programmation", int), Arg(("--date",), "jour de l'occurrence, YYYY-MM-DD"),
-          Arg(("--action",), "annuler ou remplacer", choices=OVERRIDE_ACTIONS, default="cancelled"),
-          Arg(("--replace-type",), "avec replaced : ce qui remplace", choices=SCHEDULE_TARGETS, dest="replace_type"),
-          Arg(("--replace-id",), "avec replaced : identifiant du remplaçant", int, dest="replace_id")),
-         lambda p, a: f"Exception {p.get('id')} créée pour le {a.date}.", needs_one_of=("date",)),
-    Spec("schedule", "override-rm", "rétablir une occurrence (retirer son exception)",
+         (Arg(("schedule_id",), "schedule identifier", int), Arg(("--date",), "day of the occurrence, YYYY-MM-DD"),
+          Arg(("--action",), "cancel or replace", choices=OVERRIDE_ACTIONS, default="cancelled"),
+          Arg(("--replace-type",), "with replaced: what replaces it", choices=SCHEDULE_TARGETS, dest="replace_type"),
+          Arg(("--replace-id",), "with replaced: identifier of the replacement", int, dest="replace_id")),
+         lambda p, a: f"Exception {p.get('id')} created for {a.date}.", needs_one_of=("date",)),
+    Spec("schedule", "override-rm", "restore an occurrence (remove its exception)",
          lambda c, a: Call("DELETE", f"/api/schedule/{a.schedule_id}/overrides/{a.override_id}"),
          ("DELETE /api/schedule/{schedule_id}/overrides/{override_id}",),
-         (Arg(("schedule_id",), "identifiant de la programmation", int), Arg(("override_id",), "identifiant de l'exception", int)),
-         lambda p, a: "Occurrence rétablie."),
-    route("schedule", "occurrences", "GET", "/api/schedule/occurrences", "occurrences entre deux dates (ISO 8601)",
+         (Arg(("schedule_id",), "schedule identifier", int), Arg(("override_id",), "exception identifier", int)),
+         lambda p, a: "Occurrence restored."),
+    route("schedule", "occurrences", "GET", "/api/schedule/occurrences", "occurrences between two dates (ISO 8601)",
           query=("start", "end", "channel=" + "|".join(SCHEDULE_CHANNELS)) + PAGE, pos=("start", "end")),
 )

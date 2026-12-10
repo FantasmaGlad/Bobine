@@ -138,7 +138,7 @@ def write_runtime_file(port: int, preferred: int | None = None, directory: Path 
             raise
         return target
     except Exception as exc:
-        logger.warning("Fichier d'exécution du port non écrit (%s) : les autres processus utiliseront le port préféré.", exc)
+        logger.warning("Port runtime file not written (%s): other processes use the preferred port.", exc)
         return None
 
 
@@ -151,7 +151,7 @@ def clear_runtime_file(directory: Path | str | None = None) -> None:
             return
         target.unlink(missing_ok=True)
     except Exception as exc:
-        logger.debug("Fichier d'exécution du port non supprimé : %s", exc)
+        logger.debug("Port runtime file not deleted: %s", exc)
 
 
 def _read_file(path: Path) -> dict[str, Any] | None:
@@ -221,13 +221,13 @@ def acquire_listen_port() -> int:
     _active_port = port
     if port != wanted:
         logger.warning(
-            "Le port %d est occupé : Bobine écoute sur le port de repli %d. Les autres appareils doivent "
-            "utiliser http://<adresse>:%d. Windows : la règle de pare-feu liée au programme couvre ce port. Linux : les "
-            "règles posées par les paquets couvrent les ports %d à %d ; hors de cette plage, ouvrez-le à la main.",
+            "Port %d is busy: Bobine listens on the fallback port %d. Other devices must "
+            "use http://<address>:%d. Windows: the firewall rule bound to the program covers this port. Linux: the "
+            "rules installed by the packages cover ports %d to %d; outside this range, open it by hand.",
             wanted, port, port, DEFAULT_PORT, DEFAULT_PORT + FALLBACK_SPAN,
         )
     else:
-        logger.info("Bobine écoute sur le port %d.", port)
+        logger.info("Bobine listens on port %d.", port)
     write_runtime_file(port, wanted)
     _install_cleanup_hooks()
     return port

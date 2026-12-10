@@ -81,6 +81,6 @@ def delete_subtitle(db: Session, sub: VideoSubtitle) -> None:
         try:
             path.unlink()
         except Exception as exc:
-            logger.warning("Impossible de supprimer le fichier VTT %s : %s", path, exc)
+            logger.warning("Cannot delete the VTT file %s: %s", path, exc)
     db.delete(sub)
     db.commit()

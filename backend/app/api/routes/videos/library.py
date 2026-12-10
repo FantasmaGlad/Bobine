@@ -141,7 +141,7 @@ def manual_normalize(video_id: RowId, db: Session = Depends(get_db)):
     try:
         meta = extract_metadata(video.file_path)
     except Exception as e:
-        logger.warning("Analyse de la vidéo %s impossible : %s", video_id, e)
+        logger.warning("Analysis of video %s failed: %s", video_id, e)
         raise HTTPException(status_code=422, detail="Impossible d'analyser la vidéo.")
     compat = check_compatibility(meta, video.file_path)
     if not compat["needs_normalization"]:

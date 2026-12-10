@@ -48,7 +48,7 @@ class _Report:
         try:
             function(self)
         except Exception as exc:
-            logger.warning("Diagnostic système : sonde %s en échec : %s", name, exc)
+            logger.warning("System diagnostics: probe %s failed: %s", name, exc)
             del self.problems[before:]
             self.checks = [c for c in self.checks if c["name"] != name]
             self.check(name, "unknown", f"{type(exc).__name__}: {exc}")

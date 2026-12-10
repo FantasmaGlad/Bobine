@@ -28,7 +28,7 @@ $outLog = Join-Path $LogDir 'backend_out.log'
 Remove-Item -Force -ErrorAction SilentlyContinue $errLog, $outLog
 
 if (Get-PortListeners $Port) {
-    throw "Le port $Port est déjà occupé avant le lancement de $Exe"
+    throw "Port $Port is already in use before starting $Exe"
 }
 
 $previousProgramData = $env:ProgramData
@@ -50,11 +50,11 @@ try {
 }
 
 $ready = $false
-$reason = "aucune réponse HTTP 200 après $Attempts essais"
+$reason = "no HTTP 200 answer after $Attempts attempts"
 for ($i = 0; $i -lt $Attempts; $i++) {
     Start-Sleep -Seconds 1
     if ($proc.HasExited) {
-        $reason = "le processus s'est arrêté (code $($proc.ExitCode)) avant de répondre"
+        $reason = "the process stopped (code $($proc.ExitCode)) before answering"
         break
     }
     try {
@@ -62,7 +62,7 @@ for ($i = 0; $i -lt $Attempts; $i++) {
         if ($response.StatusCode -eq 200) {
             $running = (Get-Process -Id $proc.Id -ErrorAction Stop).Path
             if ($running -ne $Exe) {
-                $reason = "la réponse ne vient pas du binaire attendu ($running au lieu de $Exe)"
+                $reason = "the answer does not come from the expected binary ($running instead of $Exe)"
                 break
             }
             if ($DataRoot) {
@@ -70,12 +70,12 @@ for ($i = 0; $i -lt $Attempts; $i++) {
                 $published = $null
                 try { $published = (Get-Content -Raw -LiteralPath $runtimeFile | ConvertFrom-Json).port } catch { }
                 if ($published -ne $Port) {
-                    $reason = "le fichier d'exécution $runtimeFile publie '$published' au lieu de $Port"
+                    $reason = "the runtime file $runtimeFile publishes '$published' instead of $Port"
                     break
                 }
             }
             $ready = $true
-            Write-Host "Backend opérationnel sur le port $Port ($Exe) : $($response.Content)"
+            Write-Host "Backend ready on port $Port ($Exe): $($response.Content)"
             break
         }
     } catch {
@@ -83,10 +83,10 @@ for ($i = 0; $i -lt $Attempts; $i++) {
 }
 
 if (-not $ready) {
-    Write-Host "=== Échec : $reason ==="
+    Write-Host "=== Failure: $reason ==="
 }
 if ($DataRoot) {
-    Write-Host "=== Données isolées sous $DataRoot ==="
+    Write-Host "=== Isolated data under $DataRoot ==="
     Get-ChildItem -Recurse -Force -ErrorAction SilentlyContinue $DataRoot | Select-Object -First 40 FullName, Length | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
 }
 if (-not $ready) {
@@ -102,7 +102,7 @@ if (-not $proc.HasExited) {
 }
 for ($i = 0; $i -lt 10 -and (Get-PortListeners $Port); $i++) { Start-Sleep -Seconds 1 }
 if (Get-PortListeners $Port) {
-    Write-Host "Le port $Port reste occupé après l'arrêt du backend"
+    Write-Host "Port $Port is still in use after the backend stopped"
     exit 1
 }
 if (-not $ready) { exit 1 }

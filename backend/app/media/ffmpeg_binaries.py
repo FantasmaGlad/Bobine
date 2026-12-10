@@ -38,7 +38,7 @@ def _resolve_binary(env_var: str, binary_name: str) -> str:
         if sc.is_file() and os.access(sc, os.X_OK):
             return str(sc)
 
-    logger.warning("%s introuvable : ni %s, ni paquet, ni PATH, ni dossiers du système", binary_name, env_var)
+    logger.warning("%s not found: neither %s, nor a package, nor the PATH, nor the system directories", binary_name, env_var)
     return binary_name
 
 

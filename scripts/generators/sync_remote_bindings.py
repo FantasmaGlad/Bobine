@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Propage le registre des entrées (backend/app/inputs/bindings.py) vers le frontend."""
+"""Copies the input registry (backend/app/inputs/bindings.py) to the frontend."""
 
 from __future__ import annotations
 

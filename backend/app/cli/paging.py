@@ -7,14 +7,14 @@ from .specs.fields import field_help
 def _positive(raw: str) -> int:
     value = int(raw)
     if value < 1:
-        raise argparse.ArgumentTypeError("entier positif attendu")
+        raise argparse.ArgumentTypeError("positive integer expected")
     return value
 
 
 def _natural(raw: str) -> int:
     value = int(raw)
     if value < 0:
-        raise argparse.ArgumentTypeError("entier positif ou nul attendu")
+        raise argparse.ArgumentTypeError("positive integer or zero expected")
     return value
 
 

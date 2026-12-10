@@ -38,7 +38,7 @@ class ReleaseChecksTests(unittest.TestCase):
     def test_a_suite_close_to_expiry_is_an_error(self):
         errors, _ = self.check(RELEASE.format(valid_until(3)))
         self.assertEqual(len(errors), 1)
-        self.assertIn("beta : Valid-Until dans 3.0 jours", errors[0])
+        self.assertIn("beta: Valid-Until in 3.0 days", errors[0])
 
     def test_an_expired_suite_is_an_error(self):
         self.assertTrue(self.check(RELEASE.format(valid_until(-1)))[0])
@@ -65,7 +65,7 @@ class FollowsReleaseTests(unittest.TestCase):
     def test_a_repository_behind_its_release_fails(self):
         errors = probe.check_follows_release("canary", self.ENTRIES, self.assets(amd64="cc" * 32))
         self.assertEqual(len(errors), 1)
-        self.assertIn("amd64 diffère de la release", errors[0])
+        self.assertIn("amd64 differs from the release", errors[0])
 
     def test_another_package_beside_bobine_is_ignored(self):
         other = [{"Package": "intrus", "Architecture": a, "SHA256": "dd" * 32} for a in ("amd64", "arm64")]
@@ -79,7 +79,7 @@ class FollowsReleaseTests(unittest.TestCase):
 MISSING = [tool for tool in ("reprepro", "dpkg-deb", "gpg") if shutil.which(tool) is None]
 
 
-@unittest.skipIf(MISSING, f"outils absents : {', '.join(MISSING)}")
+@unittest.skipIf(MISSING, f"missing tools: {', '.join(MISSING)}")
 class ProbeOnARealRepositoryTests(unittest.TestCase):
 
     @classmethod
@@ -128,22 +128,22 @@ class ProbeOnARealRepositoryTests(unittest.TestCase):
     def test_a_healthy_repository_passes(self):
         result = self.run_probe()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("dépôts sains", result.stdout)
+        self.assertIn("repositories healthy", result.stdout)
 
     def test_a_repository_that_differs_from_its_release_fails(self):
         result = self.run_probe(amd64="0" * 64)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("canary : amd64 diffère de la release", result.stdout)
+        self.assertIn("canary: amd64 differs from the release", result.stdout)
 
     def test_a_signature_from_another_key_fails(self):
         result = self.run_probe(BOBINE_SIGNING_FINGERPRINT="A" * 40)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("empreinte inattendue", result.stdout)
+        self.assertIn("unexpected fingerprint", result.stdout)
 
     def test_a_suite_about_to_expire_fails(self):
         result = subprocess.run(["python3", str(SCRIPT), "--base-url", self.url, "--min-days", "400"], capture_output=True, text=True, env=self.env)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("beta : Valid-Until dans", result.stdout)
+        self.assertIn("beta: Valid-Until in", result.stdout)
 
 
 if __name__ == "__main__":

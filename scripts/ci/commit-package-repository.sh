@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export LC_ALL=C
-repo="${1:?copie du dépôt Pages}"; message="${2:?message de commit}"
+repo="${1:?copy of the Pages repository}"; message="${2:?commit message}"
 remote="${PUSH_REMOTE:-origin}"; branch="${PUSH_BRANCH:-gh-pages}"
 attempts="${PUSH_ATTEMPTS:-3}"; delay="${PUSH_RETRY_DELAY:-5}"
 cd "$repo"
@@ -13,15 +13,15 @@ staged=()
 for path in "${generated[@]}"; do
     if [ -e "$path" ] || git ls-files --error-unmatch -- "$path" > /dev/null 2>&1; then staged+=("$path"); fi
 done
-[ "${#staged[@]}" -gt 0 ] || { echo "Aucun chemin publié dans $repo." >&2; exit 1; }
+[ "${#staged[@]}" -gt 0 ] || { echo "No published path in $repo." >&2; exit 1; }
 git add -A -- "${staged[@]}"
 if git diff --cached --quiet; then
-    echo "Aucun changement à publier."
+    echo "Nothing to publish."
     exit 0
 fi
 git commit -q -m "$message"
 if [ "${DRY_RUN:-false}" = true ]; then
-    echo "Essai sans publication : commit local seulement."
+    echo "Dry run: local commit only."
     git show --stat --format='%h %s' HEAD
     exit 0
 fi
@@ -31,14 +31,14 @@ for attempt in $(seq 1 "$attempts"); do
         exit 0
     fi
     [ "$attempt" -lt "$attempts" ] || break
-    echo "Poussée refusée (essai $attempt sur $attempts) : rebase sur $remote/$branch." >&2
+    echo "Push refused (attempt $attempt of $attempts): rebase on $remote/$branch." >&2
     git fetch "$remote" "$branch"
     if ! git rebase "$remote/$branch"; then
         git rebase --abort || true
-        echo "Conflit de rebase : rien n'est poussé, relancer la publication." >&2
+        echo "Rebase conflict: nothing is pushed, run the publication again." >&2
         exit 1
     fi
     sleep $((delay * attempt))
 done
-echo "Poussée impossible après $attempts essais." >&2
+echo "Push failed after $attempts attempts." >&2
 exit 1

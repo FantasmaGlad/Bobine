@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lance un backend Bobine de TEST isolé, sans publication mDNS."""
+"""Start an isolated test Bobine backend, without mDNS publication."""
 
 import sys
 from pathlib import Path

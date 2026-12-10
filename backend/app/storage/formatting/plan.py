@@ -67,7 +67,7 @@ class PlanMixin:
             except FileNotFoundError:
                 continue
             except OSError as exc:
-                logger.warning("Chemin protégé %s illisible, non comparé par périphérique : %s", path, exc)
+                logger.warning("Protected path %s unreadable, not compared by device: %s", path, exc)
         return out
 
     async def _context(self, disk: DiskInfo | None, support: dict[str, Any], *, ignore_job: FormatJob | None = None) -> GuardContext:

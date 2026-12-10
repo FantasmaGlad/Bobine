@@ -11,25 +11,25 @@ def test_a_read_without_id_or_label_shows_its_fields(recorder, capsys):
     }
     assert cli.main(["settings", "storage"]) == cli.EXIT_OK
     out = capsys.readouterr().out
-    assert "Fait." not in out
-    assert "used_percent : 8.5" in out
-    assert "storage_model : Flash eMMC 5.1" in out
-    assert "removable : non" in out
-    assert "label : —" in out
+    assert "Done." not in out
+    assert "used_percent: 8.5" in out
+    assert "storage_model: Flash eMMC 5.1" in out
+    assert "removable: no" in out
+    assert "label: —" in out
 
 
 def test_nested_reads_are_indented(recorder, capsys):
     recorder.responses[("GET", "/api/devices/mixer")] = {"radio_cable": {"master": 1.0, "music": 0.8}, "channels": [{"id": "a", "label": "Salle"}]}
     assert cli.main(["devices", "mixer"]) == cli.EXIT_OK
     out = capsys.readouterr().out
-    assert "radio_cable :\n  master : 1.0\n  music : 0.8" in out
-    assert "channels (1) :\n  a  Salle" in out
+    assert "radio_cable:\n  master: 1.0\n  music: 0.8" in out
+    assert "channels (1):\n  a  Salle" in out
 
 
 def test_a_write_stays_short(recorder, capsys):
     recorder.responses[("POST", "/api/playback/interrupted/resume")] = {"resumed": True}
     assert cli.main(["interrupted", "resume"]) == cli.EXIT_OK
-    assert capsys.readouterr().out.strip() == "Fait."
+    assert capsys.readouterr().out.strip() == "Done."
 
 
 def test_missing_metrics_show_a_dash_not_none(recorder, capsys):
@@ -56,7 +56,7 @@ def test_version_names_the_client_and_the_target(recorder, capsys, monkeypatch):
     recorder.responses[("GET", "/api/health")] = {"status": "ok", "version": "5.2.2"}
     monkeypatch.setattr(cli_read, "local_version", lambda: "5.2.2-canary")
     assert cli.main(["version"]) == cli.EXIT_OK
-    assert capsys.readouterr().out == "5.2.2-canary\nserveur 5.2.2\n"
+    assert capsys.readouterr().out == "5.2.2-canary\nserver 5.2.2\n"
     assert cli.main(["--json", "version"]) == cli.EXIT_OK
     assert json.loads(capsys.readouterr().out) == {"version": "5.2.2-canary", "server": "5.2.2"}
 
@@ -68,7 +68,7 @@ def test_version_still_answers_when_the_target_is_unreachable(monkeypatch, capsy
     monkeypatch.setattr(cli.Client, "request", unreachable)
     monkeypatch.setattr(cli_read, "local_version", lambda: "5.2.2")
     assert cli.main(["version"]) == cli.EXIT_OK
-    assert capsys.readouterr().out == "5.2.2\nserveur injoignable\n"
+    assert capsys.readouterr().out == "5.2.2\nserver unreachable\n"
 
 
 def test_a_missing_bluetooth_permission_is_named(recorder, capsys):
@@ -78,7 +78,7 @@ def test_a_missing_bluetooth_permission_is_named(recorder, capsys):
     }
     assert cli.main(["devices", "bluetooth"]) == cli.EXIT_OK
     out = capsys.readouterr().out
-    assert out == "autorisation requise : Autorisez « Appareils à proximité » pour Bobine.\n"
+    assert out == "permission required: Autorisez « Appareils à proximité » pour Bobine.\n"
 
 
 def test_reference_lists_the_routes_and_commands_of_the_target(recorder, capsys):

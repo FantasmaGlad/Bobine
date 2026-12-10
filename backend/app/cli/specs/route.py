@@ -22,21 +22,21 @@ def _bool(raw: str) -> bool:
     value = raw.strip().lower()
     if value in _TRUE | _FALSE:
         return value in _TRUE
-    raise UsageError(f"booléen attendu (on/off, true/false) : {raw!r}")
+    raise UsageError(f"boolean expected (on/off, true/false): {raw!r}")
 
 
 def _ints(raw: str) -> list[int]:
     try:
         return [int(part) for part in raw.split(",") if part.strip()]
     except ValueError as exc:
-        raise UsageError(f"liste d'entiers attendue (1,2,3) : {raw!r}") from exc
+        raise UsageError(f"list of integers expected (1,2,3): {raw!r}") from exc
 
 
 def _json(raw: str) -> Any:
     try:
         return json.loads(raw)
     except ValueError as exc:
-        raise UsageError(f"JSON invalide : {exc}") from exc
+        raise UsageError(f"invalid JSON: {exc}") from exc
 
 
 _PARSERS: dict[str | None, Callable[[str], Any]] = {
@@ -56,7 +56,7 @@ class Field:
     def parse(cls, text: str, positional: set[str]) -> "Field":
         match = _FIELD.match(text)
         if not match:
-            raise ValueError(f"champ mal décrit : {text}")
+            raise ValueError(f"badly described field: {text}")
         choices = tuple(match["choices"].split("|")) if match["choices"] else None
         return cls(match["name"], match["kind"], choices, match["name"] in positional)
 
@@ -106,7 +106,7 @@ def route(
     query_fields = tuple(Field.parse(text, positional) for text in query)
     named = {*params, *(name.rstrip("+") for name in files), *(f.name for f in body_fields + query_fields)}
     if stray := sorted(set(helps) - named):
-        raise ValueError(f"aide sans champ : {', '.join(stray)}")
+        raise ValueError(f"help without a field: {', '.join(stray)}")
     arguments = tuple(_path_arg(name, helps) for name in params)
     arguments += tuple(_file_arg(name, helps) for name in files)
     arguments += tuple(f.arg(helps) for f in sorted(body_fields + query_fields, key=lambda f: not f.positional))

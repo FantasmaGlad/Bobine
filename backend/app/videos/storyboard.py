@@ -52,11 +52,11 @@ def generate_storyboard(video_id: int, source: str, duration_seconds: float | No
     try:
         result = run_ffmpeg(_command(source, partial, layout), timeout, background=True)
     except (subprocess.TimeoutExpired, OSError) as exc:
-        logger.warning("Planches d'aperçu de la vidéo %s non générées : %s", video_id, exc)
+        logger.warning("Preview boards of video %s not generated: %s", video_id, exc)
         shutil.rmtree(partial, ignore_errors=True)
         return False
     if result.returncode != 0 or not _complete(partial, layout):
-        logger.warning("Planches d'aperçu de la vidéo %s non générées : %s", video_id, (result.stderr or "").strip()[-300:])
+        logger.warning("Preview boards of video %s not generated: %s", video_id, (result.stderr or "").strip()[-300:])
         shutil.rmtree(partial, ignore_errors=True)
         return False
     shutil.rmtree(dest, ignore_errors=True)
@@ -88,7 +88,7 @@ def _missing() -> list[tuple[int, str, float | None]]:
 def _generate(video_id: int, source: str, duration: float | None) -> None:
     try:
         if generate_storyboard(video_id, source, duration):
-            logger.info("Planches d'aperçu de la vidéo %s générées", video_id)
+            logger.info("Preview boards of video %s generated", video_id)
     finally:
         with _queued_lock:
             _queued.discard(video_id)

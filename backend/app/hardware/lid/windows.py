@@ -20,7 +20,7 @@ def prevent_sleep() -> bool:
         )
         return "0x00000000" in res.stdout or " 0 " in res.stdout
     except Exception as e:
-        logger.debug(f"Erreur lecture powercfg capot Windows : {e}")
+        logger.debug(f"Error reading the Windows lid powercfg: {e}")
         return False
 
 
@@ -35,5 +35,5 @@ def set_prevent_sleep(prevent: bool) -> bool:
         subprocess.run(system_command("powercfg", "/setactive", "SCHEME_CURRENT"), check=False, timeout=COMMAND_TIMEOUT_SECONDS)
         return True
     except Exception as e:
-        logger.error(f"Erreur écriture powercfg capot Windows : {e}")
+        logger.error(f"Error writing the Windows lid powercfg: {e}")
         return False

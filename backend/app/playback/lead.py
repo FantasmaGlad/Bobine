@@ -12,7 +12,7 @@ def lead_ms(display_counter: Callable[[str], int], channel: str, nominal_ms: flo
     try:
         screens = display_counter(channel)
     except Exception as exc:
-        log_once.failure(logger, key, "Compte des écrans du canal %s illisible, départ sans avance : %s", channel, exc)
+        log_once.failure(logger, key, "Display count of channel %s unreadable, start without lead: %s", channel, exc)
         return 0.0
-    log_once.recovered(logger, key, "Compte des écrans du canal %s de nouveau lisible", channel)
+    log_once.recovered(logger, key, "Display count of channel %s readable again", channel)
     return nominal_ms if screens >= 2 else 0.0

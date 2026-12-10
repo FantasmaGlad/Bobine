@@ -29,7 +29,7 @@ def get_video_info(file_path: str) -> dict:
         res = run_ffprobe(cmd, FFPROBE_TIMEOUT_SECONDS, check=True)
         return json.loads(res.stdout)
     except subprocess.TimeoutExpired:
-        logger.error(f"ffprobe : délai dépassé ({FFPROBE_TIMEOUT_SECONDS}s) pour {file_path}")
+        logger.error(f"ffprobe: timed out ({FFPROBE_TIMEOUT_SECONDS}s) for {file_path}")
         raise ValueError(f"L'analyse du fichier vidéo a dépassé {FFPROBE_TIMEOUT_SECONDS}s (ffprobe)")
     except subprocess.CalledProcessError as e:
         logger.error(f"ffprobe failed for {file_path}: {e.stderr}")
@@ -37,7 +37,7 @@ def get_video_info(file_path: str) -> dict:
     except OSError as e:
         if is_missing_tool_error(e):
             missing = missing_tool_error("ffprobe", e)
-            logger.error(f"ffprobe ne peut pas être lancé ({FFPROBE_BIN}) : {e}")
+            logger.error(f"ffprobe cannot be started ({FFPROBE_BIN}): {e}")
             raise missing from e
         logger.error(f"Error running ffprobe for {file_path}: {e}")
         raise ValueError(f"Erreur lors de la lecture des métadonnées : {str(e)}")

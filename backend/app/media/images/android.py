@@ -70,7 +70,7 @@ def _decoded_by_ffmpeg(source: Source, box: tuple[int, int] | None, android_erro
             except Exception as exc:
                 raise ValueError(f"image illisible : {exc}") from exc
     except (OSError, subprocess.TimeoutExpired) as exc:
-        logger.warning("Conversion ffmpeg d'une image impossible : %s", exc)
+        logger.warning("Cannot convert an image with ffmpeg: %s", exc)
         raise ValueError(f"image illisible : {android_error}") from exc
 
 

@@ -142,7 +142,7 @@ def mount_static_files(app: FastAPI) -> None:
     app.mount("/api/branding", StaticFiles(directory=str(branding_path)), name="branding")
 
     if frontend_out.exists():
-        logger.info(f"Montage du frontend statique depuis {frontend_out}")
+        logger.info(f"Mounting the static frontend from {frontend_out}")
         app.mount("/", ui_language.LanguageFrontend(frontend_out, RevalidateStaticFiles), name="frontend")
     else:
-        logger.warning("Dossier frontend/out introuvable. Le frontend ne sera pas servi par FastAPI (dev direct).")
+        logger.warning("frontend/out directory not found. FastAPI does not serve the frontend (direct development mode).")

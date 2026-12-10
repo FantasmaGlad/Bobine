@@ -31,7 +31,7 @@ def radio_window(target_type: ScheduleTargetType, schedule_type: ScheduleType, a
         rule = json.loads(recurrence_rule or "")
         days, start, end = frozenset(rule["days_of_week"]), rule["time"], rule.get("end_time")
     except (TypeError, ValueError, KeyError):
-        logger.warning("Règle de récurrence illisible, fenêtre radio ignorée : %r", recurrence_rule)
+        logger.warning("Recurrence rule unreadable, radio window ignored: %r", recurrence_rule)
         return None
     if rule.get("mode") == "24_7" or not end:
         return None

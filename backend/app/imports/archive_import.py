@@ -51,7 +51,7 @@ def import_media_archive(
             except JobCancelledError:
                 raise
             except Exception as exc:
-                logger.warning("Import de %r depuis l'archive refusé : %s", path.name, exc)
+                logger.warning("Import of %r from the archive refused: %s", path.name, exc)
                 failures.append(f"{path.name!r} : {exc}")
     if not imported:
         raise ValueError("Aucun fichier de l'archive n'a pu être importé. " + " ; ".join(failures[:3]))

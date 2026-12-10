@@ -28,6 +28,6 @@ def build_driver(profile: str | None = None) -> DeviceDriver:
 
             return AndroidDriver()
     except Exception as exc:
-        logger.warning("Pilote de périphériques indisponible (%s) : %s", profile, exc)
+        logger.warning("Device driver unavailable (%s): %s", profile, exc)
         return NullDriver(f"Le pilote de périphériques de ce profil ({profile}) n'a pas pu démarrer.")
     return NullDriver()

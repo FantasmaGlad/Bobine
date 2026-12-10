@@ -73,7 +73,7 @@ def _persist_state() -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(_state), encoding="utf-8")
     except Exception as e:
-        logger.debug(f"Échec de persistance de l'état de mise à jour : {e}")
+        logger.debug(f"Persisting the update state failed: {e}")
 
 
 def load_persisted_state_at_startup() -> None:
@@ -106,7 +106,7 @@ def load_persisted_state_at_startup() -> None:
             _state["message"] = _state["error"]
         _persist_state()
     except Exception as e:
-        logger.debug(f"Échec de relecture de l'état de mise à jour persisté : {e}")
+        logger.debug(f"Reading back the persisted update state failed: {e}")
 
 
 async def report_external_event(
@@ -125,7 +125,7 @@ async def acknowledge_current() -> dict[str, Any]:
     try:
         await ws_manager.broadcast({"event": "update_progress", **_public_state()})
     except Exception as e:
-        logger.warning(f"Échec de diffusion de l'acquittement de mise à jour : {e}")
+        logger.warning(f"Broadcasting the update acknowledgement failed: {e}")
     _persist_state()
     return _public_state()
 
@@ -136,7 +136,7 @@ async def _set_state(**kwargs: Any) -> None:
     try:
         await ws_manager.broadcast({"event": "update_progress", **_public_state()})
     except Exception as e:
-        logger.warning(f"Échec de diffusion de la progression de mise à jour : {e}")
+        logger.warning(f"Broadcasting the update progress failed: {e}")
     _persist_state()
 
 
@@ -209,7 +209,7 @@ def download_with_progress(
             part.unlink(missing_ok=True)
             if isinstance(e, OSError) and getattr(e, "errno", None) == 28:
                 raise RuntimeError("Espace disque insuffisant pour télécharger la mise à jour.") from e
-            logger.warning(f"Téléchargement interrompu (tentative {attempt}/{DOWNLOAD_ATTEMPTS}) : {e}")
+            logger.warning(f"Download interrupted (attempt {attempt}/{DOWNLOAD_ATTEMPTS}): {e}")
             if attempt < DOWNLOAD_ATTEMPTS:
                 time.sleep(2 * attempt)
     else:
@@ -277,7 +277,7 @@ async def run_update_pipeline(
 ) -> None:
     """Applique la mise à jour et redémarre les services, via le handler du profil courant."""
     if _lock.locked():
-        logger.warning("Une mise à jour est déjà en cours — nouvelle demande ignorée.")
+        logger.warning("An update is already in progress: new request ignored.")
         return
 
     async with _lock:
@@ -293,8 +293,8 @@ async def run_update_pipeline(
             from_fingerprint=get_build_fingerprint(),
         )
         logger.info(
-            f"Début du processus de mise à jour système "
-            f"(cible : {target_tag or 'branche courante'}, déclenchement : {triggered_by})..."
+            f"Starting the system update "
+            f"(target: {target_tag or 'current branch'}, trigger: {triggered_by})..."
         )
 
         await asyncio.sleep(0.5)
@@ -313,8 +313,8 @@ async def run_update_pipeline(
             if not handler.async_completion:
                 await _set_state(step="done", percent=100, message="Mise à jour terminée avec succès.")
         except UpdateUnsupported as e:
-            logger.warning(f"Mise à jour non applicable sur ce profil : {e.message}")
+            logger.warning(f"Update not applicable on this profile: {e.message}")
             await _set_state(step="failed", message=e.message, error=e.message)
         except Exception as e:
-            logger.error(f"Erreur lors de l'application de la mise à jour : {e}")
+            logger.error(f"Error applying the update: {e}")
             await _set_state(step="failed", message=redact_paths(str(e)), error=redact_paths(str(e)))

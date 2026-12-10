@@ -101,7 +101,7 @@ class SidecarDriver(DeviceDriver):
                 proc.kill()
             await asyncio.wait_for(proc.wait(), timeout=3)
         except Exception as exc:
-            logger.debug("_kill : %s", exc)
+            logger.debug("_kill: %s", exc)
 
     async def stop(self) -> None:
         proc = self._proc
@@ -110,7 +110,7 @@ class SidecarDriver(DeviceDriver):
                 proc.stdin.close()
                 await asyncio.wait_for(proc.wait(), timeout=2)
             except Exception as exc:
-                logger.debug("stop : %s", exc)
+                logger.debug("stop: %s", exc)
         await self._kill()
 
     async def _exchange(self, method: str, params: dict[str, Any], timeout: float) -> Any:
@@ -145,7 +145,7 @@ class SidecarDriver(DeviceDriver):
             err = message["error"] or {}
             data = err.get("data") or {}
             if data.get("detail"):
-                logger.warning("Composant de périphériques, %s : %s", data.get("code"), data["detail"])
+                logger.warning("Device component, %s: %s", data.get("code"), data["detail"])
             code = data.get("code") or ("bad_params" if err.get("code") == -32602 else "sidecar_error")
             status = 400 if err.get("code") == -32602 else _STATUS_BY_CODE.get(code, 502)
             raise DeviceError(code, str(err.get("message") or "Erreur du composant de périphériques."), status)

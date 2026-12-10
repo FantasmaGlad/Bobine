@@ -58,7 +58,7 @@ def parse_params(pairs: list[str]) -> dict[str, Any]:
     for pair in pairs:
         key, sep, value = pair.partition("=")
         if not sep or not key:
-            raise CliError(f"paramètre invalide : {pair!r} (attendu clé=valeur)", EXIT_USAGE)
+            raise CliError(f"invalid parameter: {pair!r} (key=value expected)", EXIT_USAGE)
         try:
             params[key] = json.loads(value)
         except ValueError:

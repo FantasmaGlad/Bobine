@@ -37,12 +37,12 @@ class DecisionTests(unittest.TestCase):
     def test_a_commit_that_is_no_longer_the_tip_is_refused(self):
         publish, reason = self.decide(self.MID, tip=self.NEW)
         self.assertFalse(publish)
-        self.assertIn("tête", reason)
+        self.assertIn("head", reason)
 
     def test_a_fresh_manual_run_may_go_back_on_purpose(self):
         publish, reason = self.decide(self.OLD, published=self.MID, event="workflow_dispatch", attempt=1)
         self.assertTrue(publish)
-        self.assertIn("volontaire", reason)
+        self.assertIn("deliberate", reason)
 
     def test_a_rerun_of_a_manual_run_may_not_go_back(self):
         self.assertFalse(self.decide(self.OLD, published=self.MID, event="workflow_dispatch", attempt=2)[0])
