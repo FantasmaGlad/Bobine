@@ -108,9 +108,9 @@ def test_an_unreadable_feed_is_logged_once_and_read_again(notices, backend, capl
 @pytest.fixture()
 def tray_updates(monkeypatch):
     monkeypatch.setitem(sys.modules, "pystray", types.SimpleNamespace())
-    monkeypatch.delitem(sys.modules, "app.desktop.tray.updates", raising=False)
-    yield importlib.import_module("app.desktop.tray.updates")
-    sys.modules.pop("app.desktop.tray.updates", None)
+    monkeypatch.delitem(sys.modules, "app.desktop.tray.notify.updates", raising=False)
+    yield importlib.import_module("app.desktop.tray.notify.updates")
+    sys.modules.pop("app.desktop.tray.notify.updates", None)
 
 
 class Icon:

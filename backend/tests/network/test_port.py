@@ -246,7 +246,7 @@ _PORT_LITERAL = re.compile(r"(?<![\d.\-])(?:8000|1903)(?![\d\-])")
 
 _WIRED_FILES = [
     "backend/run_backend.py",
-    *sorted(str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "backend/app/desktop/tray").glob("*.py")),
+    *sorted(str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "backend/app/desktop/tray").rglob("*.py")),
     "android/app/src/main/python/bobine_bootstrap.py",
     *sorted(str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "android/app/src/main/java").rglob("*.kt")),
 ]
