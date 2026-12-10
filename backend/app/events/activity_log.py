@@ -16,7 +16,7 @@ def log_activity(db: Session, event_type: str, detail: str | None = None) -> Non
         db.commit()
     except Exception as e:
         db.rollback()
-        logger.error(f"Échec de l'écriture du log d'activité ({event_type}): {e}")
+        logger.error(f"Activity log write failed ({event_type}): {e}")
 
 
 def _record(event_type: str, detail: str | None) -> None:

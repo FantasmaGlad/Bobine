@@ -115,7 +115,7 @@ class ProjectorWindow:
         else:
             browser = self._browser_finder()
             if not browser:
-                logger.warning("Aucune fenêtre native ni navigateur Chromium trouvé : fenêtre projecteur impossible")
+                logger.warning("No native window and no Chromium browser found: projector window impossible")
                 return False
             profile_dir = self._profile_factory()
             wayland = os.environ.get("XDG_SESSION_TYPE", "").lower() == "wayland"
@@ -123,7 +123,7 @@ class ProjectorWindow:
         try:
             self._process = self._popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception as exc:
-            logger.warning(f"Lancement de la fenêtre projecteur impossible : {exc}")
+            logger.warning(f"Cannot launch the projector window: {exc}")
             if profile_dir:
                 shutil.rmtree(profile_dir, ignore_errors=True)
             return False
@@ -133,8 +133,8 @@ class ProjectorWindow:
             try:
                 self._after_launch(self._process)
             except Exception as exc:
-                logger.debug(f"after_launch ignoré : {exc}")
-        logger.info(f"Fenêtre projecteur ouverte sur {monitor.name} ({monitor.resolution}+{monitor.x}+{monitor.y})")
+                logger.debug(f"after_launch ignored: {exc}")
+        logger.info(f"Projector window opened on {monitor.name} ({monitor.resolution}+{monitor.x}+{monitor.y})")
         return True
 
     def close(self) -> None:
@@ -148,7 +148,7 @@ class ProjectorWindow:
                 try:
                     process.kill()
                 except Exception as exc:
-                    logger.debug("close : %s", exc)
+                    logger.debug("close: %s", exc)
         if self._profile_dir:
             shutil.rmtree(self._profile_dir, ignore_errors=True)
             self._profile_dir = None

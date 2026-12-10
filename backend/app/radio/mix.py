@@ -84,7 +84,7 @@ def load_mix(db: Session, radio_channel: str) -> dict[str, Any]:
     try:
         return sanitize_mix(json.loads(value))
     except (TypeError, ValueError):
-        logger.warning("Réglage de mixage illisible pour %s, réglages neutres utilisés", radio_channel)
+        logger.warning("Mix setting unreadable for %s, neutral settings used", radio_channel)
         return default_mix()
 
 

@@ -224,7 +224,7 @@ def test_acquire_reports_the_fallback_in_logs_and_file(monkeypatch, caplog, held
         chosen = port_mod.acquire_listen_port()
     assert chosen != busy
     assert port_mod.read_runtime() == {**port_mod.read_runtime(), "port": chosen, "preferred": busy, "fallback": True}
-    assert str(busy) in caplog.text and str(chosen) in caplog.text and "pare-feu" in caplog.text
+    assert str(busy) in caplog.text and str(chosen) in caplog.text and "firewall" in caplog.text
 
 
 def test_acquire_in_strict_mode_does_not_publish_anything(monkeypatch, tmp_path, held_port):

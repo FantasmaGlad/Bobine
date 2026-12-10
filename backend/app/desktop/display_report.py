@@ -60,6 +60,6 @@ def report_display_state(
                 if 200 <= response.status < 300:
                     return True
         except Exception as exc:
-            logger.debug(f"Rapport d'état des écrans en échec (tentative {attempt + 1}) : {exc}")
+            logger.debug(f"Display state report failed (attempt {attempt + 1}): {exc}")
         sleep(min(1.0 * (attempt + 1), 10.0))
     return False

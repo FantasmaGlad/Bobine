@@ -75,11 +75,11 @@ def _memory_usage() -> tuple[int, int, float]:
         vm = psutil.virtual_memory()
         return vm.total, vm.total - vm.available, vm.percent
     except Exception as exc:
-        logger.debug("psutil.virtual_memory indisponible : %s", exc)
+        logger.debug("psutil.virtual_memory unavailable: %s", exc)
     try:
         return _meminfo_usage()
     except Exception as exc:
-        logger.debug("get_system_telemetry_payload : %s", exc)
+        logger.debug("get_system_telemetry_payload: %s", exc)
         return 0, 0, 0.0
 
 
@@ -143,11 +143,11 @@ def record_hardware_snapshot(db, extra: dict[str, Any] | None = None) -> None:
         db.add(snapshot)
         db.commit()
     except Exception as e:
-        logger.debug(f"Échec enregistrement télémétrie snapshot: {e}")
+        logger.debug(f"Telemetry snapshot recording failed: {e}")
         try:
             db.rollback()
         except Exception as exc:
-            logger.debug("record_hardware_snapshot : %s", exc)
+            logger.debug("record_hardware_snapshot: %s", exc)
 
 
 def purge_expired_logs_and_metrics(db, retention_days: int = 7) -> dict[str, int]:
@@ -164,11 +164,11 @@ def purge_expired_logs_and_metrics(db, retention_days: int = 7) -> dict[str, int
         purged_metrics = db.query(SystemMetricsHistory).filter(SystemMetricsHistory.timestamp < cutoff).delete()
         db.commit()
         if purged_logs > 0 or purged_metrics > 0:
-            logger.info(f"Purge automatique réussie ({retention_days}j) : {purged_logs} logs et {purged_metrics} métriques supprimés.")
+            logger.info(f"Automatic purge done ({retention_days}d): {purged_logs} logs and {purged_metrics} metrics deleted.")
     except Exception as e:
-        logger.error(f"Erreur purge logs/métriques: {e}")
+        logger.error(f"Log and metric purge error: {e}")
         try:
             db.rollback()
         except Exception as exc:
-            logger.debug("purge_expired_logs_and_metrics : %s", exc)
+            logger.debug("purge_expired_logs_and_metrics: %s", exc)
     return {"purged_logs": purged_logs, "purged_metrics": purged_metrics}

@@ -133,7 +133,7 @@ def load_routes(db: Session) -> dict[str, dict[str, Any]]:
     try:
         return sanitize_routes(json.loads(value))
     except (TypeError, ValueError):
-        logger.warning("Routes audio illisibles : aucune route appliquée")
+        logger.warning("Audio routes unreadable: no route applied")
         return {}
 
 

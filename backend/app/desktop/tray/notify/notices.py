@@ -39,7 +39,7 @@ class Notices:
         try:
             states = self._fetch(_notification_events_url())
         except UNREACHABLE as exc:
-            logger.info("Préférence de notification illisible (%s), état par défaut : %s", notice_id, exc)
+            logger.info("Notification preference unreadable (%s), default state: %s", notice_id, exc)
             return get_notice(notice_id).enabled
         return next(state["enabled"] for state in states if state["id"] == notice_id)
 
@@ -60,8 +60,8 @@ def feed_loop(notify: Callable[[str, str], None], notices: Notices, wait: Callab
         try:
             items = notices.pending()
         except UNREACHABLE as exc:
-            log_once.failure(logger, "tray:notifications", "Fil des notifications illisible depuis le plateau : %s", exc)
+            log_once.failure(logger, "tray:notifications", "Notification feed unreadable from the tray: %s", exc)
             continue
-        log_once.recovered(logger, "tray:notifications", "Fil des notifications de nouveau lisible depuis le plateau")
+        log_once.recovered(logger, "tray:notifications", "Notification feed readable again from the tray")
         for item in items:
             notify(f"Bobine — {item['title']}", item["detail"] or item["title"])

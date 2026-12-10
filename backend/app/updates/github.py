@@ -89,10 +89,10 @@ def lookup_release_blocking(channel: str, force: bool) -> tuple[dict[str, Any] |
         status, data, etag = github_get(url, cached["etag"] if cached else None)
     except urllib.error.HTTPError as e:
         code = classify_http_error(channel, e)
-        logger.info(f"Vérification GitHub refusée (HTTP {e.code}, canal {channel}) : {code}")
+        logger.info(f"GitHub check refused (HTTP {e.code}, channel {channel}): {code}")
         return (cached["data"] if cached else None), code
     except Exception as e:
-        logger.info(f"Vérification GitHub indisponible (hors-ligne ou délai dépassé) : {e}")
+        logger.info(f"GitHub check unavailable (offline or timed out): {e}")
         return (cached["data"] if cached else None), "offline"
 
     if status == 304 and cached:
@@ -109,7 +109,7 @@ def lookup_release_blocking(channel: str, force: bool) -> tuple[dict[str, Any] |
             if SHA_RE.fullmatch(sha):
                 data["target_commitish"] = sha
         except Exception as e:
-            logger.info(f"Résolution du commit du tag {channel} impossible : {e}")
+            logger.info(f"Cannot resolve the commit of tag {channel}: {e}")
 
     RELEASE_CACHE[channel] = {"data": data, "etag": etag, "checked_at": now}
     return data, None
@@ -137,7 +137,7 @@ def commit_distance_blocking(local_commit: str, ref: str) -> int | None:
         if not isinstance(ahead, int) or not isinstance(behind, int):
             return None
     except Exception as e:
-        logger.info(f"Comparaison de commits {local_commit}...{ref} indisponible : {e}")
+        logger.info(f"Commit comparison {local_commit}...{ref} unavailable: {e}")
         return None
     COMMIT_DISTANCE_CACHE[key] = ahead - behind
     return ahead - behind

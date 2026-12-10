@@ -71,7 +71,7 @@ def record_speed_sample(encoder_name: str, bucket: str, speed_factor: float) -> 
         put_setting(db, key, json.dumps({"avg_speed": round(average, 3)}))
         db.commit()
     except Exception as e:
-        logger.warning(f"Impossible d'enregistrer l'échantillon de vitesse d'encodage ({key}): {e}")
+        logger.warning(f"Cannot record the encode speed sample ({key}): {e}")
         db.rollback()
     finally:
         db.close()

@@ -62,7 +62,7 @@ def run_index_job(job_id: str, lib_id: int, root: str, plan: Plan, on_finished=l
             except JobCancelledError:
                 raise
             except Exception as exc:
-                logger.warning("Indexation : %s : %s", unit.title, exc)
+                logger.warning("Indexing: %s: %s", unit.title, exc)
                 summary["failed"].append({"path": unit.key, "code": "index_failed", "message": str(exc)})
         update_job(job_id, stage="done", result_id=first_result, details=summary, files_done=len(plan.units), progress_percent=100.0)
         if summary["indexed"]:
@@ -81,7 +81,7 @@ def _needs_conversion(meta: dict[str, Any], path: str, name: str) -> bool | None
     try:
         return bool(compatibility.check_compatibility(meta, path)["needs_normalization"])
     except Exception as exc:
-        logger.warning("Compatibilité non évaluée pour %s : %s", name, exc)
+        logger.warning("Compatibility not evaluated for %s: %s", name, exc)
         return None
 
 
@@ -110,7 +110,7 @@ def _index_video(db, lib_id: int, root: str, unit: Unit):
         os.makedirs(settings.thumbnails_dir, exist_ok=True)
         thumbnail = generate_thumbnail(f.absolute, settings.thumbnails_dir, meta.get("duration_seconds"))
     except Exception as exc:
-        logger.info("Miniature impossible pour %s : %s", name, exc)
+        logger.info("Thumbnail impossible for %s: %s", name, exc)
     proposed = parse_media_name(name, video_programs(db))
     video = Video(
         file_path=mounted_path(root, f.rel), title=proposed.title, program=proposed.program or None, release=proposed.release or None,

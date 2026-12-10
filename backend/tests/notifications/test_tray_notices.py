@@ -129,7 +129,7 @@ def test_a_notification_of_the_tray_is_shown_only_when_its_event_is_enabled(tray
         tray_updates._notify_if_enabled(icon, notices, "update_installed", "Bobine — Mise à jour installée", "7.1.0")
         tray_updates._notify_if_enabled(icon, notices, "update_failed", "Bobine — Échec de la mise à jour", "réseau")
     assert icon.notified == [("Bobine — Mise à jour installée", "7.1.0")]
-    assert "non montrée : update_failed" in caplog.text
+    assert "not shown: update_failed" in caplog.text
 
 
 def test_a_disabled_fallback_port_notice_is_not_shown(tray_updates, notices, backend, monkeypatch):

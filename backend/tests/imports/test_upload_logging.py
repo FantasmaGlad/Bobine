@@ -36,11 +36,11 @@ def test_upload_lifecycle_is_logged_without_sensitive_data(client, caplog):
     staged.take_staged_upload(uid)
 
     text = "\n".join(_messages(caplog))
-    assert f"Upload {uid[:8]} créé : {len(DATA)} octets, extension .mov" in text
-    assert "morceau reçu" in text and f"{half} octets en" in text
-    assert "reprise désynchronisée (client à 999, serveur à" in text
-    assert "transfert complet" in text
-    assert f"Upload {uid[:8]} remis à l'import" in text
+    assert f"Upload {uid[:8]} created: {len(DATA)} bytes, extension .mov" in text
+    assert "chunk received" in text and f"{half} bytes in" in text
+    assert "resume out of sync (client at 999, server at" in text
+    assert "transfer complete" in text
+    assert f"Upload {uid[:8]} handed to the import" in text
     assert "Secret" not in text and "Dupont" not in text and "1700000000000" not in text
     assert uid not in text
 
@@ -53,8 +53,8 @@ def test_resumed_session_and_abort_are_logged(client, caplog):
     assert again["upload_id"] == up["upload_id"]
     client.delete(f"/api/uploads/{up['upload_id']}")
     text = "\n".join(_messages(caplog))
-    assert "repris : 1000/25600 octets déjà reçus" in text
-    assert "abandonné par le client (1000 octets reçus" in text
+    assert "resumed: 1000/25600 bytes already received" in text
+    assert "abandoned by the client (1000 bytes received" in text
 
 
 def test_unknown_session_and_incomplete_take_are_logged(client, caplog):
@@ -64,8 +64,8 @@ def test_unknown_session_and_incomplete_take_are_logged(client, caplog):
     with pytest.raises(Exception):
         staged.take_staged_upload(up["upload_id"])
     text = "\n".join(_messages(caplog))
-    assert "session introuvable ou expirée" in text
-    assert "transfert est incomplet (0/100 octets)" in text
+    assert "session not found or expired" in text
+    assert "transfer is incomplete (0/100 bytes)" in text
 
 
 def test_invalid_id_is_never_echoed_in_logs(client, caplog):
@@ -84,5 +84,5 @@ def test_disk_full_refusal_and_purge_are_logged(client, caplog, monkeypatch, tmp
     os.utime(old, (1, 1))
     assert staged.purge_stale() == 1
     text = "\n".join(_messages(caplog))
-    assert "espace disque insuffisant (10 Mo libres" in text and "50 Mo annoncés" in text
-    assert "Uploads périmés purgés : 1 fichier(s)" in text
+    assert "not enough disk space (10 MB free" in text and "50 MB announced" in text
+    assert "Stale uploads purged: 1 file(s)" in text

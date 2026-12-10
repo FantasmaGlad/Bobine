@@ -27,7 +27,7 @@ async def _safe(coro: Awaitable[Any]) -> Any:
     except DeviceError:
         return None
     except Exception as exc:
-        logger.debug("Carte des périphériques : source indisponible (%s)", exc)
+        logger.debug("Device map: source unavailable (%s)", exc)
         return None
 
 

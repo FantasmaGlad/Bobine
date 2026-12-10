@@ -47,14 +47,14 @@ def missed_schedule(job_id: str) -> int | None:
 def _on_job_missed(event: JobEvent) -> None:
     schedule_id = missed_schedule(event.job_id)
     if schedule_id is not None:
-        logger.warning(f"Programmation {schedule_id} manquée : heure passée de plus de {MISFIRE_GRACE_SECONDS} s")
+        logger.warning(f"Schedule {schedule_id} missed: time passed by more than {MISFIRE_GRACE_SECONDS} s")
         asyncio.get_running_loop().create_task(run_db(lambda db: record_missed(db, schedule_id)))
 
 
 def sync_schedule_job(schedule: Schedule) -> None:
     """(Ré)enregistre le job APScheduler d'une programmation, ou le retire si elle est inactive/déjà passée."""
     if _scheduler is None:
-        logger.debug(f"Scheduler non démarré : synchronisation ignorée ({_job_id(schedule.id)})")
+        logger.debug(f"Scheduler not started: synchronization skipped ({_job_id(schedule.id)})")
         return
 
     job_id = _job_id(schedule.id)
@@ -73,7 +73,7 @@ def sync_schedule_job(schedule: Schedule) -> None:
         else:
             trigger = _build_cron_trigger(schedule)
     except Exception as e:
-        logger.error(f"Programmation {schedule.id} ignorée : règle de récurrence invalide ({e})")
+        logger.error(f"Schedule {schedule.id} ignored: invalid recurrence rule ({e})")
         remove_schedule_job(schedule.id)
         return
 
@@ -103,7 +103,7 @@ def _sync_end_job(schedule: Schedule) -> None:
     try:
         rule = json.loads(schedule.recurrence_rule)
     except (TypeError, ValueError):
-        logger.warning("Planning %s : règle de récurrence illisible, aucune heure de fin programmée", schedule.id)
+        logger.warning("Schedule %s: recurrence rule unreadable, no end time scheduled", schedule.id)
         remove_end_schedule_job(schedule.id)
         return
 
@@ -146,7 +146,7 @@ def _periodic_hardware_snapshot() -> None:
         record_hardware_snapshot(db)
         disk_watch.check(db)
     except Exception as e:
-        logger.warning(f"Erreur enregistrement snapshot télémétrie : {e}")
+        logger.warning(f"Telemetry snapshot recording error: {e}")
     finally:
         db.close()
 
@@ -161,13 +161,13 @@ async def _run_auto_update_check() -> None:
         async with session_off_loop() as db:
             await run_scheduled_update_if_available(db)
     except Exception as e:
-        logger.error(f"Erreur lors de la vérification automatique de mise à jour : {e}")
+        logger.error(f"Error during the automatic update check: {e}")
 
 
 def sync_auto_update_job(enabled: bool, time_str: str) -> None:
     """(Ré)enregistre ou retire le job planifié de mise à jour automatique."""
     if _scheduler is None:
-        logger.debug("Scheduler non démarré : synchronisation de la mise à jour automatique ignorée")
+        logger.debug("Scheduler not started: synchronization of the automatic update skipped")
         return
     if not enabled:
         remove_auto_update_job()
@@ -175,7 +175,7 @@ def sync_auto_update_job(enabled: bool, time_str: str) -> None:
     try:
         hour, minute = (int(part) for part in time_str.split(":"))
     except (ValueError, AttributeError):
-        logger.warning(f"Heure de mise à jour automatique invalide ({time_str!r}) — job non programmé")
+        logger.warning(f"Invalid automatic update time ({time_str!r}): job not scheduled")
         return
     _scheduler.add_job(
         _run_auto_update_check,
@@ -184,7 +184,7 @@ def sync_auto_update_job(enabled: bool, time_str: str) -> None:
         replace_existing=True,
         misfire_grace_time=MISFIRE_GRACE_SECONDS,
     )
-    logger.info(f"Mise à jour automatique planifiée chaque jour à {hour:02d}:{minute:02d}")
+    logger.info(f"Automatic update scheduled every day at {hour:02d}:{minute:02d}")
 
 
 def remove_auto_update_job() -> None:
@@ -200,9 +200,9 @@ def _periodic_purge_logs() -> None:
         value = get_setting(db, "logs_retention_days")
         retention = int(value) if value and value.isdigit() else 7
         purged = purge_expired_logs_and_metrics(db, retention)
-        logger.info(f"Purge automatique effectuée : {purged}")
+        logger.info(f"Automatic purge done: {purged}")
     except Exception as e:
-        logger.warning(f"Erreur purge automatique logs : {e}")
+        logger.warning(f"Automatic log purge error: {e}")
     finally:
         db.close()
 
@@ -232,7 +232,7 @@ def start_scheduler() -> None:
         active_schedules = db.query(Schedule).filter(Schedule.active == True).all()
         for schedule in active_schedules:
             sync_schedule_job(schedule)
-        logger.info(f"Scheduler démarré, {len(active_schedules)} programmation(s) active(s) rechargée(s)")
+        logger.info(f"Scheduler started, {len(active_schedules)} active schedule(s) reloaded")
         record_hardware_snapshot(db)
 
         auto_update_time = get_setting(db, "auto_update_time")

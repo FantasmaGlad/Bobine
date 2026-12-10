@@ -53,7 +53,7 @@ async def guard(coro: Awaitable[T]) -> T:
     except HTTPException:
         raise
     except Exception as exc:
-        logger.warning("Erreur inattendue du pilote de périphériques : %s", exc, exc_info=True)
+        logger.warning("Unexpected device driver error: %s", exc, exc_info=True)
         raise fail(502, "driver_error", "Le système n'a pas pu exécuter cette opération.") from exc
 
 

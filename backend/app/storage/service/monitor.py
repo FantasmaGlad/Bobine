@@ -54,17 +54,17 @@ class MonitorMixin:
             availability.set_online({})
             await asyncio.to_thread(verified_copy.purge_staging)
         except Exception as exc:
-            logger.warning("Initialisation du stockage externe : %s", exc)
+            logger.warning("External storage initialization: %s", exc)
         try:
             await self.driver.start()
         except Exception as exc:
-            logger.warning("Démarrage du pilote de stockage impossible : %s", exc)
+            logger.warning("Cannot start the storage driver: %s", exc)
         try:
             await asyncio.wait_for(self.refresh(), timeout=10.0)
         except asyncio.TimeoutError:
-            logger.warning("Premier instantané du stockage externe : délai dépassé, la surveillance continue en arrière-plan.")
+            logger.warning("First external storage snapshot: timed out, the watch continues in the background.")
         except Exception as exc:
-            logger.warning("Premier instantané du stockage externe impossible : %s", exc)
+            logger.warning("First external storage snapshot impossible: %s", exc)
         if self._monitor is None or self._monitor.done():
             self._monitor = asyncio.create_task(self._monitor_loop())
 
@@ -76,7 +76,7 @@ class MonitorMixin:
             try:
                 await self._driver.stop()
             except Exception as exc:
-                logger.debug("Arrêt du pilote de stockage : %s", exc)
+                logger.debug("Stopping the storage driver: %s", exc)
 
     async def _monitor_loop(self) -> None:
         while True:
@@ -97,7 +97,7 @@ class MonitorMixin:
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                logger.warning("Surveillance du stockage externe : %s", exc, exc_info=True)
+                logger.warning("External storage watch: %s", exc, exc_info=True)
 
     @staticmethod
     def protected_paths() -> list[str]:
@@ -212,9 +212,9 @@ class MonitorMixin:
         try:
             return await coro
         except DeviceError as exc:
-            logger.info("Stockage externe : %s (%s)", exc.message, exc.code)
+            logger.info("External storage: %s (%s)", exc.message, exc.code)
         except Exception as exc:
-            logger.warning("Stockage externe : %s", exc)
+            logger.warning("External storage: %s", exc)
         return None
 
     def _need(self, key: str, *, format_job: str | None = None) -> Volume:

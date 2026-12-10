@@ -26,6 +26,6 @@ def build_storage_driver(profile: str | None = None) -> StorageDriver:
 
             return LinuxStorageDriver()
     except Exception as exc:
-        logger.warning("Pilote de stockage indisponible (%s) : %s", profile, exc)
+        logger.warning("Storage driver unavailable (%s): %s", profile, exc)
         return NullStorageDriver(f"Le pilote de stockage de ce profil ({profile}) n'a pas pu démarrer.")
     return NullStorageDriver(_PLANNED.get(profile, "Le stockage externe n'est pas disponible sur cette plateforme."))

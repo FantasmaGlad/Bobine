@@ -21,7 +21,7 @@ def hwmon_power() -> float | None:
                 with open(name_file, "r", encoding="utf-8") as f:
                     name = f.read().strip().lower()
             except Exception as exc:
-                logger.debug("_linux_hwmon_power : %s", exc)
+                logger.debug("_linux_hwmon_power: %s", exc)
         if "bat" in name or "battery" in name:
             continue
 
@@ -32,7 +32,7 @@ def hwmon_power() -> float | None:
                     if 500_000 <= val <= 500_000_000:
                         return round(val / 1_000_000.0, 1)
             except Exception as exc:
-                logger.debug("_linux_hwmon_power : %s", exc)
+                logger.debug("_linux_hwmon_power: %s", exc)
     return None
 
 
@@ -56,7 +56,7 @@ def rapl_power() -> float | None:
             _LAST_RAPL_ENERGY_UJ = current_energy
             break
         except Exception as exc:
-            logger.debug("_linux_rapl_power : %s", exc)
+            logger.debug("_linux_rapl_power: %s", exc)
     return None
 
 
@@ -71,7 +71,7 @@ def _on_ac() -> bool:
                 if t in ("mains", "ac", "usb") and o == "1":
                     return True
             except Exception as exc:
-                logger.debug("_linux_on_ac : %s", exc)
+                logger.debug("_linux_on_ac: %s", exc)
     return False
 
 
@@ -85,7 +85,7 @@ def _battery_watts(bat_dir: str) -> float | None:
             if val > 0:
                 return val / 1_000_000.0
         except Exception as exc:
-            logger.debug("_battery_watts : %s", exc)
+            logger.debug("_battery_watts: %s", exc)
     elif os.path.exists(curr_file) and os.path.exists(volt_file):
         try:
             c = int(open(curr_file, "r").read().strip())
@@ -93,7 +93,7 @@ def _battery_watts(bat_dir: str) -> float | None:
             if c > 0 and v > 0:
                 return (c * v) / 1_000_000_000_000.0
         except Exception as exc:
-            logger.debug("_battery_watts : %s", exc)
+            logger.debug("_battery_watts: %s", exc)
     return None
 
 
@@ -106,7 +106,7 @@ def battery_power() -> float | None:
                 if open(type_file, "r").read().strip().lower() != "battery":
                     continue
             except Exception as exc:
-                logger.debug("_linux_battery_power : %s", exc)
+                logger.debug("_linux_battery_power: %s", exc)
 
         status_file = os.path.join(bat_dir, "status")
         status = ""
@@ -114,7 +114,7 @@ def battery_power() -> float | None:
             try:
                 status = open(status_file, "r").read().strip().lower()
             except Exception as exc:
-                logger.debug("_linux_battery_power : %s", exc)
+                logger.debug("_linux_battery_power: %s", exc)
 
         bat_watts = _battery_watts(bat_dir)
 

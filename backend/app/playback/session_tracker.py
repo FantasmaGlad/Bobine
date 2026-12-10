@@ -38,12 +38,12 @@ def start_playback_session(
         db.refresh(session)
         metrics_changed("session_started")
         logger.info(
-            f"Session de lecture #{session.id} créée (vidéo {video_id}, canal {channel}, type {launch_type})"
+            f"Playback session #{session.id} created (video {video_id}, channel {channel}, type {launch_type})"
         )
         return session.id
     except Exception as e:
         db.rollback()
-        logger.error(f"Erreur lors de la création de la session de lecture : {e}")
+        logger.error(f"Error creating the playback session: {e}")
         return None
 
 
@@ -73,7 +73,7 @@ def update_playback_session_progress(
             metrics_changed("session_completed")
     except Exception as e:
         db.rollback()
-        logger.debug(f"Erreur lors de la mise à jour de la session #{session_id} : {e}")
+        logger.debug(f"Error updating session #{session_id}: {e}")
 
 
 def close_playback_session(
@@ -101,9 +101,9 @@ def close_playback_session(
         db.commit()
         metrics_changed("session_closed")
         logger.info(
-            f"Session de lecture #{session.id} clôturée (durée {session.duration_played_seconds:.1f}s / "
-            f"{session.total_duration_seconds:.1f}s, complétée={session.completed})"
+            f"Playback session #{session.id} closed (played {session.duration_played_seconds:.1f}s / "
+            f"{session.total_duration_seconds:.1f}s, completed={session.completed})"
         )
     except Exception as e:
         db.rollback()
-        logger.error(f"Erreur lors de la clôture de la session #{session_id} : {e}")
+        logger.error(f"Error closing session #{session_id}: {e}")

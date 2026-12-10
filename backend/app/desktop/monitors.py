@@ -112,7 +112,7 @@ def list_monitors() -> list[Monitor]:
     try:
         return _first_answer(system.current())
     except Exception as exc:  # pragma: no cover - dépend de l'OS
-        logger.warning(f"Énumération des moniteurs impossible ({system.system_name()}) : {exc}")
+        logger.warning(f"Cannot enumerate the monitors ({system.system_name()}): {exc}")
     return []
 
 

@@ -79,7 +79,7 @@ def _enumerate_ipv4() -> list[tuple[str, str]]:
                     pairs.append((name, addr.address))
         return pairs
     except Exception as exc:
-        logger.debug("_enumerate_ipv4 : %s", exc)
+        logger.debug("_enumerate_ipv4: %s", exc)
     try:
         import fcntl
         import struct
@@ -94,7 +94,7 @@ def _enumerate_ipv4() -> list[tuple[str, str]]:
             finally:
                 probe.close()
     except Exception as exc:
-        logger.debug("_enumerate_ipv4 : %s", exc)
+        logger.debug("_enumerate_ipv4: %s", exc)
     return pairs
 
 

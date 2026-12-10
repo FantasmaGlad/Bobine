@@ -29,13 +29,13 @@ def reconcile_orphaned_media() -> None:
             if entry.name.startswith("temp_"):
                 try:
                     entry.unlink()
-                    logger.warning(f"Fichier temporaire orphelin nettoyé au démarrage : {entry}")
+                    logger.warning(f"Orphan temporary file removed at startup: {entry}")
                 except OSError as e:
-                    logger.error(f"Impossible de nettoyer le fichier temporaire orphelin {entry}: {e}")
+                    logger.error(f"Cannot remove the orphan temporary file {entry}: {e}")
                 continue
             if str(entry) not in known_paths:
                 logger.warning(
-                    f"Fichier orphelin détecté (aucune ligne en base ne le référence) : {entry} — "
-                    "probablement laissé par un arrêt brutal du service pendant un import. "
-                    "À vérifier/nettoyer manuellement."
+                    f"Orphan file detected (no database row references it): {entry}. "
+                    "Probably left by an abrupt service stop during an import. "
+                    "Check and remove it by hand."
                 )

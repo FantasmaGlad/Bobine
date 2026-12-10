@@ -80,7 +80,7 @@ def extract_radio_metadata(file_path: str) -> dict:
         res = run_ffprobe(cmd, FFPROBE_TIMEOUT_SECONDS, check=True)
         info = json.loads(res.stdout)
     except Exception as e:
-        logger.error(f"ffprobe a échoué pour le morceau radio {file_path}: {e}")
+        logger.error(f"ffprobe failed for the radio track {file_path}: {e}")
         info = {}
 
     fmt = info.get("format", {}) or {}
@@ -126,7 +126,7 @@ def extract_embedded_cover(file_path: str, covers_dir: str, file_id: str) -> str
         dest.write_bytes(images.fit_jpeg(Path(tmp.name), (600, 600), 85))
         return str(dest)
     except Exception as e:
-        logger.warning(f"Extraction de pochette échouée pour {file_path}: {e}")
+        logger.warning(f"Cover extraction failed for {file_path}: {e}")
         return None
     finally:
         try:
@@ -160,7 +160,7 @@ def _measure_loudnorm(src_path: str, target_lufs: float) -> dict | None:
     try:
         res = run_ffmpeg(cmd, FFMPEG_NORMALIZE_TIMEOUT_SECONDS)
     except subprocess.TimeoutExpired:
-        logger.warning("Mesure de loudness : délai dépassé (%ss) pour %s", FFMPEG_NORMALIZE_TIMEOUT_SECONDS, src_path)
+        logger.warning("Loudness measurement: timed out (%ss) for %s", FFMPEG_NORMALIZE_TIMEOUT_SECONDS, src_path)
         return None
     if res.returncode != 0:
         return None

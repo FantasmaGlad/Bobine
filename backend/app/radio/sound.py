@@ -94,7 +94,7 @@ def load_sound(db: Session, radio_channel: str) -> dict[str, Any]:
     try:
         return sanitize_sound(json.loads(value))
     except (TypeError, ValueError):
-        logger.warning(f"Réglage de son illisible pour {radio_channel}, réglages neutres utilisés")
+        logger.warning(f"Sound setting unreadable for {radio_channel}, neutral settings used")
         return default_sound()
 
 

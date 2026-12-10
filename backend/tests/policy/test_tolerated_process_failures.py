@@ -37,4 +37,4 @@ def test_missing_media_binary_is_logged(tmp_path, monkeypatch, caplog):
     with caplog.at_level(logging.WARNING, logger=ffmpeg_binaries.logger.name):
         assert ffmpeg_binaries._resolve_binary("BOBINE_PROBE_BIN", "bobine-absent-tool") == "bobine-absent-tool"
 
-    assert "bobine-absent-tool introuvable" in caplog.text
+    assert "bobine-absent-tool not found" in caplog.text

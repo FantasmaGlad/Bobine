@@ -54,13 +54,13 @@ def _apply_document(db: Session, ctx: _Context, name: str, document: dict) -> No
         try:
             APPLIERS[name](ctx, name, document)
         except (AttributeError, IndexError, KeyError, TypeError, ValueError, SQLAlchemyError) as exc:
-            logger.warning("%s refusé : structure inattendue", name, exc_info=exc)
+            logger.warning("%s refused: unexpected structure", name, exc_info=exc)
             ctx.fail(name, "document invalide : structure inattendue")
     if not ctx.errors:
         try:
             db.flush()
         except Exception as exc:
-            logger.warning("%s refusé par la base", name, exc_info=exc)
+            logger.warning("%s refused by the database", name, exc_info=exc)
             ctx.fail(name, "écriture refusée par la base")
 
 
@@ -72,7 +72,7 @@ def _finish(db: Session, ctx: _Context, dry_run: bool) -> None:
         db.flush()
     except Exception as exc:
         db.rollback()
-        logger.warning("Configuration refusée par la base", exc_info=exc)
+        logger.warning("Configuration refused by the database", exc_info=exc)
         raise ConfigErrors(["écriture refusée par la base"]) from exc
     if dry_run:
         db.rollback()

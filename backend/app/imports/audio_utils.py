@@ -30,7 +30,7 @@ def extract_audio_duration(file_path: str) -> float | None:
                     break
         return float(duration) if duration is not None else None
     except Exception as e:
-        logger.error(f"ffprobe a échoué pour la piste audio {file_path}: {e}")
+        logger.error(f"ffprobe failed for the audio track {file_path}: {e}")
         return None
 
 

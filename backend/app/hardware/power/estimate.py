@@ -26,7 +26,7 @@ def estimated_power() -> float | None:
     try:
         bat = psutil.sensors_battery()
     except Exception as exc:
-        logger.debug("_estimated_power : %s", exc)
+        logger.debug("_estimated_power: %s", exc)
 
     if bat is not None:
         if not bat.power_plugged:

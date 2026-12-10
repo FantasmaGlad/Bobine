@@ -35,7 +35,7 @@ def classify_udisks_error(message: str) -> tuple[str, int, str]:
 
 def classify_dbus_error(name: str, message: str) -> DeviceError:
     """Erreur D-Bus de udisks2 -> erreur structurée (le texte brut, qui contient des chemins système, reste dans le journal)."""
-    logger.info("udisks2 : %s %s", name, message)
+    logger.info("udisks2: %s %s", name, message)
     low = (name + " " + message).lower()
     if "notauthorized" in low or "not authorized" in low or "authentication" in low:
         return DeviceError("format_not_authorized", "Le système refuse cette opération (autorisation polkit manquante pour ce compte).", 403)

@@ -59,7 +59,7 @@ def _remove_temp(path: str) -> None:
         try:
             os.remove(path)
         except Exception as exc:
-            logger.debug("Fichier temporaire d'import non supprimé %s : %s", path, exc)
+            logger.debug("Temporary import file not deleted %s: %s", path, exc)
 
 
 def _rename(collection: AssetCollection, asset_id: int, title: str) -> None:
@@ -77,10 +77,10 @@ def _import_job(collection: AssetCollection, job_id: str, temp_path: str, filena
             _rename(collection, asset.id, title)
         update_job(job_id, stage="done", result_id=asset.id)
     except JobCancelledError:
-        logger.info("Import %s %s annulé.", collection.key, job_id)
+        logger.info("Import %s %s cancelled.", collection.key, job_id)
         update_job(job_id, stage="cancelled")
     except Exception as e:
-        logger.error("Import %s (job %s) échoué : %s", collection.key, job_id, e, exc_info=True)
+        logger.error("Import %s (job %s) failed: %s", collection.key, job_id, e, exc_info=True)
         update_job(job_id, stage="error", error=str(e))
     finally:
         _remove_temp(temp_path)
@@ -96,7 +96,7 @@ def _archive_job(collection: AssetCollection, job_id: str, archive_path: str) ->
     except JobCancelledError:
         update_job(job_id, stage="cancelled")
     except Exception as e:
-        logger.error("Import d'une archive %s (job %s) échoué : %s", collection.key, job_id, e, exc_info=True)
+        logger.error("Import of a %s archive (job %s) failed: %s", collection.key, job_id, e, exc_info=True)
         update_job(job_id, stage="error", error=str(e))
 
 
@@ -105,7 +105,7 @@ def _unlink(path: str | None, what: str) -> None:
         try:
             os.remove(path)
         except Exception as e:
-            logger.error("Impossible de supprimer le %s %s : %s", what, path, e)
+            logger.error("Cannot delete the %s %s: %s", what, path, e)
 
 
 def asset_router(collection: AssetCollection) -> APIRouter:

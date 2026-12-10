@@ -19,7 +19,7 @@ def storage_model() -> str:
             if value:
                 return value
         except Exception as exc:
-            logger.debug("get_storage_model : %s", exc)
+            logger.debug("get_storage_model: %s", exc)
     if shutil_which("lsblk"):
         return first_line(system_command("lsblk", "-d", "-n", "-o", "MODEL"), 1, str.strip)
     return ""

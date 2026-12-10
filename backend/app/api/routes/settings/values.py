@@ -44,7 +44,7 @@ async def update_settings(payload: SettingsUpdate, db: Session = Depends(get_db)
     if not updates:
         raise HTTPException(status_code=422, detail="Aucun paramètre fourni")
     result = await run_in_threadpool(_store_settings, updates, db)
-    logger.info("Paramètres mis à jour : %s", ", ".join(sorted(updates)))
+    logger.info("Settings updated: %s", ", ".join(sorted(updates)))
     return await publish_settings_change(updates, result)
 
 
@@ -61,11 +61,11 @@ async def upload_logo(file: UploadFile = File(...), db: Session = Depends(get_db
     try:
         await run_in_threadpool(_write_logo, raw)
     except ValueError as e:
-        logger.warning(f"Upload de logo rejeté : {e}")
+        logger.warning(f"Logo upload rejected: {e}")
         raise HTTPException(status_code=422, detail="Image illisible")
 
     await run_in_threadpool(_activate_custom_logo, db)
-    logger.info("Logo personnalisé mis à jour et activé")
+    logger.info("Custom logo updated and enabled")
     await ws_manager.broadcast({"event": "settings_change", "has_custom_logo": True, "active_logo": "custom"})
     return {"has_custom_logo": True, "active_logo": "custom"}
 
@@ -74,6 +74,6 @@ async def upload_logo(file: UploadFile = File(...), db: Session = Depends(get_db
 async def delete_logo(db: Session = Depends(get_db)) -> dict[str, Any]:
     """Retire le logo personnalisé et repasse le réglage actif sur le logo par défaut."""
     await run_in_threadpool(_remove_custom_logo, db)
-    logger.info("Logo personnalisé supprimé — retour au logo par défaut")
+    logger.info("Custom logo removed: default logo restored")
     await ws_manager.broadcast({"event": "settings_change", "has_custom_logo": False, "active_logo": "default"})
     return {"has_custom_logo": False, "active_logo": "default"}

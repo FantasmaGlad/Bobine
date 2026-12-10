@@ -108,9 +108,9 @@ class Controls:
             self._transport("POST", self._admin_url() + _action_path(kind, target, action), HTTP_TIMEOUT_SECONDS)
             return True
         except urllib.error.HTTPError as exc:
-            logger.info("Action rapide %s %s %s refusée : %s", kind, target, action, exc.code)
+            logger.info("Quick action %s %s %s refused: %s", kind, target, action, exc.code)
         except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as exc:
-            logger.info("Action rapide %s %s %s impossible : %s", kind, target, action, exc)
+            logger.info("Quick action %s %s %s failed: %s", kind, target, action, exc)
         return False
 
 

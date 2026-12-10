@@ -73,9 +73,9 @@ async def start(target_port: int) -> bool:
     try:
         _server = await asyncio.start_server(_handle, host="0.0.0.0", port=REDIRECT_PORT, limit=_HEADER_LIMIT)
     except OSError as exc:
-        logger.info("Port 80 non disponible pour la redirection vers %s (%s) : les liens gardent le port.", target_port, exc)
+        logger.info("Port 80 unavailable for the redirection to %s (%s): links keep the port.", target_port, exc)
         return False
-    logger.info("Port 80 redirigé vers %s : http://bobine.local fonctionne sans numéro de port.", target_port)
+    logger.info("Port 80 redirected to %s: http://bobine.local works without a port number.", target_port)
     return True
 
 

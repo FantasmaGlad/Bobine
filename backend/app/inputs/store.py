@@ -21,7 +21,7 @@ def load(db: Session) -> Overrides:
     try:
         return parse_overrides(json.loads(value))
     except ValueError as exc:
-        logger.warning("Correspondances des entrées illisibles, table par défaut appliquée : %s", exc)
+        logger.warning("Input bindings unreadable, default table applied: %s", exc)
         return {}
 
 
