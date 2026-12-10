@@ -60,41 +60,7 @@ The binaries require glibc @G@ or newer: Debian 12, Ubuntu 22.04 LTS and RHEL 9 
 
 ### Install from the repository
 
-Run the commands of your family in order.
-
-Debian 13+, Ubuntu 24.04+, Linux Mint, Pop!_OS, Zorin OS (APT):
-
-`curl -fsSL https://packages.bobine.fit/bobine.gpg | sudo gpg --dearmor -o /etc/apt/keyrings/bobine.gpg`
-
-`echo "deb [signed-by=/etc/apt/keyrings/bobine.gpg] https://packages.bobine.fit/debian/ @C@ main" | sudo tee /etc/apt/sources.list.d/bobine.list`
-
-`sudo apt update && sudo apt install bobine`
-
-Fedora 41+, Nobara (DNF 5):
-
-`sudo rpm --import https://packages.bobine.fit/bobine.gpg`
-
-`sudo dnf config-manager addrepo --from-repofile=https://packages.bobine.fit/fedora/bobine-@C@.repo`
-
-`sudo dnf install bobine`
-
-Fedora 40 and older, RHEL 10+, AlmaLinux 10+, Rocky Linux 10+ (DNF 4):
-
-`sudo rpm --import https://packages.bobine.fit/bobine.gpg`
-
-`sudo dnf config-manager --add-repo https://packages.bobine.fit/fedora/bobine-@C@.repo`
-
-`sudo dnf install bobine`
-
-Arch Linux, EndeavourOS, CachyOS, Manjaro (pacman):
-
-`curl -fsSL https://packages.bobine.fit/bobine.gpg | sudo pacman-key --add -`
-
-`sudo pacman-key --lsign-key @FINGERPRINT@`
-
-`printf '\\n[bobine]\\nServer = https://packages.bobine.fit/arch/@C@/$arch\\n' | sudo tee -a /etc/pacman.conf`
-
-`sudo pacman -Syu bobine`
+Commands of each family: [packages.bobine.fit/@C@](https://packages.bobine.fit/@C@/).
 
 ### Install a downloaded package
 
@@ -169,7 +135,7 @@ def render(channel: str) -> str:
     text = "\n".join(lines) + "\n\n" + TERMINAL + "\n" + FAMILIES + INTEGRITY
     spaced = " ".join(SIGNING_FINGERPRINT[i:i + 4] for i in range(0, 40, 4))
     return (text.replace("@C@", channel).replace("@L@", label).replace("@G@", glibc_floor())
-            .replace("@FINGERPRINT@", SIGNING_FINGERPRINT).replace("@SPACED@", spaced)
+            .replace("@SPACED@", spaced)
             .replace("@WINDOWS@", logo("Icons/tools/powershell.svg", "PowerShell"))
             .replace("@MACOS@", logo("Icons/os/apple.svg", "macOS")).replace("@LINUX@", logo("Icons/os/linux.svg", "Linux")))
 
