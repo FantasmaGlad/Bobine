@@ -3,13 +3,19 @@ import os
 import queue
 import threading
 from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import contextmanager
 from enum import IntEnum
+from functools import partial
 
 
 class MediaPriority(IntEnum):
     IMPORT = 0
     RENDITION = 1
     BACKGROUND = 2
+
+
+class MediaWorkRunning(RuntimeError):
+    """Le pool média travaille ou est déjà suspendu : il ne peut pas l'être maintenant."""
 
 
 def light_lanes(cores: int | None = None) -> int:
@@ -29,6 +35,9 @@ class MediaExecutor:
         self._background_lock = threading.Lock()
         self._background_running = False
         self._deferred: list[tuple] = []
+        self._gate = threading.Lock()
+        self._running = 0
+        self._suspended = False
 
     def submit(self, priority: MediaPriority, fn, /, *args, **kwargs) -> Future:
         future: Future = Future()
@@ -37,6 +46,15 @@ class MediaExecutor:
         return future
 
     def _take(self) -> tuple | None:
+        with self._gate:
+            if self._suspended:
+                return None
+            item = self._next_runnable()
+            if item is not None:
+                self._running += 1
+            return item
+
+    def _next_runnable(self) -> tuple | None:
         while True:
             try:
                 item = self._pending.get_nowait()
@@ -67,14 +85,30 @@ class MediaExecutor:
             return
         priority, _, future, fn, args, kwargs = item
         try:
-            result = fn(*args, **kwargs)
+            settle = partial(future.set_result, fn(*args, **kwargs))
         except BaseException as exc:
-            future.set_exception(exc)
-        else:
-            future.set_result(result)
+            settle = partial(future.set_exception, exc)
+        if priority == MediaPriority.BACKGROUND:
+            self._background_done()
+        with self._gate:
+            self._running -= 1
+        settle()
+
+    @contextmanager
+    def suspended(self):
+        """Bloc sans travail média : `MediaWorkRunning` si une tâche tourne ou attend, puis aucune ne démarre avant la sortie."""
+        with self._gate:
+            if self._suspended or self._running or not self._pending.empty():
+                raise MediaWorkRunning
+            self._suspended = True
+        try:
+            yield
         finally:
-            if priority == MediaPriority.BACKGROUND:
-                self._background_done()
+            with self._gate:
+                self._suspended = False
+                waiting = self._pending.qsize()
+            for _ in range(waiting):
+                self._pool.submit(self._run_next)
 
     def state(self) -> dict:
         threads = getattr(self._pool, "_threads", None) or set()

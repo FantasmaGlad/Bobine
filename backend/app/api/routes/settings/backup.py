@@ -38,10 +38,18 @@ from app.host.deployment import (
 )
 from app.host.version import get_app_version
 from app.events.ws_manager import manager as ws_manager
+from app.utils.executors import MediaWorkRunning, media_executor
 
 from .core import _get_sqlite_db_path, router
 
 logger = logging.getLogger(__name__)
+
+MEDIA_WORK_RUNNING = "Des travaux médias sont en cours (import, conversion ou vignettes). Attendez leur fin, puis réessayez."
+
+
+def _media_work_conflict(operation: str) -> HTTPException:
+    logger.warning("%s refusée : le pool média travaille", operation)
+    return HTTPException(status_code=409, detail=MEDIA_WORK_RUNNING)
 
 
 def _sanitized_db_bytes(db_path: Path) -> bytes:
@@ -194,6 +202,15 @@ def _stage_backup_archive(source, work_dir: Path) -> tuple[Path, bytes | None]:
 
 async def _restore_database_file(db_tmp: Path, db_path: Path, config_bytes: bytes | None, db: Session, background_tasks: BackgroundTasks) -> None:
     try:
+        with media_executor.suspended():
+            await _log_and_replace_database(db_tmp, db_path, config_bytes, db)
+    except MediaWorkRunning:
+        raise _media_work_conflict("Restauration")
+    background_tasks.add_task(_run_restore_restart)
+
+
+async def _log_and_replace_database(db_tmp: Path, db_path: Path, config_bytes: bytes | None, db: Session) -> None:
+    try:
         await run_in_threadpool(log_activity, db, "settings", "Restauration d'une sauvegarde de données")
     except Exception as e:
         logger.warning("Restauration non inscrite au journal d'activité : %s", e)
@@ -203,8 +220,6 @@ async def _restore_database_file(db_tmp: Path, db_path: Path, config_bytes: byte
     except Exception:
         logger.exception("Remplacement de la base impossible")
         raise HTTPException(status_code=500, detail="Erreur lors du remplacement de la base : voir le journal technique.")
-
-    background_tasks.add_task(_run_restore_restart)
 
 
 def _replace_database(db_tmp: Path, db_path: Path, config_bytes: bytes | None) -> None:
@@ -240,16 +255,17 @@ def _clean_dir_contents(dir_path: Path) -> None:
 
 
 def _wipe_data() -> None:
-    for name in DATA_DIRS:
-        _clean_dir_contents(Path(getattr(runtime_settings, name)))
-    if _IS_SQLITE:
-        db_path = _get_sqlite_db_path()
-        if db_path:
-            release_sqlite_files(db_path)
-            db_path.unlink(missing_ok=True)
-        else:
-            engine.dispose()
-        init_db()
+    with media_executor.suspended():
+        for name in DATA_DIRS:
+            _clean_dir_contents(Path(getattr(runtime_settings, name)))
+        if _IS_SQLITE:
+            db_path = _get_sqlite_db_path()
+            if db_path:
+                release_sqlite_files(db_path)
+                db_path.unlink(missing_ok=True)
+            else:
+                engine.dispose()
+            init_db()
 
 
 async def _run_reset_data_restart():
@@ -271,6 +287,8 @@ async def reset_data_system(payload: ResetDataRequest, background_tasks: Backgro
 
     try:
         await run_in_threadpool(_wipe_data)
+    except MediaWorkRunning:
+        raise _media_work_conflict("Remise à zéro")
     except Exception:
         logger.exception("Remise à zéro de la base impossible")
         raise HTTPException(status_code=500, detail="Erreur lors de la remise à zéro de la base : voir le journal technique.")
