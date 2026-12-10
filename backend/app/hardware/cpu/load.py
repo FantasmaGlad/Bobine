@@ -70,7 +70,7 @@ def _measure(path: str | None, source, now: float, last: tuple[float, float, flo
     try:
         return source(now, last)
     except Exception as exc:
-        logger.debug("get_cpu_percent : %s", exc)
+        logger.debug("get_cpu_percent: %s", exc)
         return None
 
 

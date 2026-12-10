@@ -12,4 +12,4 @@ def lower(pid: int) -> None:
     try:
         os.setpriority(os.PRIO_PROCESS, pid, 10)
     except (OSError, AttributeError) as e:
-        logger.debug(f"Priorité réduite de ffmpeg impossible (pid {pid}) : {e}")
+        logger.debug(f"Cannot lower the ffmpeg priority (pid {pid}): {e}")

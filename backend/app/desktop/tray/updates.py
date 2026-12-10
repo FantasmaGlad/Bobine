@@ -44,25 +44,25 @@ def _check_for_update_once(announce: Callable[[str], None] | None = None) -> Non
             _update_state["latest_version"] = data.get("latest_version")
             _update_state["download_url"] = data.get("download_url") or data.get("html_url")
         if _update_state["has_update"]:
-            logger.info(f"Mise à jour disponible : {_update_state['latest_version']}")
+            logger.info(f"Update available: {_update_state['latest_version']}")
             if announce is not None and _update_state["latest_version"] != known:
                 announce(_update_state["latest_version"])
     except Exception as e:
-        logger.info(f"Vérification de mise à jour indisponible : {e}")
+        logger.info(f"Update check unavailable: {e}")
 
 
 def _notify_best_effort(icon: "pystray.Icon", title: str, message: str) -> None:
     try:
         icon.notify(message, title)
     except Exception as e:
-        logger.debug(f"Notification native indisponible ({title!r}) : {e}")
+        logger.debug(f"Native notification unavailable ({title!r}): {e}")
 
 
 def _notify_if_enabled(icon: "pystray.Icon", notices: Notices, notice_id: str, title: str, message: str) -> None:
     if notices.enabled(notice_id):
         _notify_best_effort(icon, title, message)
     else:
-        logger.info("Notification désactivée, non montrée : %s", notice_id)
+        logger.info("Notification disabled, not shown: %s", notice_id)
 
 
 def _update_poll_loop(icon: "pystray.Icon", say: Language, notices: Notices) -> None:
@@ -84,7 +84,7 @@ def _port_fallback_notice(icon: "pystray.Icon", say: Language, notices: Notices,
         if info:
             if info.get("fallback"):
                 port, preferred = info["port"], info.get("preferred", DEFAULT_PORT)
-                logger.warning("Backend sur le port de repli %s (port %s occupé)", port, preferred)
+                logger.warning("Backend on the fallback port %s (port %s busy)", port, preferred)
                 _notify_if_enabled(
                     icon, notices, "port_fallback",
                     say("port_fallback_title"),
@@ -106,16 +106,16 @@ def _update_status_poll_loop(icon: "pystray.Icon", say: Language, notices: Notic
             try:
                 icon.icon = _load_icon_image(detected_channel)
             except Exception as e:
-                logger.debug(f"Mise à jour icône tray ({detected_channel}): {e}")
+                logger.debug(f"Tray icon update ({detected_channel}): {e}")
 
         try:
             req = urllib.request.Request(_updates_status_url(), headers={"User-Agent": "BobineTray"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 status = json.loads(resp.read().decode("utf-8"))
         except Exception as exc:
-            log_once.failure(logger, "tray:updates", "État des mises à jour illisible depuis le plateau : %s", exc)
+            log_once.failure(logger, "tray:updates", "Update state unreadable from the tray: %s", exc)
             continue
-        log_once.recovered(logger, "tray:updates", "État des mises à jour de nouveau lisible depuis le plateau")
+        log_once.recovered(logger, "tray:updates", "Update state readable again from the tray")
 
         step = status.get("step")
         started_at = status.get("started_at")
@@ -139,7 +139,7 @@ def _on_check_update(icon, item) -> None:
         webbrowser.open(download_url)
     else:
         if has_update and download_url:
-            logger.warning("Adresse de mise à jour refusée (schéma non web) : %s", download_url)
+            logger.warning("Update address refused (non-web scheme): %s", download_url)
         threading.Thread(target=_check_for_update_once, daemon=True, name="bobine-tray-update-check-now").start()
 
 

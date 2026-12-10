@@ -55,7 +55,7 @@ class LinuxStorageDriver(InventoryMixin, MaintenanceMixin, UdisksMixin, Portable
             try:
                 bus.disconnect()
             except Exception as exc:
-                logger.debug("stop : %s", exc)
+                logger.debug("stop: %s", exc)
         self.push_active = False
 
     async def _watch_udisks(self) -> None:
@@ -94,7 +94,7 @@ class LinuxStorageDriver(InventoryMixin, MaintenanceMixin, UdisksMixin, Portable
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                logger.debug("Surveillance udisks2 indisponible : %s", exc)
+                logger.debug("udisks2 watch unavailable: %s", exc)
             self.push_active = False
             await asyncio.sleep(30)
 

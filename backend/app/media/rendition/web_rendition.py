@@ -33,7 +33,7 @@ def remove_web_file(web_path: str | None) -> None:
     try:
         Path(web_path).unlink(missing_ok=True)
     except OSError as e:
-        logger.error(f"Impossible de supprimer la version web {web_path} : {e}")
+        logger.error(f"Cannot delete the web rendition {web_path}: {e}")
 
 
 def request_web_rendition(video_id: int) -> str | None:
@@ -97,7 +97,7 @@ def _run_job(job_id: str, video_id: int) -> None:
         _mark(db, video_id, None)
         update_job(job_id, stage="cancelled")
     except Exception as e:
-        logger.error(f"Échec de la version web de la vidéo {video_id} : {e}", exc_info=True)
+        logger.error(f"Web rendition of video {video_id} failed: {e}", exc_info=True)
         _mark(db, video_id, "error")
         update_job(job_id, stage="error", error=str(e))
     finally:
@@ -116,4 +116,4 @@ def _mark(db, video_id: int, status: str | None) -> None:
             video.web_status = status
             db.commit()
     except Exception as e:
-        logger.error(f"Impossible de mettre à jour l'état de la version web ({video_id}) : {e}")
+        logger.error(f"Cannot update the web rendition state ({video_id}): {e}")

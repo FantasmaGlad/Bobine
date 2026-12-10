@@ -53,9 +53,9 @@ def remove_installation(launch_agent: Path, app_path: Path) -> bool:
         if app_path.exists():
             shutil.rmtree(app_path)
     except OSError as exc:
-        logger.error("Désinstallation macOS incomplète : %s", exc)
+        logger.error("macOS uninstall incomplete: %s", exc)
         return False
-    logger.info("Désinstallation macOS : agent de lancement et application retirés.")
+    logger.info("macOS uninstall: launch agent and application removed.")
     return True
 
 
@@ -63,14 +63,14 @@ class MacOSHandler(ProfileHandler):
     profile = "macos"
 
     def restart_services(self) -> None:
-        logger.info("Arrêt du process pour redémarrage (relance attendue de BobineTray/LaunchAgent).")
+        logger.info("Stopping the process to restart (BobineTray or the LaunchAgent is expected to restart it).")
         os._exit(0)
 
     def relaunch_application(self) -> None:
         """Redémarre tout le bundle (tray + backend) depuis les fichiers fraîchement installés."""
         tray_pid = os.getppid()
         if not _is_bobine_tray(tray_pid):
-            logger.warning("Parent du backend différent de BobineTray : relance du seul backend.")
+            logger.warning("Backend parent is not BobineTray: restarting the backend only.")
             self.restart_services()
             return
         try:
@@ -90,7 +90,7 @@ class MacOSHandler(ProfileHandler):
                 start_new_session=True, close_fds=True,
             )
         except Exception:
-            logger.exception("Script de relance macOS impossible à lancer : relance du seul backend.")
+            logger.exception("Cannot launch the macOS restart script: restarting the backend only.")
         self.restart_services()
 
     def can_self_uninstall(self) -> bool:
@@ -144,7 +144,7 @@ class MacOSHandler(ProfileHandler):
             try:
                 dmg_path.unlink(missing_ok=True)
             except OSError as e:
-                logger.debug(f"Suppression de l'image disque impossible : {e}")
+                logger.debug(f"Cannot delete the disk image: {e}")
 
         report("restarting", message="Redémarrage…")
         self.relaunch_application()
@@ -163,7 +163,7 @@ def _detach(mount_point: str) -> None:
     try:
         run_checked(["hdiutil", "detach", mount_point, "-quiet"], timeout=30)
     except Exception as e:
-        logger.warning(f"Échec du démontage de l'image disque ({mount_point}) : {e}")
+        logger.warning(f"Unmounting the disk image failed ({mount_point}): {e}")
 
 
 def admin_command(command: list[str]) -> list[str]:

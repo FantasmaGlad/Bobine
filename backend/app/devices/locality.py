@@ -39,7 +39,7 @@ def own_ip_addresses() -> frozenset[str]:
                 if normalized:
                     found.add(normalized)
     except Exception as exc:
-        logger.debug("Énumération des interfaces impossible : %s", exc)
+        logger.debug("Cannot enumerate the interfaces: %s", exc)
     _own_ips_cache = (now, frozenset(found))
     return _own_ips_cache[1]
 

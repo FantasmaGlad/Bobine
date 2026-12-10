@@ -71,15 +71,15 @@ def migrate_audio_playlist_items_to_tracks():
         count = conn.execute(text("SELECT COUNT(*) FROM audio_playlist_items")).scalar()
         if count:
             logger.warning(
-                f"Migration audio_playlist_items impossible : {count} ligne(s) existante(s) "
-                "avec l'ancien schéma (audio_course_id) et aucune correspondance automatique "
-                "vers audio_track_id — laissées telles quelles."
+                f"Migration of audio_playlist_items impossible: {count} existing row(s) "
+                "with the old schema (audio_course_id) and no automatic mapping "
+                "to audio_track_id, left as is."
             )
             return
 
         conn.execute(text("DROP TABLE audio_playlist_items"))
         conn.commit()
-        logger.info("Migration : table audio_playlist_items recréée avec le schéma piste par piste")
+        logger.info("Migration: table audio_playlist_items recreated with the per-track schema")
 
 
 def migrate_add_missing_columns():
@@ -124,13 +124,13 @@ def migrate_add_missing_columns():
             try:
                 conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
                 conn.commit()
-                logger.info(f"Migration : colonne {table}.{column} ajoutée")
+                logger.info(f"Migration: column {table}.{column} added")
             except OperationalError as e:
                 conn.rollback()
                 if "duplicate column name" not in str(e).lower():
                     raise
                 logger.info(
-                    f"Migration : colonne {table}.{column} déjà ajoutée par un autre worker, ignoré"
+                    f"Migration: column {table}.{column} already added by another worker, skipped"
                 )
 
 
@@ -150,7 +150,7 @@ def migrate_drop_devices_access_settings():
         ))
         conn.commit()
         if result.rowcount:
-            logger.info(f"Migration : {result.rowcount} réglage(s) d'accès aux périphériques retiré(s)")
+            logger.info(f"Migration: {result.rowcount} device access setting(s) removed")
 
 
 def migrate_schedule_radio_channel_to_network():
@@ -171,8 +171,7 @@ def migrate_schedule_radio_channel_to_network():
         conn.commit()
         if result.rowcount:
             logger.info(
-                f"Migration : planning radio historique rattaché à la sortie réseau "
-                f"({result.rowcount} programmation(s))"
+                f"Migration: historical radio schedule attached to the network output ({result.rowcount} schedule(s))"
             )
 
 
@@ -206,7 +205,7 @@ def migrate_radio_outputs():
         _move_audio_route(conn)
         conn.execute(text("INSERT OR IGNORE INTO settings (key, value) VALUES ('display_output_network_2', 'radio')"))
         conn.execute(text("INSERT INTO settings (key, value) VALUES (:key, '1')"), {"key": RADIO_OUTPUTS_MARK})
-    logger.info(f"Migration : radio réseau rattachée à Réseau 2 ({moved} programmation(s))")
+    logger.info(f"Migration: network radio attached to Network 2 ({moved} schedule(s))")
 
 
 def _move_audio_route(conn) -> None:
@@ -220,7 +219,7 @@ def _move_audio_route(conn) -> None:
     try:
         routes = json.loads(row[0]) if row and row[0] else {}
     except ValueError:
-        logger.warning("Migration : routes audio illisibles, laissées telles quelles")
+        logger.warning("Migration: audio routes unreadable, left as is")
         return
     if not isinstance(routes, dict) or "radio_network" not in routes:
         return
@@ -242,7 +241,7 @@ def migrate_schedule_lanes_to_outputs():
         moved = sum(conn.execute(text("UPDATE schedules SET channel = :output WHERE channel = :radio"),
                                  {"output": output.id, "radio": output.radio_channel}).rowcount for output in OUTPUTS)
     if moved:
-        logger.info(f"Migration : {moved} fenêtre(s) radio rattachée(s) à la ligne de leur sortie")
+        logger.info(f"Migration: {moved} radio window(s) attached to the row of their output")
 
 def migrate_backfill_video_metadata():
     if not database._IS_SQLITE:
@@ -278,12 +277,12 @@ def migrate_backfill_video_metadata():
                         v.codec = meta.get("codec")
                     updated += 1
                 except Exception as e:
-                    logger.debug(f"Rétro-migration métadonnées ignorée pour {v.file_path}: {e}")
+                    logger.debug(f"Metadata backfill skipped for {v.file_path}: {e}")
             if updated > 0:
                 db.commit()
-                logger.info(f"Migration : métadonnées enrichies pour {updated} vidéo(s) existante(s)")
+                logger.info(f"Migration: metadata filled in for {updated} existing video(s)")
     except Exception as e:
-        logger.warning(f"Avertissement lors de la rétro-migration des métadonnées vidéo : {e}")
+        logger.warning(f"Warning during the backfill of video metadata: {e}")
 
 
 def migrate_backfill_audio_duration():
@@ -315,9 +314,9 @@ def migrate_backfill_audio_duration():
 
             if updated > 0:
                 db.commit()
-                logger.info(f"Migration : durée enrichie pour {updated} piste(s) audio/radio")
+                logger.info(f"Migration: duration filled in for {updated} audio or radio track(s)")
     except Exception as e:
-        logger.warning(f"Avertissement lors de la rétro-migration des durées audio : {e}")
+        logger.warning(f"Warning during the backfill of audio durations: {e}")
 
 
 def migrate_backfill_catalog_keys():
@@ -339,4 +338,4 @@ def migrate_backfill_catalog_keys():
                 refreshed += len(changes)
         if refreshed:
             db.commit()
-            logger.info(f"Migration : clés de recherche du catalogue recalculées pour {refreshed} élément(s)")
+            logger.info(f"Migration: catalog search keys recomputed for {refreshed} item(s)")

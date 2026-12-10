@@ -38,7 +38,7 @@ def _get_wired_display_mode() -> str:
             data = json.loads(resp.read().decode("utf-8"))
             return data.get("wired_display_mode", "headless")
     except Exception as exc:
-        logger.debug("Mode des écrans filaires illisible, sans écran retenu : %s", exc)
+        logger.debug("Wired display mode unreadable, no display selected: %s", exc)
         return "headless"
 
 
@@ -49,19 +49,19 @@ def _open_initial_displays(timeout_seconds: float = 20.0) -> None:
             has_external = bool(external_monitors(list_monitors()))
             mode = _get_wired_display_mode()
             logger.info(
-                f"Backend prêt — mode d'affichage câblé : {mode}, écran externe détecté : {has_external}"
+                f"Backend ready: wired display mode {mode}, external display detected: {has_external}"
             )
             if has_external or mode == "dual_screen":
                 webbrowser.open(_grid_url() if mode == "dual_screen" else _admin_url())
                 if not has_external and mode == "dual_screen":
-                    logger.info("Mode double écran sans écran externe : en attente d'un projecteur")
+                    logger.info("Dual display mode without an external display: waiting for a projector")
             else:
-                logger.info("Mode autonome (aucun écran externe) : Administration + Kiosque")
+                logger.info("Standalone mode (no external display): Administration + Kiosk")
                 webbrowser.open(_admin_url())
                 launch_kiosk_browser(_kiosk_url())
             return
         time.sleep(0.5)
-    logger.warning("Délai d'attente du backend dépassé — ouverture par défaut")
+    logger.warning("Backend wait timed out: default opening")
     webbrowser.open(_admin_url())
     launch_kiosk_browser(_kiosk_url())
 

@@ -71,7 +71,7 @@ def test_a_missing_ffmpeg_is_logged_and_reported_as_an_unreadable_image(monkeypa
     monkeypatch.setattr(still_images, "run_ffprobe", no_binary)
     with pytest.raises(ValueError, match="image illisible : unsupported format"):
         android.verify(b"II*\x00")
-    assert "Conversion ffmpeg d'une image impossible" in caplog.text
+    assert "Cannot convert an image with ffmpeg" in caplog.text
 
 
 def test_content_no_decoder_reads_is_an_unreadable_image(monkeypatch, tmp_path):

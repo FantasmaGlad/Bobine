@@ -137,7 +137,7 @@ def upload_announcement(
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
-        logger.error(f"Import de rappel échoué : {e}", exc_info=True)
+        logger.error(f"Announcement import failed: {e}", exc_info=True)
         raise HTTPException(status_code=422, detail="Import impossible.")
     finally:
         try:
@@ -200,7 +200,7 @@ def delete_announcement(announcement_id: RowId, db: Session = Depends(get_db)):
         try:
             os.remove(file_path)
         except OSError as e:
-            logger.error(f"Suppression de fichier rappel impossible ({file_path}) : {e}")
+            logger.error(f"Cannot delete the announcement file ({file_path}): {e}")
     return {"message": "Rappel supprimé"}
 
 

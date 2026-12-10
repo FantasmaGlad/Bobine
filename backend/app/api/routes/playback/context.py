@@ -50,12 +50,12 @@ class Command:
         if output not in LOCKED_OUTPUTS:
             return
         reason = f"{output}_locked"
-        logger.info(f"Commande {self.name} ignorée : le canal '{self.channel}' est en mode {output} (verrouillé)")
+        logger.info(f"Command {self.name} ignored: channel '{self.channel}' is in {output} mode (locked)")
         raise CommandRejected(reason, self.channel,
                               f"Le canal {self.channel} affiche le mode {output} : aucun écran vidéo ne montrerait ce lancement.")
 
     def ensure_cable(self) -> None:
         spec = get_output(self.channel)
         if spec is None or not spec.coach:
-            logger.info(f"Commande {self.name} ignorée : le mode coach est réservé au canal câblé")
+            logger.info(f"Command {self.name} ignored: coach mode is reserved for the wired channel")
             raise CommandRejected("coach_cable_only", self.channel, "Le mode coach est réservé au canal câblé.")

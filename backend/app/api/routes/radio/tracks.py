@@ -130,7 +130,7 @@ def upload_track_cover(track_id: RowId, file: UploadFile = File(...), db: Sessio
         try:
             new_cover = save_cover_image(tmp.name, settings.radio_covers_dir, file_id)
         except Exception as e:
-            logger.warning("Pochette du morceau %s refusée : %s", track_id, e)
+            logger.warning("Cover of track %s refused: %s", track_id, e)
             raise HTTPException(status_code=422, detail="Image invalide.")
     finally:
         try:
@@ -167,5 +167,5 @@ def delete_track(track_id: RowId, db: Session = Depends(get_db)):
             try:
                 os.remove(path)
             except OSError as e:
-                logger.error(f"Suppression de fichier radio impossible ({path}) : {e}")
+                logger.error(f"Cannot delete the radio file ({path}): {e}")
     return {"message": "Morceau supprimé"}

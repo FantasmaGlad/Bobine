@@ -48,8 +48,7 @@ async def put_display_state(report: DisplayStateReport, db: Session = Depends(ge
     mode_after = await run_in_threadpool(get_effective_wired_display_mode, db)
     if changed:
         logger.info(
-            f"Écrans externes : {report.external_count} (source={report.source}) — "
-            f"mode effectif {mode_before} -> {mode_after}"
+            f"External displays: {report.external_count} (source={report.source}), effective mode {mode_before} -> {mode_after}"
         )
     if mode_after != mode_before:
         await broadcast_display_mode(db)

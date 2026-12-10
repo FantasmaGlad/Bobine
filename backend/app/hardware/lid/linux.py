@@ -16,7 +16,7 @@ def has_lid() -> bool:
             if any(lid_proc.iterdir()):
                 return True
         except Exception as exc:
-            logger.debug("_has_laptop_lid : %s", exc)
+            logger.debug("_has_laptop_lid: %s", exc)
     return has_battery()
 
 
@@ -34,7 +34,7 @@ def prevent_sleep() -> bool:
         if res.returncode == 0:
             return "nothing" in res.stdout
     except Exception as e:
-        logger.debug(f"Erreur lecture gsettings capot Linux : {e}")
+        logger.debug(f"Error reading the Linux lid gsettings: {e}")
     return False
 
 
@@ -52,5 +52,5 @@ def set_prevent_sleep(prevent: bool) -> bool:
         )
         return res.returncode == 0
     except Exception as e:
-        logger.error(f"Erreur écriture gsettings capot Linux : {e}")
+        logger.error(f"Error writing the Linux lid gsettings: {e}")
         return False

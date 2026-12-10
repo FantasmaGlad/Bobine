@@ -94,7 +94,7 @@ def _read_config_file() -> dict:
             raise ValueError(f"{config_path.name} dépasse {CONFIG_FILE_MAX_BYTES} octets")
         return tomllib.loads(content.decode("utf-8"))
     except Exception as e:
-        print(f"Erreur lors du chargement de la configuration TOML: {e}", file=sys.stderr)
+        print(f"Error loading the TOML configuration: {e}", file=sys.stderr)
         return {}
 
 

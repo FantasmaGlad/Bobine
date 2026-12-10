@@ -92,7 +92,7 @@ class StorageService(MonitorMixin, MountMixin, ViewMixin, TransferMixin, Library
             with SessionLocal() as db:
                 log_activity(db, event, detail)
         except Exception as exc:
-            logger.debug("Journal d'activité indisponible : %s", exc)
+            logger.debug("Activity log unavailable: %s", exc)
 
 
 service = StorageService()

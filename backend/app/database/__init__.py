@@ -62,8 +62,7 @@ class RetryingSession(Session):
                 self.rollback()
                 delay = self._BASE_DELAY_SECONDS * (2 ** attempt)
                 logger.warning(
-                    f"Base SQLite verrouillée, nouvelle tentative dans {delay:.1f}s "
-                    f"(essai {attempt + 1}/{self._MAX_RETRIES})"
+                    f"SQLite database locked, retrying in {delay:.1f}s (attempt {attempt + 1}/{self._MAX_RETRIES})"
                 )
                 time.sleep(delay)
                 attempt += 1
@@ -83,7 +82,7 @@ def release_sqlite_files(db_path: Path) -> None:
         with engine.connect() as conn:
             conn.execute(text("PRAGMA wal_checkpoint(TRUNCATE);"))
     except Exception as exc:
-        logger.warning("Checkpoint WAL impossible avant de détacher la base : %s", exc)
+        logger.warning("WAL checkpoint failed before detaching the database: %s", exc)
     engine.dispose()
     for suffix in ("-wal", "-shm"):
         Path(f"{db_path}{suffix}").unlink(missing_ok=True)

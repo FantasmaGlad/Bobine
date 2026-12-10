@@ -110,7 +110,7 @@ class WindowsHandler(ProfileHandler):
     profile = "windows"
 
     def restart_services(self) -> None:
-        logger.info("Arrêt du process pour redémarrage (relance attendue de BobineTray).")
+        logger.info("Stopping the process to restart (BobineTray is expected to restart it).")
         os._exit(0)
 
     def can_self_uninstall(self) -> bool:
@@ -163,7 +163,7 @@ del "%~f0" > NUL 2>&1
 
         installer_path = _reserve_installer()
         report("downloading", percent=0, message="Téléchargement de l'installeur…")
-        logger.info(f"Téléchargement de l'installeur Windows depuis {download_url}...")
+        logger.info(f"Downloading the Windows installer from {download_url}...")
         try:
             download_with_progress(
                 download_url, installer_path, asset_digest,
@@ -181,7 +181,7 @@ del "%~f0" > NUL 2>&1
         ps_script_path = write_runner(".ps1", ps_script, "utf-8")
 
         report("installing", message="Installation en cours (l'application va redémarrer)…")
-        logger.info(f"Lancement du runner PowerShell de mise à jour {ps_script_path}...")
+        logger.info(f"Launching the PowerShell update runner {ps_script_path}...")
         subprocess.Popen(update_command(ps_script_path), creationflags=_detached_creationflags(), close_fds=True)
 
         report("restarting", message="Redémarrage…")

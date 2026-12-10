@@ -142,7 +142,7 @@ class RadioPlaybackManager(TransportMixin, OutputMixin, OrderMixin):
         duration = self.state.get("duration_seconds")
         if track is None or not duration or self._clock.position() < duration + TRACK_END_GRACE_SECONDS:
             return False
-        logger.info("Radio : fin de piste déclenchée par l'horloge serveur")
+        logger.info("Radio: end of track triggered by the server clock")
         if self.track_end_handler is not None:
             await self.track_end_handler(track.get("id"))
         else:

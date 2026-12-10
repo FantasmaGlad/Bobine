@@ -144,4 +144,4 @@ def test_broadcast_handles_loop_closed_during_submission(monkeypatch, caplog):
     monkeypatch.setattr(manager, "broadcast", broadcast)
     manager.broadcast_threadsafe({"event": "shutdown"})
     broadcast.assert_not_called()
-    assert "échec de programmation" in caplog.text
+    assert "scheduling on the loop failed" in caplog.text

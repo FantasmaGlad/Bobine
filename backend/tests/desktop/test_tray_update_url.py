@@ -35,4 +35,4 @@ def test_non_web_update_url_is_refused(tray_updates, opened, monkeypatch, caplog
     monkeypatch.setitem(tray_updates._update_state, "download_url", url)
     tray_updates._on_check_update(None, None)
     assert opened == []
-    assert "refusée" in caplog.text
+    assert "refused" in caplog.text

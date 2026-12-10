@@ -11,5 +11,5 @@ def system_uptime() -> int:
         with open("/proc/uptime", "r", encoding="utf-8") as f:
             return int(float(f.read().split()[0]))
     except Exception as exc:
-        logger.debug("get_runtime_info : %s", exc)
+        logger.debug("get_runtime_info: %s", exc)
         return 0

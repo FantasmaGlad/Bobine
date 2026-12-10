@@ -115,7 +115,7 @@ def delete_audio_course(course_id: RowId, db: Session = Depends(get_db)):
                     if p.parent.exists() and not any(p.parent.iterdir()):
                         p.parent.rmdir()
                 except Exception as e:
-                    logger.error(f"Impossible de supprimer la piste {p}: {e}")
+                    logger.error(f"Cannot delete the track {p}: {e}")
 
     db.delete(course)
     db.commit()

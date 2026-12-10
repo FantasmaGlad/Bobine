@@ -62,7 +62,7 @@ def test_the_relay_logs_a_failure_the_component_reports(tmp_path, monkeypatch, c
         native_watch.stop()
     assert received == [{"event": "native_input", "source": "pad:0", "state": "press"}]
     assert [record.getMessage() for record in caplog.records] == \
-        ["Lecture native des entrées : '/dev/input/event5: Permission denied'"]
+        ["Native input reading: '/dev/input/event5: Permission denied'"]
 
 
 def test_the_relay_forwards_component_lines_and_stops(tmp_path, monkeypatch):

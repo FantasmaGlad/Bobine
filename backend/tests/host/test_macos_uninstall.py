@@ -32,7 +32,7 @@ def test_uninstall_stops_and_reports_when_the_bundle_cannot_be_removed(tmp_path,
     monkeypatch.setattr(macos.shutil, "rmtree", refuse)
     with caplog.at_level("ERROR"):
         assert macos.remove_installation(agent, app) is False
-    assert app.exists() and "incomplète" in caplog.text
+    assert app.exists() and "incomplete" in caplog.text
 
 
 def test_the_handler_targets_the_user_launch_agent_then_exits(monkeypatch, tmp_path):

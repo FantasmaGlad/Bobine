@@ -64,11 +64,11 @@ class BackendSupervisor:
                     self._backend_command,
                     creationflags=creationflags,
                 )
-            logger.info(f"BobineBackend démarré (pid={self._process.pid})")
+            logger.info(f"BobineBackend started (pid={self._process.pid})")
             self._process.wait()
             if self._stop_requested:
                 return
-            logger.warning("BobineBackend s'est arrêté — relance dans 2s")
+            logger.warning("BobineBackend stopped: restart in 2s")
             time.sleep(2)
 
     def _health_poll_loop(self) -> None:
@@ -86,7 +86,7 @@ class BackendSupervisor:
             consecutive_failures = 0 if ok else consecutive_failures + 1
             if consecutive_failures >= HEALTH_FAILURES_BEFORE_RESTART:
                 logger.warning(
-                    f"/api/health en échec {consecutive_failures} fois de suite — redémarrage forcé du backend"
+                    f"/api/health failed {consecutive_failures} times in a row: forced backend restart"
                 )
                 consecutive_failures = 0
                 self.restart_now()

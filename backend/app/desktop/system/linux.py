@@ -30,7 +30,7 @@ def set_display_always_on(enabled: bool) -> None:
     try:
         subprocess.run(["xset", *arguments], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
     except Exception as exc:
-        logger.debug("_set_display_always_on : %s", exc)
+        logger.debug("_set_display_always_on: %s", exc)
 
 
 def keep_awake_while(process) -> None:
@@ -84,5 +84,5 @@ def ensure_desktop_shortcut() -> None:
                         ["gio", "set", str(dest), "metadata::trusted", "true"],
                         check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10,
                     )
-                logger.info(f"Raccourci Bureau Linux créé : {dest}")
+                logger.info(f"Linux desktop shortcut created: {dest}")
             break

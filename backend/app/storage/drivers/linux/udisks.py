@@ -51,7 +51,7 @@ class UdisksMixin:
                 try:
                     bus.disconnect()
                 except Exception as exc:
-                    logger.debug("_udisks_call : %s", exc)
+                    logger.debug("_udisks_call: %s", exc)
         if reply.message_type == MessageType.ERROR:
             raise classify_dbus_error(reply.error_name or "", str(reply.body[0]) if reply.body else "")
         return reply.body

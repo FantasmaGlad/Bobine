@@ -33,7 +33,7 @@ def git_lines(args: list[str], repo_dir: Path) -> list[str]:
         )
         return [line.strip() for line in res.stdout.splitlines() if line.strip()]
     except (OSError, subprocess.SubprocessError) as exc:
-        logger.debug("git %s illisible dans %s : %s", args[0], repo_dir, exc)
+        logger.debug("git %s unreadable in %s: %s", args[0], repo_dir, exc)
         return []
 
 

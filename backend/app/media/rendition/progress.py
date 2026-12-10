@@ -29,7 +29,7 @@ def _spawn(cmd: list[str]) -> subprocess.Popen:
                                 **media_subprocess_kwargs(), **background_priority_popen_kwargs())
     except OSError as err:
         if is_missing_tool_error(err):
-            logger.error(f"ffmpeg ne peut pas être lancé ({cmd[0]}) : {err}")
+            logger.error(f"ffmpeg cannot be started ({cmd[0]}): {err}")
             raise missing_tool_error("ffmpeg", err) from err
         raise
     lower_process_priority(proc.pid)
@@ -41,7 +41,7 @@ def _close(stream) -> None:
         try:
             stream.close()
         except Exception as exc:
-            logger.debug("ffmpeg : %s", exc)
+            logger.debug("ffmpeg: %s", exc)
 
 
 class _Tail:
@@ -66,7 +66,7 @@ def _drain_stderr(proc: subprocess.Popen, tail: _Tail) -> threading.Thread:
                 for chunk in iter(lambda: proc.stderr.read(_STDERR_CHUNK_CHARS), ""):
                     tail.add(chunk)
         except Exception as exc:
-            logger.debug("ffmpeg : %s", exc)
+            logger.debug("ffmpeg: %s", exc)
         finally:
             _close(proc.stderr)
 
@@ -81,7 +81,7 @@ def _pump_stdout(proc: subprocess.Popen, lines: queue.Queue) -> None:
             for line in proc.stdout:
                 lines.put(line)
         except Exception as exc:
-            logger.debug("ffmpeg : %s", exc)
+            logger.debug("ffmpeg: %s", exc)
         finally:
             lines.put(None)
 
@@ -129,7 +129,7 @@ class _Progress:
                     eta = self._eta(done)
                 self.update(self.job_id, progress_percent=percent, eta_seconds=eta, speed=self.speed)
             except Exception as exc:
-                logger.debug("run_ffmpeg_with_progress : %s", exc)
+                logger.debug("run_ffmpeg_with_progress: %s", exc)
         elif line == "progress=end":
             self.update(self.job_id, progress_percent=100.0, eta_seconds=0)
 

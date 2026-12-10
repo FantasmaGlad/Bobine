@@ -32,12 +32,12 @@ def run() -> None:
     """Point d'entrée — `python -m app.desktop.tray.entry` en développement, et l'exécutable `BobineTray.exe` une fois empaqueté."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     if is_backend_running():
-        logger.info("Bobine est déjà actif en arrière-plan. Ouverture de l'interface web.")
+        logger.info("Bobine is already running in the background. Opening the web interface.")
         webbrowser.open(_admin_url())
         return
     if not _acquire_single_instance_lock():
-        logger.info("Une autre instance de BobineTray supervise déjà le démarrage du backend "
-                    "— ouverture de l'interface web sans lancer de doublon.")
+        logger.info("Another BobineTray instance already supervises the backend start: "
+            "opening the web interface without starting a duplicate.")
         webbrowser.open(_admin_url())
         return
     kiosk_windows.remove_abandoned()

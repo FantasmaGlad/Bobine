@@ -44,7 +44,7 @@ class StorageDriver(ABC):
             try:
                 self._on_change(scope)
             except Exception as exc:
-                logger.debug("_emit : %s", exc)
+                logger.debug("_emit: %s", exc)
 
     async def start(self) -> None:  # pragma: no cover - crochet optionnel
         """Démarre les ressources longues (abonnement D-Bus...)."""

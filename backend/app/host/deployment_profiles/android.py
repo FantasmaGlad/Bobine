@@ -27,13 +27,13 @@ class AndroidHandler(ProfileHandler):
         try:
             return "tv" if str(_get_android_context().getPackageName()).endswith(".tv") else "mobile"
         except Exception:
-            logger.warning("Impossible de lire le nom de paquet Android — APK téléphone/tablette supposé.", exc_info=True)
+            logger.warning("Cannot read the Android package name: phone or tablet APK assumed.", exc_info=True)
             return "mobile"
 
     def restart_services(self) -> None:
         logger.info(
-            "Arrêt du process pour redémarrage (Android : relance non garantie, "
-            "START_STICKY du ForegroundService seulement)."
+            "Stopping the process to restart (Android: restart not guaranteed, "
+            "START_STICKY of the ForegroundService only)."
         )
         os._exit(0)
 
@@ -53,9 +53,9 @@ class AndroidHandler(ProfileHandler):
             intent.setData(Uri.parse(f"package:{context.getPackageName()}"))
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
-            logger.info("Dialogue système de désinstallation Android ouvert via ACTION_DELETE.")
+            logger.info("Android system uninstall dialog opened through ACTION_DELETE.")
         except Exception:
-            logger.exception("Échec de l'ouverture du dialogue de désinstallation Android")
+            logger.exception("Opening the Android uninstall dialog failed")
             raise
 
     def uninstall_instructions(self) -> str:
@@ -94,7 +94,7 @@ class AndroidHandler(ProfileHandler):
         try:
             return self._store_call("check")
         except Exception:
-            logger.warning("Lecture de l'état de mise à jour Google Play impossible", exc_info=True)
+            logger.warning("Cannot read the Google Play update state", exc_info=True)
             return {"state": "unavailable"}
 
     def _store_action(self, method: str) -> dict:
@@ -103,7 +103,7 @@ class AndroidHandler(ProfileHandler):
         try:
             result = self._store_call(method)
         except Exception as exc:
-            logger.warning("Action Google Play %s impossible", method, exc_info=True)
+            logger.warning("Google Play action %s failed", method, exc_info=True)
             raise UpdateUnsupported("Google Play n'est pas joignable depuis cette application.") from exc
         if result.get("error"):
             raise UpdateUnsupported(str(result.get("message") or "Opération refusée par Google Play."))
@@ -150,5 +150,5 @@ class AndroidHandler(ProfileHandler):
             update_mgr = jclass("com.bobine.app.update.UpdateManager")
             update_mgr.INSTANCE.downloadAndInstall(context, download_url, asset_digest)
         except Exception as exc:
-            logger.exception("Échec du déclenchement de la mise à jour Android via UpdateManager")
+            logger.exception("Triggering the Android update through UpdateManager failed")
             raise UpdateUnsupported(f"Impossible de déclencher la mise à jour Android : {exc}") from exc
