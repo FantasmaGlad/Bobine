@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contrôle l'alignement sur 16 Kio des segments LOAD des bibliothèques natives Android."""
+"""Checks the 16 KiB alignment of the LOAD segments of the Android native libraries."""
 from __future__ import annotations
 
 import argparse
@@ -13,9 +13,9 @@ PT_LOAD = 1
 
 
 def load_alignments(data: bytes) -> list[int]:
-    """`p_align` de chaque segment PT_LOAD d'un ELF (little-endian, 32 ou 64 bits)."""
+    """`p_align` of each PT_LOAD segment of an ELF file (little-endian, 32 or 64 bits)."""
     if data[:4] != b"\x7fELF":
-        raise ValueError("pas un fichier ELF")
+        raise ValueError("not an ELF file")
     if data[5] != 1:
         raise ValueError("ELF big-endian non pris en charge")
     if data[4] == 2:
@@ -27,14 +27,14 @@ def load_alignments(data: bytes) -> list[int]:
         phentsize, phnum = struct.unpack_from("<HH", data, 0x2A)
         fmt = "<IIIIIIII"
     else:
-        raise ValueError("classe ELF inconnue")
+        raise ValueError("unknown ELF class")
     aligns = []
     for index in range(phnum):
         fields = struct.unpack_from(fmt, data, phoff + index * phentsize)
         if fields[0] == PT_LOAD:
             aligns.append(fields[-1])
     if not aligns:
-        raise ValueError("aucun segment PT_LOAD")
+        raise ValueError("no PT_LOAD segment")
     return aligns
 
 
@@ -64,18 +64,18 @@ def check(libraries, enforced: set[str]) -> int:
         try:
             aligns = load_alignments(data)
         except ValueError as exc:
-            print(f"::error::{abi}/{name} : {exc}")
+            print(f"::error::{abi}/{name}: {exc}")
             failures += 1
             continue
         if is_aligned(aligns):
-            print(f"{abi}/{name} : LOAD alignés sur 16 Kio")
+            print(f"{abi}/{name}: LOAD segments aligned on 16 KiB")
         elif abi in enforced:
-            print(f"::error::{abi}/{name} : segment LOAD aligné sur {min(aligns)} octets (16384 requis)")
+            print(f"::error::{abi}/{name}: LOAD segment aligned on {min(aligns)} bytes (16384 required)")
             failures += 1
         else:
-            print(f"::notice::{abi}/{name} : LOAD aligné sur {min(aligns)} octets, ABI non concernée par les pages de 16 Kio")
+            print(f"::notice::{abi}/{name}: LOAD aligned on {min(aligns)} bytes, ABI without 16 KiB pages")
     if not counted:
-        print("::error::aucune bibliothèque native trouvée")
+        print("::error::no native library found")
         return 1
     return 1 if failures else 0
 

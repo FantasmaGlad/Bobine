@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-DEB="${1:?fichier .deb}"; RPM="${2:?fichier .rpm}"; PKG="${3:?fichier .pkg.tar.zst}"
+DEB="${1:?.deb file}"; RPM="${2:?.rpm file}"; PKG="${3:?.pkg.tar.zst file}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 
 python3 - "$DEB" "$T/deb" <<'PYDEB'
@@ -36,8 +36,8 @@ filter "$T/deb" > "$T/deb.f"; filter "$T/rpm" > "$T/rpm.f"; filter "$T/pkg" > "$
 rc=0
 for other in rpm pkg; do
     if ! diff -u "$T/deb.f" "$T/$other.f" > "$T/diff.$other"; then
-        echo "::error::Écart de contenu entre .deb et ${other} :"; cat "$T/diff.$other"; rc=1
+        echo "::error::Content differs between .deb and ${other}:"; cat "$T/diff.$other"; rc=1
     fi
 done
-[ "$rc" = 0 ] && echo "Parité OK : $(wc -l < "$T/deb.f") fichiers identiques dans .deb, .rpm et Arch."
+[ "$rc" = 0 ] && echo "Parity OK: $(wc -l < "$T/deb.f") identical files in .deb, .rpm and Arch."
 exit "$rc"

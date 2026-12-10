@@ -12,6 +12,6 @@ bobine_package_arch() {
         x86_64|aarch64) echo "$1" ;;
         arm64) echo aarch64 ;;
         amd64) echo x86_64 ;;
-        *) echo "Erreur: architecture non prise en charge : $1" >&2; return 1 ;;
+        *) echo "Error: unsupported architecture: $1" >&2; return 1 ;;
     esac
 }

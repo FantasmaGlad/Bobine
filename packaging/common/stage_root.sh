@@ -7,13 +7,13 @@ LINUX_DIR="${REPO_DIR}/packaging/linux"
 # shellcheck source=packaging/common/channel.sh
 source "${SCRIPT_DIR}/channel.sh"
 
-DIST_DIR="${1:?dossier PyInstaller (dist/Bobine)}"
-DEST="${2:?dossier de destination}"
+DIST_DIR="${1:?PyInstaller folder (dist/Bobine)}"
+DEST="${2:?destination folder}"
 VERSION="${3:-$(cat "${REPO_DIR}/VERSION")}"
 
 for exe in BobineBackend BobineTray; do
     if [ ! -f "${DIST_DIR}/${exe}" ]; then
-        echo "Erreur: ${DIST_DIR}/${exe} introuvable (arbre PyInstaller incomplet)." >&2
+        echo "Error: ${DIST_DIR}/${exe} not found (incomplete PyInstaller tree)." >&2
         exit 1
     fi
 done

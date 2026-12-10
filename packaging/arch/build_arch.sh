@@ -16,7 +16,7 @@ if [ "$(id -u)" -eq 0 ]; then
         "${BASH_SOURCE[0]}" "$@"
     mkdir -p "${OUTPUT_DIR}"
     cp "${STAGE_DIR}"/*.pkg.tar.zst "${OUTPUT_DIR}/"
-    echo " Paquet Arch copié dans ${OUTPUT_DIR}"
+    echo " Arch package copied to ${OUTPUT_DIR}"
     exit 0
 fi
 
@@ -26,11 +26,11 @@ OUTPUT_DIR="${OUTPUT_DIR:-${REPO_DIR}/dist-arch}"
 split_bobine_version "${VERSION}"
 PKGREL="1"
 
-echo "=== [1/4] Vérification de l'environnement ==="
-command -v makepkg >/dev/null 2>&1 || { echo "Erreur: makepkg est requis (Arch Linux : pacman -S base-devel)." >&2; exit 1; }
+echo "=== [1/4] Environment check ==="
+command -v makepkg >/dev/null 2>&1 || { echo "Error: makepkg is required (Arch Linux: pacman -S base-devel)." >&2; exit 1; }
 DIST_DIR="$("${SCRIPT_DIR}/../common/ensure_dist.sh" | tail -n1)"
 
-echo "=== [2/4] Assemblage de l'arborescence ==="
+echo "=== [2/4] Assembling the tree ==="
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
 "${SCRIPT_DIR}/../common/stage_root.sh" "${DIST_DIR}" "${WORK}/root" "${VERSION}"
@@ -54,7 +54,7 @@ mkdir -p "${WORK}/out"
         makepkg --config "${MAKEPKG_CONF}" --nodeps --noconfirm --force
 )
 
-echo "=== [4/4] Nommage de l'asset ==="
+echo "=== [4/4] Naming the asset ==="
 BUILT="$(ls "${WORK}"/out/bobine-*.pkg.tar.zst | head -n1)"
 mkdir -p "${OUTPUT_DIR}"
 if [ -n "${PKG_FILENAME_VERSION:-}" ] && [ "${PKG_FILENAME_VERSION}" != "${VERSION}" ]; then
@@ -64,4 +64,4 @@ else
 fi
 cp "${BUILT}" "${OUTPUT_DIR}/${PKG_NAME}"
 echo ""
-echo " Paquet Arch généré : ${OUTPUT_DIR}/${PKG_NAME} ($(du -h "${OUTPUT_DIR}/${PKG_NAME}" | cut -f1))"
+echo " Arch package built: ${OUTPUT_DIR}/${PKG_NAME} ($(du -h "${OUTPUT_DIR}/${PKG_NAME}" | cut -f1))"

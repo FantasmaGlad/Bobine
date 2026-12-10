@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-input="${1:?paquet Debian}"; arch="${2:?x86_64 ou aarch64}"
+input="${1:?Debian package}"; arch="${2:?x86_64 or aarch64}"
 case "$arch" in x86_64|aarch64) ;; *) exit 2 ;; esac
 . "$root/scripts/ci/container-images.sh"
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT

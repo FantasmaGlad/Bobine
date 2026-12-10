@@ -27,7 +27,7 @@ def create(name, bustype, keys):
     sysname = fcntl.ioctl(fd, UI_GET_SYSNAME, bytes(64)).split(b"\0", 1)[0].decode()
     nodes = glob.glob(f"/sys/devices/virtual/input/{sysname}/event*")
     if len(nodes) != 1:
-        raise SystemExit(f"{name} : noeud event introuvable sous {sysname}")
+        raise SystemExit(f"{name}: event node not found under {sysname}")
     return fd, nodes[0]
 
 
@@ -38,7 +38,7 @@ def has_uaccess(sys_path, rules_dir):
     output = subprocess.run(command, capture_output=True, text=True, timeout=30, check=True).stdout
     tags = [line.strip() for line in output.splitlines() if line.strip().startswith("TAGS=")]
     if not tags:
-        raise SystemExit(f"{sys_path} : aucune ligne TAGS dans la sortie de udevadm test")
+        raise SystemExit(f"{sys_path}: no TAGS line in the output of udevadm test")
     return ":uaccess:" in tags[0]
 
 
@@ -65,17 +65,17 @@ def main():
             fd, node = create(name, bustype, keys)
             created.append(fd)
             if has_uaccess(node, rules_dir) != wanted:
-                failures.append(f"{name} : uaccess attendu {wanted}")
+                failures.append(f"{name}: uaccess expected {wanted}")
         for node in keyboards():
             if has_uaccess(node, rules_dir):
-                failures.append(f"{node} : clavier ouvert à la session")
+                failures.append(f"{node}: keyboard open to the session")
     finally:
         for fd in created:
             fcntl.ioctl(fd, UI_DEV_DESTROY)
             os.close(fd)
     if failures:
         raise SystemExit("\n".join(failures))
-    print("Règle des télécommandes : télécommande Bluetooth ouverte, claviers et bus système fermés.")
+    print("Remote control rule: Bluetooth remote open, keyboards and system buses closed.")
 
 
 if __name__ == "__main__":

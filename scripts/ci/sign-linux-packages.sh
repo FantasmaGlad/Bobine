@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export LC_ALL=C
-packages="${1:?dossier des paquets}"
+packages="${1:?packages folder}"
 fingerprint="${BOBINE_SIGNING_FINGERPRINT:-B77D96D72F84F36ACAA3F8729CBF497D829EE15A}"
 [[ "$fingerprint" =~ ^[A-F0-9]{40}$ ]] || exit 2
 actual=$(gpg --batch --with-colons --list-secret-keys "$fingerprint" | awk -F: '$1=="fpr" {print $10; exit}')
-[ "$actual" = "$fingerprint" ] || { echo 'Clé de signature inattendue.' >&2; exit 1; }
+[ "$actual" = "$fingerprint" ] || { echo 'Unexpected signing key.' >&2; exit 1; }
 rpmdb="${BOBINE_RPMDB:-$(mktemp -d)}"
 mkdir -p "$rpmdb"
 key=$(mktemp); trap 'rm -f "$key"' EXIT
@@ -29,4 +29,4 @@ while IFS= read -r -d '' package; do
     esac
     count=$((count+1))
 done < <(find "$packages" -type f \( -name '*.rpm' -o -name '*.pkg.tar.zst' \) -print0)
-[ "$count" = 4 ] || { echo "Quatre paquets attendus, $count trouvés." >&2; exit 1; }
+[ "$count" = 4 ] || { echo "Four packages expected, $count found." >&2; exit 1; }

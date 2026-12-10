@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Propage le registre des sorties (backend/app/outputs/registry.py) vers le frontend."""
+"""Copies the output registry (backend/app/outputs/registry.py) to the frontend."""
 
 from __future__ import annotations
 

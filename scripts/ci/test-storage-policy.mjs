@@ -15,4 +15,4 @@ for (const action of ["filesystem-mount", "modify-device", "modify-device-other-
 for (const action of ["modify-device-system", "filesystem-mount-system", "open-device", "ata-secure-erase", "manage-swapspace", "loop-setup", "nvme-sanitize", "modify-system-configuration", "unknown"]) {
   assert.equal(decide(action), "unhandled", action);
 }
-console.log("Politique stockage : compte, support amovible, refus des actions système vérifiés.");
+console.log("Storage policy: count, removable media and refusal of system actions verified.");

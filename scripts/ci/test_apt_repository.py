@@ -18,7 +18,7 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-@unittest.skipIf(MISSING, f"outils absents : {', '.join(MISSING)}")
+@unittest.skipIf(MISSING, f"missing tools: {', '.join(MISSING)}")
 class AptRepositoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -115,8 +115,8 @@ class AptRepositoryTests(unittest.TestCase):
         self.assertNotIn("Valid-Until", self.fields("beta"))
         stale = subprocess.run(["python3", str(ROOT / "scripts/ci/apt-validity.py"), "check", str(self.debian)], capture_output=True, text=True, env=self.env)
         self.assertEqual(stale.returncode, 1)
-        self.assertIn("beta : pas de Valid-Until", stale.stderr)
-        self.assertIn("canary : ", stale.stderr)
+        self.assertIn("beta: no Valid-Until", stale.stderr)
+        self.assertIn("canary: ", stale.stderr)
 
         before_files, before_date = self.untouched_files(), self.fields("beta")["Date"]
         self.assertTrue(before_files)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-exe="${1:?chemin de BobineBackend requis}"
+exe="${1:?path of BobineBackend required}"
 shift
 home_dir=""
 log_dir=""
@@ -13,12 +13,12 @@ while (( $# > 0 )); do
     --log-dir) log_dir="${2:?}"; shift 2 ;;
     --attempts) attempts="${2:?}"; shift 2 ;;
     --port) port="${2:?}"; shift 2 ;;
-    *) echo "Option inconnue : $1" >&2; exit 2 ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
 exe="$(cd "$(dirname "$exe")" && pwd -P)/$(basename "$exe")"
-[[ -x "$exe" ]] || { echo "Exécutable introuvable : $exe" >&2; exit 2; }
+[[ -x "$exe" ]] || { echo "Executable not found: $exe" >&2; exit 2; }
 log_dir="${log_dir:-$(dirname "$exe")}"
 mkdir -p "$log_dir"
 log_dir="$(cd "$log_dir" && pwd -P)"
@@ -37,7 +37,7 @@ export BOBINE_PORT="$port" BOBINE_PORT_STRICT=1
 
 listeners() { lsof -nP -iTCP:"$port" -sTCP:LISTEN -t 2>/dev/null || true; }
 if [[ -n "$(listeners)" ]]; then
-  echo "Le port $port est déjà occupé avant le lancement de $exe" >&2
+  echo "Port $port is already in use before starting $exe" >&2
   exit 1
 fi
 
@@ -62,41 +62,41 @@ fi
 pid=$!
 
 ready=0
-reason="aucune réponse HTTP 200 après $attempts essais"
+reason="no HTTP 200 answer after $attempts attempts"
 for _ in $(seq 1 "$attempts"); do
   sleep 1
   if ! kill -0 "$pid" 2>/dev/null; then
     wait "$pid" && code=0 || code=$?
-    reason="le processus s'est arrêté (code $code) avant de répondre"
+    reason="the process stopped (code $code) before answering"
     pid=""
     break
   fi
   if body="$(curl -sf --max-time 2 "http://127.0.0.1:$port/api/health" 2>/dev/null)"; then
     listener="$(listeners | head -n1)"
     if [[ "$listener" != "$pid" ]]; then
-      reason="la réponse ne vient pas du processus lancé (écouteur $listener, lancé $pid)"
+      reason="the answer does not come from the started process (listener $listener, started $pid)"
       break
     fi
     if [[ -n "$home_dir" ]]; then
       runtime_file="$home_dir/Library/Application Support/Bobine/backend-runtime.json"
       published="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["port"])' "$runtime_file" 2>/dev/null || true)"
       if [[ "$published" != "$port" ]]; then
-        reason="le fichier d'exécution $runtime_file publie '$published' au lieu de $port"
+        reason="the runtime file $runtime_file publishes '$published' instead of $port"
         break
       fi
     fi
     ready=1
-    echo "Backend opérationnel sur le port $port ($exe) : $body"
+    echo "Backend ready on port $port ($exe): $body"
     break
   fi
 done
 
 if [[ -n "$home_dir" ]]; then
-  echo "=== Données isolées sous $home_dir ==="
+  echo "=== Isolated data under $home_dir ==="
   find "$home_dir" -maxdepth 4 | head -n 40
 fi
 if (( ! ready )); then
-  echo "=== Échec : $reason ==="
+  echo "=== Failure: $reason ==="
   echo "=== Backend stderr ==="; cat "$err_log" 2>/dev/null || true
   echo "=== Backend stdout ==="; cat "$out_log" 2>/dev/null || true
   exit 1

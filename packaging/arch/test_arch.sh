@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-PKG_FILE="${1:?fichier .pkg.tar.zst}"
+PKG_FILE="${1:?.pkg.tar.zst file}"
 INSTALL=1; [ "${2:-}" = "--no-install" ] && INSTALL=0
 pacman -Syu --noconfirm --needed namcap python >/dev/null
 
@@ -25,7 +25,7 @@ if errors: raise SystemExit('\n'.join(errors))
 PYFILTER
 
 [ "${INSTALL}" = "1" ] || exit 0
-echo "=== installation réelle ==="
+echo "=== real installation ==="
 pacman -U --noconfirm "${PKG_FILE}"
 test -x /usr/bin/bobine
 test -x /usr/lib/bobine/BobineBackend
@@ -39,13 +39,13 @@ test -f /usr/share/pixmaps/bobine.png
 test -f /usr/lib/udev/rules.d/70-bobine-remotes.rules
 if [ -e /usr/lib/bobine/bobine-media ]; then test -x /usr/lib/bobine/bobine-media; fi
 if ! pacman -Qkk bobine 2>&1 | tee /tmp/qkk.out | tail -n 3; then
-    grep -E 'warning: bobine: ' /tmp/qkk.out | grep -v '/usr/share/doc' && { echo "fichiers manquants/altérés"; exit 1; }
+    grep -E 'warning: bobine: ' /tmp/qkk.out | grep -v '/usr/share/doc' && { echo "missing or altered files"; exit 1; }
 fi
-echo "=== lancement de l'application installée ==="
+echo "=== starting the installed application ==="
 "$(dirname "${BASH_SOURCE[0]}")/../../scripts/ci/smoke-installed-backend.sh"
-echo "=== réinstallation ==="
+echo "=== reinstallation ==="
 pacman -U --noconfirm "${PKG_FILE}"
-echo "=== désinstallation ==="
+echo "=== removal ==="
 pacman -R --noconfirm bobine
 test ! -e /usr/lib/bobine
 echo "ARCH OK"

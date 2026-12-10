@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-dmg="${1:?chemin du .dmg requis}"
-work="${2:?dossier de travail requis}"
-arch="${3:?architecture attendue requise (arm64 ou x86_64)}"
+dmg="${1:?path of the .dmg required}"
+work="${2:?work folder required}"
+arch="${3:?expected architecture required (arm64 or x86_64)}"
 here="$(cd "$(dirname "$0")" && pwd)"
-[[ -f "$dmg" ]] || { echo "dmg introuvable : $dmg" >&2; exit 2; }
+[[ -f "$dmg" ]] || { echo "dmg not found: $dmg" >&2; exit 2; }
 
 mkdir -p "$work"
 mount_point="$(mktemp -d "$work/mnt.XXXXXX")"
@@ -23,34 +23,34 @@ hdiutil verify "$dmg"
 hdiutil attach "$dmg" -readonly -nobrowse -noautoopen -mountpoint "$mount_point"
 mounted=1
 
-echo "=== Contenu du volume monté ==="
+echo "=== Content of the mounted volume ==="
 ls -la "$mount_point"
-[[ -d "$mount_point/Bobine.app" ]] || { echo "Bobine.app absent du dmg" >&2; exit 1; }
+[[ -d "$mount_point/Bobine.app" ]] || { echo "Bobine.app missing from the dmg" >&2; exit 1; }
 [[ -L "$mount_point/Applications" && "$(readlink "$mount_point/Applications")" == /Applications ]] || {
-  echo "Lien Applications absent ou incorrect dans le dmg" >&2; exit 1;
+  echo "Applications link missing or wrong in the dmg" >&2; exit 1;
 }
 
 ditto "$mount_point/Bobine.app" "$copy_dir/Bobine.app"
 backend="$copy_dir/Bobine.app/Contents/MacOS/BobineBackend"
 for required in BobineBackend bobine-projector bobine-devices bobine-media; do
-  [[ -x "$copy_dir/Bobine.app/Contents/MacOS/$required" ]] || { echo "Contents/MacOS/$required absent ou non exécutable" >&2; exit 1; }
+  [[ -x "$copy_dir/Bobine.app/Contents/MacOS/$required" ]] || { echo "Contents/MacOS/$required missing or not executable" >&2; exit 1; }
 done
-[[ -f "$copy_dir/Bobine.app/Contents/Resources/bobine.icns" ]] || { echo "bobine.icns absent du bundle copié" >&2; exit 1; }
+[[ -f "$copy_dir/Bobine.app/Contents/Resources/bobine.icns" ]] || { echo "bobine.icns missing from the copied bundle" >&2; exit 1; }
 codesign --verify --deep --strict --verbose=1 "$copy_dir/Bobine.app"
 "$here/check-macos-arch.sh" "$copy_dir/Bobine.app" "$arch"
 
 mkdir -p "$work/bin"
 ln -sf "$copy_dir/Bobine.app/Contents/MacOS/BobineTray" "$work/bin/bobine"
 cli_version="$("$work/bin/bobine" --version)"
-echo "Commande bobine : $cli_version"
-[[ "$cli_version" == "bobine "* ]] || { echo "bobine --version inattendu : $cli_version" >&2; exit 1; }
+echo "bobine command: $cli_version"
+[[ "$cli_version" == "bobine "* ]] || { echo "unexpected bobine --version: $cli_version" >&2; exit 1; }
 
 "$here/smoke-macos-backend.sh" "$backend" --home "$work/home" --log-dir "$work/logs"
 
 cleanup
 mounted=0
 if mount | grep -F -q "$mount_point"; then
-  echo "Le volume est encore monté après hdiutil detach : $mount_point" >&2
+  echo "The volume is still mounted after hdiutil detach: $mount_point" >&2
   exit 1
 fi
-echo "dmg monté, copié, lancé et démonté."
+echo "dmg mounted, copied, started and unmounted."
