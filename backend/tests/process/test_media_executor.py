@@ -4,7 +4,7 @@ import time
 import pytest
 
 from app.utils import executors
-from app.utils.executors import MediaExecutor, MediaPriority, light_lanes
+from app.utils.executors import MediaExecutor, MediaPriority, MediaWorkRunning, light_lanes
 
 WAIT = 10
 
@@ -125,3 +125,38 @@ def test_les_storyboards_sont_une_tache_de_fond_par_video_sans_doublon(monkeypat
     storyboard._scan()
     storyboard._scan()
     assert submitted == [(MediaPriority.BACKGROUND, "_generate", (1,)), (MediaPriority.BACKGROUND, "_generate", (2,))]
+
+
+def test_le_pool_refuse_la_suspension_tant_qu_une_tache_tourne():
+    executor = MediaExecutor(2)
+    gate = _blocked(executor)
+    with pytest.raises(MediaWorkRunning):
+        with executor.suspended():
+            pass
+    gate.set()
+
+
+def test_une_tache_soumise_pendant_la_suspension_demarre_a_la_sortie():
+    executor = MediaExecutor(2)
+    started = threading.Event()
+    with executor.suspended():
+        future = executor.submit(MediaPriority.IMPORT, started.set)
+        assert not started.wait(0.2)
+    future.result(WAIT)
+    assert started.is_set()
+
+
+def test_une_suspension_en_cours_refuse_la_suivante():
+    executor = MediaExecutor(1)
+    with executor.suspended():
+        with pytest.raises(MediaWorkRunning):
+            with executor.suspended():
+                pass
+
+
+def test_le_pool_se_suspend_des_qu_un_resultat_est_rendu():
+    executor = MediaExecutor(2)
+    for _ in range(200):
+        executor.submit(MediaPriority.BACKGROUND, int).result(WAIT)
+        with executor.suspended():
+            pass
