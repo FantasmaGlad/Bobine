@@ -8,8 +8,7 @@ case "$cache" in
   *) echo "cache apt refusé hors du dossier personnel : $cache" >&2; exit 2 ;;
 esac
 mkdir -p "$cache/partial"
-# shellcheck disable=SC2086 # APT_OPTIONS is a list of options
-sudo apt-get ${APT_OPTIONS:-} update -qq
+"$(dirname "$0")/apt-update.sh" -qq
 # shellcheck disable=SC2086
 sudo apt-get ${APT_OPTIONS:-} install -y --no-install-recommends \
   -o Dir::Cache::Archives="$cache" -o APT::Keep-Downloaded-Packages=true "$@"

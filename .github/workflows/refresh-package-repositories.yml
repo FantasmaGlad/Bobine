@@ -40,10 +40,10 @@ jobs:
           ref: gh-pages
           path: package-repo
           ssh-key: ${{ secrets.PACKAGES_DEPLOY_KEY }} # zizmor: ignore[artipacked] the job pushes gh-pages with this deploy key
-      - name: Installer les outils de dépôt
+      - name: Install the repository tools
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
-          sudo apt-get $APT_OPTIONS update && sudo apt-get $APT_OPTIONS install -y reprepro gnupg
+          scripts/ci/apt-update.sh && sudo apt-get $APT_OPTIONS install -y reprepro gnupg
       - name: Ré-exporter et re-signer les fichiers Release
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
