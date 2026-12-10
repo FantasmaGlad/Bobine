@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vérifie la chaîne signée des trois dépôts avant toute publication locale."""
+"""Verifies the signed chain of the three repositories before any local publication."""
 import email.utils
 import gzip
 import hashlib
@@ -31,7 +31,7 @@ class Repository:
     def path(self, base, name):
         target = (base / name).resolve()
         if not target.is_relative_to(self.root) or not target.is_file():
-            raise ValueError(f'fichier absent ou chemin interdit : {target}')
+            raise ValueError(f'missing file or forbidden path: {target}')
         return target
 
     def gpg(self, *args, output=False):
@@ -45,11 +45,11 @@ class Repository:
 
 def checksum(file, expected, size=None):
     if size is not None and file.stat().st_size != int(size):
-        raise ValueError(f'taille incorrecte : {file}')
+        raise ValueError(f'wrong size: {file}')
     with file.open('rb') as stream:
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
     if digest != expected.lower():
-        raise ValueError(f'SHA-256 incorrect : {file}')
+        raise ValueError(f'wrong SHA-256: {file}')
 
 
 def import_key(repo):
@@ -57,7 +57,7 @@ def import_key(repo):
     listed = repo.gpg('--with-colons', '--show-keys', str(key), output=True)
     fingerprints = re.findall(r'^fpr:::::::::([A-F0-9]+):', listed, re.M)
     if not fingerprints or fingerprints[0] != PRIMARY or len(re.findall(r'^pub:', listed, re.M)) != 1:
-        raise ValueError('empreinte principale inattendue ou plusieurs clés')
+        raise ValueError('unexpected primary fingerprint or several keys')
     repo.gpg('--import', str(key))
 
 
@@ -65,14 +65,14 @@ def authenticated_release(repo, channel, suite):
     release = repo.gpg('--decrypt', str(repo.path(suite, 'InRelease')), output=True)
     expires = fields(release).get('Valid-Until')
     if expires and email.utils.parsedate_to_datetime(expires).timestamp() < time.time():
-        raise ValueError(f'Release expiré : {channel}')
+        raise ValueError(f'Release expired: {channel}')
     section = release.split('\nSHA256:\n', 1)[1].split('\n\n', 1)[0]
     authenticated = set()
     for digest, size, name in re.findall(r'^ ([a-f0-9]{64})\s+(\d+)\s+(\S+)$', section, re.M):
         checksum(repo.path(suite, name), digest, size)
         authenticated.add(name)
     if not authenticated:
-        raise ValueError(f'aucune somme SHA-256 : {channel}')
+        raise ValueError(f'no SHA-256 checksum: {channel}')
     return authenticated
 
 
@@ -82,11 +82,11 @@ def verify_apt(repo, channel):
     for arch in ('amd64', 'arm64'):
         index = f'main/binary-{arch}/Packages'
         if index not in authenticated:
-            raise ValueError(f'index APT non authentifié : {index}')
+            raise ValueError(f'APT index not authenticated: {index}')
         packages = repo.path(suite, index)
         records = [fields(block) for block in packages.read_text().strip().split('\n\n')]
         if not records:
-            raise ValueError(f'index APT vide : {packages}')
+            raise ValueError(f'empty APT index: {packages}')
         repo.versions[f'apt/{channel}/{arch}'] = [record['Version'] for record in records]
         repo.bobine[f'{channel}/{arch}'] = [record['Version'] for record in records if record.get('Package') == 'bobine']
         for record in records:
@@ -109,7 +109,7 @@ def dnf_primary(repo, base):
         if item.attrib['type'] == 'primary':
             primary = location
     if primary is None:
-        raise ValueError(f'index DNF primary absent : {base}')
+        raise ValueError(f'DNF primary index missing: {base}')
     return primary
 
 
@@ -118,7 +118,7 @@ def verify_dnf(repo, channel, arch):
     with gzip.open(dnf_primary(repo, base)) as stream:
         packages = ET.parse(stream).getroot().findall('p:package', DNF_NS)
     if not packages:
-        raise ValueError(f'index DNF vide : {base}')
+        raise ValueError(f'empty DNF index: {base}')
     repo.versions[f'dnf/{channel}/{arch}'] = []
     for item in packages:
         digest = item.find('p:checksum', DNF_NS)
@@ -146,14 +146,14 @@ def verify_pacman(repo, channel, arch):
             repo.signature(package, '.sig')
             found.append(values['VERSION'])
     if not found:
-        raise ValueError(f'index Pacman vide : {base}')
+        raise ValueError(f'empty Pacman index: {base}')
     repo.versions[f'pacman/{channel}/{arch}'] = found
 
 
 def write_summary(repo):
     stable = repo.bobine.get('stable/amd64', [])
     if len(set(stable)) != 1 or stable != repo.bobine.get('stable/arm64'):
-        raise ValueError('versions stables APT incohérentes entre architectures')
+        raise ValueError('stable APT versions differ between architectures')
     (repo.root / 'mirror-packages.json').write_text(json.dumps({'verified_at': int(time.time()), 'versions': repo.versions}, indent=2) + '\n')
     (repo.root / 'latest.json').write_text(json.dumps({'version': stable[0]}) + '\n')
     print(json.dumps(repo.versions, indent=2))
@@ -175,4 +175,4 @@ if __name__ == '__main__':
     try:
         verify(Path(sys.argv[1]))
     except (ValueError, KeyError, IndexError, OSError, subprocess.CalledProcessError) as error:
-        sys.exit(f'Vérification des paquets refusée : {error}')
+        sys.exit(f'Package verification refused: {error}')

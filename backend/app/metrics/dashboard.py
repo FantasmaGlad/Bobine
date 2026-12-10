@@ -68,7 +68,7 @@ def _hourly(sessions: list[PlaybackSession]) -> list[dict[str, int]]:
             started = session.started_at.astimezone() if session.started_at.tzinfo else session.started_at
             hours[started.hour]["count"] += 1
         except Exception as exc:
-            logger.debug("get_metrics_dashboard : %s", exc)
+            logger.debug("get_metrics_dashboard: %s", exc)
     return hours
 
 

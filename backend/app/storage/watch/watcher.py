@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 class _BaseWatchHandler(FileSystemEventHandler):
 
     supported_extensions: set[str] = set()
-    kind_label = "fichier"
+    kind_label = "file"
 
     def _schedule(self, file_path: str) -> None:
         media_executor.submit(MediaPriority.IMPORT, self._safe_import, file_path)
@@ -46,7 +46,7 @@ class _BaseWatchHandler(FileSystemEventHandler):
         if path.name.startswith(".") or ext not in self.supported_extensions:
             return
 
-        logger.info(f"Watcher : {self.kind_label} détecté dans le dossier surveillé : {path.name}")
+        logger.info(f"Watcher: {self.kind_label} detected in the watched folder: {path.name}")
         self._schedule(str(path))
 
     def _safe_import(self, file_path: str):
@@ -55,7 +55,7 @@ class _BaseWatchHandler(FileSystemEventHandler):
 
 class VideoWatchHandler(_BaseWatchHandler):
     supported_extensions = SUPPORTED_EXTENSIONS
-    kind_label = "Cours"
+    kind_label = "Course"
 
     def _safe_import(self, file_path: str):
         path = Path(file_path)
@@ -63,12 +63,12 @@ class VideoWatchHandler(_BaseWatchHandler):
             return
         job_id = create_job("video", path.name, source="watched_folder")
         try:
-            logger.info(f"Watcher : Lancement de l'import pour {path.name}")
+            logger.info(f"Watcher: starting the import of {path.name}")
             video = import_video(file_path, path.name, ImportSource.watched_folder, job_id=job_id)
             notify_library("video_imported")
             update_job(job_id, stage="done", result_id=video.id)
         except Exception as e:
-            logger.error(f"Watcher : Échec de l'import automatique pour {path.name} : {e}")
+            logger.error(f"Watcher: automatic import failed for {path.name}: {e}")
             update_job(job_id, stage="error", error=str(e))
 
 
@@ -88,11 +88,11 @@ class AssetWatchHandler(_BaseWatchHandler):
             return
         job_id = create_job(self.collection.job_kind, path.name, source="watched_folder")
         try:
-            logger.info("Watcher : import %s de %s", self.collection.key, path.name)
+            logger.info("Watcher: import %s of %s", self.collection.key, path.name)
             asset = import_asset(self.collection, file_path, path.name, ImportSource.watched_folder, job_id=job_id)
             update_job(job_id, stage="done", result_id=asset.id)
         except Exception as e:
-            logger.error("Watcher : échec de l'import %s de %s : %s", self.collection.key, path.name, e)
+            logger.error("Watcher: import %s of %s failed: %s", self.collection.key, path.name, e)
             update_job(job_id, stage="error", error=str(e))
 
 
@@ -113,7 +113,7 @@ class AudioCourseWatchHandler(FileSystemEventHandler):
         path = Path(dir_path)
         if path.name.startswith("."):
             return
-        logger.info(f"Watcher : Dossier de cours audio détecté : {path.name}")
+        logger.info(f"Watcher: audio course folder detected: {path.name}")
         _io_executor.submit(self._safe_import, str(path))
 
     def _safe_import(self, dir_path: str):
@@ -121,15 +121,15 @@ class AudioCourseWatchHandler(FileSystemEventHandler):
         if not path.exists():
             return
         if not wait_for_folder_to_stabilize(dir_path):
-            logger.error(f"Watcher : Le dossier de cours audio {path.name} ne s'est pas stabilisé à temps.")
+            logger.error(f"Watcher: the audio course folder {path.name} did not settle in time.")
             return
         job_id = create_job("audio", path.name, source="watched_folder")
         try:
-            logger.info(f"Watcher : Lancement de l'import du cours audio {path.name}")
+            logger.info(f"Watcher: starting the import of the audio course {path.name}")
             course = import_audio_course_from_watched_folder(dir_path, job_id=job_id)
             update_job(job_id, stage="done", result_id=course.id)
         except Exception as e:
-            logger.error(f"Watcher : Échec de l'import automatique du cours audio {path.name} : {e}")
+            logger.error(f"Watcher: automatic import of the audio course {path.name} failed: {e}")
             update_job(job_id, stage="error", error=str(e))
 
 
@@ -137,7 +137,7 @@ class RadioTrackWatchHandler(_BaseWatchHandler):
     """Radio: unlike the audio courses of the coach (one sub-folder, one course), each dropped music file becomes a track of its own."""
 
     supported_extensions = RADIO_AUDIO_EXTENSIONS
-    kind_label = "Morceau radio"
+    kind_label = "Radio track"
 
     def _schedule(self, file_path: str) -> None:
         _io_executor.submit(self._safe_import, file_path)
@@ -147,15 +147,15 @@ class RadioTrackWatchHandler(_BaseWatchHandler):
         if not path.exists():
             return
         if not wait_for_file_to_copy(file_path):
-            logger.error(f"Watcher : Le morceau radio {path.name} ne s'est pas stabilisé à temps.")
+            logger.error(f"Watcher: the radio track {path.name} did not settle in time.")
             return
         job_id = create_job("radio", path.name, source="watched_folder")
         try:
-            logger.info(f"Watcher : Lancement de l'import du morceau radio {path.name}")
+            logger.info(f"Watcher: starting the import of the radio track {path.name}")
             tracks = import_radio_track_from_watched_file(file_path, job_id=job_id)
             update_job(job_id, stage="done", result_id=tracks[0].id if tracks else None)
         except Exception as e:
-            logger.error(f"Watcher : Échec de l'import automatique du morceau radio {path.name} : {e}")
+            logger.error(f"Watcher: automatic import of the radio track {path.name} failed: {e}")
             update_job(job_id, stage="error", error=str(e))
 
 
@@ -176,7 +176,7 @@ def start_watcher():
     ):
         watch_path = Path(watch_dir)
         watch_path.mkdir(parents=True, exist_ok=True)
-        logger.info(f"Watcher : Initialisation sur {watch_path.resolve()}")
+        logger.info(f"Watcher: initialization on {watch_path.resolve()}")
         _observer.schedule(handler, str(watch_path), recursive=False)
 
     _observer.start()
@@ -185,7 +185,7 @@ def start_watcher():
 def stop_watcher():
     global _observer
     if _observer:
-        logger.info("Watcher : Arrêt de l'observateur...")
+        logger.info("Watcher: stopping the observer...")
         _observer.stop()
         _observer.join()
         _observer = None

@@ -181,7 +181,7 @@ class TransferMixin:
                     if back_to_read_only:
                         await self._remount(current, writable=False, settings=settings)
                 except DeviceError as exc:
-                    logger.info("Retour en lecture seule impossible : %s", exc.message)
+                    logger.info("Cannot return to read-only: %s", exc.message)
             if not self._busy.get(key):
                 self._busy.pop(key, None)
         self.notify("jobs")
@@ -263,5 +263,5 @@ class TransferMixin:
         except verified_copy.TransferError as exc:
             update_job(job_id, stage="error", error=exc.message, details=summary)
         except Exception as exc:
-            logger.warning("Export vers un support : %s", exc, exc_info=True)
+            logger.warning("Export to a storage device: %s", exc, exc_info=True)
             update_job(job_id, stage="error", error=str(exc), details=summary)

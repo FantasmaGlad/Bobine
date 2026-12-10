@@ -56,13 +56,13 @@ class ConnectionManager:
         try:
             loop.call_soon_threadsafe(send_on_loop)
         except RuntimeError:
-            logger.warning("broadcast_threadsafe : échec de programmation sur la boucle", exc_info=True)
+            logger.warning("broadcast_threadsafe: scheduling on the loop failed", exc_info=True)
 
     async def connect(self, websocket: WebSocket):
         await websocket.accept()
         self._last_pong[websocket] = time.monotonic()
         self.active_connections[websocket] = asyncio.create_task(self._ping_loop(websocket))
-        logger.info(f"Client WebSocket connecté ({len(self.active_connections)} au total)")
+        logger.info(f"WebSocket client connected ({len(self.active_connections)} in total)")
 
     def disconnect(self, websocket: WebSocket):
         task = self.active_connections.pop(websocket, None)
@@ -74,7 +74,7 @@ class ConnectionManager:
         self._kiosk_page.pop(websocket, None)
         self._route_reports.pop(websocket, None)
         asyncio.create_task(self._unregister_kiosk(websocket))
-        logger.info(f"Client WebSocket déconnecté ({len(self.active_connections)} au total)")
+        logger.info(f"WebSocket client disconnected ({len(self.active_connections)} in total)")
 
     def subscribe(self, websocket: WebSocket, channels) -> None:
         """Declare the channels whose channel-specific events this client wants."""
@@ -116,8 +116,8 @@ class ConnectionManager:
         is_primary = self._claim_primary(channel, client_id)
         self._kiosk_primary_status[websocket] = is_primary
         logger.info(
-            f"Kiosk enregistré sur le canal '{channel}' — rôle : {'primaire' if is_primary else 'miroir'} "
-            f"({len(kiosks)} kiosk(s) sur ce canal)"
+            f"Kiosk registered on channel '{channel}', role: {'primary' if is_primary else 'mirror'} "
+            f"({len(kiosks)} kiosk(s) on this channel)"
         )
         return is_primary
 
@@ -198,12 +198,12 @@ class ConnectionManager:
         if was_primary and client_id and not still_present:
             self._release_primary(channel, client_id)
         if kiosks:
-            logger.info(f"Kiosk du canal '{channel}' déconnecté — invitation du suivant à retenter le rôle primaire")
+            logger.info(f"Kiosk of channel '{channel}' disconnected: inviting the next one to retry the primary role")
             next_kiosk = kiosks[0]
             try:
                 await next_kiosk.send_json({"event": "promoted_primary"})
             except Exception as exc:
-                logger.debug("_unregister_kiosk : %s", exc)
+                logger.debug("_unregister_kiosk: %s", exc)
         else:
             from app.notifications.output_watch import last_screen_left
 
@@ -241,7 +241,7 @@ class ConnectionManager:
             try:
                 await connection.close()
             except Exception as exc:
-                logger.debug("broadcast : %s", exc)
+                logger.debug("broadcast: %s", exc)
             self.disconnect(connection)
 
     async def broadcast_force_reload(self):
@@ -260,11 +260,11 @@ class ConnectionManager:
                     return
                 await asyncio.sleep(PONG_TIMEOUT_SECONDS)
                 if self._last_pong.get(websocket, 0.0) < sent_at:
-                    logger.info("Client WebSocket sans pong dans le délai — fermeture (connexion morte)")
+                    logger.info("WebSocket client without pong within the timeout: closing (dead connection)")
                     try:
                         await websocket.close()
                     except Exception as exc:
-                        logger.debug("_ping_loop : %s", exc)
+                        logger.debug("_ping_loop: %s", exc)
                     self.disconnect(websocket)
                     return
         except asyncio.CancelledError:

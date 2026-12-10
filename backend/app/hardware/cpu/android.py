@@ -59,7 +59,7 @@ def _soc_file(name: str) -> str:
         with open(path, "r", encoding="utf-8") as handle:
             return handle.read().strip()
     except Exception as exc:
-        logger.debug("get_cpu_model_name : %s", exc)
+        logger.debug("get_cpu_model_name: %s", exc)
         return ""
 
 

@@ -55,10 +55,10 @@ async def _store_report(handler, base: dict[str, Any]) -> dict[str, Any]:
     try:
         store = await asyncio.wait_for(asyncio.to_thread(handler.store_update_status), timeout=25)
     except Exception as exc:
-        log_once.failure(logger, "updates:store", "État de mise à jour du magasin illisible : %s", exc)
+        log_once.failure(logger, "updates:store", "Store update state unreadable: %s", exc)
         store = {"state": "unavailable"}
     else:
-        log_once.recovered(logger, "updates:store", "État de mise à jour du magasin de nouveau lisible")
+        log_once.recovered(logger, "updates:store", "Store update state readable again")
     return {"store": {"provider": "google_play", **store}, **base, "store_managed": True, "online": True,
             "error_code": None, **_no_release(False)}
 

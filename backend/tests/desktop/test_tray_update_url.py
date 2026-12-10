@@ -9,9 +9,9 @@ import pytest
 @pytest.fixture
 def tray_updates(monkeypatch):
     monkeypatch.setitem(sys.modules, "pystray", MagicMock())
-    monkeypatch.delitem(sys.modules, "app.desktop.tray.updates", raising=False)
-    yield importlib.import_module("app.desktop.tray.updates")
-    sys.modules.pop("app.desktop.tray.updates", None)
+    monkeypatch.delitem(sys.modules, "app.desktop.tray.notify.updates", raising=False)
+    yield importlib.import_module("app.desktop.tray.notify.updates")
+    sys.modules.pop("app.desktop.tray.notify.updates", None)
 
 
 @pytest.fixture
@@ -35,4 +35,4 @@ def test_non_web_update_url_is_refused(tray_updates, opened, monkeypatch, caplog
     monkeypatch.setitem(tray_updates._update_state, "download_url", url)
     tray_updates._on_check_update(None, None)
     assert opened == []
-    assert "refusée" in caplog.text
+    assert "refused" in caplog.text

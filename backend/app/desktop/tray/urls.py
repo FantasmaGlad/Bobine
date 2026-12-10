@@ -15,7 +15,7 @@ def _admin_port() -> int:
         from app.network.port import current_port
         return int(current_port())
     except Exception as exc:
-        logger.debug("Port publié illisible, port par défaut %s : %s", DEFAULT_PORT, exc)
+        logger.debug("Published port unreadable, default port %s: %s", DEFAULT_PORT, exc)
         return DEFAULT_PORT
 
 

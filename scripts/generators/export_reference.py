@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Écrit la référence de la commande bobine et de l'API (docs/reference/), ou vérifie qu'elle est à jour (--check)."""
+"""Writes the reference of the bobine command and of the API (docs/reference/), or checks that it is current (--check)."""
 
 from __future__ import annotations
 

@@ -31,15 +31,13 @@ class RollingNotesTests(unittest.TestCase):
             with self.subTest(channel=channel):
                 self.assertEqual(linked_assets(renderer.render(channel), channel), required_assets(channel))
 
-    def test_each_family_has_its_repository_method_for_the_channel(self):
+    def test_repository_commands_are_read_on_the_channel_page_of_the_portal(self):
         for channel in self.channels:
             with self.subTest(channel=channel):
                 notes = renderer.render(channel)
-                for expected in (f"https://packages.bobine.fit/debian/ {channel} main",
-                                 f"https://packages.bobine.fit/fedora/bobine-{channel}.repo",
-                                 f"https://packages.bobine.fit/arch/{channel}/$arch",
-                                 f"pacman-key --lsign-key {renderer.SIGNING_FINGERPRINT}"):
-                    self.assertIn(expected, notes)
+                self.assertIn(f"(https://packages.bobine.fit/{channel}/)", notes)
+                for copied in ("signed-by", "config-manager", "pacman-key"):
+                    self.assertNotIn(copied, notes, "the portal is the only source of the repository commands")
                 self.assertNotIn("@", re.sub(r"[\w.+-]+@[\w.-]+", "", notes), "unreplaced placeholder")
 
     def test_notes_state_the_glibc_floor_and_promise_nothing_untested(self):
@@ -47,7 +45,6 @@ class RollingNotesTests(unittest.TestCase):
             with self.subTest(channel=channel):
                 notes = renderer.render(channel)
                 self.assertIn(f"glibc {renderer.glibc_floor()} or newer", notes)
-                self.assertIn("--add-repo", notes, "DNF 4 needs its own command")
                 for promised in ("Debian 13 et 12", "24.04 et 22.04", "openSUSE", "Zypper"):
                     self.assertNotIn(promised, notes)
 

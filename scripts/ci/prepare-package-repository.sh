@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export LC_ALL=C
-family="${1:?deb, rpm ou arch}"; channel="${2:?canal (stable, beta, canary...)}"
-packages=$(realpath "${3:?paquets signés}"); destination=$(realpath "${4:?copie du dépôt Pages}")
+family="${1:?deb, rpm or arch}"; channel="${2:?channel (stable, beta, canary...)}"
+packages=$(realpath "${3:?signed packages}"); destination=$(realpath "${4:?copy of the Pages repository}")
 case "$family" in deb|rpm|arch) ;; *) exit 2 ;; esac
 . "$(dirname "$0")/container-images.sh"
 python3 "$(dirname "$0")/../../packaging/common/channel.py" is-channel "$channel" || exit 2
@@ -23,7 +23,7 @@ Label: Bobine Official Repository
 Codename: stable
 Architectures: amd64 arm64
 Components: main
-Description: Depot APT officiel pour Bobine (canal Stable)
+Description: Official APT repository of Bobine (Stable channel)
 SignWith: ${fingerprint: -16}
 ValidFor: 365d
 
@@ -32,7 +32,7 @@ Label: Bobine Official Repository (Beta)
 Codename: beta
 Architectures: amd64 arm64
 Components: main
-Description: Depot APT officiel pour Bobine (canal Beta)
+Description: Official APT repository of Bobine (Beta channel)
 SignWith: ${fingerprint: -16}
 ValidFor: 365d
 
@@ -41,7 +41,7 @@ Label: Bobine Official Repository (Canary)
 Codename: canary
 Architectures: amd64 arm64
 Components: main
-Description: Depot APT officiel pour Bobine (canal Canary)
+Description: Official APT repository of Bobine (Canary channel)
 SignWith: ${fingerprint: -16}
 ValidFor: 30d
 EOF
@@ -51,7 +51,7 @@ EOF
     python3 "$(dirname "$0")/apt-validity.py" apply "$debian_dir/conf/distributions"
     mapfile -d '' deb_amd64_matches < <(find "$packages" -type f -name "bobine_*_amd64.deb" -print0)
     mapfile -d '' deb_arm64_matches < <(find "$packages" -type f -name "bobine_*_arm64.deb" -print0)
-    [ "${#deb_amd64_matches[@]}" = 1 ] && [ "${#deb_arm64_matches[@]}" = 1 ] || { echo "Deux paquets deb (amd64 et arm64) attendus." >&2; exit 1; }
+    [ "${#deb_amd64_matches[@]}" = 1 ] && [ "${#deb_arm64_matches[@]}" = 1 ] || { echo "Two deb packages (amd64 and arm64) expected." >&2; exit 1; }
     deb_amd64="${deb_amd64_matches[0]}"
     deb_arm64="${deb_arm64_matches[0]}"
     if [ "$channel" = beta ] || [ "$channel" = canary ]; then
@@ -104,10 +104,10 @@ for arch in x86_64 aarch64; do
     target="$destination/$sub_dir/$channel/$arch"
     [ ! -L "$destination/$sub_dir" ] && [ ! -L "$destination/$sub_dir/$channel" ] && [ ! -L "$target" ] || exit 2
     mapfile -d '' matches < <(find "$packages" -type f -name "bobine-*$suffix" -print0)
-    [ "${#matches[@]}" = 1 ] || { echo "Un paquet $family/$arch attendu." >&2; exit 1; }
+    [ "${#matches[@]}" = 1 ] || { echo "One $family/$arch package expected." >&2; exit 1; }
     package="${matches[0]}"
     if [ "$family" = rpm ]; then
-        verification=$(rpmkeys --dbpath "${BOBINE_RPMDB:?base rpm de verification}" --checksig "$package")
+        verification=$(rpmkeys --dbpath "${BOBINE_RPMDB:?rpm verification database}" --checksig "$package")
         echo "$verification"
         [[ "$verification" == *"digests signatures OK"* ]] || exit 1
     else

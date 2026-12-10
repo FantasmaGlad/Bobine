@@ -37,7 +37,7 @@ def _too_large_for_memory() -> HTTPException:
 
 
 def _too_large_for_disk() -> HTTPException:
-    logger.warning("Envoi refusé : il dépasse l'espace disque libre de %s", tempfile.gettempdir())
+    logger.warning("Upload refused: it exceeds the free disk space of %s", tempfile.gettempdir())
     return HTTPException(status_code=507, detail="Espace disque insuffisant sur le serveur.")
 
 

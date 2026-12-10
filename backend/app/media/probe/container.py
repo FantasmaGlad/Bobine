@@ -34,7 +34,7 @@ def is_faststart_mp4(file_path: str) -> bool:
                 pos += size
                 f.seek(pos)
     except OSError as e:
-        logger.warning(f"Impossible de vérifier l'ordre des atomes MP4 de {file_path} : {e}")
+        logger.warning(f"Cannot check the MP4 atom order of {file_path}: {e}")
     return False
 
 
@@ -94,5 +94,5 @@ def read_mp4_duration_seconds(file_path: str) -> float | None:
             mvhd = _find_child_box(f, moov[0], moov[0] + moov[1], b"mvhd")
             return None if mvhd is None else _mvhd_duration(f, mvhd[0])
     except OSError as e:
-        logger.warning(f"Impossible de lire la durée MP4 (mvhd) de {file_path} : {e}")
+        logger.warning(f"Cannot read the MP4 duration (mvhd) of {file_path}: {e}")
         return None

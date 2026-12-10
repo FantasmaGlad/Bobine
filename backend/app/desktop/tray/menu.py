@@ -13,7 +13,7 @@ from . import actions
 from .display import kiosk_windows, launch_kiosk_browser
 from .supervisor import BackendSupervisor
 from .texts import Language
-from .updates import _notify_best_effort, _on_check_update, _update_text
+from .notify.updates import _notify_best_effort, _on_check_update, _update_text
 from .urls import _admin_url
 
 

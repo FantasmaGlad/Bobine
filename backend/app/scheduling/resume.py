@@ -70,7 +70,7 @@ async def _resume_channel(channel: str) -> bool:
         if await run_in_threadpool(scheduled_target_unavailable, db, candidate.target_type, candidate.target_id):
             return False
         logger.info(
-            f"Reprise ({channel}) : {candidate.target_type.value} {candidate.target_id} lancé à "
+            f"Resume ({channel}): {candidate.target_type.value} {candidate.target_id} launched at "
             f"{candidate.started_at.isoformat()}"
         )
         await launch_target(db, candidate.target_type, candidate.target_id, channel, resumed_from=candidate.started_at)
@@ -84,7 +84,7 @@ async def _resume(channels: tuple[str, ...]) -> tuple[str, ...]:
             if not await _resume_channel(channel):
                 pending.append(channel)
         except Exception:
-            logger.exception(f"Reprise ({channel}) impossible")
+            logger.exception(f"Resume ({channel}) impossible")
     return tuple(pending)
 
 
@@ -94,7 +94,7 @@ async def _retry(pending: tuple[str, ...]) -> None:
         pending = await _resume(pending)
         if not pending:
             return
-    logger.warning(f"Reprise abandonnée, support externe toujours absent : {', '.join(pending)}")
+    logger.warning(f"Resume abandoned, external storage still missing: {', '.join(pending)}")
 
 
 async def resume_running_schedules() -> None:

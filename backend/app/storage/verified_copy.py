@@ -220,7 +220,7 @@ def _fsync_dir(directory: str) -> None:
     try:
         os.fsync(fd)
     except OSError as exc:
-        logger.warning("fsync du dossier %s impossible : %s", directory, exc)
+        logger.warning("Cannot fsync directory %s: %s", directory, exc)
     finally:
         os.close(fd)
 

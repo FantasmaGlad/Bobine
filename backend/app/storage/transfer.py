@@ -124,11 +124,11 @@ class _ImportRun:
         except (Cancelled, JobCancelledError):
             raise JobCancelledError(self.job_id)
         except TransferError as exc:
-            logger.warning("Import depuis un support : %s (%s)", unit.title, exc.code)
+            logger.warning("Import from a storage device: %s (%s)", unit.title, exc.code)
             self.summary["failed"].append({"path": unit.key, "code": exc.code, "message": exc.message})
             return exc.code not in _FATAL_TRANSFER_CODES
         except Exception as exc:
-            logger.warning("Import depuis un support : %s : %s", unit.title, exc)
+            logger.warning("Import from a storage device: %s: %s", unit.title, exc)
             self.summary["failed"].append({"path": unit.key, "code": "import_failed", "message": str(exc)})
         finally:
             for path in staged:

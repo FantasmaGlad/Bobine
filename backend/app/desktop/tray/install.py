@@ -17,4 +17,4 @@ def _ensure_desktop_shortcut() -> None:
     try:
         system.current().ensure_desktop_shortcut()
     except Exception as e:
-        logger.debug(f"Vérification du raccourci Bureau ignorée : {e!r}")
+        logger.debug(f"Desktop shortcut check skipped: {e!r}")

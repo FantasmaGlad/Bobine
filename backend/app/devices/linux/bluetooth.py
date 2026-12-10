@@ -97,7 +97,7 @@ class BluetoothMixin:
                 )
             )
         except Exception as exc:
-            logger.debug("Abonnement aux signaux BlueZ impossible : %s", exc)
+            logger.debug("Cannot subscribe to BlueZ signals: %s", exc)
 
     async def _register_agent(self, bus: Any) -> None:
         try:
@@ -108,7 +108,7 @@ class BluetoothMixin:
             await self._call("/org/bluez", "org.bluez.AgentManager1", "RegisterAgent", "os", [_AGENT_PATH, "KeyboardDisplay"])
             await self._call("/org/bluez", "org.bluez.AgentManager1", "RequestDefaultAgent", "o", [_AGENT_PATH])
         except DeviceError as exc:
-            logger.info("Agent d'appairage Bluetooth non enregistré : %s", exc.message)
+            logger.info("Bluetooth pairing agent not registered: %s", exc.message)
             self._agent = None
 
     async def bluetooth_status(self) -> dict[str, Any]:

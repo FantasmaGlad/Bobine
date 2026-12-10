@@ -57,7 +57,7 @@ def _has_video(path: str) -> bool:
     try:
         meta = extract_metadata(path)
     except Exception as exc:
-        logger.warning(f"Sortie de normalisation illisible ({path}) : {exc}")
+        logger.warning(f"Normalization output unreadable ({path}): {exc}")
         return False
     return bool(meta.get("codec")) and (meta.get("duration_seconds") or 0) > 0
 
@@ -92,7 +92,7 @@ def normalize_video(
         tiers = [_STREAM_COPY]
     last_error_stderr = ""
     for idx, tier in enumerate(tiers):
-        logger.info(f"Tentative de normalisation vidéo (palier {idx + 1}/{len(tiers)}: {tier['name']})...")
+        logger.info(f"Video normalization attempt (tier {idx + 1}/{len(tiers)}: {tier['name']})...")
         ret, stderr = run_ffmpeg_with_progress(
             _normalize_command(input_path, output_path, actions, meta, tier), job_id, meta.get("duration_seconds"),
             encoder_name=tier["encoder_name"], width=meta.get("width"), height=meta.get("height"),
@@ -102,6 +102,6 @@ def normalize_video(
         if ret == 0:
             stderr = "sortie sans piste vidéo lisible"
         last_error_stderr = stderr
-        logger.warning(f"Échec de l'encodage avec {tier['name']} ({tier['encoder_name']}) (code {ret}): {stderr}")
+        logger.warning(f"Encoding failed with {tier['name']} ({tier['encoder_name']}) (code {ret}): {stderr}")
         _discard(output_path)
     raise ValueError(f"Échec de la normalisation de la vidéo avec ffmpeg : {_last_lines(last_error_stderr)}")

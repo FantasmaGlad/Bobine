@@ -132,7 +132,7 @@ class FormatManager(PlanMixin, StepsMixin, VerifyMixin):
         except DeviceError as exc:
             await self._fail(job, disk, exc.code, exc.message)
         except Exception as exc:
-            logger.warning("Formatage : échec inattendu : %s", exc, exc_info=True)
+            logger.warning("Formatting: unexpected failure: %s", exc, exc_info=True)
             await self._fail(job, disk, "format_failed", "Le formatage a échoué.")
         finally:
             job.finished_at = time.time()
@@ -146,7 +146,7 @@ class FormatManager(PlanMixin, StepsMixin, VerifyMixin):
             try:
                 await self.svc.refresh()
             except Exception:
-                logger.debug("Relecture après formatage impossible", exc_info=True)
+                logger.debug("Cannot read back after formatting", exc_info=True)
 
     async def _fail(self, job: FormatJob, disk: DiskInfo, code: str, message: str) -> None:
         job.state = "failed"

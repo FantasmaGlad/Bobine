@@ -33,11 +33,11 @@ class CommandRejected(Exception):
 
 
 async def _reject_unavailable(command: str, channel: str, title: str | None, db) -> None:
-    logger.info(f"Commande {command} refusée : « {title} » est sur un support externe indisponible")
+    logger.info(f"Command {command} refused: '{title}' is on unavailable external storage")
     await run_in_threadpool(log_activity, db, "media_unavailable", title)
     raise CommandRejected("storage_unavailable", channel, f"« {title} » est sur un support externe indisponible.", 503)
 
 
 def _not_found(command: str, channel: str, what: str) -> CommandRejected:
-    logger.warning(f"Commande {command} : {what} introuvable")
+    logger.warning(f"Command {command}: {what} not found")
     return CommandRejected("not_found", channel, f"{what} introuvable.", 404)

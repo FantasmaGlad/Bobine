@@ -77,7 +77,7 @@ def backend():
 
 @pytest.fixture
 def icon(monkeypatch, backend):
-    names = ("app.desktop.tray.menu", "app.desktop.tray.updates")
+    names = ("app.desktop.tray.menu", "app.desktop.tray.notify.updates")
     monkeypatch.setitem(sys.modules, "pystray", types.SimpleNamespace(Menu=Menu, MenuItem=Item))
     for name in names:
         monkeypatch.delitem(sys.modules, name, raising=False)
@@ -236,7 +236,7 @@ def test_the_tray_speaks_the_languages_of_the_interface():
      "http://<address>:1904. If a firewall is active, open this port (firewalld: 1903 only)."),
 ])
 def test_the_fallback_port_is_announced_in_the_language_served(icon, monkeypatch, language, title, message):
-    tray_updates = sys.modules["app.desktop.tray.updates"]
+    tray_updates = sys.modules["app.desktop.tray.notify.updates"]
     notified = []
     monkeypatch.setattr(platform, "system", lambda: "Linux")
     monkeypatch.setattr(tray_updates, "read_runtime", lambda: {"port": 1904, "fallback": True, "preferred": 1903})
@@ -247,7 +247,7 @@ def test_the_fallback_port_is_announced_in_the_language_served(icon, monkeypatch
 
 
 def test_an_available_update_is_offered_in_the_language_served(icon, monkeypatch):
-    tray_updates = sys.modules["app.desktop.tray.updates"]
+    tray_updates = sys.modules["app.desktop.tray.notify.updates"]
     monkeypatch.setitem(tray_updates._update_state, "has_update", True)
     monkeypatch.setitem(tray_updates._update_state, "latest_version", "7.1.0")
     assert tray_updates._update_text(tray_texts.french) == "Mise à jour disponible (7.1.0) — Télécharger"

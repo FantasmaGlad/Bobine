@@ -50,7 +50,7 @@ class LinuxDriver(AudioMixin, AudioRoutingMixin, BluetoothMixin, PairingMixin, D
             try:
                 bus.disconnect()
             except Exception as exc:
-                logger.debug("stop : %s", exc)
+                logger.debug("stop: %s", exc)
 
     async def capabilities(self) -> dict[str, dict[str, Any]]:
         now = time.monotonic()

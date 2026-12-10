@@ -72,7 +72,7 @@ async def _execute(websocket: WebSocket, db: Session, session: _Session, message
     except WebSocketDisconnect:
         raise
     except Exception as e:
-        logger.error(f"Commande WebSocket {message.get('command')} en échec : {e}", exc_info=True)
+        logger.error(f"WebSocket command {message.get('command')} failed: {e}", exc_info=True)
 
 
 async def _handle(websocket: WebSocket, db: Session, session: _Session, message: dict) -> None:
@@ -104,5 +104,5 @@ async def playback_ws(websocket: WebSocket, db: Session = Depends(get_db)):
     except WebSocketDisconnect:
         ws_manager.disconnect(websocket)
     except Exception as e:
-        logger.error(f"Erreur sur la connexion WebSocket playback : {e}", exc_info=True)
+        logger.error(f"Error on the playback WebSocket connection: {e}", exc_info=True)
         ws_manager.disconnect(websocket)

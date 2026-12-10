@@ -47,7 +47,7 @@ def _declared_offset(upload_id: str, request: Request) -> int:
     try:
         return int(request.headers.get("upload-offset", ""))
     except ValueError:
-        logger.warning("Upload %s : en-tête Upload-Offset manquant ou invalide", staged.short_id(upload_id))
+        logger.warning("Upload %s: Upload-Offset header missing or invalid", staged.short_id(upload_id))
         raise HTTPException(status_code=400, detail="En-tête Upload-Offset manquant ou invalide")
 
 
@@ -74,11 +74,11 @@ async def _write_chunk(upload_id: str, request: Request, current: int, remaining
     try:
         await _stream_into(staged._part_path(upload_id), request, remaining, received)
     except HTTPException:
-        logger.warning("Upload %s : morceau refusé à l'offset %d (dépasse la taille annoncée)", staged.short_id(upload_id), current)
+        logger.warning("Upload %s: chunk refused at offset %d (exceeds the announced size)", staged.short_id(upload_id), current)
         raise
     except BaseException as exc:
         logger.warning(
-            "Upload %s : morceau interrompu à l'offset %d après %d octets reçus en %.1f s (%s)",
+            "Upload %s: chunk interrupted at offset %d after %d bytes received in %.1f s (%s)",
             staged.short_id(upload_id), current, received.bytes, time.monotonic() - started, type(exc).__name__,
         )
         raise
@@ -87,13 +87,13 @@ async def _write_chunk(upload_id: str, request: Request, current: int, remaining
 
 def _log_received(upload_id: str, session: staged.Session, state: dict, written: int, elapsed: float) -> None:
     logger.info(
-        "Upload %s : morceau reçu, %d octets en %.2f s (%.1f Mo/s), offset %d/%d",
+        "Upload %s: chunk received, %d bytes in %.2f s (%.1f MB/s), offset %d/%d",
         staged.short_id(upload_id), written, elapsed,
         (written / 1_048_576 / elapsed) if elapsed > 0 else 0.0, state["offset"], state["size"],
     )
     if state["complete"]:
         logger.info(
-            "Upload %s : transfert complet, %d octets reçus en %.1f s depuis la création",
+            "Upload %s: transfer complete, %d bytes received in %.1f s since creation",
             staged.short_id(upload_id), state["size"], max(0.0, time.time() - session.created_at),
         )
 
@@ -107,7 +107,7 @@ async def append_chunk(upload_id: str, request: Request) -> JSONResponse:
         current = session.offset
         if declared != current:
             logger.info(
-                "Upload %s : reprise désynchronisée (client à %d, serveur à %d)",
+                "Upload %s: resume out of sync (client at %d, server at %d)",
                 staged.short_id(upload_id), declared, current,
             )
             raise HTTPException(

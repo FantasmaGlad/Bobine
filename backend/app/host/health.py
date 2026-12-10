@@ -15,10 +15,10 @@ def kiosk_process_alive() -> str:
         for proc in psutil.process_iter(["name"]):
             proc_name = (proc.info.get("name") or "").lower()
             if any(proc_name.startswith(name) for name in KIOSK_PROCESS_NAMES):
-                log_once.recovered(logger, "health:kiosk", "Liste des processus de nouveau lisible")
+                log_once.recovered(logger, "health:kiosk", "Process list readable again")
                 return "ok"
     except Exception as exc:
-        log_once.failure(logger, "health:kiosk", "Liste des processus illisible, état du kiosque inconnu : %s", exc)
+        log_once.failure(logger, "health:kiosk", "Process list unreadable, kiosk state unknown: %s", exc)
         return "unknown"
-    log_once.recovered(logger, "health:kiosk", "Liste des processus de nouveau lisible")
+    log_once.recovered(logger, "health:kiosk", "Process list readable again")
     return "down"

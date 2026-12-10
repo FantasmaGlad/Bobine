@@ -40,9 +40,9 @@ def rename_video_file(video: Video, title: str) -> None:
     try:
         shutil.move(old_path, new_path)
         video.file_path = str(new_path)
-        logger.info("Fichier vidéo renommé de %s à %s", old_path.name, new_path.name)
+        logger.info("Video file renamed from %s to %s", old_path.name, new_path.name)
     except Exception as exc:
-        logger.error("Erreur lors du renommage du fichier vidéo %s -> %s : %s", old_path, new_path, exc)
+        logger.error("Error renaming the video file %s -> %s: %s", old_path, new_path, exc)
 
 
 def write_manual_thumbnail(source: BinaryIO) -> Path:
@@ -72,7 +72,7 @@ def replace_thumbnail(db: Session, video: Video, new_path: Path) -> None:
         try:
             old_path.unlink()
         except Exception as exc:
-            logger.error("Impossible de supprimer l'ancienne miniature %s : %s", old_path, exc)
+            logger.error("Cannot delete the old thumbnail %s: %s", old_path, exc)
 
 
 def _owned_files(video: Video) -> list[tuple[str, str]]:
@@ -101,4 +101,4 @@ def delete_video(db: Session, video: Video) -> None:
         try:
             Path(path).unlink(missing_ok=True)
         except Exception as exc:
-            logger.error("Impossible de supprimer le %s %s : %s", label, path, exc)
+            logger.error("Cannot delete the %s %s: %s", label, path, exc)

@@ -49,7 +49,7 @@ def _git_head_short() -> str | None:
         )
         return res.stdout.strip() or None
     except (OSError, subprocess.SubprocessError) as exc:
-        logger.debug("Commit git illisible dans %s : %s", root, exc)
+        logger.debug("Git commit unreadable in %s: %s", root, exc)
         return None
 
 

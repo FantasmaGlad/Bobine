@@ -224,7 +224,7 @@ def test_acquire_reports_the_fallback_in_logs_and_file(monkeypatch, caplog, held
         chosen = port_mod.acquire_listen_port()
     assert chosen != busy
     assert port_mod.read_runtime() == {**port_mod.read_runtime(), "port": chosen, "preferred": busy, "fallback": True}
-    assert str(busy) in caplog.text and str(chosen) in caplog.text and "pare-feu" in caplog.text
+    assert str(busy) in caplog.text and str(chosen) in caplog.text and "firewall" in caplog.text
 
 
 def test_acquire_in_strict_mode_does_not_publish_anything(monkeypatch, tmp_path, held_port):
@@ -246,7 +246,7 @@ _PORT_LITERAL = re.compile(r"(?<![\d.\-])(?:8000|1903)(?![\d\-])")
 
 _WIRED_FILES = [
     "backend/run_backend.py",
-    *sorted(str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "backend/app/desktop/tray").glob("*.py")),
+    *sorted(str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "backend/app/desktop/tray").rglob("*.py")),
     "android/app/src/main/python/bobine_bootstrap.py",
     *sorted(str(p.relative_to(REPO_ROOT)) for p in (REPO_ROOT / "android/app/src/main/java").rglob("*.kt")),
 ]

@@ -75,7 +75,7 @@ async def _load_radio_playlist(cmd: Command) -> None:
 async def _shuffle_all(cmd: Command) -> None:
     tracks = await run_in_threadpool(_library_tracks, cmd.db)
     if not tracks:
-        logger.info("Commande radio_shuffle_all : bibliothèque radio vide")
+        logger.info("Command radio_shuffle_all: radio library empty")
         raise CommandRejected("empty_library", cmd.channel, "La bibliothèque radio ne contient aucun morceau disponible.")
     await cmd.manager.load_playlist(None, "Toute la bibliothèque", tracks, shuffle=True, client_ts=cmd.client_ts, repeat="playlist")
     await cmd.log("radio_shuffle_all_started", f"{len(tracks)} morceau(x)")
@@ -164,7 +164,7 @@ async def _handle_radio_command(
     manager = get_radio_manager(radio_channel)
     handler = _HANDLERS.get(command)
     if handler is None:
-        logger.warning(f"Commande radio WebSocket inconnue reçue : {command}")
+        logger.warning(f"Unknown radio WebSocket command received: {command}")
         raise CommandRejected("unknown_command", manager.channel, f"Commande radio inconnue : {command}.", 400)
     require_numbers(command, params, manager.channel)
     await handler(Command(command, params, client_ts, db, websocket, is_kiosk, manager.channel, manager))

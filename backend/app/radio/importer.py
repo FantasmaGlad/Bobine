@@ -79,7 +79,7 @@ def import_radio_tracks_from_files(
             try:
                 created.append(_ingest_one(db, src, source))
             except Exception as e:
-                logger.error(f"Import radio : échec pour {src.name} : {e}")
+                logger.error(f"Radio import: failed for {src.name}: {e}")
 
         if not created:
             raise ValueError("Aucun morceau n'a pu être importé (tous les fichiers ont échoué).")
@@ -87,7 +87,7 @@ def import_radio_tracks_from_files(
         db.commit()
         for track in created:
             db.refresh(track)
-        logger.info(f"Import radio : {len(created)} morceau(x) importé(s).")
+        logger.info(f"Radio import: {len(created)} track(s) imported.")
         log_activity(db, "radio_tracks_imported", f"{len(created)} morceau(x)")
         ids = [t.id for t in created]
         return db.query(RadioTrack).filter(RadioTrack.id.in_(ids)).all()
@@ -175,7 +175,7 @@ def import_radio_announcements_from_files(
             try:
                 created.append(_ingest_announcement(db, src, clean_filename_label(str(src))))
             except Exception as e:
-                logger.error(f"Import de rappel : échec pour {src.name} : {e}")
+                logger.error(f"Announcement import: failed for {src.name}: {e}")
 
         if not created:
             raise ValueError("Aucun rappel n'a pu être importé (tous les fichiers ont échoué).")
@@ -183,7 +183,7 @@ def import_radio_announcements_from_files(
         db.commit()
         for a in created:
             db.refresh(a)
-        logger.info(f"Import de rappels : {len(created)} importé(s).")
+        logger.info(f"Announcement import: {len(created)} imported.")
         log_activity(db, "radio_announcements_imported", f"{len(created)} rappel(s)")
         ids = [a.id for a in created]
         return db.query(RadioAnnouncement).filter(RadioAnnouncement.id.in_(ids)).all()

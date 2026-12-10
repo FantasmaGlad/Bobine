@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DIR="${1:?dossier des assets}"
-S="${2:?suffixe de version (5.0.0, beta ou canary)}"
+DIR="${1:?assets folder}"
+S="${2:?version suffix (5.0.0, beta or canary)}"
 
 if python3 "$(dirname "$0")/../../packaging/common/channel.py" is-rolling "$S"; then
     package_version="$S"
@@ -39,14 +39,14 @@ for name in "${expected[@]}"; do
 done
 
 if (( ${#missing[@]} > 0 )); then
-    echo "::error::Assets de release manquants ou vides dans ${DIR} : ${missing[*]}"
-    echo "Contenu réel :"
+    echo "::error::Release assets missing or empty in ${DIR}: ${missing[*]}"
+    echo "Actual content:"
     ls -l "${DIR}"
     exit 1
 fi
 for name in "${expected[@]}"; do
     case "${name}" in SHA256SUMS|SHA256SUMS.asc) continue ;; esac
-    grep -qE "^[0-9a-f]{64}  ${name//./\\.}$" "${DIR}/SHA256SUMS" || { echo "::error::${name} absent de SHA256SUMS"; exit 1; }
+    grep -qE "^[0-9a-f]{64}  ${name//./\\.}$" "${DIR}/SHA256SUMS" || { echo "::error::${name} missing from SHA256SUMS"; exit 1; }
 done
-(cd "${DIR}" && sha256sum --check --strict SHA256SUMS > /dev/null) || { echo "::error::SHA256SUMS ne correspond pas aux fichiers"; exit 1; }
-echo "Tous les assets attendus (${#expected[@]}) sont présents pour '${S}'."
+(cd "${DIR}" && sha256sum --check --strict SHA256SUMS > /dev/null) || { echo "::error::SHA256SUMS does not match the files"; exit 1; }
+echo "Every expected asset (${#expected[@]}) is present for '${S}'."

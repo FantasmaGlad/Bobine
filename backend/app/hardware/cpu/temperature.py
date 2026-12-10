@@ -21,7 +21,7 @@ def get_cpu_temp() -> float | None:
                     if 10.0 <= entry.current <= 125.0:
                         return round(entry.current, 1)
     except Exception as exc:
-        logger.debug("get_cpu_temp : %s", exc)
+        logger.debug("get_cpu_temp: %s", exc)
 
     for p in glob.glob("/sys/class/thermal/thermal_zone*/temp"):
         try:
@@ -31,6 +31,6 @@ def get_cpu_temp() -> float | None:
                 if 10.0 <= c <= 125.0:
                     return round(c, 1)
         except Exception as exc:
-            logger.debug("get_cpu_temp : %s", exc)
+            logger.debug("get_cpu_temp: %s", exc)
 
     return None

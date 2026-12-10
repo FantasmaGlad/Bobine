@@ -24,7 +24,7 @@ def load(db: Session, channel: str) -> tuple[SignageItem, ...]:
     try:
         return parse_items(json.loads(value))
     except ValueError as exc:
-        logger.warning("Boucle de visuels du canal %s illisible, boucle vide appliquée : %s", channel, exc)
+        logger.warning("Visual loop of channel %s unreadable, empty loop applied: %s", channel, exc)
         return ()
 
 

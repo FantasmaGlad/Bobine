@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Garde de monotonie des canaux glissants : refuse de publier un build plus ancien que celui déjà publié."""
+"""Monotonic guard of the rolling channels: refuses to publish a build older than the published one."""
 import argparse
 import os
 import subprocess
@@ -22,12 +22,12 @@ def is_ancestor(older, newer):
 def decide(sha, tip, published, event, attempt, ancestor):
     """Renvoie (publier, raison)."""
     if tip is not None and sha != tip:
-        return False, f"{sha[:7]} n'est plus la tête de la branche ({tip[:7]}) : un run plus récent publie"
+        return False, f"{sha[:7]} is no longer the head of the branch ({tip[:7]}): a newer run publishes"
     if published is not None and sha != published and ancestor(sha, published):
         if event == "workflow_dispatch" and attempt == 1:
-            return True, f"retour volontaire de {published[:7]} à {sha[:7]} (déclenchement manuel)"
-        return False, f"{sha[:7]} est plus ancien que le build déjà publié ({published[:7]}) : relance d'un ancien run refusée"
-    return True, "build plus récent ou égal au build publié"
+            return True, f"deliberate return from {published[:7]} to {sha[:7]} (manual run)"
+        return False, f"{sha[:7]} is older than the published build ({published[:7]}): rerun of an old run refused"
+    return True, "build newer than or equal to the published build"
 
 
 def main(argv):
@@ -41,17 +41,17 @@ def main(argv):
 
     sha = resolve(args.sha)
     if sha is None:
-        print(f"::error::Commit {args.sha} introuvable.")
+        print(f"::error::Commit {args.sha} not found.")
         return 2
     tip = None
     if args.require_tip:
         tip = resolve(args.require_tip)
         if tip is None:
-            print(f"::error::Référence {args.require_tip} introuvable : pas de publication à l'aveugle.")
+            print(f"::error::Ref {args.require_tip} not found: no blind publication.")
             return 2
     published = resolve("refs/tags/" + args.tag)
     publish, reason = decide(sha, tip, published, args.event, args.attempt, is_ancestor)
-    print(("::notice::" if publish else "::warning::") + f"Canal {args.tag} : {'publication' if publish else 'publication refusée'} ({reason}).")
+    print(("::notice::" if publish else "::warning::") + f"Channel {args.tag}: {'publication' if publish else 'publication refused'} ({reason}).")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             output.write(f"publish={'true' if publish else 'false'}\nreason={reason}\n")

@@ -56,7 +56,7 @@ def _held_by_other(zc: Any, host: str, own_ip: str) -> bool:
     try:
         addresses = _probe_addresses(zc, host)
     except Exception as exc:
-        logger.warning(f"Sonde mDNS de {host}.local en échec, nom considéré libre : {exc}")
+        logger.warning(f"mDNS probe of {host}.local failed, name considered free: {exc}")
         return False
     from app.devices.locality import own_ip_addresses
 
@@ -140,7 +140,7 @@ def _run_loop(port: int) -> None:
     try:
         from zeroconf import Zeroconf
     except ImportError:
-        logger.warning("Bibliothèque 'zeroconf' absente — bobine.local ne sera pas publié par le backend.")
+        logger.warning("Library 'zeroconf' missing: the backend does not publish bobine.local.")
         _set_status("unavailable", "bibliothèque zeroconf absente")
         return
 
@@ -155,7 +155,7 @@ def _run_loop(port: int) -> None:
             announced_ip = _register_or_update(zc, port)
             platform_label = host_system.display_name()
             if _status.get("state") != "ok":
-                logger.info(f"mDNS : '{_hostname}.local' publié ({announced_ip}:{port}, profil {platform_label}).")
+                logger.info(f"mDNS: '{_hostname}.local' published ({announced_ip}:{port}, profile {platform_label}).")
             _set_status("ok")
             attempt = 0
             if _stop_event.wait(_REANNOUNCE_INTERVAL_SECONDS):
@@ -164,7 +164,7 @@ def _run_loop(port: int) -> None:
             _set_status("failed", str(e))
             delay = _RETRY_DELAYS_SECONDS[min(attempt, len(_RETRY_DELAYS_SECONDS) - 1)]
             logger.warning(
-                f"Échec de la publication mDNS (tentative {attempt + 1}) : {e!r} — nouvel essai dans {delay:.0f}s."
+                f"mDNS publication failed (attempt {attempt + 1}): {e!r}, retrying in {delay:.0f}s."
             )
             attempt += 1
             if _stop_event.wait(delay):
@@ -197,9 +197,9 @@ def stop_mdns_responder() -> None:
             if info is not None:
                 zc.unregister_service(info)
         except Exception as e:
-            logger.warning(f"Échec du retrait de l'annonce mDNS : {e!r}")
+            logger.warning(f"Withdrawing the mDNS announcement failed: {e!r}")
         try:
             zc.close()
         except Exception as e:
-            logger.warning(f"Échec de l'arrêt propre du répondeur mDNS : {e!r}")
+            logger.warning(f"Clean stop of the mDNS responder failed: {e!r}")
     _thread = None

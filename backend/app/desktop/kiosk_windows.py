@@ -55,7 +55,7 @@ def abandoned_profiles(temp_dir: str, now: float) -> list[str]:
     try:
         names = sorted(os.listdir(temp_dir))
     except OSError as exc:
-        logger.debug("Dossier temporaire illisible, aucun profil de kiosque retiré : %s", exc)
+        logger.debug("Temporary directory unreadable, no kiosk profile removed: %s", exc)
         return []
     candidates = [os.path.join(temp_dir, name) for name in names if name.startswith(PROFILE_PREFIX)]
     return [
@@ -88,7 +88,7 @@ class KioskWindows:
             profile_dir = self._profile()
             process = self._launcher(url, kiosk_arguments(url, profile_dir), profile_dir)
         except OSError as exc:
-            logger.warning("Lancement du kiosque impossible : %s", exc)
+            logger.warning("Cannot launch the kiosk: %s", exc)
             process = None
         if process is None:
             self._drop_unused_profile()
@@ -107,7 +107,7 @@ class KioskWindows:
         if any(stopped):
             _remove_unless_used(profile_dir, REMOVAL_SECONDS)
         elif starting or profile_in_use(profile_dir):
-            logger.info("Profil de kiosque laissé à un navigateur encore ouvert, retiré à un prochain démarrage : %s", profile_dir)
+            logger.info("Kiosk profile left to a browser still open, removed at a later start: %s", profile_dir)
         else:
             _remove_unless_used(profile_dir, 0.0)
 
@@ -138,11 +138,11 @@ def _stop(process) -> bool:
         process.terminate()
         process.wait(timeout=CLOSE_TIMEOUT_SECONDS)
     except Exception as exc:
-        logger.warning("Kiosque sourd à la demande d'arrêt, arrêt forcé : %s", exc)
+        logger.warning("Kiosk ignored the stop request, forced stop: %s", exc)
         try:
             process.kill()
         except Exception as kill_error:
-            logger.warning("Arrêt forcé du kiosque impossible : %s", kill_error)
+            logger.warning("Cannot force the kiosk to stop: %s", kill_error)
             return False
     return True
 
@@ -156,6 +156,6 @@ def _remove_unless_used(profile_dir: str, patience_seconds: float) -> None:
         if not os.path.lexists(profile_dir):
             return
         if time.monotonic() >= deadline:
-            logger.info("Profil de kiosque encore utilisé, retiré à un prochain démarrage du plateau : %s", profile_dir)
+            logger.info("Kiosk profile still in use, removed at a later tray start: %s", profile_dir)
             return
         time.sleep(REMOVAL_POLL_SECONDS)

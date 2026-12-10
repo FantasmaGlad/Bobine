@@ -71,7 +71,7 @@ def _mirror_now() -> None:
     try:
         write_mirror()
     except Exception as exc:
-        logger.warning("Copie de la configuration dans %s impossible : %s", mirror_dir(), exc)
+        logger.warning("Cannot copy the configuration to %s: %s", mirror_dir(), exc)
 
 
 def schedule_mirror() -> None:

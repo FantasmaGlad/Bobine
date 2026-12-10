@@ -43,7 +43,7 @@ async def _guard(coro: Awaitable[T]) -> T:
     except HTTPException:
         raise
     except Exception as exc:
-        logger.warning("Erreur inattendue du stockage externe : %s", exc, exc_info=True)
+        logger.warning("Unexpected external storage error: %s", exc, exc_info=True)
         raise fail(502, "driver_error", "Le système n'a pas pu exécuter cette opération.") from exc
 
 

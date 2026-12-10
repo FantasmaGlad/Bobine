@@ -53,4 +53,4 @@ def test_the_second_device_publishes_the_next_name(monkeypatch):
 def test_a_failing_probe_is_logged_and_treated_as_free(monkeypatch, caplog):
     resolver_on(monkeypatch, FakeNetwork({}, failure=OSError("réseau absent")))
     assert mdns._held_by_other(None, "bobine", "10.0.0.5") is False
-    assert "Sonde mDNS de bobine.local en échec" in caplog.text
+    assert "mDNS probe of bobine.local failed" in caplog.text

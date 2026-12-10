@@ -62,7 +62,7 @@ class DisplayWatcher(threading.Thread):
         try:
             current = tuple(self._list_fn())
         except Exception as exc:
-            logger.warning(f"Sondage des moniteurs en échec : {exc}")
+            logger.warning(f"Monitor polling failed: {exc}")
             return
         if current == state.get("candidate"):
             state["count"] = state.get("count", 0) + 1
@@ -129,7 +129,7 @@ class DisplayOrchestrator:
         externals = tuple(external_monitors(monitors))
         self._last_externals = externals
         self._generation += 1
-        logger.info(f"Topologie des écrans : {display_topology(monitors)}, {len(monitors)} moniteur(s), {len(externals)} externe(s)")
+        logger.info(f"Display topology: {display_topology(monitors)}, {len(monitors)} monitor(s), {len(externals)} external")
         resolution = externals[0].resolution if externals else None
         self._spawn(self._reporter, self._state_url, len(externals), resolution, name="bobine-display-report")
         self._spawn(self._apply, self._generation, externals, name="bobine-display-apply")

@@ -18,9 +18,9 @@ from .core import _REFUSAL_STATUSES, DEFAULT_TIMEOUT, EXIT_ERROR, EXIT_NOT_FOUND
 
 
 def _structured_message(detail: dict[str, Any], status: int) -> str:
-    message = detail.get("message") or detail.get("code") or f"réponse {status}"
+    message = detail.get("message") or detail.get("code") or f"response {status}"
     if detail.get("allowed"):
-        message += " Admis : " + ", ".join(map(str, detail["allowed"]))
+        message += " Allowed: " + ", ".join(map(str, detail["allowed"]))
     errors = [e for e in detail.get("errors") or [] if isinstance(e, str)]
     return message + "\n" + "\n".join(f"  - {e}" for e in errors) if errors else message
 
@@ -30,7 +30,7 @@ def _refusal_message(detail: Any, status: int) -> str:
         return _structured_message(detail, status)
     if isinstance(detail, list):
         return " ; ".join(str(item.get("msg", item)) if isinstance(item, dict) else str(item) for item in detail)
-    return str(detail) if detail else f"réponse {status}"
+    return str(detail) if detail else f"response {status}"
 
 
 def _exit_code(status: int) -> int:
@@ -64,8 +64,8 @@ class Client:
         except urllib.error.HTTPError as exc:
             raw, status = exc.read(), exc.code
         except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError) as exc:
-            raise CliError(f"Bobine injoignable sur {self.base} ({getattr(exc, 'reason', exc)}).", EXIT_UNREACHABLE) from exc
-        self.out.log(2, f"< {status} en {1000 * (time.monotonic() - started):.0f} ms : {raw[:2000].decode('utf-8', 'replace')}")
+            raise CliError(f"Bobine unreachable at {self.base} ({getattr(exc, 'reason', exc)}).", EXIT_UNREACHABLE) from exc
+        self.out.log(2, f"< {status} in {1000 * (time.monotonic() - started):.0f} ms: {raw[:2000].decode('utf-8', 'replace')}")
         if text and status < 400:
             return raw.decode("utf-8", "replace")
         return self._interpret(status, raw, url, accept_status)
@@ -77,9 +77,9 @@ class Client:
             payload = raw.decode("utf-8", "replace")
         if status >= 400 and status not in accept_status:
             detail = payload.get("detail") if isinstance(payload, dict) else payload
-            raise CliError(f"Refusé ({status}) : {_refusal_message(detail, status)}", _exit_code(status), payload)
+            raise CliError(f"Refused ({status}): {_refusal_message(detail, status)}", _exit_code(status), payload)
         if payload is not None and not isinstance(payload, (dict, list)):
-            raise CliError(f"réponse non JSON ({status}) de {url} : {raw[:200]!r}", EXIT_ERROR, payload)
+            raise CliError(f"non-JSON response ({status}) from {url}: {raw[:200]!r}", EXIT_ERROR, payload)
         return payload
 
     def upload(self, path: str, files: list[tuple[str, Path]], fields: dict[str, str] | None = None, method: str = "POST") -> Any:
@@ -102,9 +102,9 @@ class Client:
         try:
             length = sum(len(part) if isinstance(part, bytes) else part.stat().st_size for part in parts)
         except OSError as exc:
-            raise CliError(f"fichier illisible : {exc}", EXIT_USAGE) from exc
+            raise CliError(f"unreadable file: {exc}", EXIT_USAGE) from exc
         url = self.base + path
-        self.out.log(1, f"{method} {url} ({len(files)} fichier(s), {length} octets)")
+        self.out.log(1, f"{method} {url} ({len(files)} file(s), {length} bytes)")
         parsed = urllib.parse.urlsplit(url)
         connection = http.client.HTTPConnection(parsed.hostname, parsed.port, timeout=self.timeout)
         try:
@@ -122,7 +122,7 @@ class Client:
             response = connection.getresponse()
             raw, status = response.read(), response.status
         except (OSError, http.client.HTTPException) as exc:
-            raise CliError(f"Bobine injoignable sur {self.base} ({getattr(exc, 'reason', exc)}).", EXIT_UNREACHABLE) from exc
+            raise CliError(f"Bobine unreachable at {self.base} ({getattr(exc, 'reason', exc)}).", EXIT_UNREACHABLE) from exc
         finally:
             connection.close()
         return self._interpret(status, raw, url)
@@ -141,12 +141,12 @@ class Client:
             return size
         except urllib.error.HTTPError as exc:
             self._interpret(exc.code, exc.read(), url)
-            raise CliError(f"réponse {exc.code} de {url}", EXIT_ERROR) from exc
+            raise CliError(f"response {exc.code} from {url}", EXIT_ERROR) from exc
         except FileExistsError as exc:
-            raise CliError(f"{destination} existe déjà : choisir un autre nom (rien n'est écrasé).", EXIT_USAGE) from exc
+            raise CliError(f"{destination} already exists: choose another name (nothing is overwritten).", EXIT_USAGE) from exc
         except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:
             destination.unlink(missing_ok=True)
-            raise CliError(f"Bobine injoignable sur {self.base} ({getattr(exc, 'reason', exc)}).", EXIT_UNREACHABLE) from exc
+            raise CliError(f"Bobine unreachable at {self.base} ({getattr(exc, 'reason', exc)}).", EXIT_UNREACHABLE) from exc
 
 
 def local_version() -> str:
@@ -155,7 +155,7 @@ def local_version() -> str:
 
         return get_app_version()
     except Exception:
-        return "inconnue"
+        return "unknown"
 
 
 def _timeout(args: argparse.Namespace) -> float:
@@ -163,9 +163,9 @@ def _timeout(args: argparse.Namespace) -> float:
     try:
         value = float(raw) if raw not in (None, "") else DEFAULT_TIMEOUT
     except ValueError:
-        raise CliError(f"délai invalide : {raw!r} (secondes, par exemple 10).", EXIT_USAGE) from None
+        raise CliError(f"invalid timeout: {raw!r} (seconds, for example 10).", EXIT_USAGE) from None
     if not 0 < value <= 3600:
-        raise CliError(f"délai invalide : {value:g} (entre 0 et 3600 secondes).", EXIT_USAGE)
+        raise CliError(f"invalid timeout: {value:g} (between 0 and 3600 seconds).", EXIT_USAGE)
     return value
 
 
@@ -175,9 +175,9 @@ def _default_port() -> int:
         try:
             port = int(raw)
         except ValueError as exc:
-            raise CliError(f"BOBINE_PORT invalide : {raw!r} (entier attendu).", EXIT_USAGE) from exc
+            raise CliError(f"invalid BOBINE_PORT: {raw!r} (integer expected).", EXIT_USAGE) from exc
         if not 1 <= port <= 65535:
-            raise CliError(f"BOBINE_PORT hors bornes : {port} (1 à 65535).", EXIT_USAGE)
+            raise CliError(f"BOBINE_PORT out of range: {port} (1 to 65535).", EXIT_USAGE)
         return port
     try:
         from app.network.port import current_port

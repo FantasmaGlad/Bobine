@@ -32,7 +32,7 @@ class _Tally:
                 with os.scandir(current) as it:
                     self._scan(current, it, stack)
             except OSError as exc:
-                logger.debug("Dossier illisible pendant le résumé du contenu : %s", exc)
+                logger.debug("Directory unreadable during the content summary: %s", exc)
 
     def _scan(self, current: str, entries, stack: list[str]) -> None:
         for entry in entries:
@@ -44,7 +44,7 @@ class _Tally:
             try:
                 self._count(entry, stack)
             except OSError as exc:
-                logger.debug("Entrée illisible pendant le résumé du contenu : %s", exc)
+                logger.debug("Entry unreadable during the content summary: %s", exc)
 
     def _count(self, entry: os.DirEntry, stack: list[str]) -> None:
         if entry.is_symlink():
@@ -60,7 +60,7 @@ class _Tally:
             try:
                 self.bytes += entry.stat(follow_symlinks=False).st_size
             except OSError as exc:
-                logger.debug("Taille illisible pendant le résumé du contenu : %s", exc)
+                logger.debug("Size unreadable during the content summary: %s", exc)
 
 
 def _root_listing(entries: list[os.DirEntry]) -> list[dict[str, Any]]:

@@ -50,7 +50,7 @@ def system_binary(name: str) -> str | None:
     if found is None:
         found = shutil.which(name)
         if found is not None:
-            logger.info("%s absent des dossiers du système, pris dans le PATH : %s", name, found)
+            logger.info("%s missing from the system directories, taken from the PATH: %s", name, found)
     if found is not None:
         _resolved[name] = found
     return found

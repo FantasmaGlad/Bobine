@@ -16,7 +16,7 @@ from .notify.notices import Notices, feed_loop
 from .refresh import refresh_loop
 from .supervisor import BackendSupervisor, _acquire_single_instance_lock, _backend_command, is_backend_running
 from .texts import Language
-from .updates import _notify_best_effort, _port_fallback_notice, _update_poll_loop, _update_status_poll_loop
+from .notify.updates import _notify_best_effort, _port_fallback_notice, _update_poll_loop, _update_status_poll_loop
 from .urls import _admin_url
 
 logger = logging.getLogger(__name__)
@@ -30,12 +30,12 @@ def run() -> None:
     """Entry point: `python -m app.desktop.tray.entry` in development, the `BobineTray.exe` executable once packaged."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     if is_backend_running():
-        logger.info("Bobine est déjà actif en arrière-plan. Ouverture de l'interface web.")
+        logger.info("Bobine is already running in the background. Opening the web interface.")
         webbrowser.open(_admin_url())
         return
     if not _acquire_single_instance_lock():
-        logger.info("Une autre instance de BobineTray supervise déjà le démarrage du backend "
-                    "— ouverture de l'interface web sans lancer de doublon.")
+        logger.info("Another BobineTray instance already supervises the backend start: "
+            "opening the web interface without starting a duplicate.")
         webbrowser.open(_admin_url())
         return
     kiosk_windows.remove_abandoned()

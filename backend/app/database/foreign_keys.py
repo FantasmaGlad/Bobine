@@ -89,7 +89,7 @@ def align_foreign_keys(engine: Engine) -> None:
         _align(engine)
         enforced = True
     except Exception:
-        logger.exception("Clés étrangères non alignées : la base reste sans contrôle des clés")
+        logger.exception("Foreign keys not aligned: the database stays without foreign key enforcement")
     finally:
         engine.dispose()
 
@@ -105,7 +105,7 @@ def _alignable(cur: sqlite3.Cursor, table: Table) -> bool:
     columns = {row[1] for row in cur.execute(f"PRAGMA table_info({_quote(table.name)})")}
     missing = sorted(fk.parent.name for fk in table.foreign_keys if fk.parent.name not in columns)
     if missing:
-        logger.warning("Clés étrangères : table %s d'un schéma ancien (colonnes absentes : %s), laissée telle quelle",
+        logger.warning("Foreign keys: table %s from an old schema (missing columns: %s), left as is",
                        table.name, ", ".join(missing))
     return not missing
 
@@ -144,7 +144,7 @@ def _align(engine: Engine) -> None:
         finally:
             conn.isolation_level = previous
         if orphans or rebuilt:
-            logger.info("Clés étrangères : %d ligne(s) orpheline(s) corrigée(s), tables reconstruites : %s",
+            logger.info("Foreign keys: %d orphan row(s) fixed, tables rebuilt: %s",
                         orphans, ", ".join(rebuilt) or "aucune")
     finally:
         raw.close()

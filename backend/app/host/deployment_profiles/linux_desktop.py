@@ -46,7 +46,7 @@ def detect_linux_package_format() -> str:
                 if res.returncode == 0:
                     return ext
             except Exception as exc:
-                logger.debug("detect_linux_package_format : %s", exc)
+                logger.debug("detect_linux_package_format: %s", exc)
 
     if Path("/etc/arch-release").exists():
         return ".pkg.tar.zst"
@@ -83,10 +83,10 @@ def _run_logged(command: list[str], timeout: float) -> bool:
             command, env=clean_subprocess_env(), capture_output=True, text=True, timeout=timeout, start_new_session=True,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
-        logger.warning("Commande %s impossible : %s", command[:3], exc)
+        logger.warning("Cannot run command %s: %s", command[:3], exc)
         return False
     if result.returncode != 0:
-        logger.warning("Commande %s en échec (code %s) : %s", command[:3], result.returncode, result.stderr.strip()[-300:])
+        logger.warning("Command %s failed (code %s): %s", command[:3], result.returncode, result.stderr.strip()[-300:])
     return result.returncode == 0
 
 
@@ -110,7 +110,7 @@ def _uninstall_after_reply(commands: list[list[str]]) -> None:
     for command in commands:
         if _run_logged(command, UNINSTALL_TIMEOUT_SECONDS):
             return
-    logger.error("Désinstallation Linux desktop : aucune commande de retrait n'a réussi.")
+    logger.error("Linux desktop uninstall: no removal command succeeded.")
 
 
 class LinuxDesktopHandler(ProfileHandler):
@@ -126,7 +126,7 @@ class LinuxDesktopHandler(ProfileHandler):
         return (self._repo_root() / ".git").exists()
 
     def restart_services(self) -> None:
-        logger.info("Déclenchement du redémarrage du service bureau Linux (BobineTray ou systemd --user)...")
+        logger.info("Triggering the restart of the Linux desktop service (BobineTray or systemd --user)...")
         threading.Thread(target=_restart_then_exit, daemon=True).start()
 
     def can_self_uninstall(self) -> bool:
@@ -135,7 +135,7 @@ class LinuxDesktopHandler(ProfileHandler):
     def start_uninstall(self) -> None:
         commands = uninstall_commands(detect_linux_package_format())
         threading.Thread(target=_uninstall_after_reply, args=(commands,), daemon=True).start()
-        logger.info("Désinstallation Linux desktop déclenchée en tâche de fond via pkexec.")
+        logger.info("Linux desktop uninstall started in the background through pkexec.")
 
     def uninstall_instructions(self) -> str:
         if self._is_git_clone():
@@ -201,10 +201,10 @@ def _git_update(repo_dir: Path, target_tag: str | None) -> None:
     if target_tag:
         run_checked(["git", "fetch", "--tags", "--force"], cwd=repo_dir, timeout=45)
         run_checked(["git", "checkout", target_tag], cwd=repo_dir, timeout=45)
-        logger.info(f"git checkout {target_tag} (dev linux) effectué avec succès.")
+        logger.info(f"git checkout {target_tag} (Linux development) succeeded.")
     else:
         run_checked(["git", "pull", "--ff-only"], cwd=repo_dir, timeout=45)
-        logger.info("git pull --ff-only (dev linux) effectué avec succès.")
+        logger.info("git pull --ff-only (Linux development) succeeded.")
 
 
 def _package_extension(download_url: str) -> str:
@@ -238,4 +238,4 @@ def _install_package(pkg_ext: str, pkg_file: Path) -> None:
             pkg_file.unlink(missing_ok=True)
             pkg_file.parent.rmdir()
         except OSError as e:
-            logger.debug(f"Nettoyage du paquet téléchargé impossible : {e}")
+            logger.debug(f"Cannot remove the downloaded package: {e}")

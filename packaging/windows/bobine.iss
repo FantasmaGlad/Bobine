@@ -70,8 +70,8 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ResultCode: Integer;
 begin
-  // Termine les processus Bobine actifs pour liberer les verrous de fichiers
-  // lors d'une mise a jour ou reinstallation par-dessus une version existante
+  // Stops the running Bobine processes to release the file locks
+  // during an upgrade or a reinstallation over an existing version
   Exec('taskkill.exe', '/F /IM BobineTray.exe /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('taskkill.exe', '/F /IM bobine.exe /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('taskkill.exe', '/F /IM BobineBackend.exe /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
@@ -83,7 +83,7 @@ const
 
 function NormalizeDir(Dir: String): String;
 begin
-  // Une entrée de PATH peut avoir été saisie avec une barre finale ; la racine d'un lecteur (C:\) la garde.
+  // A PATH entry may end with a backslash; a drive root (C:\) keeps it.
   Result := Dir;
   while (Length(Result) > 3) and (Copy(Result, Length(Result), 1) = '\') do
     Delete(Result, Length(Result), 1);
@@ -117,8 +117,8 @@ var
   Paths, Dir: String;
   Position, EntryLength: Integer;
 begin
-  // Retire le dossier de Bobine du PATH, entrée exacte seulement (un dossier voisin comme ...\Bobine2 reste), sans
-  // toucher aux autres entrées. Une barre finale dans le PATH ne doit pas empêcher le retrait.
+  // Removes the Bobine folder from PATH, exact entry only (a sibling such as ...\Bobine2 stays), leaving
+  // the other entries untouched. A trailing backslash in PATH must not prevent the removal.
   if CurUninstallStep <> usPostUninstall then
     exit;
   if not RegQueryStringValue(HKLM, EnvironmentKey, 'Path', Paths) then

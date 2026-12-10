@@ -50,7 +50,7 @@ def _caffeinate_after_launch(process_name: str, timeout_seconds: float = 5.0) ->
                 subprocess.Popen(["caffeinate", "-d", "-i", "-w", str(proc.info["pid"])])
                 return
         time.sleep(0.3)
-    logger.warning(f"caffeinate non attaché : process '{process_name}' introuvable après {timeout_seconds}s")
+    logger.warning(f"caffeinate not attached: process '{process_name}' not found after {timeout_seconds}s")
 
 
 def launch_kiosk(target_url: str, kiosk_args: list[str], profile_dir: str):
@@ -92,9 +92,9 @@ def _launch_agent_is_current(agent_path: Path, tray_exe: str) -> bool:
             existing = plistlib.load(f)
         if existing.get("ProgramArguments") == [tray_exe]:
             return True
-        logger.info(f"LaunchAgent obsolète (chemin enregistré différent de {tray_exe}) — réparation.")
+        logger.info(f"LaunchAgent outdated (registered path differs from {tray_exe}): repairing.")
     except Exception:
-        logger.warning("LaunchAgent illisible/corrompu — réécriture.")
+        logger.warning("LaunchAgent unreadable or corrupted: rewriting.")
     return False
 
 
@@ -131,9 +131,9 @@ def ensure_launch_agent() -> None:
             ["launchctl", "bootstrap", f"gui/{os.getuid()}", str(agent_path)],
         ):
             subprocess.run(command, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
-        logger.info(f"LaunchAgent installé et activé : {agent_path} -> {tray_exe}")
+        logger.info(f"LaunchAgent installed and enabled: {agent_path} -> {tray_exe}")
     except Exception as e:
-        logger.warning(f"Échec de l'installation du LaunchAgent macOS (lancement automatique désactivé) : {e!r}")
+        logger.warning(f"macOS LaunchAgent installation failed (automatic start disabled): {e!r}")
 
 
 def ensure_desktop_shortcut() -> None:
@@ -150,6 +150,6 @@ def ensure_desktop_shortcut() -> None:
         return
     try:
         os.symlink(str(app_path), str(dest))
-        logger.info(f"Raccourci Bureau macOS créé : {dest} -> {app_path}")
+        logger.info(f"macOS desktop shortcut created: {dest} -> {app_path}")
     except Exception as exc:
-        logger.debug("_ensure_desktop_shortcut : %s", exc)
+        logger.debug("_ensure_desktop_shortcut: %s", exc)

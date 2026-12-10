@@ -47,7 +47,7 @@ async def _loop() -> None:
             try:
                 await _check_rules()
             except Exception as e:
-                logger.error(f"Vérification des règles de rappels échouée : {e}", exc_info=True)
+                logger.error(f"Announcement rule check failed: {e}", exc_info=True)
     except asyncio.CancelledError:
         pass
 

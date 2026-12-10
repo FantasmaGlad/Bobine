@@ -25,9 +25,9 @@ def _run_spec(client: Client, out: Output, args: argparse.Namespace) -> int:
     spec: Spec = args.spec
     if spec.needs_one_of and not any(_given(getattr(args, name, None)) for name in spec.needs_one_of):
         options = ", ".join("--" + name.replace("_", "-") for name in spec.needs_one_of)
-        raise CliError(f"indiquer au moins une option : {options}", EXIT_USAGE)
+        raise CliError(f"give at least one option: {options}", EXIT_USAGE)
     if spec.confirm and not args.yes:
-        raise CliError(spec.confirm.format(**vars(args)) + " Relancer avec --yes pour confirmer.", EXIT_USAGE)
+        raise CliError(spec.confirm.format(**vars(args)) + " Run again with --yes to confirm.", EXIT_USAGE)
     try:
         call = spec.request(client, args)
     except UsageError as exc:
@@ -35,7 +35,7 @@ def _run_spec(client: Client, out: Output, args: argparse.Namespace) -> int:
     if call.files:
         missing = [str(path) for _, path in call.files if not path.is_file()]
         if missing:
-            raise CliError(f"fichier introuvable : {', '.join(missing)}", EXIT_USAGE)
+            raise CliError(f"file not found: {', '.join(missing)}", EXIT_USAGE)
         form = {key: str(value) for key, value in (call.body or {}).items()}
         payload = client.upload(call.path, list(call.files), form, call.method)
     else:
@@ -57,7 +57,7 @@ def add_spec_commands(sub: Any, sub_common: argparse.ArgumentParser) -> None:
         for argument in spec.arguments:
             argument.add_to(parser)
         if spec.confirm:
-            parser.add_argument("--yes", action="store_true", help="confirmer (sinon rien n'est modifié)")
+            parser.add_argument("--yes", action="store_true", help="confirm (otherwise nothing is changed)")
         parser.set_defaults(run=_run_spec, spec=spec)
 
 
@@ -77,12 +77,12 @@ def _checked_inputs(args: argparse.Namespace, form: tuple[str, ...], one_per_fil
     files = [Path(raw) for raw in args.files]
     for file in files:
         if not file.is_file():
-            raise CliError(f"fichier introuvable : {file}", EXIT_USAGE)
+            raise CliError(f"file not found: {file}", EXIT_USAGE)
     fields = {name: getattr(args, name) for name in form if getattr(args, name, None) is not None}
     if args.command == "audio" and not fields.get("title"):
-        raise CliError("--title est obligatoire pour un cours audio", EXIT_USAGE)
+        raise CliError("--title is required for an audio course", EXIT_USAGE)
     if fields and one_per_file and len(files) > 1:
-        raise CliError("titre, programme, release et description ne s'appliquent qu'à un seul fichier : envoyer les autres séparément", EXIT_USAGE)
+        raise CliError("title, program, release and description apply to a single file only: send the others separately", EXIT_USAGE)
     return files, fields
 
 
@@ -102,8 +102,8 @@ def _send(client: Client, upload: Upload, fields: dict[str, Any]) -> dict:
 
 
 def _summary(result: dict) -> str:
-    status = f"tâche {result['job']}" + (f", {result['stage']}" if result.get("stage") else "") if result["job"] else "importé"
-    return f"{', '.join(result['files'])} : " + status
+    status = f"job {result['job']}" + (f", {result['stage']}" if result.get("stage") else "") if result["job"] else "imported"
+    return f"{', '.join(result['files'])}: " + status
 
 
 def cmd_import(client: Client, out: Output, args: argparse.Namespace) -> int:
@@ -112,7 +112,7 @@ def cmd_import(client: Client, out: Output, args: argparse.Namespace) -> int:
     files, fields = _checked_inputs(args, form, one_per_file)
     uploads = _uploads(files, route, zip_route, field_name, one_per_file)
     if args.wait and not (args.wait_timeout > 0 and math.isfinite(args.wait_timeout)):
-        raise CliError(f"délai d'attente invalide : {args.wait_timeout!r} (secondes, > 0).", EXIT_USAGE)
+        raise CliError(f"invalid wait timeout: {args.wait_timeout!r} (seconds, > 0).", EXIT_USAGE)
     results = [_send(client, upload, fields) for upload in uploads]
     if args.wait:
         results = _wait_for_jobs(client, out, results, args.wait_timeout)
@@ -136,7 +136,7 @@ def _wait_for_jobs(client: Client, out: Output, accepted: list[dict], timeout: f
             else:
                 out.log(0, f"{job_id[:8]}  {job.get('stage')}  {job.get('progress_percent') or 0} %")
         if pending and time.monotonic() > deadline:
-            raise CliError(f"{len(pending)} tâche(s) encore en cours après {timeout:g} s (elles continuent : bobine imports list).", EXIT_ERROR)
+            raise CliError(f"{len(pending)} job(s) still running after {timeout:g} s (they continue: bobine imports list).", EXIT_ERROR)
         if pending:
             time.sleep(1.0)
     return accepted
@@ -146,14 +146,14 @@ def add_import_commands(sub: Any, sub_common: argparse.ArgumentParser) -> None:
     for family, (_, zip_route, _, one_per_file, form) in IMPORT_FAMILIES.items():
         command = sub.choices.get(family)
         if command is None:
-            command = sub.add_parser(family, parents=[sub_common], help=f"{family} : voir « bobine {family} --help »")
+            command = sub.add_parser(family, parents=[sub_common], help=f"{family}: see 'bobine {family} --help'")
         actions = next((a for a in command._actions if isinstance(a, argparse._SubParsersAction)), None) or command.add_subparsers(
             dest=f"{family.replace('-', '_')}_action", required=True)
         parser = actions.add_parser("import", parents=[sub_common], help=(
-            "envoyer une archive .zip ou des fichiers" if zip_route else "envoyer un ou plusieurs fichiers"))
-        parser.add_argument("files", nargs="+", metavar="fichier", help="fichiers à envoyer" + (", ou une archive .zip" if zip_route else ""))
+            "send a .zip archive or files" if zip_route else "send one or more files"))
+        parser.add_argument("files", nargs="+", metavar="file", help="files to send" + (", or a .zip archive" if zip_route else ""))
         for name in form:
             parser.add_argument(f"--{name}", help=field_help(name))
-        parser.add_argument("--wait", action="store_true", help="attendre la fin des tâches d'import (code de sortie 1 si l'une échoue)")
-        parser.add_argument("--wait-timeout", type=float, default=3600.0, metavar="SECONDES", help="délai maximal d'attente avec --wait")
+        parser.add_argument("--wait", action="store_true", help="wait for the end of the import jobs (exit code 1 if one fails)")
+        parser.add_argument("--wait-timeout", type=float, default=3600.0, metavar="SECONDS", help="maximum wait with --wait")
         parser.set_defaults(run=cmd_import)

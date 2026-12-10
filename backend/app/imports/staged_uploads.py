@@ -81,7 +81,7 @@ def _read(upload_id: str) -> Session:
         meta = json.loads(_meta_path(upload_id).read_text(encoding="utf-8"))
         return Session(upload_id, meta["filename"], int(meta["size"]), meta.get("fingerprint"), float(meta["created_at"]))
     except (OSError, ValueError, KeyError):
-        logger.warning("Upload %s : session introuvable ou expirée", short_id(upload_id))
+        logger.warning("Upload %s: session not found or expired", short_id(upload_id))
         raise HTTPException(status_code=404, detail="Téléversement introuvable ou expiré")
 
 
@@ -97,14 +97,14 @@ def create_session(filename: str, size: int, fingerprint: str | None) -> Session
                 continue
             if existing.fingerprint == fingerprint and existing.size == size and not existing.complete:
                 logger.info(
-                    "Upload %s repris : %d/%d octets déjà reçus (même fichier re-sélectionné)",
+                    "Upload %s resumed: %d/%d bytes already received (same file selected again)",
                     short_id(existing.upload_id), existing.offset, size,
                 )
                 return existing
     free = _free_bytes()
     if size * FREE_SPACE_FACTOR > free:
         logger.warning(
-            "Upload refusé : espace disque insuffisant (%d Mo libres dans %s, %d Mo annoncés)",
+            "Upload refused: not enough disk space (%d MB free in %s, %d MB announced)",
             free // 1_048_576, staging_dir(), size // 1_048_576,
         )
         raise HTTPException(
@@ -122,7 +122,7 @@ def create_session(filename: str, size: int, fingerprint: str | None) -> Session
     )
     _part_path(upload_id).touch()
     logger.info(
-        "Upload %s créé : %d octets, extension %s, dossier %s",
+        "Upload %s created: %d bytes, extension %s, directory %s",
         short_id(upload_id), size, Path(session.filename).suffix.lower() or "(aucune)", staging_dir(),
     )
     return session
@@ -155,7 +155,7 @@ def abort(upload_id: str) -> None:
         received = _part_path(upload_id).stat().st_size
     except OSError:
         received = 0
-    logger.info("Upload %s abandonné par le client (%d octets reçus, fichiers supprimés)", short_id(upload_id), received)
+    logger.info("Upload %s abandoned by the client (%d bytes received, files deleted)", short_id(upload_id), received)
     for path in (_part_path(upload_id), _meta_path(upload_id)):
         try:
             path.unlink()
@@ -175,7 +175,7 @@ def purge_stale() -> int:
         except OSError:
             pass
     if removed:
-        logger.info("Uploads périmés purgés : %d fichier(s) de plus de %d h supprimé(s)", removed, STALE_AFTER_SECONDS // 3600)
+        logger.info("Stale uploads purged: %d file(s) older than %d h deleted", removed, STALE_AFTER_SECONDS // 3600)
     return removed
 
 
@@ -184,7 +184,7 @@ def take_staged_upload(upload_id: str, forced_suffix: str | None = None) -> tupl
     session = _read(upload_id)
     if not session.complete:
         logger.warning(
-            "Upload %s : import demandé alors que le transfert est incomplet (%d/%d octets)",
+            "Upload %s: import requested while the transfer is incomplete (%d/%d bytes)",
             short_id(upload_id), session.offset, session.size,
         )
         raise HTTPException(
@@ -195,7 +195,7 @@ def take_staged_upload(upload_id: str, forced_suffix: str | None = None) -> tupl
     final = staging_dir() / f"{upload_id}{suffix}"
     os.replace(_part_path(upload_id), final)
     _meta_path(upload_id).unlink(missing_ok=True)
-    logger.info("Upload %s remis à l'import : %d octets", short_id(upload_id), session.size)
+    logger.info("Upload %s handed to the import: %d bytes", short_id(upload_id), session.size)
     return str(final), session.filename
 
 
@@ -204,7 +204,7 @@ def _copy_within_free_space(source: BinaryIO, target: BinaryIO, directory: Path)
     try:
         copy_bounded(source, target, int(free / FREE_SPACE_FACTOR))
     except HTTPException:
-        logger.warning("Envoi direct refusé : espace disque insuffisant (%d Mo libres dans %s)", free // MEBIBYTE, directory)
+        logger.warning("Direct upload refused: not enough disk space (%d MB free in %s)", free // MEBIBYTE, directory)
         raise HTTPException(status_code=507, detail="Espace disque insuffisant sur le serveur.") from None
 
 
@@ -229,7 +229,7 @@ def receive_single_upload(file: UploadFile | None, upload_id: str | None, forced
                 pass
         if isinstance(e, HTTPException):
             raise
-        logger.error(f"Erreur lors de la réception de l'upload : {e}", exc_info=True)
+        logger.error(f"Error receiving the upload: {e}", exc_info=True)
         raise HTTPException(status_code=422, detail=RECEPTION_FAILED)
 
 
@@ -247,6 +247,6 @@ def receive_multiple_uploads(files: list[UploadFile], prefix: str, limit: int) -
         shutil.rmtree(tmp_dir, ignore_errors=True)
         if isinstance(e, HTTPException):
             raise
-        logger.error(f"Erreur lors de la réception de l'envoi multi-fichiers : {e}", exc_info=True)
+        logger.error(f"Error receiving the multi-file upload: {e}", exc_info=True)
         raise HTTPException(status_code=422, detail=RECEPTION_FAILED)
     return tmp_dir, temp_paths

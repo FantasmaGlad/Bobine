@@ -27,7 +27,7 @@ def load_video_sound(db: Session, channel: str) -> dict[str, Any]:
     try:
         return sanitize_sound(json.loads(value))
     except (TypeError, ValueError):
-        logger.warning("Réglage de son illisible pour le canal %s, réglages neutres utilisés", channel)
+        logger.warning("Sound setting unreadable for channel %s, neutral settings used", channel)
         return default_sound()
 
 

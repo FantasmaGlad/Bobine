@@ -46,4 +46,4 @@ async def apply_display_output(db: Session, channel: str, output: str, *, activa
             await get_radio_manager(spec.radio_channel).pause()
 
     await ws_manager.broadcast({"event": "display_output", "channel": channel, "output": output})
-    logger.info(f"Sortie {channel} basculée sur /{output}")
+    logger.info(f"Output {channel} switched to /{output}")

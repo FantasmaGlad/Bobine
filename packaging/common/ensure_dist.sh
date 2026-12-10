@@ -6,9 +6,9 @@ DIST_DIR="${BOBINE_DIST_DIR:-${REPO_DIR}/backend/dist/Bobine}"
 
 if [ ! -f "${DIST_DIR}/BobineBackend" ] || [ ! -f "${DIST_DIR}/BobineTray" ]; then
     if [ "${BOBINE_BUILD_DIST:-0}" != "1" ]; then
-        echo "Erreur: arbre PyInstaller introuvable dans ${DIST_DIR}." >&2
-        echo "  - fournir BOBINE_DIST_DIR (arbre dist/Bobine deja construit par PyInstaller),"  >&2
-        echo "  - ou lancer avec BOBINE_BUILD_DIST=1 pour le construire ici (frontend + PyInstaller)." >&2
+        echo "Error: PyInstaller tree not found in ${DIST_DIR}." >&2
+        echo "  - set BOBINE_DIST_DIR (dist/Bobine tree already built by PyInstaller),"  >&2
+        echo "  - or run with BOBINE_BUILD_DIST=1 to build it here (frontend and PyInstaller)." >&2
         exit 1
     fi
     PYTHON_BIN="${REPO_DIR}/backend/.venv/bin/python"
@@ -17,7 +17,7 @@ if [ ! -f "${DIST_DIR}/BobineBackend" ] || [ ! -f "${DIST_DIR}/BobineTray" ]; th
     elif command -v pyinstaller >/dev/null 2>&1; then
         PYINSTALLER_CMD=("$(command -v pyinstaller)")
     else
-        echo "Erreur: pyinstaller est introuvable." >&2
+        echo "Error: pyinstaller not found." >&2
         exit 1
     fi
     if [ ! -f "${REPO_DIR}/frontend/out/fr/index.html" ] || [ ! -f "${REPO_DIR}/frontend/out/en/index.html" ]; then

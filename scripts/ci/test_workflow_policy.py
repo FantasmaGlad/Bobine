@@ -14,7 +14,7 @@ RESOLVE = (ROOT / "scripts/ci/resolve-release.py").read_text(encoding="utf-8")
 class TagTriggerTests(unittest.TestCase):
     def test_ci_listens_only_to_tags_resolve_release_accepts(self):
         stable = re.search(r're\.fullmatch\(r"(V\\d\+\\\.\\d\+\\\.\\d\+)", stable_tag\)', RESOLVE)
-        self.assertIsNotNone(stable, "motif des tags Stable introuvable dans resolve-release.py")
+        self.assertIsNotNone(stable, "pattern of the Stable tags not found in resolve-release.py")
         match = re.search(r"^    tags: \[(.*)\]$", CI, flags=re.M)
         self.assertIsNotNone(match)
         self.assertEqual(match.group(1).replace('"', "'"), "'V*'")
@@ -44,7 +44,7 @@ class DroitsEtDelaisTests(unittest.TestCase):
 
     def test_every_job_has_a_timeout(self):
         for name, body in jobs(CI).items():
-            self.assertRegex(body, r"(?m)^    timeout-minutes: \d+$", f"job {name} sans timeout-minutes")
+            self.assertRegex(body, r"(?m)^    timeout-minutes: \d+$", f"job {name} without timeout-minutes")
 
 
 class SigningEnvironmentTests(unittest.TestCase):
@@ -65,7 +65,7 @@ class PipefailTests(unittest.TestCase):
     def test_git_log_is_never_truncated_by_a_pipe(self):
         for path in sorted((ROOT / ".github").rglob("*.yml")):
             text = path.read_text(encoding="utf-8")
-            self.assertNotRegex(text, r"git log[^\n|]*\|\s*head\b", f"{path.name} : git log | head meurt en SIGPIPE sous pipefail, utiliser git log -n")
+            self.assertNotRegex(text, r"git log[^\n|]*\|\s*head\b", f"{path.name}: git log | head dies with SIGPIPE under pipefail, use git log -n")
 
 
 class PlayBundlesTests(unittest.TestCase):
@@ -100,10 +100,10 @@ class ToolchainRustTests(unittest.TestCase):
         for name in self.JOBS_RUST:
             body = parts[name]
             install = body.find("rustup toolchain install")
-            self.assertGreaterEqual(install, 0, f"job {name} sans rustup toolchain install")
+            self.assertGreaterEqual(install, 0, f"job {name} without rustup toolchain install")
             appel = re.search(r"(?m)^[^#\n]*(\bcargo (build|clippy|test|fmt)\b|build-media-android\.sh)", body)
-            self.assertIsNotNone(appel, f"job {name} sans appel à cargo : liste obsolète")
-            self.assertLess(install, appel.start(), f"job {name} : cargo avant l'installation de la toolchain")
+            self.assertIsNotNone(appel, f"job {name} without a cargo call: stale list")
+            self.assertLess(install, appel.start(), f"job {name}: cargo before the toolchain is installed")
 
 
 class DocumentationSeuleTests(unittest.TestCase):
@@ -177,7 +177,7 @@ class MacosArchitecturesTests(unittest.TestCase):
         entries = re.findall(
             r"- arch: (\S+)\n +runner: (\S+)\n +dmg_prefix: (\S+)\n +artifact: (\S+)\n", job)
         self.assertEqual([entry[0] for entry in entries], ["arm64", "x86_64"])
-        self.assertEqual(len({entry[1] for entry in entries}), 2, "une architecture, un runner natif")
+        self.assertEqual(len({entry[1] for entry in entries}), 2, "one architecture, one native runner")
         assemble = (ROOT / ".github/actions/assemble-release-assets/action.yml").read_text(encoding="utf-8")
         expected = (ROOT / "scripts/ci/verify-release-assets.sh").read_text(encoding="utf-8")
         for arch, _runner, prefix, artifact in entries:

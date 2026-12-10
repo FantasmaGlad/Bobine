@@ -35,7 +35,7 @@ def _windows_rule_is_usable(output: str, executable: str) -> bool:
 def _socketfilterfw(*arguments: str) -> str | None:
     result = _run([SOCKETFILTERFW, *arguments])
     if result.returncode != 0 and not result.stdout.strip():
-        logger.warning("socketfilterfw %s : code %s, %s", arguments[0], result.returncode, result.stderr.strip())
+        logger.warning("socketfilterfw %s: code %s, %s", arguments[0], result.returncode, result.stderr.strip())
         return None
     return result.stdout
 

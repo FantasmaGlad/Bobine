@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Usage : release-gitlab.py <tag VX.Y.Z> <dossier des fichiers de la release GitHub>"""
+"""Usage: release-gitlab.py <tag VX.Y.Z> <folder of the GitHub release files>"""
 import json
 import os
 import re
@@ -39,7 +39,7 @@ def wait_for_tag(tag: str) -> None:
         if exists(f"{API}/repository/tags/{urllib.parse.quote(tag, safe='')}"):
             return
         time.sleep(TAG_POLL_SECONDS)
-    sys.exit(f"ERREUR : le tag {tag} n'est pas sur GitLab")
+    sys.exit(f"ERROR: the tag {tag} is not on GitLab")
 
 
 def package_url(tag: str, name: str) -> str:
@@ -57,12 +57,12 @@ def remove_older(tag: str) -> None:
     releases = call("GET", f"{API}/releases?per_page=100")
     for old in older_than(tag, [release["tag_name"] for release in releases]):
         call("DELETE", f"{API}/releases/{urllib.parse.quote(old, safe='')}")
-        print(f"release {old} retirée de GitLab, tag gardé")
+        print(f"release {old} removed from GitLab, tag kept")
     packages = call("GET", f"{API}/packages?package_type=generic&package_name=bobine&per_page=100")
     for package in packages:
         if package["name"] == "bobine" and older_than(tag, [f"V{package['version']}"]):
             call("DELETE", f"{API}/packages/{package['id']}")
-            print(f"paquet bobine {package['version']} retiré de GitLab")
+            print(f"package bobine {package['version']} removed from GitLab")
 
 
 def notes(tag: str, body: str) -> str:
@@ -86,7 +86,7 @@ def main() -> None:
     if exists(release_url):
         call("PUT", release_url, json.dumps({
             "name": os.environ["TITLE"], "description": notes(tag, os.environ["NOTES"])}).encode())
-        print(f"la release {tag} est déjà sur GitLab : titre et notes mis à jour")
+        print(f"the release {tag} is already on GitLab: title and notes updated")
         remove_older(tag)
         return
     wait_for_tag(tag)
@@ -95,7 +95,7 @@ def main() -> None:
         url = package_url(tag, path.name)
         call("PUT", url, path.read_bytes(), "application/octet-stream")
         links.append({"name": path.name, "url": url, "link_type": "package"})
-        print("envoyé", path.name)
+        print("uploaded", path.name)
     release = call("POST", f"{API}/releases", json.dumps({
         "tag_name": tag, "name": os.environ["TITLE"], "description": notes(tag, os.environ["NOTES"]),
         "assets": {"links": links}}).encode())

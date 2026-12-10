@@ -152,4 +152,4 @@ exit 0
 
 %changelog
 * Fri Oct 23 2026 FantasmaGlad <193235053+FantasmaGlad@users.noreply.github.com> - %{bobine_version}-%{bobine_release}
-- Paquet RPM construit depuis l'arbre PyInstaller du .deb.
+- RPM package built from the PyInstaller tree of the .deb.

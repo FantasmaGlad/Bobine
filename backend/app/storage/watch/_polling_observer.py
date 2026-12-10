@@ -55,9 +55,9 @@ class PollingObserver:
         try:
             names = set(os.listdir(path))
         except OSError as exc:
-            log_once.failure(logger, f"watch:{path}", "Dossier surveillé illisible, sauté : %s (%s)", path, exc)
+            log_once.failure(logger, f"watch:{path}", "Watched folder unreadable, skipped: %s (%s)", path, exc)
             return None
-        log_once.recovered(logger, f"watch:{path}", "Dossier surveillé de nouveau lisible : %s", path)
+        log_once.recovered(logger, f"watch:{path}", "Watched folder readable again: %s", path)
         return names
 
     def _run(self):

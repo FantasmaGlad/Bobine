@@ -64,7 +64,7 @@ def get_storage() -> dict[str, Any]:
     try:
         usage = shutil.disk_usage(probe)
     except OSError as e:
-        logger.warning("Espace disque de %s illisible : %s", probe, e)
+        logger.warning("Disk space of %s unreadable: %s", probe, e)
         raise HTTPException(status_code=500, detail="Impossible de lire l'espace disque.")
 
     app_bytes = 0
@@ -116,7 +116,7 @@ async def _run_full_reset():
     try:
         await ws_manager.broadcast_force_reload()
     except Exception as e:
-        logger.warning(f"Échec de la diffusion force_reload : {e}")
+        logger.warning(f"force_reload broadcast failed: {e}")
 
     await asyncio.sleep(1.0)
 
@@ -152,7 +152,7 @@ async def _run_uninstall():
     try:
         get_profile_handler().start_uninstall()
     except Exception as e:
-        logger.error(f"Échec du lancement de la désinstallation : {e}")
+        logger.error(f"Uninstall launch failed: {e}")
 
 
 @router.post("/system/uninstall")
@@ -220,5 +220,5 @@ def open_path(payload: OpenPathRequest):
         host.open_folder(str(target))
         return {"status": "ok"}
     except Exception as e:
-        logger.warning("Échec de l'ouverture du dossier %s : %s", target, e)
+        logger.warning("Opening folder %s failed: %s", target, e)
         raise HTTPException(status_code=500, detail="Impossible d'ouvrir le gestionnaire de fichiers.")

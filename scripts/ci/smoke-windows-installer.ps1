@@ -36,16 +36,16 @@ function Test-MachinePath([string]$Dir) {
 
 function Invoke-Silent([string]$File, [string[]]$Arguments, [string]$What) {
     $process = Start-Process -FilePath $File -ArgumentList $Arguments -Wait -PassThru
-    Write-Host "$What : code de sortie $($process.ExitCode)"
-    if ($process.ExitCode -ne 0) { throw "$What a échoué (code $($process.ExitCode))" }
+    Write-Host "${What}: exit code $($process.ExitCode)"
+    if ($process.ExitCode -ne 0) { throw "$What failed (code $($process.ExitCode))" }
 }
 
 switch ($Action) {
     'Install' {
-        if (-not (Test-Path -LiteralPath $Installer)) { throw "Installeur introuvable : $Installer" }
-        if (Test-Path -LiteralPath $InstallDir) { throw "Le dossier de test existe déjà : $InstallDir" }
+        if (-not (Test-Path -LiteralPath $Installer)) { throw "Installer not found: $Installer" }
+        if (Test-Path -LiteralPath $InstallDir) { throw "The test folder already exists: $InstallDir" }
         New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
-        Write-Host ("Installeur : {0} ({1:N1} Mio)" -f $Installer, ((Get-Item -LiteralPath $Installer).Length / 1MB))
+        Write-Host ("Installer: {0} ({1:N1} MiB)" -f $Installer, ((Get-Item -LiteralPath $Installer).Length / 1MB))
         Invoke-Silent (Resolve-Path -LiteralPath $Installer).Path @(
             '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$InstallDir`"", "/LOG=`"$installLog`""
         ) "Installation silencieuse"
@@ -53,7 +53,7 @@ switch ($Action) {
 
     'Verify' {
         $problems = New-Object System.Collections.Generic.List[string]
-        if (-not (Test-Path -LiteralPath $InstallDir)) { throw "Dossier d'installation absent : $InstallDir" }
+        if (-not (Test-Path -LiteralPath $InstallDir)) { throw "Installation folder missing: $InstallDir" }
         $installRoot = (Resolve-Path -LiteralPath $InstallDir).Path.TrimEnd('\')
 
         $expected = @()
@@ -64,58 +64,58 @@ switch ($Action) {
                 $relative = $file.FullName.Substring($distRoot.Length + 1)
                 $target = Join-Path $installRoot $relative
                 if (-not (Test-Path -LiteralPath $target -PathType Leaf)) {
-                    $problems.Add("manquant : $relative")
+                    $problems.Add("missing: $relative")
                 } elseif ((Get-Item -LiteralPath $target).Length -ne $file.Length) {
-                    $problems.Add("taille différente : $relative")
+                    $problems.Add("different size: $relative")
                 }
             }
         }
         foreach ($required in 'BobineBackend.exe', 'BobineTray.exe', 'bobine.exe', 'bobine-devices.exe', 'unins000.exe', 'unins000.dat') {
             if (-not (Test-Path -LiteralPath (Join-Path $installRoot $required) -PathType Leaf)) {
-                $problems.Add("fichier obligatoire absent : $required")
+                $problems.Add("required file missing: $required")
             }
         }
-        Write-Host ("Arborescence : {0} fichiers attendus (PyInstaller), {1} fichiers installés" -f $expected.Count,
+        Write-Host ("Tree: {0} files expected (PyInstaller), {1} files installed" -f $expected.Count,
             (Get-ChildItem -Recurse -File -Force -LiteralPath $installRoot).Count)
 
         $entry = Get-UninstallEntry
         if (-not $entry) {
-            $problems.Add("clé de désinstallation $appId absente")
+            $problems.Add("uninstall key $appId missing")
         } else {
-            Write-Host "Clé de désinstallation : $($entry.DisplayName) $($entry.DisplayVersion)"
+            Write-Host "Uninstall key: $($entry.DisplayName) $($entry.DisplayVersion)"
             if ($ExpectedVersion -and $entry.DisplayVersion -ne $ExpectedVersion) {
-                $problems.Add("version installée $($entry.DisplayVersion) au lieu de $ExpectedVersion")
+                $problems.Add("installed version $($entry.DisplayVersion) instead of $ExpectedVersion")
             }
         }
-        if (-not (Test-FirewallRule)) { $problems.Add('règle de pare-feu "Bobine" absente') }
+        if (-not (Test-FirewallRule)) { $problems.Add('firewall rule "Bobine" missing') }
         $rules = @(Get-NetFirewallRule -DisplayName 'Bobine' -ErrorAction SilentlyContinue)
-        if ($rules.Count -ne 1) { $problems.Add("$($rules.Count) règles de pare-feu « Bobine », 1 attendue") }
+        if ($rules.Count -ne 1) { $problems.Add("$($rules.Count) firewall rules named Bobine, 1 expected") }
         foreach ($rule in $rules) {
             $remote = @(($rule | Get-NetFirewallAddressFilter).RemoteAddress)
             if ($remote -contains 'Any' -or -not @($remote | Where-Object { $_ -like '10.0.0.0/*' -or $_ -like '10.0.0.0-*' })) {
-                $problems.Add("règle de pare-feu ouverte au-delà du réseau local : $($remote -join ', ')")
+                $problems.Add("firewall rule open beyond the local network: $($remote -join ', ')")
             }
         }
-        if (-not (Test-Path -LiteralPath $startupShortcut)) { $problems.Add("raccourci de démarrage absent : $startupShortcut") }
-        if (-not (Test-MachinePath $installRoot)) { $problems.Add("$installRoot absent du PATH système (commande bobine)") }
+        if (-not (Test-Path -LiteralPath $startupShortcut)) { $problems.Add("startup shortcut missing: $startupShortcut") }
+        if (-not (Test-MachinePath $installRoot)) { $problems.Add("$installRoot missing from the system PATH (bobine command)") }
         $cli = Join-Path $installRoot 'bobine.exe'
         if (Test-Path -LiteralPath $cli) {
             $version = (& $cli --version 2>&1 | Out-String).Trim()
-            Write-Host "Commande bobine : $version (code $LASTEXITCODE)"
-            if ($LASTEXITCODE -ne 0 -or $version -notmatch '^bobine ') { $problems.Add("bobine.exe --version a échoué : $version") }
+            Write-Host "bobine command: $version (code $LASTEXITCODE)"
+            if ($LASTEXITCODE -ne 0 -or $version -notmatch '^bobine ') { $problems.Add("bobine.exe --version failed: $version") }
         }
 
         if ($problems.Count -gt 0) {
-            $problems | ForEach-Object { Write-Host "ERREUR : $_" }
-            throw "$($problems.Count) écart(s) entre l'installation et l'arborescence PyInstaller"
+            $problems | ForEach-Object { Write-Host "ERROR: $_" }
+            throw "$($problems.Count) difference(s) between the installation and the PyInstaller tree"
         }
-        Write-Host "Arborescence installée conforme."
+        Write-Host "Installed tree as expected."
     }
 
     'Uninstall' {
         $uninstaller = Join-Path $InstallDir 'unins000.exe'
-        if (-not (Test-Path -LiteralPath $uninstaller)) { throw "Désinstalleur absent : $uninstaller" }
-        Invoke-Silent $uninstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$uninstallLog`"") "Désinstallation silencieuse"
+        if (-not (Test-Path -LiteralPath $uninstaller)) { throw "Uninstaller missing: $uninstaller" }
+        Invoke-Silent $uninstaller @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$uninstallLog`"") "Silent uninstallation"
 
         for ($i = 0; $i -lt 60 -and ((Test-Path -LiteralPath $InstallDir) -or (Get-UninstallEntry)); $i++) {
             Start-Sleep -Seconds 1
@@ -123,23 +123,23 @@ switch ($Action) {
         $problems = New-Object System.Collections.Generic.List[string]
         if (Test-Path -LiteralPath $InstallDir) {
             $left = Get-ChildItem -Recurse -Force -LiteralPath $InstallDir | Select-Object -First 20 -ExpandProperty FullName
-            $problems.Add("le dossier $InstallDir existe encore : " + ($left -join ', '))
+            $problems.Add("the folder $InstallDir still exists: " + ($left -join ', '))
         }
-        if (Get-UninstallEntry) { $problems.Add('la clé de désinstallation existe encore') }
-        if (Test-FirewallRule) { $problems.Add('la règle de pare-feu "Bobine" existe encore') }
-        if (Test-Path -LiteralPath $startupShortcut) { $problems.Add("le raccourci de démarrage existe encore : $startupShortcut") }
-        if (Test-MachinePath $InstallDir) { $problems.Add("$InstallDir est resté dans le PATH système") }
+        if (Get-UninstallEntry) { $problems.Add('the uninstall key still exists') }
+        if (Test-FirewallRule) { $problems.Add('the firewall rule "Bobine" still exists') }
+        if (Test-Path -LiteralPath $startupShortcut) { $problems.Add("the startup shortcut still exists: $startupShortcut") }
+        if (Test-MachinePath $InstallDir) { $problems.Add("$InstallDir is still in the system PATH") }
         if ($problems.Count -gt 0) {
-            $problems | ForEach-Object { Write-Host "ERREUR : $_" }
-            throw "Désinstallation incomplète ($($problems.Count) reste(s))"
+            $problems | ForEach-Object { Write-Host "ERROR: $_" }
+            throw "Incomplete uninstallation ($($problems.Count) leftover(s))"
         }
-        Write-Host "Désinstallation complète : dossier, clé, règle de pare-feu et raccourci retirés."
+        Write-Host "Uninstallation complete: folder, key, firewall rule and shortcut removed."
     }
 
     'Logs' {
         foreach ($log in $installLog, $uninstallLog, (Join-Path $LogDir 'backend_err.log'), (Join-Path $LogDir 'backend_out.log')) {
             if (Test-Path -LiteralPath $log) {
-                Write-Host "=== $log (200 dernières lignes) ==="
+                Write-Host "=== $log (last 200 lines) ==="
                 Get-Content -LiteralPath $log -Tail 200
             }
         }

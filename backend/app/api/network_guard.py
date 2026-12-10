@@ -25,7 +25,7 @@ def allowed_networks() -> tuple[Network, ...]:
             try:
                 networks.append(ipaddress.ip_network(raw.strip(), strict=False))
             except ValueError:
-                logger.warning("BOBINE_ALLOWED_NETWORKS : réseau invalide ignoré : %s", raw.strip())
+                logger.warning("BOBINE_ALLOWED_NETWORKS: invalid network ignored: %s", raw.strip())
     return tuple(networks)
 
 
@@ -97,7 +97,7 @@ class LocalNetworkGuard:
             host = client[0] if client else None
             relayed = forwarded_hosts(scope.get("headers") or ())
             if not is_allowed_client(host, self.extra) or (relayed is not None and not is_allowed_chain(relayed, self.extra)):
-                logger.warning("Connexion refusée depuis une adresse publique : %s (relais : %s)", host, relayed)
+                logger.warning("Connection refused from a public address: %s (relay: %s)", host, relayed)
                 if scope["type"] == "websocket":
                     await send({"type": "websocket.close", "code": 1008})
                     return

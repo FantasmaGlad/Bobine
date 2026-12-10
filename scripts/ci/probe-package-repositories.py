@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sonde de santé des dépôts de paquets publiés (packages.bobine.fit) : lecture seule, aucun secret."""
+"""Health probe of the published package repositories (packages.bobine.fit): read-only, no secret."""
 import argparse
 import email.utils
 import json
@@ -21,39 +21,39 @@ def fields(text):
 
 
 def packages(text):
-    """Entrées d'un fichier Packages : liste de dictionnaires de champs."""
+    """Entries of a Packages file: list of field dictionaries."""
     return [dict(re.findall(r"^([A-Za-z0-9-]+): (.*)$", block, re.M)) for block in text.strip().split("\n\n") if block.strip()]
 
 
 def check_release(suite, clear_text, now, min_days):
-    """Contrôle les champs d'un Release lu après vérification de signature : (erreurs, avertissements)."""
+    """Checks the fields of a Release read after signature verification: (errors, warnings)."""
     errors, warnings = [], []
     release = fields(clear_text)
     if release.get("Codename") != suite:
-        errors.append(f"{suite} : Codename {release.get('Codename')!r} inattendu")
+        errors.append(f"{suite}: unexpected Codename {release.get('Codename')!r}")
     expires = release.get("Valid-Until")
     if not expires:
-        warnings.append(f"{suite} : pas de Valid-Until (la suite n'expire pas, mais n'est pas rafraîchie non plus)")
+        warnings.append(f"{suite}: no Valid-Until (the suite does not expire, and is not refreshed either)")
     else:
         margin = (email.utils.parsedate_to_datetime(expires).timestamp() - now) / 86400
         if margin < min_days:
-            errors.append(f"{suite} : Valid-Until dans {margin:.1f} jours, {min_days:g} exigés")
+            errors.append(f"{suite}: Valid-Until in {margin:.1f} days, {min_days:g} required")
     return errors, warnings
 
 
 def check_follows_release(suite, entries, assets):
-    """Le .deb de chaque architecture du dépôt a le SHA-256 de l'asset de la release du même canal."""
+    """The .deb of each architecture of the repository has the SHA-256 of the release asset of the same channel."""
     errors = []
     digests = {asset["name"]: asset.get("digest", "") for asset in assets}
     for architecture in ARCHITECTURES:
         name = f"bobine_{suite}_{architecture}.deb"
         match = [entry for entry in entries if entry.get("Architecture") == architecture and entry.get("Package") == "bobine"]
         if len(match) != 1:
-            errors.append(f"{suite} : {len(match)} paquet(s) {architecture} dans l'index, un attendu")
+            errors.append(f"{suite}: {len(match)} {architecture} package(s) in the index, one expected")
         elif name not in digests:
-            errors.append(f"{suite} : asset {name} absent de la release")
+            errors.append(f"{suite}: asset {name} missing from the release")
         elif digests[name] != "sha256:" + match[0].get("SHA256", ""):
-            errors.append(f"{suite} : {architecture} diffère de la release (dépôt {match[0].get('SHA256', '')[:12]}, release {digests[name][7:19]})")
+            errors.append(f"{suite}: {architecture} differs from the release (repository {match[0].get('SHA256', '')[:12]}, release {digests[name][7:19]})")
     return errors
 
 
@@ -71,8 +71,8 @@ def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base-url", default="https://packages.bobine.fit")
     parser.add_argument("--min-days", type=float, default=7)
-    parser.add_argument("--release", action="append", default=[], metavar="CANAL=FICHIER.json")
-    parser.add_argument("--retries", type=int, default=3, help="essais pour l'égalité avec la release (une publication peut être en cours)")
+    parser.add_argument("--release", action="append", default=[], metavar="CHANNEL=FILE.json")
+    parser.add_argument("--retries", type=int, default=3, help="attempts for the equality with the release (a publication may be running)")
     parser.add_argument("--retry-delay", type=float, default=60)
     return parser.parse_args(argv)
 
@@ -90,7 +90,7 @@ def unreachable_files(base, suite):
             try:
                 fetch(f"{base}/debian/{entry['Filename']}", "HEAD")
             except OSError as problem:
-                errors.append(f"{suite} : {entry['Filename']} injoignable ({problem})")
+                errors.append(f"{suite}: {entry['Filename']} unreachable ({problem})")
     return errors
 
 
@@ -109,7 +109,7 @@ def check_suite(home, base, suite, args, releases):
     open(path, "wb").write(fetch(f"{base}/debian/dists/{suite}/InRelease"))
     signed = gpg_decrypt(home, path)
     if signed.returncode != 0 or FINGERPRINT[-16:] not in signed.stderr.replace(" ", ""):
-        return [f"{suite} : InRelease non signé par la clé attendue"], []
+        return [f"{suite}: InRelease not signed by the expected key"], []
     errors, warnings = check_release(suite, signed.stdout, time.time(), args.min_days)
     errors += unreachable_files(base, suite)
     if suite in releases:
@@ -125,7 +125,7 @@ def check_repositories(base, args, releases):
         open(key, "wb").write(fetch(f"{base}/bobine.gpg"))
         listing = subprocess.run(["gpg", "--homedir", home, "--batch", "--with-colons", "--import-options", "show-only", "--import", key], capture_output=True, text=True, timeout=60).stdout
         if f"fpr:::::::::{FINGERPRINT}:" not in listing:
-            return ["bobine.gpg : empreinte inattendue"], []
+            return ["bobine.gpg: unexpected fingerprint"], []
         subprocess.run(["gpg", "--homedir", home, "--batch", "--import", key], capture_output=True, check=True, timeout=60)
         for suite in SUITES:
             suite_errors, suite_warnings = check_suite(home, base, suite, args, releases)
@@ -146,7 +146,7 @@ def main(argv):
         print(f"::warning::{warning}")
     for error in errors:
         print(f"::error::{error}")
-    print("Sonde : " + ("échec" if errors else "dépôts sains") + f" ({len(errors)} erreur(s), {len(warnings)} avertissement(s)).")
+    print("Probe: " + ("failure" if errors else "repositories healthy") + f" ({len(errors)} error(s), {len(warnings)} warning(s)).")
     return 1 if errors else 0
 
 

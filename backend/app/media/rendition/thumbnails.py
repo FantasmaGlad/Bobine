@@ -48,7 +48,7 @@ def _attempt(cmd: list[str], thumb_path: Path, video_path: str, is_android: bool
         logger.error(f"ffmpeg thumbnail attempt timed out after {FFMPEG_THUMBNAIL_TIMEOUT_SECONDS}s: {video_path}")
     except OSError as err:
         if is_missing_tool_error(err):
-            logger.error(f"ffmpeg ne peut pas être lancé ({FFMPEG_BIN}) : {err}")
+            logger.error(f"ffmpeg cannot be started ({FFMPEG_BIN}): {err}")
             raise missing_tool_error("ffmpeg", err) from err
         logger.error(f"ffmpeg thumbnail attempt could not start: {err}")
     except subprocess.CalledProcessError as err:

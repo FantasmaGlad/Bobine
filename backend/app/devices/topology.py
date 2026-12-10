@@ -27,9 +27,9 @@ def ethernet_interfaces() -> list[dict[str, Any]]:
         stats = psutil.net_if_stats()
         addrs = psutil.net_if_addrs()
     except Exception as exc:
-        log_once.failure(logger, "topology:interfaces", "Interfaces réseau illisibles, carte sans liaison filaire : %s", exc)
+        log_once.failure(logger, "topology:interfaces", "Network interfaces unreadable, map without a wired link: %s", exc)
         return []
-    log_once.recovered(logger, "topology:interfaces", "Interfaces réseau de nouveau lisibles")
+    log_once.recovered(logger, "topology:interfaces", "Network interfaces readable again")
     found: list[dict[str, Any]] = []
     for name, stat in sorted(stats.items()):
         if not stat.isup or _VIRTUAL_IFACE.match(name) or _WIRELESS_IFACE.match(name):

@@ -108,9 +108,9 @@ def test_an_unreadable_feed_is_logged_once_and_read_again(notices, backend, capl
 @pytest.fixture()
 def tray_updates(monkeypatch):
     monkeypatch.setitem(sys.modules, "pystray", types.SimpleNamespace())
-    monkeypatch.delitem(sys.modules, "app.desktop.tray.updates", raising=False)
-    yield importlib.import_module("app.desktop.tray.updates")
-    sys.modules.pop("app.desktop.tray.updates", None)
+    monkeypatch.delitem(sys.modules, "app.desktop.tray.notify.updates", raising=False)
+    yield importlib.import_module("app.desktop.tray.notify.updates")
+    sys.modules.pop("app.desktop.tray.notify.updates", None)
 
 
 class Icon:
@@ -129,7 +129,7 @@ def test_a_notification_of_the_tray_is_shown_only_when_its_event_is_enabled(tray
         tray_updates._notify_if_enabled(icon, notices, "update_installed", "Bobine — Mise à jour installée", "7.1.0")
         tray_updates._notify_if_enabled(icon, notices, "update_failed", "Bobine — Échec de la mise à jour", "réseau")
     assert icon.notified == [("Bobine — Mise à jour installée", "7.1.0")]
-    assert "non montrée : update_failed" in caplog.text
+    assert "not shown: update_failed" in caplog.text
 
 
 def test_a_disabled_fallback_port_notice_is_not_shown(tray_updates, notices, backend, monkeypatch):

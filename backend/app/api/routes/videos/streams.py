@@ -56,7 +56,7 @@ def reset_stale_web_rendition_status() -> None:
         db.query(Video).filter(Video.web_status == "pending").update({Video.web_status: None})
         db.commit()
     except Exception as e:
-        logger.warning(f"Réinitialisation des versions web en attente impossible : {e}")
+        logger.warning(f"Cannot reset the pending web renditions: {e}")
     finally:
         db.close()
 

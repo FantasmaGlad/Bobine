@@ -94,13 +94,13 @@ class DevicesService:
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
-                logger.debug("Surveillance des périphériques : %s", exc)
+                logger.debug("Device watch: %s", exc)
 
     async def start(self) -> None:
         try:
             await self.driver.start()
         except Exception as exc:
-            logger.warning("Démarrage du pilote de périphériques impossible : %s", exc)
+            logger.warning("Cannot start the device driver: %s", exc)
         if self._monitor is None or self._monitor.done():
             self._monitor = asyncio.create_task(self._monitor_loop())
         self.schedule_reconcile()
@@ -115,12 +115,12 @@ class DevicesService:
             results = await asyncio.gather(*tasks, return_exceptions=True)
             for result in results:
                 if isinstance(result, Exception):
-                    logger.debug("Arrêt d'une tâche de périphériques : %s", result)
+                    logger.debug("Stopping a device task: %s", result)
         if self._driver is not None:
             try:
                 await self._driver.stop()
             except Exception as exc:
-                logger.debug("Arrêt du pilote de périphériques : %s", exc)
+                logger.debug("Stopping the device driver: %s", exc)
 
     async def current_sinks(self) -> list[dict[str, Any]] | None:
         """Current audio outputs, or None when the platform cannot list them (the route is then unknown)."""
@@ -130,7 +130,7 @@ class DevicesService:
                 return None
             listing = await self.driver.audio_list()
         except Exception as exc:
-            logger.debug("Sorties audio indisponibles pour le routage : %s", exc)
+            logger.debug("Audio outputs unavailable for routing: %s", exc)
             return None
         return list(listing.get("devices", [])) if listing.get("supported") else None
 
@@ -167,7 +167,7 @@ class DevicesService:
         except asyncio.CancelledError:
             raise
         except Exception as exc:
-            logger.debug("Réconciliation des routes audio : %s", exc)
+            logger.debug("Audio route reconciliation: %s", exc)
 
     async def _apply_server_routes(self, routes: dict[str, dict[str, Any]], sinks: list[dict[str, Any]] | None) -> None:
         from app.radio.manager import get_all_radio_managers

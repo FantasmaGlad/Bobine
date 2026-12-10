@@ -132,7 +132,7 @@ def cancel_job(job_id: str) -> bool:
 
     if future is not None and not future.done():
         if future.cancel():
-            logger.info(f"Future de l'import {job_id} annulée dans la file d'attente.")
+            logger.info(f"Future of import {job_id} cancelled in the queue.")
             for path in leftovers:
                 try:
                     os.unlink(path)
@@ -141,16 +141,16 @@ def cancel_job(job_id: str) -> bool:
 
     if proc is not None:
         try:
-            logger.info(f"Arrêt forcé du processus FFmpeg pour l'import {job_id} (PID {proc.pid})...")
+            logger.info(f"Forcing the FFmpeg process of import {job_id} to stop (PID {proc.pid})...")
             proc.terminate()
             try:
                 proc.wait(timeout=1.5)
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait(timeout=1.0)
-            logger.info(f"Processus FFmpeg pour l'import {job_id} arrêté.")
+            logger.info(f"FFmpeg process of import {job_id} stopped.")
         except Exception as e:
-            logger.warning(f"Erreur lors de l'arrêt du processus pour l'import {job_id}: {e}")
+            logger.warning(f"Error stopping the process of import {job_id}: {e}")
 
     return found
 
@@ -219,7 +219,7 @@ def run_import_job(job_id: str, label: str, work: Callable[[], int | None], clea
     try:
         update_job(job_id, stage="done", result_id=work())
     except Exception as e:
-        logger.error(f"{label} (job {job_id}) échoué : {e}", exc_info=True)
+        logger.error(f"{label} (job {job_id}) failed: {e}", exc_info=True)
         update_job(job_id, stage="error", error=str(e))
     finally:
         if cleanup is not None:

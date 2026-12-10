@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exporte vers Android les valeurs que le backend définit : sorties, modes d'écran, fichier du port, variable d'adresse."""
+"""Exports to Android the values the backend defines: outputs, screen modes, port file, address variable."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ def literal(path: Path, name: str):
     for node in ast.parse(path.read_text(encoding="utf-8")).body:
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
             return ast.literal_eval(node.value)
-    raise LookupError(f"{name} absent de {path}")
+    raise LookupError(f"{name} missing from {path}")
 
 
 def render_kotlin() -> str:

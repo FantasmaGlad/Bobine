@@ -26,10 +26,10 @@ def main(paths: list[str]) -> int:
     for path in map(Path, paths):
         found = problems(path)
         for item in found:
-            print(f"{path}: {item} interdit dans la variante Google Play", file=sys.stderr)
+            print(f"{path}: {item} forbidden in the Google Play variant", file=sys.stderr)
         failed = failed or bool(found)
         if not found:
-            print(f"{path}: aucune permission d'installer d'autres paquets")
+            print(f"{path}: no permission to install other packages")
     return 1 if failed else 0
 
 

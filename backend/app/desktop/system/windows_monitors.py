@@ -13,7 +13,7 @@ def enumerate_monitors() -> list:
     try:
         user32.SetProcessDPIAware()
     except Exception as exc:
-        logger.debug("_list_monitors_windows : %s", exc)
+        logger.debug("_list_monitors_windows: %s", exc)
 
     class RECT(ctypes.Structure):
         _fields_ = [("left", wintypes.LONG), ("top", wintypes.LONG), ("right", wintypes.LONG), ("bottom", wintypes.LONG)]

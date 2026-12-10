@@ -30,7 +30,7 @@ def detect_channel(
     try:
         settings = fetch_settings()
     except Exception as exc:
-        logger.debug("Canal de mise à jour illisible via l'API : %s", exc)
+        logger.debug("Update channel unreadable through the API: %s", exc)
         settings = None
     channel = release_channel.normalize((settings or {}).get("update_channel"))
     return channel or release_channel.install_channel(hint_file=hint_file)
@@ -61,6 +61,6 @@ def load_tray_image(channel: str, candidates: Iterable[Path], size: int = TRAY_I
         try:
             return _square_thumbnail(path, size)
         except Exception as exc:
-            logger.warning("Icône de barre système illisible (%s) : %s", path, exc)
-    logger.warning("Aucune icône de barre système trouvée pour le canal %s : icône de repli", channel)
+            logger.warning("System tray icon unreadable (%s): %s", path, exc)
+    logger.warning("No system tray icon found for channel %s: fallback icon", channel)
     return Image.new("RGBA", (size, size), (15, 110, 116, 255))

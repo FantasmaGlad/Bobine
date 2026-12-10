@@ -46,7 +46,7 @@ MEDIA_WORK_RUNNING = "Des travaux médias sont en cours (import, conversion ou v
 
 
 def _media_work_conflict(operation: str) -> HTTPException:
-    logger.warning("%s refusée : le pool média travaille", operation)
+    logger.warning("%s refused: the media pool is busy", operation)
     return HTTPException(status_code=409, detail=MEDIA_WORK_RUNNING)
 
 
@@ -79,7 +79,7 @@ def export_backup() -> Response:
         with engine.connect() as conn:
             conn.execute(text("PRAGMA wal_checkpoint(TRUNCATE);"))
     except Exception as e:
-        logger.warning(f"Avertissement lors du checkpoint WAL avant sauvegarde : {e}")
+        logger.warning(f"Warning during the WAL checkpoint before backup: {e}")
 
     manifest = {
         "app": "Bobine",
@@ -114,7 +114,7 @@ async def _run_restore_restart():
     try:
         await ws_manager.broadcast_force_reload()
     except Exception as e:
-        logger.warning(f"Échec force_reload après restauration : {e}")
+        logger.warning(f"force_reload failed after restore: {e}")
     await asyncio.sleep(1.0)
     get_profile_handler().restart_services()
 
@@ -191,7 +191,7 @@ def _stage_backup_archive(source, work_dir: Path) -> tuple[Path, bytes | None]:
         finally:
             con.close()
     except Exception as e:
-        logger.warning("Base de la sauvegarde illisible : %s", e)
+        logger.warning("Backup database unreadable: %s", e)
         raise HTTPException(status_code=422, detail="Échec de validation de la base de données.")
     if "videos" not in tables and "settings" not in tables:
         raise HTTPException(status_code=422, detail="La base dans l'archive ne contient pas les tables Bobine.")
@@ -211,12 +211,12 @@ async def _log_and_replace_database(db_tmp: Path, db_path: Path, config_bytes: b
     try:
         await run_in_threadpool(log_activity, db, "settings", "Restauration d'une sauvegarde de données")
     except Exception as e:
-        logger.warning("Restauration non inscrite au journal d'activité : %s", e)
+        logger.warning("Restore not written to the activity log: %s", e)
 
     try:
         await run_in_threadpool(_replace_database, db_tmp, db_path, config_bytes)
     except Exception:
-        logger.exception("Remplacement de la base impossible")
+        logger.exception("Cannot replace the database")
         raise HTTPException(status_code=500, detail="Erreur lors du remplacement de la base : voir le journal technique.")
 
 
@@ -231,7 +231,7 @@ def _replace_database(db_tmp: Path, db_path: Path, config_bytes: bytes | None) -
             if cfg_path.parent.exists() and os.access(cfg_path.parent, os.W_OK):
                 cfg_path.write_bytes(config_bytes)
         except OSError as e:
-            logger.warning(f"Impossible d'écrire config.toml restauré : {e}")
+            logger.warning(f"Cannot write the restored config.toml: {e}")
     init_db()
 
 
@@ -249,7 +249,7 @@ def _clean_dir_contents(dir_path: Path) -> None:
             elif item.is_dir():
                 shutil.rmtree(item)
         except Exception as e:
-            logger.warning(f"Impossible de supprimer {item} lors du reset des données : {e}")
+            logger.warning(f"Cannot delete {item} during the data reset: {e}")
 
 
 def _wipe_data() -> None:
@@ -271,7 +271,7 @@ async def _run_reset_data_restart():
     try:
         await ws_manager.broadcast_force_reload()
     except Exception as e:
-        logger.warning(f"Échec force_reload après reset-data : {e}")
+        logger.warning(f"force_reload failed after reset-data: {e}")
     await asyncio.sleep(1.0)
     get_profile_handler().restart_services()
 
@@ -288,7 +288,7 @@ async def reset_data_system(payload: ResetDataRequest, background_tasks: Backgro
     except MediaWorkRunning:
         raise _media_work_conflict("Remise à zéro")
     except Exception:
-        logger.exception("Remise à zéro de la base impossible")
+        logger.exception("Cannot reset the database")
         raise HTTPException(status_code=500, detail="Erreur lors de la remise à zéro de la base : voir le journal technique.")
 
     background_tasks.add_task(_run_reset_data_restart)

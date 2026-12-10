@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Propage les commandes de lecture du contrat (backend/app/api/contract.py) vers le frontend."""
+"""Copies the playback commands of the contract (backend/app/api/contract.py) to the frontend."""
 
 from __future__ import annotations
 

@@ -10,7 +10,7 @@ from .route import route
 def _catalog_lines(payload, args) -> str:
     rows = [f"{e['kind']:<15} {e['id']:>5}  {e['title']}  ({e.get('subtitle') or '-'}, {minutes(e.get('duration_seconds'))})"
             + ("" if e.get("available") else "  [indisponible]") for e in (payload or {}).get("items", [])]
-    return "\n".join(rows) + f"\n{len(rows)} sur {(payload or {}).get('total', 0)}"
+    return "\n".join(rows) + f"\n{len(rows)} of {(payload or {}).get('total', 0)}"
 
 
 def _play(kind: str) -> Spec:
@@ -20,16 +20,16 @@ def _play(kind: str) -> Spec:
         return Call("POST", f"/api/outputs/{args.channel}/{family}/{action}", {param: args.id})
 
     route_key = f"POST /api/outputs/{{output_id}}/{family}/{{action}}"
-    return Spec("play", kind, f"lire un média de type {kind}", request, (route_key,),
-                (Arg(("id",), "identifiant (bobine media list)", int),
-                 Arg(("--channel",), "canal de diffusion", choices=COACH_CHANNELS if kind in COACH_MEDIA else CHANNELS,
+    return Spec("play", kind, f"play a media item of type {kind}", request, (route_key,),
+                (Arg(("id",), "identifier (bobine media list)", int),
+                 Arg(("--channel",), "playback channel", choices=COACH_CHANNELS if kind in COACH_MEDIA else CHANNELS,
                      default=DEFAULT_CHANNEL)),
-                lambda p, a: f"{kind} {a.id} lancé sur {a.channel}.")
+                lambda p, a: f"{kind} {a.id} started on {a.channel}.")
 
 
 SPECS: tuple[Spec, ...] = (
-    route("media", "list", "GET", "/api/media", "médias de toutes les bibliothèques, avec leur identifiant de lecture",
+    route("media", "list", "GET", "/api/media", "media of all libraries, with their playback identifier",
           query=("kind=" + "|".join(MEDIA_KINDS), "q", "limit:int", "offset:int"), human=_catalog_lines,
-          helps={"kind": "type de média", "limit": "taille de page (total dans la réponse)"}),
+          helps={"kind": "media type", "limit": "page size (total in the response)"}),
     *(_play(kind) for kind in PLAYABLE_MEDIA),
 )

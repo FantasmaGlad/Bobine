@@ -34,16 +34,16 @@ def test_the_kind_of_a_field_shows_in_its_help():
                  helps={"video_id": "vidéo visée"})
     assert {arg.flags[0]: arg.help for arg in spec.arguments} == {
         "video_id": "vidéo visée",
-        "--enabled": "actif (on/off)",
-        "--tags": "étiquettes, qui remplacent les actuelles (liste séparée par des virgules)",
+        "--enabled": "enabled (on/off)",
+        "--tags": "tags, which replace the current ones (comma-separated list)",
     }
 
 
 def test_a_field_without_help_is_refused():
-    with pytest.raises(ValueError, match="champ sans aide : nowhere"):
+    with pytest.raises(ValueError, match="field without help: nowhere"):
         route("x", "list", "GET", "/api/x", "aide", query=("nowhere",))
 
 
 def test_a_help_for_no_field_is_refused():
-    with pytest.raises(ValueError, match="aide sans champ : other"):
+    with pytest.raises(ValueError, match="help without a field: other"):
         route("x", "list", "GET", "/api/x", "aide", query=("limit:int",), helps={"other": "texte"})

@@ -40,7 +40,7 @@ def _store_image(collection: AssetCollection, source: Path, original_filename: s
         return dest
     dest = images.to_web(source, stem)
     source.unlink()
-    logger.info("%s %s converti en %s pour l'affichage", collection.label, original_filename, dest.suffix[1:].upper())
+    logger.info("%s %s converted to %s for display", collection.label, original_filename, dest.suffix[1:].upper())
     return dest
 
 
@@ -52,7 +52,7 @@ def _decoded_by_platform(source: Path, original_filename: str, pillow_error: Exc
     except ValueError as e:
         raise ValueError(f"Le fichier {original_filename} n'a pas pu être lu : {e}") from e
     source.unlink(missing_ok=True)
-    logger.info("Image %s décodée par la plateforme", original_filename)
+    logger.info("Image %s decoded by the platform", original_filename)
     return decoded
 
 

@@ -66,7 +66,7 @@ class DeviceDriver(ABC):
             try:
                 self._on_change(scope)
             except Exception as exc:
-                logger.debug("_emit : %s", exc)
+                logger.debug("_emit: %s", exc)
 
     async def start(self) -> None:  # pragma: no cover - crochet optionnel
         """Start the long-lived resources (pairing agent, subprocess)."""

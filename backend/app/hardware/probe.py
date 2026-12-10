@@ -38,7 +38,7 @@ def _get_android_prop(prop_name: str) -> str:
             if out:
                 return out
         except Exception as exc:
-            logger.debug("_get_android_prop : %s", exc)
+            logger.debug("_get_android_prop: %s", exc)
 
     for build_prop in ("/system/build.prop", "/default.prop", "/vendor/build.prop"):
         if os.path.exists(build_prop):
@@ -48,5 +48,5 @@ def _get_android_prop(prop_name: str) -> str:
                         if line.startswith(f"{prop_name}="):
                             return line.split("=", 1)[1].strip()
             except Exception as exc:
-                logger.debug("_get_android_prop : %s", exc)
+                logger.debug("_get_android_prop: %s", exc)
     return ""

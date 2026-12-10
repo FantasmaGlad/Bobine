@@ -108,7 +108,7 @@ def import_audio_course_from_files(
             db.add(_store_track(course.id, course_dir, position, number, title, src_path))
         db.commit()
         db.refresh(course)
-        logger.info(f"Cours audio importé : {course.title} ({len(parsed)} piste(s), ID {course.id})")
+        logger.info(f"Audio course imported: {course.title} ({len(parsed)} track(s), ID {course.id})")
         log_activity(db, "audio_course_imported", f"{course.title} ({len(parsed)} piste(s))")
         _ = list(course.tracks)
         return course
@@ -116,7 +116,7 @@ def import_audio_course_from_files(
         db.rollback()
         if course_dir.exists():
             shutil.rmtree(course_dir, ignore_errors=True)
-        logger.error(f"Erreur lors de l'import du cours audio {course_title}: {e}")
+        logger.error(f"Error importing the audio course {course_title}: {e}")
         raise e
     finally:
         db.close()
@@ -169,6 +169,6 @@ def import_audio_course_from_watched_folder(course_dir: str, job_id: str | None 
     try:
         shutil.rmtree(path, ignore_errors=True)
     except Exception as exc:
-        logger.debug("import_audio_course_from_watched_folder : %s", exc)
+        logger.debug("import_audio_course_from_watched_folder: %s", exc)
 
     return course

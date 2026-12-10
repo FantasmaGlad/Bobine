@@ -39,7 +39,7 @@ def test_search_path_is_the_logged_fallback(system, caplog):
         assert system_binary("probe-tool") == str(found)
 
     assert [record.getMessage() for record in caplog.records].count(
-        f"probe-tool absent des dossiers du système, pris dans le PATH : {found}"
+        f"probe-tool missing from the system directories, taken from the PATH: {found}"
     ) == 1
 
 

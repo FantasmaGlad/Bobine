@@ -26,7 +26,7 @@ def completion_script(shell: str, parser: argparse.ArgumentParser) -> str:
     glob, tree = _command_tree(parser)
     commands = " ".join(tree)
     if shell == "fish":
-        lines = ["# Complétion de bobine pour fish : bobine completion fish > ~/.config/fish/completions/bobine.fish",
+        lines = ["# bobine completion for fish: bobine completion fish > ~/.config/fish/completions/bobine.fish",
                  "complete -c bobine -f", f"complete -c bobine -n '__fish_use_subcommand' -a '{commands}'"]
         lines += [f"complete -c bobine -l {o.lstrip('-')}" if o.startswith("--") else f"complete -c bobine -s {o.lstrip('-')}" for o in glob]
         for name, info in tree.items():
@@ -43,7 +43,7 @@ def completion_script(shell: str, parser: argparse.ArgumentParser) -> str:
         cases.append(f"    {name})\n        if [ \"$cword\" -le $(( cmd_index + 1 )) ] && [[ \"$cur\" != -* ]]; then\n"
                      f"            COMPREPLY=($(compgen -W \"{subs}\" -- \"$cur\")); return\n        fi\n"
                      f"        COMPREPLY=($(compgen -W \"{opts} $global\" -- \"$cur\")) ;;")
-    header = "# Complétion de bobine : source <(bobine completion bash)   (zsh : autoload -U +X bashcompinit && bashcompinit d'abord)\n"
+    header = "# bobine completion: source <(bobine completion bash)   (zsh: autoload -U +X bashcompinit && bashcompinit first)\n"
     return header + (
         "_bobine() {\n"
         "    local cur=\"${COMP_WORDS[COMP_CWORD]}\" cword=$COMP_CWORD cmd cmd_index=0 i\n"

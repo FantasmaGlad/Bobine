@@ -16,9 +16,9 @@ def extract_metadata_or_unknown(file_path: str, original_filename: str) -> dict:
         raise UnreadableMediaError(f"Le fichier {original_filename} n'est pas un média lisible.") from e
     except Exception as e:
         logger.error(
-            f"ffprobe indisponible ou en echec pour {original_filename} - import "
-            f"poursuivi sans metadonnees (duree/resolution/codec inconnus, "
-            f"detection DRM impossible) : {e}"
+            f"ffprobe unavailable or failed for {original_filename}: import "
+            f"continues without metadata (duration, resolution and codec unknown, "
+            f"DRM detection impossible): {e}"
         )
         duration = None
         if Path(file_path).suffix.lower() in (".mp4", ".m4v"):

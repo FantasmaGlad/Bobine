@@ -135,5 +135,5 @@ class SystemMetricsHistory(Base):
                     if val is not None:
                         return float(val)
             except Exception as exc:
-                logger.debug("get_metric : %s", exc)
+                logger.debug("get_metric: %s", exc)
         return None

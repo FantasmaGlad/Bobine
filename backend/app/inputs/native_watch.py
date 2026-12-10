@@ -24,16 +24,16 @@ def _relay(process: subprocess.Popen, send: Callable[[dict], None]) -> None:
         text = line[: MAX_LINE_CHARS + 1].strip()
         failure = failure_for(text)
         if failure is not None:
-            logger.warning("Lecture native des entrées : %r", failure)
+            logger.warning("Native input reading: %r", failure)
             continue
         message = message_for(text)
         if message is not None:
             send(message)
     code = process.wait()
     if code == 0:
-        logger.info("Lecture native des entrées arrêtée")
+        logger.info("Native input reading stopped")
     else:
-        logger.info("Lecture native des entrées indisponible sur ce système (code %s) : navigateur seul", code)
+        logger.info("Native input reading unavailable on this system (code %s): browser only", code)
 
 
 def start(profile: str, send: Callable[[dict], None]) -> bool:
@@ -46,7 +46,7 @@ def start(profile: str, send: Callable[[dict], None]) -> bool:
         _process = subprocess.Popen([*command, "inputs"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.DEVNULL, text=True, **hidden_console_kwargs())
     except OSError as exc:
-        logger.warning("Lecture native des entrées impossible : %s", exc)
+        logger.warning("Cannot start native input reading: %s", exc)
         return False
     threading.Thread(target=_relay, args=(_process, send), daemon=True, name="bobine-native-inputs").start()
     return True

@@ -34,7 +34,7 @@ def _remove(path: Any, context: str) -> None:
         try:
             os.remove(path)
         except Exception as exc:
-            logger.debug("%s : %s", context, exc)
+            logger.debug("%s: %s", context, exc)
 
 
 def _check_cancelled(job_id: str | None) -> None:
@@ -52,7 +52,7 @@ def _reject_drm(src_path: str, original_filename: str) -> None:
         try:
             os.remove(src_path)
         except Exception as exc:
-            logger.error(f"Impossible de supprimer le fichier DRM {src_path}: {exc}")
+            logger.error(f"Cannot delete the DRM file {src_path}: {exc}")
     raise ValueError(f"Le fichier {original_filename} est protégé par DRM et ne peut pas être lu.")
 
 
@@ -62,7 +62,7 @@ def _normalize(src_path: str, directory: Path, stem: str, file_id: str, clean_na
     staged = directory / f"temp_{file_id}_{clean_name}"
     converted = directory / f"temp_norm_{file_id}_{stem}.mp4"
     final = directory / f"{target.prefix}_{file_id}_{stem}.mp4"
-    logger.info(f"Normalisation de {src_path} vers {final} via actions: {compat['actions']}")
+    logger.info(f"Normalizing {src_path} to {final} with actions: {compat['actions']}")
     shutil.move(src_path, staged)
     try:
         normalize_video(str(staged), str(converted), compat["actions"], source_metadata=meta, job_id=job_id)
@@ -85,7 +85,7 @@ def _place(src_path: str, original_filename: str, target: Target, compat: dict, 
                           compat, meta, original_filename, job_id, placed)
     update_job(job_id, stage="copying")
     dest = directory / f"{target.prefix}_{file_id}_{clean_name}"
-    logger.info(f"Déplacement direct de {src_path} vers {dest}")
+    logger.info(f"Moving {src_path} directly to {dest}")
     shutil.move(src_path, dest)
     placed.append(dest)
     return meta
@@ -96,13 +96,13 @@ def thumbnail_or_placeholder(make: Callable[[], str], dest: Path, original_filen
     try:
         return make()
     except Exception as exc:
-        logger.error(f"Échec de la génération de miniature pour {dest}: {exc}")
+        logger.error(f"Thumbnail generation failed for {dest}: {exc}")
     if not placeholder:
         return None
     try:
         return generate_placeholder_thumbnail(thumbnails_dir, Path(original_filename).stem)
     except Exception as exc:
-        logger.error(f"Miniature de secours impossible pour {dest}: {exc}")
+        logger.error(f"Fallback thumbnail impossible for {dest}: {exc}")
         return None
 
 
@@ -112,13 +112,13 @@ def save(row: Any, event: str, detail: Callable[[Any], str], files: list, label:
         db.add(row)
         db.commit()
         db.refresh(row)
-        logger.info(f"{label} indexé avec succès : {row.title} (ID: {row.id})")
+        logger.info(f"{label} indexed: {row.title} (ID: {row.id})")
         log_activity(db, event, detail(row))
         db.refresh(row)
         return row
     except Exception as exc:
         db.rollback()
-        logger.error(f"Erreur DB lors de l'enregistrement de {original_filename}: {exc}")
+        logger.error(f"Database error recording {original_filename}: {exc}")
         for path in files:
             _remove(path, "enregistrement")
         raise
@@ -151,12 +151,12 @@ def import_media(src_path: str, original_filename: str, source: ImportSource, jo
         update_job(job_id, stage="saving")
         return save(build(dest, meta, thumb), event, detail, placed, target.label, original_filename)
     except JobCancelledError:
-        logger.info(f"Import {job_id} annulé par l'utilisateur : nettoyage des fichiers partiels...")
+        logger.info(f"Import {job_id} cancelled by the user: removing partial files...")
         for path in placed:
             _remove(path, "annulation")
         raise
     except Exception as exc:
-        logger.error(f"Erreur lors de l'importation de {original_filename}: {exc}")
+        logger.error(f"Error importing {original_filename}: {exc}")
         for path in placed:
             _remove(path, "import")
         if source == ImportSource.watched_folder:

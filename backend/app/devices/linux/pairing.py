@@ -31,12 +31,12 @@ class PairingMixin:
                 await self._call(path, "org.freedesktop.DBus.Properties", "Set", "ssv", ["org.bluez.Device1", "Trusted", Variant("b", True)])
                 await self._call(path, "org.bluez.Device1", "Connect")
             except DeviceError as exc:
-                logger.info("Appairé, connexion non établie (%s) : %s", address, exc.message)
+                logger.info("Paired, connection not established (%s): %s", address, exc.message)
             self._pairing = {"address": address, "state": "paired", "error": None}
         except DeviceError as exc:
             self._pairing = {"address": address, "state": "failed", "error": exc.message}
         except Exception as exc:
-            logger.warning("Appairage Bluetooth interrompu : %s", exc)
+            logger.warning("Bluetooth pairing interrupted: %s", exc)
             self._pairing = {"address": address, "state": "failed", "error": "Appairage interrompu."}
         finally:
             self._clear_pending()

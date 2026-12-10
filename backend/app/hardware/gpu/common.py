@@ -9,7 +9,7 @@ def probe(read: Callable[[], object]):
     try:
         return read()
     except Exception as exc:
-        logger.debug("get_gpu_info : %s", exc)
+        logger.debug("get_gpu_info: %s", exc)
         return None
 
 

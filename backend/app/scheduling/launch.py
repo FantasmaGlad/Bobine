@@ -70,10 +70,10 @@ async def _launch_radio(db: Session, target_id: int, channel: str) -> None:
     if not await run_in_threadpool(_radio_output_is_audible, db, radio_channel):
         if get_playback_manager(screen).snapshot()["state"] == PlaybackStateEnum.coach_mode.value:
             paused = True
-            logger.info(f"Programmation radio ({radio_channel}) : mode coach actif, playlist chargée en pause "
-                        "sans basculer l'écran câblé")
+            logger.info(f"Radio schedule ({radio_channel}): coach mode active, playlist loaded paused "
+                "without switching the wired display")
         else:
-            logger.info(f"Programmation radio ({radio_channel}) : l'écran câblé passe sur Radio")
+            logger.info(f"Radio schedule ({radio_channel}): the wired display switches to Radio")
             await apply_display_output(db, screen, "radio", activate_radio=False)
     await _launch_radio_target(db, target_id, radio_channel, start_paused=paused)
 
@@ -96,13 +96,13 @@ def _manual_video_active(current: dict) -> bool:
 def _video_launch(db: Session, target_id: int, channel: str, resumed_from: datetime | None) -> dict | None:
     video = db.query(Video).filter(Video.id == target_id).first()
     if not video:
-        logger.warning(f"Cible programmée introuvable : vidéo {target_id}")
+        logger.warning(f"Scheduled target not found: video {target_id}")
         return None
     start_position = 0.0
     if resumed_from is not None:
         offset = playback_offset(resumed_from, datetime.now(timezone.utc), video.duration_seconds)
         if offset is None:
-            logger.info(f"Reprise ({channel}) : la vidéo {target_id} est terminée, rien à relancer")
+            logger.info(f"Resume ({channel}): video {target_id} is finished, nothing to relaunch")
             scheduled_launch_store.close(db, channel)
             return None
         start_position = offset
@@ -121,7 +121,7 @@ async def _launch_video(db: Session, manager, target_id: int, channel: str, resu
 def _playlist_launch(db: Session, target_id: int, channel: str, resumed_from: datetime | None) -> dict | None:
     playlist = db.query(Playlist).filter(Playlist.id == target_id).first()
     if not playlist:
-        logger.warning(f"Cible programmée introuvable : playlist {target_id}")
+        logger.warning(f"Scheduled target not found: playlist {target_id}")
         return None
     items = [video_item(item.video) for item in sorted(playlist.items, key=lambda item: item.position)
              if item.video.available]
@@ -131,7 +131,7 @@ def _playlist_launch(db: Session, target_id: int, channel: str, resumed_from: da
         point = playlist_resume_point([item["duration_seconds"] for item in items],
                                       float(settings.wait_time_between_courses), elapsed)
         if point is None:
-            logger.info(f"Reprise ({channel}) : la playlist {target_id} est terminée, rien à relancer")
+            logger.info(f"Resume ({channel}): playlist {target_id} is finished, nothing to relaunch")
             scheduled_launch_store.close(db, channel)
             return None
         start_index, start_position = point
@@ -159,17 +159,17 @@ async def launch_target(
     current = manager.snapshot()
     label = f"{target_type.value} {target_id}"
     if await run_in_threadpool(scheduled_target_unavailable, db, target_type, target_id):
-        logger.warning(f"Programmation ({label}) non lancée : support externe indisponible")
+        logger.warning(f"Schedule ({label}) not launched: external storage unavailable")
         await run_in_threadpool(_record_outcome, db, "schedule_not_launched", target_type, target_id)
         return
     if current["state"] == PlaybackStateEnum.coach_mode.value:
         await run_in_threadpool(_replace_saved_state, db, channel, target_type=target_type.value, target_id=target_id,
                                 cause="coach_priority")
-        logger.info(f"Programmation ({label}) reportée : mode audio coach actif")
+        logger.info(f"Schedule ({label}) postponed: coach audio mode active")
         return
     if _manual_video_active(current):
         if not (get_output(channel) or DEFAULT_OUTPUT).schedule_first:
-            logger.info(f"Programmation ({label}) annulée : lecture manuelle en cours sur le canal réseau (priorité au manuel)")
+            logger.info(f"Schedule ({label}) cancelled: manual playback in progress on the network channel (manual has priority)")
             return
         await run_in_threadpool(_replace_saved_state, db, channel, video_id=current["current_video"]["id"],
                                 position_seconds=current["position_seconds"], cause="schedule")
@@ -194,7 +194,7 @@ def _due_target(db: Session, schedule_id: int) -> tuple[ScheduleTargetType, int,
         match = next((o for o in overrides if o.occurrence_date.date() == today), None)
         if match:
             if match.action == OverrideAction.cancelled:
-                logger.info(f"Programmation {schedule.id} : occurrence du {today} annulée (override), non lancée")
+                logger.info(f"Schedule {schedule.id}: occurrence of {today} cancelled (override), not launched")
                 return None
             target_type, target_id = match.replacement_target_type, match.replacement_target_id
     else:
