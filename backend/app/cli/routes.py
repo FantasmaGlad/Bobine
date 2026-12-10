@@ -72,19 +72,19 @@ class Exemption(NamedTuple):
 
 
 EXEMPT: tuple[Exemption, ...] = (
-    Exemption(r"GET /api/(videos/\{video_id\}|audio/tracks/\{track_id\}|backgrounds/\{background_id\}|visuals/\{visual_id\}|radio/tracks/\{track_id\}|radio/announcements/\{announcement_id\})/stream", "flux média pour un lecteur"),
-    Exemption(r"GET /api/(radio/tracks/\{track_id\}/cover|videos/\{video_id\}/subtitles/\{subtitle_id\}/vtt)", "contenu pour un lecteur ou un navigateur"),
-    Exemption(r"GET /api/logs/technical/download", "téléchargement du journal : `bobine logs` lit le même journal"),
-    Exemption(r"POST /api/metrics/(sessions/(start|end)|ratings)", "rapport émis par un lecteur"),
-    Exemption(r"(GET|PUT) /api/display/state", "rapport des clients natifs (écrans, Android)"),
-    Exemption(r"POST /api/updates/(_android-callback|store/.+)", "mise à jour par la boutique ou par Android"),
-    Exemption(r"GET /api/time", "horloge de synchronisation des lecteurs"),
-    Exemption(r"POST /api/settings/open-path", "ouvre un dossier sur l'écran de la machine"),
-    Exemption(r"POST /api/settings/system/(reset|uninstall|reset-data)", "irréversible : depuis l'interface seulement"),
-    Exemption(r"POST /api/settings/system/restart", "autre outil : menu de la barre système"),
-    Exemption(r"GET /api/config", "liste des fichiers : `bobine config export` les écrit"),
-    Exemption(r"(POST|GET|PATCH|DELETE) /api/uploads.*", "envoi reprenable par morceaux du navigateur : `bobine <famille> import` envoie en une fois"),
-    Exemption(r"POST /api/media/names", "pré-remplissage de l'écran d'envoi : `bobine <famille> import` reçoit le nom proposé par le serveur à l'import"),
+    Exemption(r"GET /api/(videos/\{video_id\}|audio/tracks/\{track_id\}|backgrounds/\{background_id\}|visuals/\{visual_id\}|radio/tracks/\{track_id\}|radio/announcements/\{announcement_id\})/stream", "media stream for a player"),
+    Exemption(r"GET /api/(radio/tracks/\{track_id\}/cover|videos/\{video_id\}/subtitles/\{subtitle_id\}/vtt)", "content for a player or a browser"),
+    Exemption(r"GET /api/logs/technical/download", "download of the log: `bobine logs` reads the same log"),
+    Exemption(r"POST /api/metrics/(sessions/(start|end)|ratings)", "report sent by a player"),
+    Exemption(r"(GET|PUT) /api/display/state", "report of the native clients (displays, Android)"),
+    Exemption(r"POST /api/updates/(_android-callback|store/.+)", "update through the store or through Android"),
+    Exemption(r"GET /api/time", "synchronization clock of the players"),
+    Exemption(r"POST /api/settings/open-path", "opens a folder on the screen of the machine"),
+    Exemption(r"POST /api/settings/system/(reset|uninstall|reset-data)", "irreversible: from the interface only"),
+    Exemption(r"POST /api/settings/system/restart", "other tool: system tray menu"),
+    Exemption(r"GET /api/config", "list of the files: `bobine config export` writes them"),
+    Exemption(r"(POST|GET|PATCH|DELETE) /api/uploads.*", "resumable chunked upload of the browser: `bobine <family> import` sends in one go"),
+    Exemption(r"POST /api/media/names", "pre-fill of the upload screen: `bobine <family> import` receives the name proposed by the server at import"),
 )
 
 

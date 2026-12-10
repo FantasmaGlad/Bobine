@@ -9,7 +9,7 @@ def test_settings_get_unknown_key_is_an_error(monkeypatch, capsys):
     monkeypatch.setattr(cli.Client, "request", lambda self, method, path, **kw: {"theme": "ciel"})
     assert cli.main(["settings", "get", "absente"]) == cli.EXIT_USAGE
     captured = capsys.readouterr()
-    assert captured.out == "" and "réglage inconnu" in captured.err
+    assert captured.out == "" and "unknown setting" in captured.err
     assert cli.main(["settings", "get", "theme"]) == cli.EXIT_OK
     assert capsys.readouterr().out == "ciel\n"
 
@@ -20,7 +20,7 @@ def test_config_export_to_a_file_is_a_clear_error(monkeypatch, tmp_path, capsys)
     target = tmp_path / "destination"
     target.write_text("déjà un fichier", encoding="utf-8")
     assert cli.main(["config", "export", str(target)]) == cli.EXIT_ERROR
-    assert "écriture impossible" in capsys.readouterr().err
+    assert "cannot write" in capsys.readouterr().err
 
 
 def test_config_apply_is_a_dry_run_without_yes(recorder, tmp_path):
@@ -71,7 +71,7 @@ def test_playlists_lists_and_reads_a_playlist(recorder, capsys):
     }
     assert cli.main(["playlists", "list"]) == cli.EXIT_OK
     assert recorder.calls[0][:2] == ("GET", "/api/playlists")
-    assert capsys.readouterr().out == "1  Matin (2 élément(s))\n"
+    assert capsys.readouterr().out == "1  Matin (2 item(s))\n"
     assert cli.main(["playlists", "get", "1"]) == cli.EXIT_OK
     assert recorder.calls[1][:2] == ("GET", "/api/playlists/1")
     assert capsys.readouterr().out.splitlines() == ["1  Matin", "  3  Lundi soir"]
@@ -101,7 +101,7 @@ def test_schedule_lists_reads_and_reports_next(recorder, capsys):
     recorder.responses[("GET", "/api/schedule/next")] = {"run_at": "2026-11-09T18:30:00Z", "title": "Lundi soir"}
     assert cli.main(["schedule", "list", "--channel", "cable"]) == cli.EXIT_OK
     assert recorder.calls[0][:3] == ("GET", "/api/schedule", {"channel": "cable"})
-    assert capsys.readouterr().out == "#7  cable  18:30  Lundi soir  actif\n"
+    assert capsys.readouterr().out == "#7  cable  18:30  Lundi soir  active\n"
     assert cli.main(["schedule", "next", "--channel", "cable"]) == cli.EXIT_OK
     assert recorder.calls[1][:3] == ("GET", "/api/schedule/next", {"channel": "cable"})
     assert capsys.readouterr().out == "2026-11-09T18:30:00Z  Lundi soir\n"
@@ -113,7 +113,7 @@ def test_schedule_lists_reads_and_reports_next(recorder, capsys):
 def test_schedule_next_without_occurrence_is_success(recorder, capsys):
     recorder.responses[("GET", "/api/schedule/next")] = None
     assert cli.main(["schedule", "next", "--channel", "network"]) == cli.EXIT_OK
-    assert capsys.readouterr().out == "Aucune occurrence à venir.\n"
+    assert capsys.readouterr().out == "No upcoming occurrence.\n"
     assert cli.main(["schedule", "next", "--json"]) == cli.EXIT_OK
     assert capsys.readouterr().out == "null\n"
 
@@ -137,8 +137,8 @@ def test_devices_audio_summarizes_the_listing(recorder, capsys):
     }
     assert cli.main(["devices", "audio"]) == cli.EXIT_OK
     assert capsys.readouterr().out.splitlines() == [
-        "1 sortie(s) audio, défaut : hdmi",
-        "  hdmi  HDMI (défaut)",
+        "1 audio output(s), default: hdmi",
+        "  hdmi  HDMI (default)",
     ]
 
 
@@ -171,7 +171,7 @@ def test_storage_browse_passes_path_and_limit(recorder, capsys):
         "GET", "/api/storage/volumes/u-1/browse", {"path": "Films", "limit": 20},
     )
     assert capsys.readouterr().out.splitlines() == [
-        "Films (1 élément(s))", "  file  Films/a.mp4  12",
+        "Films (1 item(s))", "  file  Films/a.mp4  12",
     ]
 
 
@@ -210,7 +210,7 @@ def test_metrics_system_and_history(recorder, capsys):
     assert capsys.readouterr().out.startswith("CPU 12.0 % (45.0 °C)")
     assert cli.main(["metrics", "history", "--metric", "cpu", "--period", "24h"]) == cli.EXIT_OK
     assert recorder.calls[1][:3] == ("GET", "/api/metrics/hardware/history", {"metric": "cpu", "period": "24h"})
-    assert "Charge CPU : 12.0 %" in capsys.readouterr().out
+    assert "Charge CPU: 12.0 %" in capsys.readouterr().out
 
 
 def test_metrics_json_is_the_route_response(recorder, capsys):
@@ -236,7 +236,7 @@ def test_imports_lists_and_cancels_jobs(recorder, capsys):
     assert capsys.readouterr().out == "j1  normalizing  a.mp4  40 %\n"
     assert cli.main(["imports", "cancel", "j1"]) == cli.EXIT_OK
     assert recorder.calls[1][:2] == ("DELETE", "/api/import-jobs/j1")
-    assert capsys.readouterr().out == "Tâche j1 annulée.\n"
+    assert capsys.readouterr().out == "Job j1 cancelled.\n"
 
 
 def test_imports_diagnose_exits_one_on_a_problem(recorder, capsys):
@@ -245,7 +245,7 @@ def test_imports_diagnose_exits_one_on_a_problem(recorder, capsys):
     assert "disk_low" in capsys.readouterr().out
     recorder.responses[("GET", "/api/diagnostics/import")] = {"problems": []}
     assert cli.main(["imports", "diagnose"]) == cli.EXIT_OK
-    assert capsys.readouterr().out == "Aucun problème détecté.\n"
+    assert capsys.readouterr().out == "No problem detected.\n"
 
 
 def test_imports_json_is_the_route_response(recorder, capsys):
@@ -271,11 +271,11 @@ def test_output_lists_reads_and_switches_the_mode(recorder, capsys):
     recorder.responses[("PUT", "/api/outputs/cable/mode")] = {**CABLE, "mode": "cinema"}
     assert cli.main(["output", "list"]) == cli.EXIT_OK
     assert recorder.calls[0][:2] == ("GET", "/api/outputs")
-    assert capsys.readouterr().out == ("cable (Câblé) : mode kiosk, lecture paused RPM, radio idle -\n"
-                                       "network_2 (Réseau 2) : mode radio, lecture waiting -, radio playing Ambiance\n")
+    assert capsys.readouterr().out == ("cable (Câblé): mode kiosk, playback paused RPM, radio idle -\n"
+                                       "network_2 (Réseau 2): mode radio, playback waiting -, radio playing Ambiance\n")
     assert cli.main(["output", "mode", "cable", "cinema"]) == cli.EXIT_OK
     assert recorder.calls[1][:2] == ("PUT", "/api/outputs/cable/mode") and recorder.calls[1][3] == {"mode": "cinema"}
-    assert capsys.readouterr().out.startswith("cable (Câblé) : mode cinema")
+    assert capsys.readouterr().out.startswith("cable (Câblé): mode cinema")
 
 
 def test_output_json_is_the_route_response(recorder, capsys):
@@ -289,7 +289,7 @@ def test_output_queue_pages_the_queue_and_says_how_long_it_is(recorder, capsys):
     recorder.responses[("GET", "/api/outputs/cable")] = {**CABLE, "radio": {"queue_length": 250}}
     assert cli.main(["output", "queue", "cable", "--offset", "100", "--limit", "2"]) == cli.EXIT_OK
     assert recorder.calls[0][:3] == ("GET", "/api/outputs/cable/radio/queue", {"limit": 2, "offset": 100})
-    assert capsys.readouterr().out.splitlines() == ["rangs 100 à 101 sur 250 piste(s)", "100 Septième", "101 -"]
+    assert capsys.readouterr().out.splitlines() == ["ranks 100 to 101 of 250 track(s)", "100 Septième", "101 -"]
     assert cli.main(["output", "queue", "cable", "--json"]) == cli.EXIT_OK
     assert len(recorder.calls) == 3 and json.loads(capsys.readouterr().out)[0]["id"] == 7
 
@@ -309,7 +309,7 @@ def test_output_playback_and_radio_post_their_action(recorder, capsys):
     recorder.responses[("POST", "/api/outputs/network_2/radio/radio_next_track")] = NETWORK_2
     assert cli.main(["output", "radio", "network_2", "radio_next_track"]) == cli.EXIT_OK
     assert recorder.calls[0][:2] == ("POST", "/api/outputs/network_2/radio/radio_next_track")
-    assert capsys.readouterr().out.startswith("network_2 (Réseau 2) : mode radio")
+    assert capsys.readouterr().out.startswith("network_2 (Réseau 2): mode radio")
 
 
 def test_settings_set_json_is_the_server_answer(monkeypatch, capsys):
@@ -317,7 +317,7 @@ def test_settings_set_json_is_the_server_answer(monkeypatch, capsys):
     cli.main(["--port", "1903", "--json", "settings", "set", "language=en"])
     assert json.loads(capsys.readouterr().out)["language_restart_required"] is True
     cli.main(["--port", "1903", "settings", "set", "language=en"])
-    assert "redémarrage" in capsys.readouterr().out
+    assert "restarts" in capsys.readouterr().out
 
 
 def test_unknown_setting_is_a_usage_error(recorder):
@@ -338,7 +338,7 @@ def test_recurring_schedule_shows_its_days(monkeypatch, capsys):
     monkeypatch.setattr(cli.Client, "request", lambda self, m, p, **kw: [
         {"id": 1, "channel": "cable", "time_of_day": "09:30", "days_of_week": [0, 2], "target_title": "Cours", "active": True}])
     cli.main(["--port", "1903", "schedule", "list"])
-    assert "lun,mer 09:30" in capsys.readouterr().out
+    assert "mon,wed 09:30" in capsys.readouterr().out
 
 
 def test_config_documents_keep_their_place_in_the_tree(tmp_path):

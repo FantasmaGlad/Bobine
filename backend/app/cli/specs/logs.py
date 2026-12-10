@@ -8,13 +8,13 @@ from .route import route
 
 def _feed(payload: Any, _args: Any) -> str:
     return "\n".join(
-        f"{item['id']}  {item['timestamp']}  {item['title']}" + (f" : {item['detail']}" if item["detail"] else "")
+        f"{item['id']}  {item['timestamp']}  {item['title']}" + (f": {item['detail']}" if item["detail"] else "")
         for item in payload["items"]
     )
 
 
 def _states(payload: Any, _args: Any) -> str:
-    return "\n".join(f"{state['id']}  {'activée' if state['enabled'] else 'désactivée'}  {state['title']}" for state in payload)
+    return "\n".join(f"{state['id']}  {'enabled' if state['enabled'] else 'disabled'}  {state['title']}" for state in payload)
 
 
 def _state(payload: Any, args: Any) -> str:
@@ -22,22 +22,22 @@ def _state(payload: Any, args: Any) -> str:
 
 
 SPECS: tuple[Spec, ...] = (
-    route("logs-admin", "activity", "GET", "/api/logs/activity", "journal d'activité", query=("event_type", "limit:int", "offset:int")),
-    route("logs-admin", "types", "GET", "/api/logs/activity/event-types", "types d'évènement du journal d'activité"),
-    route("logs-admin", "activity-rm", "DELETE", "/api/logs/activity", "effacer les entrées choisies du journal d'activité",
-          query=("ids:ints", "limit:int"), confirm="Effacer ces entrées du journal d'activité ?", require_one=True,
-          helps={"ids": "identifiants des entrées à effacer", "limit": "nombre d'entrées les plus récentes à effacer"}),
-    route("logs-admin", "technical", "GET", "/api/logs/technical", "fin du journal technique", query=("lines:int",),
+    route("logs-admin", "activity", "GET", "/api/logs/activity", "activity log", query=("event_type", "limit:int", "offset:int")),
+    route("logs-admin", "types", "GET", "/api/logs/activity/event-types", "event types of the activity log"),
+    route("logs-admin", "activity-rm", "DELETE", "/api/logs/activity", "erase the chosen entries of the activity log",
+          query=("ids:ints", "limit:int"), confirm="Erase these entries of the activity log?", require_one=True,
+          helps={"ids": "identifiers of the entries to erase", "limit": "number of most recent entries to erase"}),
+    route("logs-admin", "technical", "GET", "/api/logs/technical", "end of the technical log", query=("lines:int",),
           human=lambda payload, args: payload, text=True),
-    route("logs-admin", "technical-clear", "DELETE", "/api/logs/technical", "vider le journal technique",
-          confirm="Vider le journal technique ?"),
-    route("logs-admin", "purge", "POST", "/api/settings/logs/purge", "purger journaux et métriques anciens",
-          query=("retention_days:int",), confirm="Purger les journaux et métriques anciens ?"),
-    route("notifications", "list", "GET", "/api/notifications", "évènements à notifier, les plus anciens d'abord",
+    route("logs-admin", "technical-clear", "DELETE", "/api/logs/technical", "empty the technical log",
+          confirm="Empty the technical log?"),
+    route("logs-admin", "purge", "POST", "/api/settings/logs/purge", "purge old logs and metrics",
+          query=("retention_days:int",), confirm="Purge the old logs and metrics?"),
+    route("notifications", "list", "GET", "/api/notifications", "events to notify, oldest first",
           query=("after:int", "since:float"), human=_feed,
-          helps={"after": "identifiant du dernier évènement déjà vu", "since": "instant de départ, en secondes Unix"}),
-    route("notifications", "events", "GET", "/api/notifications/events", "évènements notifiables et leur état", human=_states),
+          helps={"after": "identifier of the last event already seen", "since": "starting instant, in Unix seconds"}),
+    route("notifications", "events", "GET", "/api/notifications/events", "notifiable events and their state", human=_states),
     route("notifications", "set", "PUT", "/api/notifications/events/{event}",
-          "activer ou désactiver la notification d'un évènement", body=("enabled:bool",), pos=("enabled",), human=_state,
-          helps={"event": "identifiant de l'évènement", "enabled": "on ou off"}),
+          "enable or disable the notification of an event", body=("enabled:bool",), pos=("enabled",), human=_state,
+          helps={"event": "event identifier", "enabled": "on or off"}),
 )

@@ -57,6 +57,6 @@ class Spec:
     request: Callable[[Any, argparse.Namespace], Call]
     covers: tuple[str, ...]
     arguments: tuple[Arg, ...] = ()
-    human: Callable[[Any, argparse.Namespace], str] = lambda payload, args: "Fait."
+    human: Callable[[Any, argparse.Namespace], str] = lambda payload, args: "Done."
     confirm: str | None = None
     needs_one_of: tuple[str, ...] = field(default=())

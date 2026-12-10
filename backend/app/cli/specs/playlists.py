@@ -43,35 +43,35 @@ def _audio_playlist_set(client, args) -> Call:
     return Call("PUT", f"/api/audio-playlists/{args.playlist_id}", {"name": name, "items": items})
 
 
-_AUDIO_PLAYLIST_ID = Arg(("playlist_id",), "identifiant de la playlist audio", int)
-_TRACK = Arg(("--track",), "identifiant d'une piste audio (répétable, dans l'ordre)", int, action="append")
+_AUDIO_PLAYLIST_ID = Arg(("playlist_id",), "audio playlist identifier", int)
+_TRACK = Arg(("--track",), "identifier of an audio track (repeatable, in order)", int, action="append")
 
 
 SPECS: tuple[Spec, ...] = (
-    Spec("playlists", "add", "créer une playlist vidéo",
+    Spec("playlists", "add", "create a video playlist",
          lambda c, a: Call("POST", "/api/playlists", {"name": a.name, "items": _video_ids(a.video)}), ("POST /api/playlists",),
-         (Arg(("name",), "nom de la playlist"), Arg(("--video",), "identifiant d'une vidéo (répétable, dans l'ordre)", int, action="append")),
-         lambda p, a: f"Playlist {p.get('id')} créée : {p.get('name')}"),
-    Spec("playlists", "set", "renommer ou recomposer une playlist", _playlist_set, ("PUT /api/playlists/{playlist_id}",),
-         (Arg(("playlist_id",), "identifiant de la playlist", int), Arg(("--name",), "nouveau nom"),
-          Arg(("--video",), "remplace le contenu : identifiant d'une vidéo (répétable, dans l'ordre)", int, action="append"),
-          Arg(("--clear",), "vide la playlist", action="store_true")),
-         lambda p, a: f"Playlist {a.playlist_id} mise à jour : {p.get('name')}", needs_one_of=("name", "video", "clear")),
-    Spec("playlists", "rm", "supprimer une playlist", lambda c, a: Call("DELETE", f"/api/playlists/{a.playlist_id}"),
-         ("DELETE /api/playlists/{playlist_id}",), (Arg(("playlist_id",), "identifiant de la playlist", int),),
-         lambda p, a: f"Playlist {a.playlist_id} supprimée.", confirm="Supprimer la playlist {playlist_id} ?"),
-    Spec("playlists", "dup", "dupliquer une playlist", lambda c, a: Call("POST", f"/api/playlists/{a.playlist_id}/duplicate"),
-         ("POST /api/playlists/{playlist_id}/duplicate",), (Arg(("playlist_id",), "identifiant de la playlist", int),),
-         lambda p, a: f"Copie créée : {p.get('id')}  {p.get('name')}"),
-    route("audio-playlists", "list", "GET", "/api/audio-playlists", "lister les playlists audio", query=PAGE),
-    route("audio-playlists", "get", "GET", "/api/audio-playlists/{playlist_id}", "détail d'une playlist audio"),
-    Spec("audio-playlists", "add", "créer une playlist audio", _audio_playlist_add, ("POST /api/audio-playlists",),
-         (Arg(("name",), "nom de la playlist"), _TRACK), lambda p, a: f"Playlist audio {p.get('id')} créée : {p.get('name')}"),
-    Spec("audio-playlists", "set", "renommer ou recomposer une playlist audio", _audio_playlist_set,
+         (Arg(("name",), "playlist name"), Arg(("--video",), "identifier of a video (repeatable, in order)", int, action="append")),
+         lambda p, a: f"Playlist {p.get('id')} created: {p.get('name')}"),
+    Spec("playlists", "set", "rename or recompose a playlist", _playlist_set, ("PUT /api/playlists/{playlist_id}",),
+         (Arg(("playlist_id",), "playlist identifier", int), Arg(("--name",), "new name"),
+          Arg(("--video",), "replaces the content: identifier of a video (repeatable, in order)", int, action="append"),
+          Arg(("--clear",), "empties the playlist", action="store_true")),
+         lambda p, a: f"Playlist {a.playlist_id} updated: {p.get('name')}", needs_one_of=("name", "video", "clear")),
+    Spec("playlists", "rm", "delete a playlist", lambda c, a: Call("DELETE", f"/api/playlists/{a.playlist_id}"),
+         ("DELETE /api/playlists/{playlist_id}",), (Arg(("playlist_id",), "playlist identifier", int),),
+         lambda p, a: f"Playlist {a.playlist_id} deleted.", confirm="Delete the playlist {playlist_id}?"),
+    Spec("playlists", "dup", "duplicate a playlist", lambda c, a: Call("POST", f"/api/playlists/{a.playlist_id}/duplicate"),
+         ("POST /api/playlists/{playlist_id}/duplicate",), (Arg(("playlist_id",), "playlist identifier", int),),
+         lambda p, a: f"Copy created: {p.get('id')}  {p.get('name')}"),
+    route("audio-playlists", "list", "GET", "/api/audio-playlists", "list the audio playlists", query=PAGE),
+    route("audio-playlists", "get", "GET", "/api/audio-playlists/{playlist_id}", "detail of an audio playlist"),
+    Spec("audio-playlists", "add", "create an audio playlist", _audio_playlist_add, ("POST /api/audio-playlists",),
+         (Arg(("name",), "playlist name"), _TRACK), lambda p, a: f"Audio playlist {p.get('id')} created: {p.get('name')}"),
+    Spec("audio-playlists", "set", "rename or recompose an audio playlist", _audio_playlist_set,
          ("PUT /api/audio-playlists/{playlist_id}",),
-         (_AUDIO_PLAYLIST_ID, Arg(("--name",), "nouveau nom"), _TRACK, Arg(("--clear",), "vide la playlist", action="store_true")),
-         lambda p, a: f"Playlist audio {a.playlist_id} mise à jour.", needs_one_of=("name", "track", "clear")),
-    route("audio-playlists", "rm", "DELETE", "/api/audio-playlists/{playlist_id}", "supprimer une playlist audio",
-          confirm="Supprimer la playlist audio {playlist_id} ?"),
-    route("audio-playlists", "dup", "POST", "/api/audio-playlists/{playlist_id}/duplicate", "dupliquer une playlist audio"),
+         (_AUDIO_PLAYLIST_ID, Arg(("--name",), "new name"), _TRACK, Arg(("--clear",), "empties the playlist", action="store_true")),
+         lambda p, a: f"Audio playlist {a.playlist_id} updated.", needs_one_of=("name", "track", "clear")),
+    route("audio-playlists", "rm", "DELETE", "/api/audio-playlists/{playlist_id}", "delete an audio playlist",
+          confirm="Delete the audio playlist {playlist_id}?"),
+    route("audio-playlists", "dup", "POST", "/api/audio-playlists/{playlist_id}/duplicate", "duplicate an audio playlist"),
 )

@@ -37,19 +37,19 @@ def main(argv: list[str] | None = None) -> int:
         host = args.host or os.environ.get("BOBINE_HOST", "127.0.0.1")
         port = args.port if args.port is not None else _default_port()
         if not 1 <= port <= 65535:
-            raise CliError(f"port invalide : {port} (1 à 65535).", EXIT_USAGE)
+            raise CliError(f"invalid port: {port} (1 to 65535).", EXIT_USAGE)
         client = Client(host, port, out, _timeout(args))
         return args.run(client, out, args)
     except CliError as exc:
         if out.json and exc.payload is not None:
             print(json.dumps(exc.payload, ensure_ascii=False, indent=2))
-        print(f"bobine : {exc}", file=sys.stderr)
+        print(f"bobine: {exc}", file=sys.stderr)
         return exc.code
     except KeyboardInterrupt:
         return 130
     except (TypeError, AttributeError, KeyError, IndexError, ValueError) as exc:
-        out.log(1, f"{type(exc).__name__} : {exc}")
-        print(f"bobine : réponse inattendue de Bobine ({type(exc).__name__}). Relancez avec -v pour le détail ; "
-              "la version de la commande et celle du serveur diffèrent peut-être.", file=sys.stderr)
+        out.log(1, f"{type(exc).__name__}: {exc}")
+        print(f"bobine: unexpected response from Bobine ({type(exc).__name__}). Run again with -v for the detail; "
+            "the command version and the server version may differ.", file=sys.stderr)
         return EXIT_ERROR
 
