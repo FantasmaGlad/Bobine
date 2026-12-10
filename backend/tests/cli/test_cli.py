@@ -49,10 +49,10 @@ def test_global_options_are_kept_before_the_subcommand():
 def test_invalid_ports_are_usage_errors(monkeypatch, capsys):
     monkeypatch.setenv("BOBINE_PORT", "abc")
     assert cli.main(["status"]) == cli.EXIT_USAGE
-    assert "BOBINE_PORT invalide" in capsys.readouterr().err
+    assert "invalid BOBINE_PORT" in capsys.readouterr().err
     monkeypatch.setenv("BOBINE_PORT", "1903")
     assert cli.main(["status", "--port", "0"]) == cli.EXIT_USAGE
-    assert "port invalide" in capsys.readouterr().err
+    assert "invalid port" in capsys.readouterr().err
     assert cli.main(["status", "--port", "70000"]) == cli.EXIT_USAGE
 
 
@@ -73,9 +73,9 @@ def test_exit_codes(recorder, capsys):
 
 
 @pytest.mark.parametrize("raised, code, message", [
-    (urllib.error.URLError("Connection refused"), cli.EXIT_UNREACHABLE, "injoignable"),
+    (urllib.error.URLError("Connection refused"), cli.EXIT_UNREACHABLE, "unreachable"),
     (_http_error(409, {"code": "radio_locked", "message": "Le canal cable affiche la radio."}), cli.EXIT_REFUSED, "radio"),
-    (_http_error(404, {"code": "unknown_action", "message": "Action inconnue(e) : x.", "allowed": ["play", "pause"]}), cli.EXIT_NOT_FOUND, "Admis : play, pause"),
+    (_http_error(404, {"code": "unknown_action", "message": "Action inconnue(e) : x.", "allowed": ["play", "pause"]}), cli.EXIT_NOT_FOUND, "Allowed: play, pause"),
     (_http_error(422, {"code": "invalid_config", "message": "Rien n'a été appliqué.", "errors": ["settings.json : thème"]}), cli.EXIT_USAGE, "- settings.json"),
 ])
 
@@ -96,7 +96,7 @@ def test_validation_errors_are_printed_once_as_text(monkeypatch, capsys):
     monkeypatch.setattr(urllib.request, "urlopen", lambda *args, **kwargs: (_ for _ in ()).throw(_http_error(422, detail)))
     monkeypatch.setenv("BOBINE_PORT", "1903")
     assert cli.main(["output", "playback", "cable", "play"]) == cli.EXIT_USAGE
-    assert capsys.readouterr().err.strip() == "bobine : Refusé (422) : volume : valeur trop grande"
+    assert capsys.readouterr().err.strip() == "bobine: Refused (422): volume : valeur trop grande"
 
 
 def test_health_503_reports_a_problem_not_a_refusal(monkeypatch, capsys):
@@ -121,7 +121,7 @@ def test_non_json_success_is_a_clear_error(monkeypatch, capsys):
     monkeypatch.setattr(urllib.request, "urlopen", lambda *args, **kwargs: Response())
     assert cli.main(["status", "--port", "1903"]) == cli.EXIT_ERROR
     captured = capsys.readouterr()
-    assert captured.out == "" and "non JSON" in captured.err
+    assert captured.out == "" and "non-JSON" in captured.err
 
 
 def test_json_goes_to_stdout_and_details_to_stderr(recorder, capsys):
@@ -165,7 +165,7 @@ def test_unexpected_response_shape_is_a_message_not_a_traceback(monkeypatch, cap
     monkeypatch.setattr(cli.Client, "request", lambda self, method, path, **kw: None)
     assert cli.main(["--port", "1903", "library", "list"]) == cli.EXIT_ERROR
     err = capsys.readouterr().err
-    assert "réponse inattendue" in err and "Traceback" not in err
+    assert "unexpected response" in err and "Traceback" not in err
 
 
 @pytest.mark.parametrize("status, code", [(400, 2), (422, 2), (403, 4), (404, 5), (409, 4), (503, 4), (500, 1)])

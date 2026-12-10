@@ -15,7 +15,7 @@ def cmd_status(client: Client, out: Output, args: argparse.Namespace) -> int:
     health = client.request("GET", "/api/health", accept_status={503})
     outputs = client.request("GET", "/api/outputs")
     payload = {"health": health, "outputs": outputs}
-    lines = [f"Bobine sur {client.base} : {health.get('status')}", *(f"  {output_line(output)}" for output in outputs or [])]
+    lines = [f"Bobine at {client.base}: {health.get('status')}", *(f"  {output_line(output)}" for output in outputs or [])]
     out.result(payload, "\n".join(lines))
     return EXIT_OK if health.get("status") == "ok" else EXIT_ERROR
 
@@ -41,7 +41,7 @@ def cmd_library(client: Client, out: Output, args: argparse.Namespace) -> int:
 def cmd_playlists(client: Client, out: Output, args: argparse.Namespace) -> int:
     if args.playlists_action == "list":
         playlists = client.request("GET", "/api/playlists", query=window(args))
-        lines = [f"{p.get('id')}  {p.get('name')} ({p.get('item_count', 0)} élément(s))" for p in playlists]
+        lines = [f"{p.get('id')}  {p.get('name')} ({p.get('item_count', 0)} item(s))" for p in playlists]
         out.result(playlists, "\n".join(lines))
         return EXIT_OK
     playlist = client.request("GET", f"/api/playlists/{segment(args.playlist_id)}")
@@ -60,9 +60,9 @@ def cmd_schedule(client: Client, out: Output, args: argparse.Namespace) -> int:
         for schedule in schedules:
             when = schedule.get("time_of_day") or schedule.get("run_at") or "?"
             if schedule.get("days_of_week") and schedule.get("time_of_day"):
-                names = ("lun", "mar", "mer", "jeu", "ven", "sam", "dim")
+                names = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
                 when = ",".join(names[d] for d in schedule["days_of_week"] if isinstance(d, int) and 0 <= d < 7) + " " + when
-            state = "actif" if schedule.get("active") else "inactif"
+            state = "active" if schedule.get("active") else "inactive"
             lines.append(
                 f"#{schedule.get('id')}  {schedule.get('channel')}  {when}  "
                 f"{schedule.get('target_title') or schedule.get('target_type')}  {state}"
@@ -72,15 +72,15 @@ def cmd_schedule(client: Client, out: Output, args: argparse.Namespace) -> int:
     if args.schedule_action == "next":
         upcoming = client.request("GET", "/api/schedule/next", query={"channel": args.channel})
         if upcoming is None:
-            out.result(None, "Aucune occurrence à venir.")
+            out.result(None, "No upcoming occurrence.")
         else:
             out.result(upcoming, f"{upcoming.get('run_at')}  {upcoming.get('title')}")
         return EXIT_OK
     schedule = client.request("GET", f"/api/schedule/{segment(args.schedule_id)}")
     lines = [
         f"#{schedule.get('id')}  {schedule.get('channel')}  {schedule.get('target_title') or schedule.get('target_type')}",
-        f"  type={schedule.get('schedule_type')} actif={schedule.get('active')} "
-        f"jours={schedule.get('days_of_week')} heure={schedule.get('time_of_day')} début={schedule.get('run_at')}",
+        f"  type={schedule.get('schedule_type')} active={schedule.get('active')} "
+        f"days={schedule.get('days_of_week')} time={schedule.get('time_of_day')} start={schedule.get('run_at')}",
     ]
     out.result(schedule, "\n".join(lines))
     return EXIT_OK
@@ -92,29 +92,29 @@ def cmd_devices(client: Client, out: Output, args: argparse.Namespace) -> int:
     if action == "status":
         lines = [
             f"{payload.get('platform')} / {payload.get('driver')}  "
-            f"local={'oui' if payload.get('local') else 'non'}"
+            f"local={'yes' if payload.get('local') else 'no'}"
         ]
     elif action == "audio":
         if not payload.get("supported"):
-            lines = [payload.get("reason") or "Sorties audio non disponibles."]
+            lines = [payload.get("reason") or "Audio outputs not available."]
         else:
             devices = payload.get("devices", [])
-            lines = [f"{len(devices)} sortie(s) audio, défaut : {payload.get('default_id') or '-'}"]
-            lines += [f"  {d.get('id')}  {d.get('name')}{' (défaut)' if d.get('is_default') else ''}" for d in devices]
+            lines = [f"{len(devices)} audio output(s), default: {payload.get('default_id') or '-'}"]
+            lines += [f"  {d.get('id')}  {d.get('name')}{' (default)' if d.get('is_default') else ''}" for d in devices]
     elif action == "bluetooth":
         if not payload.get("supported"):
-            lines = [payload.get("reason") or "Bluetooth non disponible."]
+            lines = [payload.get("reason") or "Bluetooth not available."]
         elif payload.get("permission_required"):
-            lines = [f"autorisation requise : {payload.get('permission_message') or 'Appareils à proximité'}"]
+            lines = [f"permission required: {payload.get('permission_message') or 'Nearby devices'}"]
         else:
             devices = payload.get("devices", [])
             lines = [f"powered={payload.get('powered')} discovering={payload.get('discovering')} ({len(devices)} appareil(s))"]
-            lines += [f"  {d.get('address')}  {d.get('name')}{' connecté' if d.get('connected') else ''}" for d in devices]
+            lines += [f"  {d.get('address')}  {d.get('name')}{' connected' if d.get('connected') else ''}" for d in devices]
     else:
         counts = payload.get("counts") or {}
         lines = [
-            f"{len(payload.get('nodes', []))} nœud(s), {len(payload.get('links', []))} lien(s)  "
-            f"audio={counts.get('audio', 0)} bluetooth={counts.get('bluetooth', 0)} écrans={counts.get('screens', 0)}"
+            f"{len(payload.get('nodes', []))} node(s), {len(payload.get('links', []))} link(s)  "
+            f"audio={counts.get('audio', 0)} bluetooth={counts.get('bluetooth', 0)} screens={counts.get('screens', 0)}"
         ]
     out.result(payload, "\n".join(lines))
     return EXIT_OK
@@ -127,7 +127,7 @@ def cmd_storage(client: Client, out: Output, args: argparse.Namespace) -> int:
             "path": args.path, "limit": args.limit, **({"offset": args.offset} if args.offset else {}),
             **{name: "true" for name in ("show_hidden", "media_only") if getattr(args, name)},
         })
-        lines = [f"{payload.get('path') or '/'} ({payload.get('total', 0)} élément(s))"]
+        lines = [f"{payload.get('path') or '/'} ({payload.get('total', 0)} item(s))"]
         lines += [
             f"  {entry.get('type')}  {entry.get('path') or entry.get('name')}  {entry.get('size') or '-'}"
             for entry in payload.get("entries", [])
@@ -137,8 +137,8 @@ def cmd_storage(client: Client, out: Output, args: argparse.Namespace) -> int:
     payload = client.request("GET", f"/api/storage/{segment(action)}")
     if action == "status":
         lines = [
-            f"{payload.get('driver')}  prêt={payload.get('ready')}  "
-            f"libre={payload.get('free_local_bytes')} o"
+            f"{payload.get('driver')}  ready={payload.get('ready')}  "
+            f"free={payload.get('free_local_bytes')} B"
         ]
     elif action == "volumes":
         volumes = payload.get("volumes", [])
@@ -162,9 +162,9 @@ def cmd_metrics(client: Client, out: Output, args: argparse.Namespace) -> int:
         broadcast = kpis.get("broadcast") or {}
         sessions = kpis.get("sessions") or {}
         lines = [
-            f"période={payload.get('period')} canal={payload.get('channel')}",
-            f"  sessions={sessions.get('total', 0)} terminées={completion.get('completed_sessions', 0)} "
-            f"({completion.get('rate', 0)} %) diffusé={broadcast.get('total_hours', 0)} h",
+            f"period={payload.get('period')} channel={payload.get('channel')}",
+            f"  sessions={sessions.get('total', 0)} completed={completion.get('completed_sessions', 0)} "
+            f"({completion.get('rate', 0)} %) played={broadcast.get('total_hours', 0)} h",
         ]
     elif args.metrics_action == "system":
         payload = client.request("GET", "/api/settings/system")
@@ -178,8 +178,8 @@ def cmd_metrics(client: Client, out: Output, args: argparse.Namespace) -> int:
             "metric": args.metric, "period": args.period,
         })
         lines = [
-            f"{payload.get('label')} : {value_text(payload.get('current'))} {payload.get('unit')}  "
-            f"min={value_text(payload.get('min'))} max={value_text(payload.get('max'))} moyenne={value_text(payload.get('avg'))} "
+            f"{payload.get('label')}: {value_text(payload.get('current'))} {payload.get('unit')}  "
+            f"min={value_text(payload.get('min'))} max={value_text(payload.get('max'))} mean={value_text(payload.get('avg'))} "
             f"({payload.get('count', 0)} point(s))",
         ]
     out.result(payload, "\n".join(lines))
@@ -197,11 +197,11 @@ def cmd_imports(client: Client, out: Output, args: argparse.Namespace) -> int:
         return EXIT_OK
     if args.imports_action == "cancel":
         payload = client.request("DELETE", f"/api/import-jobs/{segment(args.job_id)}")
-        out.result(payload, f"Tâche {args.job_id} annulée.")
+        out.result(payload, f"Job {args.job_id} cancelled.")
         return EXIT_OK
     report = client.request("GET", "/api/diagnostics/import")
     problems = report.get("problems") or []
-    lines = [f"constat : {problem}" for problem in problems] or ["Aucun problème détecté."]
+    lines = [f"finding: {problem}" for problem in problems] or ["No problem detected."]
     out.result(report, "\n".join(lines))
     return EXIT_ERROR if problems else EXIT_OK
 
@@ -210,7 +210,7 @@ def cmd_logs(client: Client, out: Output, args: argparse.Namespace) -> int:
     payload = client.request("GET", "/api/logs", query={"source": args.source, "level": args.level, "since": args.since, "limit": args.limit})
     lines = [f"{e['timestamp']} {e['level'].upper():8} {e['category']}: {e['message']}" for e in reversed(payload["entries"])]
     if payload.get("truncated"):
-        lines.insert(0, out.paint(f"(plus ancien tronqué : --limit {args.limit})", "dim"))
+        lines.insert(0, out.paint(f"(oldest entries truncated: --limit {args.limit})", "dim"))
     out.result(payload, "\n".join(lines))
     return EXIT_OK
 
@@ -221,7 +221,7 @@ def cmd_version(client: Client, out: Output, args: argparse.Namespace) -> int:
         server = client.request("GET", "/api/health").get("version")
     except CliError:
         server = None
-    out.result({"version": local, "server": server}, f"{local}\nserveur {server or 'injoignable'}")
+    out.result({"version": local, "server": server}, f"{local}\nserver {server or 'unreachable'}")
     return EXIT_OK
 
 

@@ -41,7 +41,7 @@ def value_text(value: Any) -> str:
     if value is None or value == "":
         return MISSING
     if isinstance(value, bool):
-        return "oui" if value else "non"
+        return "yes" if value else "no"
     return str(value)
 
 
@@ -54,29 +54,29 @@ def _field_lines(payload: dict, indent: str, depth: int) -> list[str]:
     out: list[str] = []
     for key, value in payload.items():
         if isinstance(value, dict) and value and depth < 3:
-            out.append(f"{indent}{key} :")
+            out.append(f"{indent}{key}:")
             out.extend(_field_lines(value, indent + "  ", depth + 1))
         elif isinstance(value, list) and value and all(isinstance(item, dict) for item in value):
-            out.append(f"{indent}{key} ({len(value)}) :")
+            out.append(f"{indent}{key} ({len(value)}):")
             out.extend(f"{indent}  {_row(item) or ', '.join(f'{k}={value_text(v)}' for k, v in item.items())}" for item in value)
         elif isinstance(value, list):
-            out.append(f"{indent}{key} : {', '.join(value_text(item) for item in value) or MISSING}")
+            out.append(f"{indent}{key}: {', '.join(value_text(item) for item in value) or MISSING}")
         else:
-            out.append(f"{indent}{key} : {value_text(value)}")
+            out.append(f"{indent}{key}: {value_text(value)}")
     return out
 
 
 def describe(payload: Any, args: Any = None) -> str:
     """Affichage d'une lecture : liste ou ligne d'identification, sinon le détail des champs."""
     if isinstance(payload, dict) and _items(payload) is None and not _row(payload):
-        return "\n".join(_field_lines(payload, "", 0)) or "(vide)"
+        return "\n".join(_field_lines(payload, "", 0)) or "(empty)"
     return summary(payload, args)
 
 
 def summary(payload: Any, args: Any = None) -> str:
     items = _items(payload)
     if items is not None:
-        return "\n".join(_row(item) for item in items) or "(vide)"
+        return "\n".join(_row(item) for item in items) or "(empty)"
     if isinstance(payload, dict):
-        return _row(payload) or "Fait."
-    return "Fait." if payload is None else str(payload)
+        return _row(payload) or "Done."
+    return "Done." if payload is None else str(payload)

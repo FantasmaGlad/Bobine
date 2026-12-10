@@ -15,30 +15,30 @@ _RULE_FIELDS = tuple(Field.parse(text, set()) for text in _RULE)
 def _rule_set(client, args) -> Call:
     current = next((r for r in client.request("GET", "/api/radio/announcement-rules") or [] if r.get("id") == args.rule_id), None)
     if current is None:
-        raise UsageError(f"règle {args.rule_id} introuvable (bobine radio-rules list)")
+        raise UsageError(f"rule {args.rule_id} not found (bobine radio-rules list)")
     body = {key: current.get(key) for key in ("rule_type", "n_tracks", "interval_minutes", "times_of_day", "enabled", "target")}
     body.update({f.name: f.value(args) for f in _RULE_FIELDS if f.provided(args)})
     return Call("PUT", f"/api/radio/announcement-rules/{args.rule_id}", body)
 
 
 SPECS: tuple[Spec, ...] = (
-    route("radio-announcements", "list", "GET", "/api/radio/announcements", "lister les annonces", query=PAGE),
-    route("radio-announcements", "add", "POST", "/api/radio/announcements/upload", "importer une annonce",
-          files=("file",), body=("description",), pos=("description",), helps={"file": "fichier audio de l'annonce"}),
-    route("radio-announcements", "add-batch", "POST", "/api/radio/announcements/upload-batch", "importer plusieurs annonces",
-          files=("files+",), helps={"files": "fichiers audio des annonces"}),
-    route("radio-announcements", "set", "PUT", "/api/radio/announcements/{announcement_id}", "modifier une annonce",
+    route("radio-announcements", "list", "GET", "/api/radio/announcements", "list the announcements", query=PAGE),
+    route("radio-announcements", "add", "POST", "/api/radio/announcements/upload", "import an announcement",
+          files=("file",), body=("description",), pos=("description",), helps={"file": "audio file of the announcement"}),
+    route("radio-announcements", "add-batch", "POST", "/api/radio/announcements/upload-batch", "import several announcements",
+          files=("files+",), helps={"files": "audio files of the announcements"}),
+    route("radio-announcements", "set", "PUT", "/api/radio/announcements/{announcement_id}", "change an announcement",
           body=("description", "enabled:bool"), require_one=True),
-    route("radio-announcements", "rm", "DELETE", "/api/radio/announcements/{announcement_id}", "supprimer une annonce",
+    route("radio-announcements", "rm", "DELETE", "/api/radio/announcements/{announcement_id}", "delete an announcement",
           confirm="Supprimer l'annonce {announcement_id} ?"),
-    route("radio-announcements", "play", "POST", "/api/radio/announcements/play-now", "diffuser une annonce maintenant",
+    route("radio-announcements", "play", "POST", "/api/radio/announcements/play-now", "play an announcement now",
           body=("announcement_id:int", _TARGET), pos=("announcement_id",)),
-    route("radio-rules", "list", "GET", "/api/radio/announcement-rules", "lister les règles de rappel", query=PAGE),
-    route("radio-rules", "add", "POST", "/api/radio/announcement-rules", "créer une règle de rappel", body=_RULE, pos=("rule_type",)),
-    Spec("radio-rules", "set", "modifier une règle de rappel (le reste est conservé)", _rule_set,
+    route("radio-rules", "list", "GET", "/api/radio/announcement-rules", "list the reminder rules", query=PAGE),
+    route("radio-rules", "add", "POST", "/api/radio/announcement-rules", "create a reminder rule", body=_RULE, pos=("rule_type",)),
+    Spec("radio-rules", "set", "change a reminder rule (the rest is kept)", _rule_set,
          ("PUT /api/radio/announcement-rules/{rule_id}",),
-         (Arg(("rule_id",), "identifiant de la règle", int), *(f.arg() for f in _RULE_FIELDS)),
-         lambda p, a: f"Règle {a.rule_id} mise à jour.", needs_one_of=tuple(f.dest for f in _RULE_FIELDS)),
-    route("radio-rules", "rm", "DELETE", "/api/radio/announcement-rules/{rule_id}", "supprimer une règle de rappel",
-          confirm="Supprimer la règle {rule_id} ?"),
+         (Arg(("rule_id",), "rule identifier", int), *(f.arg() for f in _RULE_FIELDS)),
+         lambda p, a: f"Rule {a.rule_id} updated.", needs_one_of=tuple(f.dest for f in _RULE_FIELDS)),
+    route("radio-rules", "rm", "DELETE", "/api/radio/announcement-rules/{rule_id}", "delete a reminder rule",
+          confirm="Delete the rule {rule_id}?"),
 )

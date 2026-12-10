@@ -9,7 +9,7 @@ from .client import Client
 from .core import EXIT_OK, Output, parse_params, segment
 from .paging import paged, window
 
-_OUTPUT = "sortie de diffusion"
+_OUTPUT = "playback output"
 
 
 def _title(state: dict) -> str:
@@ -19,15 +19,15 @@ def _title(state: dict) -> str:
 
 def output_line(output: dict) -> str:
     playback, radio = output.get("playback") or {}, output.get("radio") or {}
-    return (f"{output['id']} ({output.get('label')}) : mode {output.get('mode')}, lecture {playback.get('state')} {_title(playback)}, "
+    return (f"{output['id']} ({output.get('label')}): mode {output.get('mode')}, playback {playback.get('state')} {_title(playback)}, "
             f"radio {radio.get('state')} {_title(radio)}")
 
 
 def queue_text(client: Client, args: argparse.Namespace, page: list) -> str:
     first = getattr(args, "offset", None) or 0
     total = (client.request("GET", f"/api/outputs/{segment(args.output)}").get("radio") or {}).get("queue_length")
-    shown = f"rangs {first} à {first + len(page) - 1}" if page else "aucune piste à ce rang"
-    return "\n".join([f"{shown} sur {total} piste(s)", *(f"{first + rank} {track.get('title') or '-'}" for rank, track in enumerate(page))])
+    shown = f"ranks {first} to {first + len(page) - 1}" if page else "no track at this rank"
+    return "\n".join([f"{shown} of {total} track(s)", *(f"{first + rank} {track.get('title') or '-'}" for rank, track in enumerate(page))])
 
 
 def cmd_output(client: Client, out: Output, args: argparse.Namespace) -> int:
@@ -52,19 +52,19 @@ def cmd_output(client: Client, out: Output, args: argparse.Namespace) -> int:
 
 
 def add_output_command(sub, common: argparse.ArgumentParser) -> None:
-    command = sub.add_parser("output", parents=[common], help="sorties de diffusion : état, mode affiché, lecture et radio")
+    command = sub.add_parser("output", parents=[common], help="playback outputs: state, displayed mode, playback and radio")
     actions = command.add_subparsers(dest="output_action", required=True)
-    actions.add_parser("list", parents=[common], help="chaque sortie : mode, lecture et radio")
-    actions.add_parser("get", parents=[common], help="état complet d'une sortie").add_argument("output", choices=CHANNELS, help=_OUTPUT)
-    paged(actions.add_parser("queue", parents=[common], help="file de la radio d'une sortie, par page")).add_argument(
+    actions.add_parser("list", parents=[common], help="each output: mode, playback and radio")
+    actions.add_parser("get", parents=[common], help="full state of an output").add_argument("output", choices=CHANNELS, help=_OUTPUT)
+    paged(actions.add_parser("queue", parents=[common], help="radio queue of an output, by page")).add_argument(
         "output", choices=CHANNELS, help=_OUTPUT)
-    mode = actions.add_parser("mode", parents=[common], help="basculer le mode affiché d'une sortie")
+    mode = actions.add_parser("mode", parents=[common], help="switch the displayed mode of an output")
     mode.add_argument("output", choices=CHANNELS, help=_OUTPUT)
-    mode.add_argument("mode", choices=DISPLAY_OUTPUTS, help="mode à afficher")
-    for name, help_text in (("playback", "commande de lecture d'une sortie"), ("radio", "commande de la radio d'une sortie")):
+    mode.add_argument("mode", choices=DISPLAY_OUTPUTS, help="mode to display")
+    for name, help_text in (("playback", "playback command of an output"), ("radio", "radio command of an output")):
         control = actions.add_parser(name, parents=[common], help=help_text,
-                                     description="Mêmes actions que le WebSocket de l'interface ; paramètres en clé=valeur.")
+                                     description="Same actions as the WebSocket of the interface; parameters as key=value.")
         control.add_argument("output", choices=CHANNELS, help=_OUTPUT)
         control.add_argument("action", help="ex. play, pause, stop, seek, volume, load")
-        control.add_argument("params", nargs="*", metavar="clé=valeur", help="paramètres de l'action")
+        control.add_argument("params", nargs="*", metavar="key=value", help="parameters of the action")
     command.set_defaults(run=cmd_output)
