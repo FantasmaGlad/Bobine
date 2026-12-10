@@ -111,10 +111,10 @@ jobs:
             [ "$(touche "$ci|^android/.*\.(kts?|java)$")" = true ] && langues+=('"java-kotlin"')
             echo "codeql=[$(IFS=,; echo "${langues[*]}")]"
           } >> "$GITHUB_OUTPUT"
-      - name: Vérifier les outils de publication sans réseau
+      - name: Check the publication tools offline
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
-          sudo apt-get $APT_OPTIONS update -qq && sudo apt-get $APT_OPTIONS install -y -qq --no-install-recommends reprepro python3-yaml
+          scripts/ci/apt-update.sh -qq && sudo apt-get $APT_OPTIONS install -y -qq --no-install-recommends reprepro python3-yaml
           python3 -m unittest discover -s scripts/ci -p 'test_*.py' -q
           python3 scripts/ci/test-package-versions.py --family debian
           pwsh -NoProfile -File scripts/ci/test-install-signature.ps1
@@ -681,11 +681,11 @@ jobs:
         env:
           COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
         run: echo "$COMMIT_SHORT" > COMMIT
-      - name: Installer nasm (assembleur de ffmpeg x86_64)
+      - name: Install nasm (assembler of the x86_64 ffmpeg)
         if: steps.check_secrets.outputs.configured == 'true'
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
-          sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
+          scripts/ci/apt-update.sh -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
       - name: Fournir ffmpeg/ffprobe aux ABI Android (NDK r28c)
         if: steps.check_secrets.outputs.configured == 'true'
         run: android/scripts/provision_ffmpeg.sh
@@ -800,11 +800,11 @@ jobs:
             android/app/src/main/jniLibs/*/libffmpeg.so
             android/app/src/main/jniLibs/*/libffprobe.so
           key: android-ffmpeg-emulator-${{ hashFiles('android/scripts/provision_ffmpeg.sh', 'android/toolchain.json') }}
-      - name: Installer nasm (assembleur de ffmpeg x86_64)
+      - name: Install nasm (assembler of the x86_64 ffmpeg)
         if: matrix.flavor == 'mobile' && steps.ffmpeg_android_cache.outputs.cache-hit != 'true'
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
-          sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
+          scripts/ci/apt-update.sh -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
       - name: Fournir les binaires natifs de l'ABI de l'émulateur (publiée dans l'APK mobile)
         if: matrix.flavor == 'mobile'
         run: |
@@ -1140,13 +1140,12 @@ jobs:
           CARGO_NET_RETRY: "10"
           CARGO_HTTP_TIMEOUT: "60"
         run: cargo build --profile release-size --locked
-      - name: Construire le paquet Debian (.deb)
+      - name: Build the Debian package (.deb)
         env:
           VERSION: ${{ needs.version.outputs.deb_version }}
           DEB_FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
         run: |
-          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
-          sudo apt-get $APT_OPTIONS update
+          scripts/ci/apt-update.sh
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           sudo apt-get $APT_OPTIONS install -y --no-install-recommends patchelf
           ./packaging/linux/build_deb.sh
@@ -1371,10 +1370,10 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           path: deb-input
-      - name: Outils de contrôle des archives
+      - name: Install the archive inspection tools
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
-          sudo apt-get $APT_OPTIONS update && sudo apt-get $APT_OPTIONS install -y rpm zstd
+          scripts/ci/apt-update.sh && sudo apt-get $APT_OPTIONS install -y rpm zstd
       - name: Construire et vérifier les paquets
         env:
           FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
@@ -1485,10 +1484,10 @@ jobs:
           pattern: bobine-linux-packages-*
           merge-multiple: true
           path: package-assets
-      - name: Installer les outils de signature
+      - name: Install the signing tools
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
-          sudo apt-get $APT_OPTIONS update && sudo apt-get $APT_OPTIONS install -y rpm gnupg
+          scripts/ci/apt-update.sh && sudo apt-get $APT_OPTIONS install -y rpm gnupg
       - name: Importer la clé et signer
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
@@ -1708,10 +1707,9 @@ jobs:
         with:
           name: bobine-linux-deb-arm64
           path: package-assets
-      - name: Installer les outils de dépôt
+      - name: Install the repository tools
         run: |
-          # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
-          sudo apt-get $APT_OPTIONS update
+          scripts/ci/apt-update.sh
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           sudo apt-get $APT_OPTIONS install -y reprepro rpm gnupg createrepo-c
           . scripts/ci/container-images.sh

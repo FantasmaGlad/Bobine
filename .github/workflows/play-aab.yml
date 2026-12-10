@@ -112,11 +112,11 @@ jobs:
         env:
           COMMIT_SHORT: ${{ steps.ref.outputs.commit_short }}
         run: echo "$COMMIT_SHORT" > COMMIT
-      - name: Installer nasm (assembleur de ffmpeg x86_64)
+      - name: Install nasm (assembler of the x86_64 ffmpeg)
         if: steps.check_secrets.outputs.configured == 'true'
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
-          sudo apt-get ${APT_OPTIONS:-} update -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
+          scripts/ci/apt-update.sh -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
       - name: Fournir ffmpeg/ffprobe aux ABI Android (NDK r28c)
         if: steps.check_secrets.outputs.configured == 'true'
         run: android/scripts/provision_ffmpeg.sh
