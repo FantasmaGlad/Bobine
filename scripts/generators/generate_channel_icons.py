@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Génère toutes les icônes dérivées des icônes de canal (Stable, Bêta, Canary)."""
+"""Generates every icon derived from the channel icons (Stable, Beta, Canary)."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ BANNER_WORDMARK_ORIGIN = (212, 132)
 
 @dataclass(frozen=True)
 class Output:
-    """Un fichier produit : chemin relatif au dépôt, image, format."""
+    """A produced file: path relative to the repository, image, format."""
 
     path: str
     image: Image.Image
@@ -57,15 +57,15 @@ def master_path(channel: str) -> Path:
 def load_master(channel: str, size: int = 512) -> Image.Image:
     path = master_path(channel)
     if not path.exists():
-        raise FileNotFoundError(f"Icône source absente : {path.relative_to(REPO_DIR)}")
+        raise FileNotFoundError(f"Source icon missing: {path.relative_to(REPO_DIR)}")
     image = Image.open(path).convert("RGBA")
     if image.size != (size, size):
-        raise ValueError(f"{path.name} doit mesurer {size} x {size} (trouvé {image.size[0]} x {image.size[1]})")
+        raise ValueError(f"{path.name} must measure {size} x {size} (found {image.size[0]} x {image.size[1]})")
     return image
 
 
 def fit_on_square(source: Image.Image, size: int, fill: float) -> Image.Image:
-    """Recadre le dessin sur sa boîte englobante, le met à l'échelle sans déformation (plus grande dimension = `fill` x `size`) et le centre sur un carré transparent."""
+    """Crops the drawing to its bounding box, scales it without distortion (largest side = `fill` x `size`) and centers it on a transparent square."""
     bbox = source.getbbox()
     art = source.crop(bbox) if bbox else source
     scale = (size * fill) / max(art.size)
@@ -81,10 +81,10 @@ def resized(image: Image.Image, size: int) -> Image.Image:
 
 
 def tv_banner(channel_master: Image.Image) -> Image.Image:
-    """Bannière Leanback : icône du canal à la place du « B » + mot « obine » d'origine."""
+    """Leanback banner: channel icon in place of the B, followed by the original letters."""
     wordmark_path = SOURCE_DIR / "banner-wordmark.png"
     if not wordmark_path.exists():
-        raise FileNotFoundError(f"Source absente : {wordmark_path.relative_to(REPO_DIR)}")
+        raise FileNotFoundError(f"Source missing: {wordmark_path.relative_to(REPO_DIR)}")
     banner = Image.new("RGBA", BANNER_SIZE, (0, 0, 0, 0))
     x, y, width, height = BANNER_ICON_BOX
     bbox = channel_master.getbbox()
@@ -182,9 +182,9 @@ def _is_current(output: Output, destination: Path, tolerance: int = 3) -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true", help="échoue si un fichier dérivé est absent ou périmé")
-    parser.add_argument("--list", action="store_true", help="affiche les chemins produits, sans écrire")
-    parser.add_argument("--channel", choices=CHANNELS, action="append", help="limite à un canal (répétable)")
+    parser.add_argument("--check", action="store_true", help="fails when a derived file is missing or stale")
+    parser.add_argument("--list", action="store_true", help="lists the produced paths, without writing")
+    parser.add_argument("--channel", choices=CHANNELS, action="append", help="limits to one channel (repeatable)")
     args = parser.parse_args(argv)
 
     outputs = all_outputs(tuple(args.channel) if args.channel else CHANNELS)
@@ -197,16 +197,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         stale = [o.path for o in outputs if not _is_current(o, REPO_DIR / o.path)]
         if stale:
-            print(f"{len(stale)} fichier(s) absent(s) ou périmé(s) — relancer scripts/generators/generate_channel_icons.py :", file=sys.stderr)
+            print(f"{len(stale)} file(s) missing or stale, run scripts/generators/generate_channel_icons.py again:", file=sys.stderr)
             for path in stale:
                 print(f"  {path}", file=sys.stderr)
             return 1
-        print(f"{len(outputs)} fichiers à jour.")
+        print(f"{len(outputs)} files up to date.")
         return 0
 
     for output in outputs:
         _save(output, REPO_DIR / output.path)
-    print(f"{len(outputs)} fichiers écrits ({', '.join(args.channel or CHANNELS)}).")
+    print(f"{len(outputs)} files written ({', '.join(args.channel or CHANNELS)}).")
     return 0
 
 

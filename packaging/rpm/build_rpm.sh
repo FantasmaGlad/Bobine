@@ -14,11 +14,11 @@ OUTPUT_DIR="${OUTPUT_DIR:-${REPO_DIR}/dist-rpm}"
 split_bobine_version "${VERSION}"
 RELEASE="${RPM_RELEASE}"
 
-echo "=== [1/5] Vérification de l'environnement ==="
-command -v rpmbuild >/dev/null 2>&1 || { echo "Erreur: rpmbuild est requis (dnf install rpm-build)." >&2; exit 1; }
+echo "=== [1/5] Environment check ==="
+command -v rpmbuild >/dev/null 2>&1 || { echo "Error: rpmbuild is required (dnf install rpm-build)." >&2; exit 1; }
 DIST_DIR="$("${SCRIPT_DIR}/../common/ensure_dist.sh" | tail -n1)"
 
-echo "=== [2/5] Assemblage de l'arborescence ==="
+echo "=== [2/5] Assembling the tree ==="
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
 mkdir -p "${WORK}/rpmbuild/"{SOURCES,SPECS,BUILD,RPMS,SRPMS,BUILDROOT}
@@ -26,7 +26,7 @@ mkdir -p "${WORK}/rpmbuild/"{SOURCES,SPECS,BUILD,RPMS,SRPMS,BUILDROOT}
 tar --owner=0 --group=0 --numeric-owner -cf "${WORK}/rpmbuild/SOURCES/bobine-root.tar" -C "${WORK}/root" .
 cp "${SCRIPT_DIR}/bobine.spec" "${WORK}/rpmbuild/SPECS/"
 
-echo "=== [3/5] Version glibc minimale exigée par les binaires embarqués ==="
+echo "=== [3/5] Minimum glibc version required by the bundled binaries ==="
 GLIBC_MIN="$(bobine_glibc_check "${DIST_DIR}")"
 echo "glibc >= ${GLIBC_MIN}"
 
@@ -39,7 +39,7 @@ rpmbuild -bb --target "${RPM_ARCH}" \
     --define "bobine_glibc ${GLIBC_MIN}" \
     "${WORK}/rpmbuild/SPECS/bobine.spec"
 
-echo "=== [5/5] Nommage de l'asset ==="
+echo "=== [5/5] Naming the asset ==="
 BUILT="$(ls "${WORK}"/rpmbuild/RPMS/*/bobine-*.rpm | head -n1)"
 mkdir -p "${OUTPUT_DIR}"
 if [ -n "${RPM_FILENAME_VERSION:-}" ] && [ "${RPM_FILENAME_VERSION}" != "${VERSION}" ]; then
@@ -49,5 +49,5 @@ else
 fi
 cp "${BUILT}" "${OUTPUT_DIR}/${RPM_NAME}"
 echo ""
-echo " Paquet RPM généré : ${OUTPUT_DIR}/${RPM_NAME} ($(du -h "${OUTPUT_DIR}/${RPM_NAME}" | cut -f1))"
+echo " RPM package built: ${OUTPUT_DIR}/${RPM_NAME} ($(du -h "${OUTPUT_DIR}/${RPM_NAME}" | cut -f1))"
 rpm -qip "${OUTPUT_DIR}/${RPM_NAME}" 2>/dev/null | head -n 12 || true

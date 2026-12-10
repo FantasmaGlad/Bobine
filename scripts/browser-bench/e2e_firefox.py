@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Banc de bout en bout Firefox (compatibilité Firefox) : pilote un vrai Firefox (geckodriver) contre une instance Bobine de TEST et vérifie les comportements qui conditionnent le support officiel."""
+"""End-to-end Firefox bench: drive a real Firefox through geckodriver against a test Bobine instance."""
 
 import json
 import os
@@ -23,7 +23,7 @@ results: list[tuple[str, bool, str]] = []
 
 def check(name: str, ok: bool, detail: str = "") -> None:
     results.append((name, bool(ok), detail))
-    print(f"[{'OK' if ok else 'ÉCHEC'}] {name}" + (f" — {detail}" if detail else ""), flush=True)
+    print(f"[{'OK' if ok else 'FAIL'}] {name}" + (f": {detail}" if detail else ""), flush=True)
 
 
 def api(path: str, method: str = "GET", body: dict | None = None):
@@ -83,14 +83,14 @@ def lag_report() -> tuple[int | None, str]:
         return ", ".join(p for p in parts if p)
 
     worst = "; ".join(
-        f"{entry['lag']} ms ({when(entry['at'])}{', après ' + ' '.join(entry['fetched']) if entry['fetched'] else ''})"
+        f"{entry['lag']} ms ({when(entry['at'])}{', after ' + ' '.join(entry['fetched']) if entry['fetched'] else ''})"
         for entry in mon["longest"]
     )
     return mon["max"], f"max {mon['max']} ms ; plus longs : {worst}"
 
 
 def resume_after_network_cut(workdir: Path) -> None:
-    """Coupe le réseau en plein transfert (proxy limité à 3 Mo/s tué puis relancé) et vérifie que l'envoi reprend sans recommencer ni échouer."""
+    """Cut the network during an upload and check that it resumes without restarting or failing."""
     from urllib.parse import urlparse
 
     target_port = urlparse(BASE).port or 80
@@ -114,7 +114,7 @@ def resume_after_network_cut(workdir: Path) -> None:
         time.sleep(6)
         proxy = subprocess.Popen(proxy_cmd)
         done = wait_for(lambda: wd.execute("return /terminé/.test(document.body.innerText)"), 180)
-        check(f"transfert de {size_mb:.0f} Mo repris après une coupure de 6 s", bool(reached and done) and len(api("/videos")) == before + 1)
+        check(f"upload of {size_mb:.0f} MB resumed after a 6 s cut", bool(reached and done) and len(api("/videos")) == before + 1)
     finally:
         proxy.kill()
 
@@ -125,7 +125,7 @@ def check_pages() -> None:
         time.sleep(2.5)
         body = wd.execute("return document.body.innerText || ''")
         overlay = wd.execute("return !!document.querySelector('nextjs-portal')")
-        check(f"page {route} se charge", len(body) > 20 and not overlay and "Application error" not in body)
+        check(f"page {route} loads", len(body) > 20 and not overlay and "Application error" not in body)
 
 
 def fetch_status(script: str):
@@ -136,9 +136,9 @@ def check_api_not_found() -> None:
     wd.navigate(BASE + "/library/")
     time.sleep(1.5)
     head = fetch_status("fetch('/api/videos/999999/stream',{method:'HEAD'}).then(r=>done([r.status,r.headers.get('content-type')]))")
-    check("HEAD sur une ressource absente -> 404 non HTML", head[0] == 404 and "html" not in (head[1] or ""), str(head))
+    check("HEAD on a missing resource: 404, not HTML", head[0] == 404 and "html" not in (head[1] or ""), str(head))
     unknown = fetch_status("fetch('/api/inexistant').then(r=>done([r.status,r.headers.get('content-type')]))")
-    check("chemin /api inconnu -> 404 non HTML", unknown[0] == 404 and "html" not in (unknown[1] or ""), str(unknown))
+    check("unknown /api path: 404, not HTML", unknown[0] == 404 and "html" not in (unknown[1] or ""), str(unknown))
 
 
 def check_chunked_import(workdir: Path) -> None:
@@ -149,25 +149,25 @@ def check_chunked_import(workdir: Path) -> None:
     before = len(api("/videos"))
     ok = import_through_ui([small, mkv])
     lag, lag_detail = lag_report()
-    check("import MP4 + MKV via le sélecteur (transfert par morceaux)", ok and len(api("/videos")) == before + 2,
-          f"{len(api('/videos')) - before} vidéo(s) ajoutée(s)")
-    check("réactivité pendant l'import (retard boucle < 200 ms)", lag is not None and lag < 200, lag_detail)
+    check("MP4 and MKV import through the file picker (chunked upload)", ok and len(api("/videos")) == before + 2,
+          f"{len(api('/videos')) - before} video(s) added")
+    check("responsiveness during the import (event loop lag < 200 ms)", lag is not None and lag < 200, lag_detail)
     chunked = wd.execute(
         "return performance.getEntriesByType('resource').filter(e=>e.name.includes('/api/uploads')).length")
-    check("le transfert par morceaux (/api/uploads) a bien été utilisé", chunked and chunked >= 2, f"{chunked} requête(s)")
+    check("the chunked upload (/api/uploads) was used", chunked and chunked >= 2, f"{chunked} request(s)")
 
 
 def check_web_rendition(vid) -> None:
     api(f"/videos/{vid}/web-rendition", "POST")
     ready = wait_for(lambda: api(f"/videos/{vid}")["web_status"] == "ready", 120, 1)
-    check("version web produite", bool(ready))
+    check("web rendition produced", bool(ready))
     probe = fetch_status(f"fetch('/api/videos/{vid}/stream?accept=h264',{{method:'HEAD'}}).then(r=>done(r.headers.get('x-bobine-rendition')))")
-    check("client sans HEVC -> version web négociée", probe == "web", str(probe))
+    check("client without HEVC: web rendition negotiated", probe == "web", str(probe))
     played = fetch_status(
         "const v=document.createElement('video');v.muted=true;"
         f"v.src='/api/videos/{vid}/stream?accept=h264';document.body.appendChild(v);"
         "v.play().then(()=>setTimeout(()=>done({t:v.currentTime,err:v.error&&v.error.code,w:v.videoWidth}),2500)).catch(e=>done({err:e.name}))")
-    check("la version web se lit dans Firefox", played.get("err") in (None, 0) and played.get("t", 0) > 0.5, str(played))
+    check("the web rendition plays in Firefox", played.get("err") in (None, 0) and played.get("t", 0) > 0.5, str(played))
 
 
 def check_hevc(workdir: Path) -> None:
@@ -176,7 +176,7 @@ def check_hevc(workdir: Path) -> None:
     before_ids = {v["id"] for v in api("/videos")}
     import_through_ui([hevc])
     new = [v for v in api("/videos") if v["id"] not in before_ids]
-    check("vidéo HEVC 10 bits importée et marquée non lisible partout", bool(new) and not new[0]["web_safe"],
+    check("10-bit HEVC video imported and marked as not playable everywhere", bool(new) and not new[0]["web_safe"],
           str(new[0]["web_issues"]) if new else "")
     if new:
         check_web_rendition(new[0]["id"])
@@ -187,14 +187,14 @@ def check_cinema_grid_rendering() -> None:
     wd.navigate(BASE + "/cinema/")
     time.sleep(3)
     scrollbar = wd.execute("return getComputedStyle(document.querySelector('.cinema-grid-layer')).scrollbarWidth")
-    check("cinéma : la grille plein écran n'affiche pas de barre de défilement", scrollbar == "none", f"scrollbar-width {scrollbar}")
+    check("cinema: the full-screen grid shows no scrollbar", scrollbar == "none", f"scrollbar-width {scrollbar}")
     shapes = wd.execute(
         "return [...document.querySelectorAll('.cinema-hero-play, .cinema-card, .cinema-all-item')].map((el) => {"
         "const own = getComputedStyle(el).borderTopLeftRadius; el.classList.add('kiosk-remote-focus');"
         "const focused = getComputedStyle(el).borderTopLeftRadius; el.classList.remove('kiosk-remote-focus');"
         "return [el.className.split(' ')[0], own, focused]; })")
     changed = sorted({f"{name} {own} -> {focused}" for name, own, focused in shapes if own != focused})
-    check("cinéma : le focus de la télécommande garde la forme de chaque élément", bool(shapes) and not changed, ", ".join(changed) or f"{len(shapes)} éléments")
+    check("cinema: the remote focus keeps the shape of each element", bool(shapes) and not changed, ", ".join(changed) or f"{len(shapes)} elements")
 
 
 def check_cinema_seek_preview() -> None:
@@ -202,7 +202,7 @@ def check_cinema_seek_preview() -> None:
         statuses = [fetch_status(f"fetch('/api/videos/{v['id']}/storyboard').then(r=>done(r.status))") for v in api("/videos")]
         return statuses and all(code == 200 for code in statuses)
 
-    check("planches d'aperçu prêtes", bool(wait_for(boards_ready, 120, 2)))
+    check("preview boards ready", bool(wait_for(boards_ready, 120, 2)))
     api("/outputs/cable/mode", "PUT", {"mode": "cinema"})
     wd.navigate(BASE + "/cinema/")
     time.sleep(3)
@@ -211,15 +211,15 @@ def check_cinema_seek_preview() -> None:
     wd.execute("window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',keyCode:39,bubbles:true}))")
     time.sleep(0.8)
     shown = wd.execute("return !!document.querySelector('.cinema-controls .seek-preview-image')")
-    check("cinéma : un saut à la télécommande affiche l'aperçu de la timeline", bool(started) and shown,
-          f"lecture {'lancée' if started else 'non lancée'}, aperçu {'visible' if shown else 'absent'}")
+    check("cinema: a remote seek shows the timeline preview", bool(started) and shown,
+          f"playback {'started' if started else 'not started'}, preview {'visible' if shown else 'absent'}")
 
 
 def check_compatibility_section() -> None:
     wd.navigate(BASE + "/settings/#section-playback")
     time.sleep(2.5)
     text = wd.execute("return document.body.innerText")
-    check("section « Compatibilité navigateur » affichée", "H.264" in text and "WebSocket" in text)
+    check("browser compatibility section shown", "H.264" in text and "WebSocket" in text)
 
 
 def start_geckodriver():
@@ -251,7 +251,7 @@ def main() -> int:
     try:
         gecko = start_geckodriver()
         version = wd.start(headless=True)
-        print(f"Firefox {version} — {BASE}")
+        print(f"Firefox {version}: {BASE}")
         check_pages()
         check_api_not_found()
         check_chunked_import(workdir)
@@ -264,7 +264,7 @@ def main() -> int:
     finally:
         stop(gecko, workdir)
     failed = [r for r in results if not r[1]]
-    print(f"\n{len(results) - len(failed)}/{len(results)} vérifications réussies")
+    print(f"\n{len(results) - len(failed)}/{len(results)} checks passed")
     return 1 if failed else 0
 
 

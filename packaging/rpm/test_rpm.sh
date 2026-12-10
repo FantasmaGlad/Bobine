@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-RPM_FILE="${1:?fichier .rpm}"
+RPM_FILE="${1:?.rpm file}"
 INSTALL=1; [ "${2:-}" = "--no-install" ] && INSTALL=0
 
 echo "=== rpm -qip / -qlp ==="
 rpm -qip "${RPM_FILE}"
 rpm -qlp "${RPM_FILE}"
-echo "=== dépendances ==="
+echo "=== dependencies ==="
 rpm -qp --requires "${RPM_FILE}"
 rpm -qp --recommends "${RPM_FILE}"
 
@@ -15,7 +15,7 @@ dnf -q -y install rpmlint >/dev/null
 rpmlint --ignore-unused-rpmlintrc -r "$(dirname "${BASH_SOURCE[0]}")/bobine.rpmlintrc" "${RPM_FILE}" 
 
 [ "${INSTALL}" = "1" ] || exit 0
-echo "=== installation réelle ==="
+echo "=== real installation ==="
 dnf -y install "${RPM_FILE}"
 test -x /usr/bin/bobine
 test -x /usr/lib/bobine/BobineBackend
@@ -31,11 +31,11 @@ test -f /usr/lib/udev/rules.d/70-bobine-remotes.rules
 if [ -e /usr/lib/bobine/bobine-media ]; then test -x /usr/lib/bobine/bobine-media; fi
 rpm -V bobine
 desktop-file-validate /usr/share/applications/com.bobine.app.desktop
-echo "=== lancement de l'application installée ==="
+echo "=== starting the installed application ==="
 "$(dirname "${BASH_SOURCE[0]}")/../../scripts/ci/smoke-installed-backend.sh"
-echo "=== réinstallation (mise à jour sur place) ==="
+echo "=== reinstallation (upgrade in place) ==="
 dnf -y reinstall "${RPM_FILE}"
-echo "=== désinstallation ==="
+echo "=== removal ==="
 dnf -y remove bobine
 test ! -e /usr/lib/bobine
 echo "RPM OK"

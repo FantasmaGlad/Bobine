@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vérifie le refus des dépôts incomplets ou altérés à partir d'une copie signée."""
+"""Verifies that incomplete or altered repositories are refused, from a signed copy."""
 import importlib.util
 import os
 import shutil
@@ -15,7 +15,7 @@ source = Path(sys.argv[1]).resolve()
 module.verify(source)
 
 cases = {
-    'clé absente': 'bobine.gpg',
+    'missing key': 'bobine.gpg',
     'signature APT': 'debian/dists/stable/InRelease',
     'index APT': 'debian/dists/stable/main/binary-amd64/Packages',
     'signature DNF': 'fedora/stable/x86_64/repodata/repomd.xml.asc',
@@ -33,12 +33,12 @@ for label, relative in cases.items():
         target = root / relative
         data = target.read_bytes()
         target.unlink()
-        if label != 'clé absente':
+        if label != 'missing key':
             target.write_bytes(data[:len(data) // 2] + b'corruption' + data[len(data) // 2:])
         try:
             module.verify(root)
         except (ValueError, KeyError, IndexError, OSError, module.subprocess.CalledProcessError):
-            print(f'Refus conforme : {label}')
+            print(f'Refused as expected: {label}')
         else:
-            sys.exit(f'Dépôt altéré accepté : {label}')
-print(f'{len(cases)} altérations refusées')
+            sys.exit(f'Altered repository accepted: {label}')
+print(f'{len(cases)} alterations refused')

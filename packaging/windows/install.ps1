@@ -14,7 +14,7 @@ $cpu = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $
 $arch = switch ($cpu) {
   'AMD64' { '' }
   'ARM64' { '-arm64' }
-  default { throw "Système non pris en charge : $cpu (Bobine existe pour Windows x64 et ARM64)." }
+  default { throw "Unsupported system: $cpu (Bobine is built for Windows x64 and ARM64)." }
 }
 
 $SigningKeyModuli = @(
@@ -80,20 +80,20 @@ New-Item -ItemType Directory -Path $work | Out-Null
 try {
   $setup = Join-Path $work $name
   $sums = Join-Path $work 'SHA256SUMS'
-  Write-Output "Téléchargement de $name ($Channel)..."
+  Write-Output "Downloading $name ($Channel)..."
   Invoke-WebRequest "$base/$name" -OutFile $setup @web
   Invoke-WebRequest "$base/SHA256SUMS" -OutFile $sums @web
   Invoke-WebRequest "$base/SHA256SUMS.asc" -OutFile "$sums.asc" @web
   if (-not (Test-ReleaseSignature ([IO.File]::ReadAllBytes($sums)) (Get-Content "$sums.asc" -Raw))) {
-    throw "Signature de SHA256SUMS invalide : installation annulée."
+    throw "Invalid signature of SHA256SUMS: installation cancelled."
   }
   $line = Get-Content $sums | Where-Object { $_ -match "\s\*?$([regex]::Escape($name))\s*$" }
-  if (-not $line) { throw "Aucune empreinte pour $name dans SHA256SUMS." }
+  if (-not $line) { throw "No checksum for $name in SHA256SUMS." }
   $expected = ($line -split '\s+')[0].ToUpper()
-  if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $expected) { throw "Empreinte SHA-256 incorrecte pour $name : installation annulée." }
+  if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $expected) { throw "Wrong SHA-256 checksum for ${name}: installation cancelled." }
   $process = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Verb RunAs -Wait -PassThru
-  if ($process.ExitCode -ne 0) { throw "L'installeur a échoué (code $($process.ExitCode))." }
-  Write-Output "Bobine est installé. Lancez Bobine depuis le menu Démarrer, puis ouvrez http://127.0.0.1:1903."
+  if ($process.ExitCode -ne 0) { throw "The installer failed (code $($process.ExitCode))." }
+  Write-Output "Bobine is installed. Start Bobine from the Start menu, then open http://127.0.0.1:1903."
 } finally {
   Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }

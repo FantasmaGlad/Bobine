@@ -1,4 +1,4 @@
-"""Mini client WebDriver W3C (bibliothèque standard uniquement) pour piloter geckodriver/Firefox depuis les scripts de ce dossier — aucune dépendance (selenium/playwright) à installer."""
+"""W3C WebDriver client on the standard library, driving geckodriver and Firefox for the scripts of this directory."""
 
 import json
 import os

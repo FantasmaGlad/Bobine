@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Durée de validité (ValidFor) des suites du dépôt APT et contrôle de la marge restante.
+"""Validity period (ValidFor) of the suites of the APT repository and check of the remaining margin.
 
-  apt-validity.py apply <conf/distributions>       impose la durée de chaque suite
-  apt-validity.py check <dossier debian> [jours]   vérifie signature et marge de Valid-Until (14 jours par défaut)
+  apt-validity.py apply <conf/distributions>       sets the period of each suite
+  apt-validity.py check <debian folder> [days]     verifies the signature and the Valid-Until margin (14 days by default)
 """
 import email.utils
 import pathlib
@@ -16,7 +16,7 @@ DEFAULT_MIN_DAYS = 14
 
 
 def apply_policy(text):
-    """Renvoie le contenu du fichier conf/distributions avec la durée de chaque suite imposée."""
+    """Returns the content of conf/distributions with the period of each suite set."""
     blocks = []
     for block in text.strip().split("\n\n"):
         lines = [line for line in block.splitlines() if not line.startswith("ValidFor:")]
@@ -39,24 +39,24 @@ def valid_until(clear_text):
 
 
 def check(debian_dir, min_days=DEFAULT_MIN_DAYS):
-    """Chaque suite doit porter une signature valide et un Valid-Until éloigné d'au moins min_days jours."""
+    """Each suite must carry a valid signature and a Valid-Until at least min_days days away."""
     problems = []
     for release in sorted(pathlib.Path(debian_dir, "dists").glob("*/InRelease")):
         suite = release.parent.name
         signed = subprocess.run(["gpg", "--batch", "--decrypt", str(release)], capture_output=True, text=True, timeout=60)
         if signed.returncode != 0:
-            problems.append(f"{suite} : signature invalide")
+            problems.append(f"{suite}: invalid signature")
             continue
         expires = valid_until(signed.stdout)
         if expires is None:
-            problems.append(f"{suite} : pas de Valid-Until")
+            problems.append(f"{suite}: no Valid-Until")
             continue
         margin = (expires - time.time()) / 86400
-        print(f"{suite} : Valid-Until dans {margin:.1f} jours")
+        print(f"{suite}: Valid-Until in {margin:.1f} days")
         if margin < min_days:
-            problems.append(f"{suite} : {margin:.1f} jours de marge, {min_days} exigés")
+            problems.append(f"{suite}: {margin:.1f} days of margin, {min_days} required")
     if not problems and not list(pathlib.Path(debian_dir, "dists").glob("*/InRelease")):
-        problems.append("aucune suite trouvée")
+        problems.append("no suite found")
     return problems
 
 
