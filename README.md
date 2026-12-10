@@ -74,20 +74,8 @@ Report a vulnerability as described in [SECURITY.md](docs/SECURITY.md). Contribu
 
 ## Related websites
 
-| Website | Content |
-| :--- | :--- |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt=""> **[bobine.fit](https://bobine.fit)** | website |
-| <img src="https://raw.githubusercontent.com/FantasmaGlad/bobine-collaboration/main/docs/icons/bobine-collaboration.png" width="20" height="20" valign="middle" alt=""> **[docs.bobine.fit](https://docs.bobine.fit)** | docs |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt=""> **[packages.bobine.fit](https://packages.bobine.fit)** | Linux packages |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt=""> **[security.bobine.fit](https://security.bobine.fit)** | security contact |
+[bobine.fit](https://bobine.fit), [docs.bobine.fit](https://docs.bobine.fit), [packages.bobine.fit](https://packages.bobine.fit), [security.bobine.fit](https://security.bobine.fit)
 
 ## Related repositories
 
-| Repository | Content |
-| :--- | :--- |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="Bobine"> **[Bobine](https://github.com/FantasmaGlad/Bobine)** | application |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="BobineWeb"> **[BobineWeb](https://github.com/FantasmaGlad/BobineWeb)** | website |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-packages"> **[bobine-packages](https://github.com/FantasmaGlad/bobine-packages)** | Linux package repositories |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="homebrew-bobine"> **[homebrew-bobine](https://github.com/FantasmaGlad/homebrew-bobine)** | macOS Homebrew tap |
-| <img src="Assets/Images/logo_bobine_icon.png" width="20" height="20" valign="middle" alt="bobine-security"> **[bobine-security](https://github.com/FantasmaGlad/bobine-security)** | security contact page |
-| <img src="https://raw.githubusercontent.com/FantasmaGlad/bobine-collaboration/main/docs/icons/bobine-collaboration.png" width="20" height="20" valign="middle" alt="bobine-collaboration"> **[bobine-collaboration](https://github.com/FantasmaGlad/bobine-collaboration)** | project documentation |
+[Bobine](https://github.com/FantasmaGlad/Bobine), [BobineWeb](https://github.com/FantasmaGlad/BobineWeb), [bobine-packages](https://github.com/FantasmaGlad/bobine-packages), [homebrew-bobine](https://github.com/FantasmaGlad/homebrew-bobine), [bobine-security](https://github.com/FantasmaGlad/bobine-security), [bobine-collaboration](https://github.com/FantasmaGlad/bobine-collaboration)
