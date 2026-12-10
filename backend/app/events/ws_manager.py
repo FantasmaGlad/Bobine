@@ -18,7 +18,7 @@ CHANNEL_SCOPED_EVENTS = frozenset({"state_change", "cinema_state", "cinema_comma
 
 
 class ConnectionManager:
-    """Diffuse les changements d'état de lecture à tous les clients connectés (écran kiosk + télécommandes PC/mobile)."""
+    """Broadcast playback state changes to every connected client (kiosk screen, desktop and mobile remotes)."""
 
     def __init__(self):
         self.active_connections: dict[WebSocket, asyncio.Task] = {}
@@ -35,15 +35,15 @@ class ConnectionManager:
         self._loop: asyncio.AbstractEventLoop | None = None
 
     def bind_loop(self, loop: asyncio.AbstractEventLoop) -> None:
-        """Enregistre la boucle principale — voir `broadcast_threadsafe`."""
+        """Record the main loop; see `broadcast_threadsafe`."""
         self._loop = loop
 
     def broadcast_threadsafe(self, message: dict) -> None:
-        """Version thread-safe de `broadcast()`."""
+        """Thread-safe version of `broadcast()`."""
         self._schedule(lambda: self.broadcast(message))
 
     def broadcast_local_threadsafe(self, message: dict) -> None:
-        """Version thread-safe de `broadcast_local()`."""
+        """Thread-safe version of `broadcast_local()`."""
         self._schedule(lambda: self.broadcast_local(message))
 
     def _schedule(self, make) -> None:
@@ -77,7 +77,7 @@ class ConnectionManager:
         logger.info(f"WebSocket client disconnected ({len(self.active_connections)} in total)")
 
     def subscribe(self, websocket: WebSocket, channels) -> None:
-        """Déclare les canaux dont ce client veut les évènements propres à un canal."""
+        """Declare the channels whose channel-specific events this client wants."""
         self._subscriptions[websocket] = frozenset(str(c) for c in channels)
 
     def _wants(self, websocket: WebSocket, message: dict) -> bool:
@@ -88,7 +88,7 @@ class ConnectionManager:
         return channel is None or channel in subscribed
 
     def note_pong(self, websocket: WebSocket):
-        """Appelé quand un client répond {"command": "pong"} à notre ping."""
+        """Called when a client answers {"command": "pong"} to the ping."""
         self._last_pong[websocket] = time.monotonic()
 
 
@@ -104,7 +104,7 @@ class ConnectionManager:
             del self._primary_client_id[channel]
 
     async def register_kiosk(self, websocket: WebSocket, channel: str = DEFAULT_CHANNEL, client_id: str = "") -> bool:
-        """Enregistre un kiosk sur SON canal et (ré)évalue son statut primaire/miroir."""
+        """Register a kiosk on its channel and evaluate its primary or mirror status again."""
         if channel not in self._kiosk_connections:
             channel = DEFAULT_CHANNEL
         kiosks = self._kiosk_connections[channel]
@@ -122,7 +122,7 @@ class ConnectionManager:
         return is_primary
 
     def register_viewer(self, websocket: WebSocket, channel: str, page: str) -> None:
-        """Déclare une page qui suit un canal sans être son écran (cinéma, grille, tableau de bord)."""
+        """Declare a page that follows a channel without being its screen (cinema, grid, dashboard)."""
         if channel not in CHANNELS:
             channel = DEFAULT_CHANNEL
         self._viewers[websocket] = {"channel": channel, "page": page[:24]}
@@ -132,7 +132,7 @@ class ConnectionManager:
             self._kiosk_page[websocket] = page[:24]
 
     def client_snapshot(self) -> list[dict[str, object]]:
-        """Écrans et télécommandes connectés : canal, page, rôle (primaire, miroir, spectateur) et adresse du client, regroupés quand ils ne diffèrent pas (`count`)."""
+        """Connected screens and remotes: channel, page, role (primary, mirror, viewer) and client address, grouped when they do not differ (`count`)."""
         entries: list[tuple[str, str, str, str]] = []
 
         def ip_of(ws: WebSocket) -> str:
@@ -155,14 +155,14 @@ class ConnectionManager:
         ]
 
     def set_route_report(self, websocket: WebSocket, report: dict[str, str]) -> bool:
-        """Mémorise le résultat de routage d'un lecteur /radio identifié ; faux (ignoré) pour toute autre connexion."""
+        """Store the routing result of an identified /radio player; false (ignored) for any other connection."""
         if websocket not in self._kiosk_channel:
             return False
         self._route_reports[websocket] = report
         return True
 
     def route_players(self, channel: str) -> list[dict[str, object]]:
-        """Lecteurs /radio connectés pour une sortie radio, avec leur adresse, leur rôle et leur dernier rapport de routage."""
+        """/radio players connected for a radio output, with their address, their role and their last routing report."""
         players: list[dict[str, object]] = []
         for ws in self._kiosk_connections.get(channel, []):
             client = getattr(ws, "client", None)
@@ -175,11 +175,11 @@ class ConnectionManager:
         return players
 
     def kiosk_count(self, channel: str) -> int:
-        """Nombre d'écrans de diffusion (kiosques identifiés) sur ce canal."""
+        """Number of playback screens (identified kiosks) on this channel."""
         return len(self._kiosk_connections.get(channel, []))
 
     def is_primary_kiosk(self, websocket: WebSocket) -> bool:
-        """Retourne True si ce websocket est le kiosk primaire de son canal (dernier statut connu, mis à jour à chaque identify)."""
+        """True when this websocket is the primary kiosk of its channel (last known status, updated at every identify)."""
         return self._kiosk_primary_status.get(websocket, False)
 
     async def _unregister_kiosk(self, websocket: WebSocket) -> None:
@@ -210,11 +210,11 @@ class ConnectionManager:
             await last_screen_left(channel, self.kiosk_count)
 
     async def broadcast(self, message: dict):
-        """Envoie à tous les clients WebSocket locaux, EN PARALLÈLE."""
+        """Send to every local WebSocket client, in parallel."""
         await self._send_all([c for c in self.active_connections.keys() if self._wants(c, message)], message)
 
     async def broadcast_local(self, message: dict):
-        """Envoie aux seuls navigateurs de cette machine (écran physique), pas aux appareils du réseau."""
+        """Send to the browsers of this machine only (physical screen), not to the devices of the network."""
         from app.devices.locality import is_local_client
 
         await self._send_all([c for c in self.active_connections.keys()
@@ -245,7 +245,7 @@ class ConnectionManager:
             self.disconnect(connection)
 
     async def broadcast_force_reload(self):
-        """Demande à tous les clients navigateur connectés (PC/mobile/coach) de recharger leur page."""
+        """Ask every connected browser client to reload its page."""
         await self.broadcast({"event": "force_reload"})
 
     async def _ping_loop(self, websocket: WebSocket):

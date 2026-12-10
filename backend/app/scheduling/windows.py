@@ -1,4 +1,4 @@
-"""Fenêtres radio bornées : sur une même sortie, deux programmations radio actives ne se chevauchent pas."""
+"""Bounded radio windows: on one output, two active radio schedules never overlap."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ class RadioWindow:
 
 def radio_window(target_type: ScheduleTargetType, schedule_type: ScheduleType, active: bool,
                  recurrence_rule: str | None) -> RadioWindow | None:
-    """Fenêtre d'une programmation radio récurrente active avec heure de fin ; None sinon (24/7 et ambiance sans fin n'en occupent pas)."""
+    """Window of an active recurring radio schedule with an end time; None otherwise (24/7 and endless ambiance take none)."""
     if not active or target_type != ScheduleTargetType.radio_playlist or schedule_type != ScheduleType.recurring:
         return None
     try:
@@ -43,7 +43,7 @@ def window_of(schedule: Schedule) -> RadioWindow | None:
 
 
 def overlapping(window: RadioWindow | None, others: Iterable[Schedule], exclude_id: int | None = None) -> Schedule | None:
-    """Première programmation de `others` dont la fenêtre radio chevauche `window`."""
+    """First schedule of `others` whose radio window overlaps `window`."""
     if window is None:
         return None
     for other in others:

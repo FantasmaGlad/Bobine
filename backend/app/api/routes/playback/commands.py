@@ -1,5 +1,3 @@
-"""Exécution d'une commande de lecture vidéo ou audio sur le moteur de son canal."""
-
 import logging
 
 from fastapi import WebSocket
@@ -31,7 +29,7 @@ async def execute_command(
     is_kiosk: bool = False,
     default_channel: str = DEFAULT_CHANNEL,
 ) -> None:
-    """Point d'entrée unique d'une commande de lecture, commun au WebSocket et à la façade REST."""
+    """Single entry point of a playback command, shared by the WebSocket and the REST facade."""
     try:
         await _handle_command(message, db, websocket, is_kiosk=is_kiosk, default_channel=default_channel)
     except (TypeError, ValueError) as exc:

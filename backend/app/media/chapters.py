@@ -1,4 +1,4 @@
-"""Chapitres d'un cours : lecture (JSON, WebVTT, liste « 05:00 Titre », chapitres incorporés au fichier), validation et sérialisation."""
+"""Course chapters: reading (JSON, WebVTT, list `05:00 Title`, chapters embedded in the file), validation and serialization."""
 
 import json
 import re
@@ -18,11 +18,11 @@ _TEXT_TIME = re.compile(r"^\s*\[?((?:\d{1,2}:)?\d{1,3}:\d{2}(?:[.,]\d{1,3})?)\]?
 
 
 class ChapterError(ValueError):
-    """Fichier de chapitres illisible ou incohérent (message affichable)."""
+    """Chapter file unreadable or inconsistent (displayable message)."""
 
 
 def parse_timestamp(value: Any) -> float:
-    """Secondes depuis `90`, `"90"`, `"1:30"`, `"01:02:03"` ou `"00:05.500"`."""
+    """Seconds from `90`, `"90"`, `"1:30"`, `"01:02:03"` or `"00:05.500"`."""
     if isinstance(value, bool):
         raise ChapterError("Horodatage invalide.")
     if isinstance(value, (int, float)):
@@ -84,7 +84,7 @@ def parse_json(text: str) -> list[dict[str, Any]]:
 
 
 def parse_vtt(text: str) -> list[dict[str, Any]]:
-    """WebVTT de type `chapters` : un repère `début --> fin` suivi du titre."""
+    """WebVTT of kind `chapters`: a cue `start --> end` followed by the title."""
     parsed: list[dict[str, Any]] = []
     blocks = re.split(r"\n\s*\n", text.replace("\r\n", "\n"))
     for block in blocks:
@@ -105,7 +105,7 @@ def parse_vtt(text: str) -> list[dict[str, Any]]:
 
 
 def parse_text(text: str) -> list[dict[str, Any]]:
-    """Liste copiée-collée : `00:00 Introduction`, `[05:30] - Cardio`, `1:02:10 Étirements`."""
+    """Pasted list: `00:00 Introduction`, `[05:30] - Cardio`, `1:02:10 Stretching`."""
     parsed: list[dict[str, Any]] = []
     for line in text.replace("\r\n", "\n").split("\n"):
         if not line.strip():
@@ -119,7 +119,7 @@ def parse_text(text: str) -> list[dict[str, Any]]:
 
 
 def parse_any(text: str, filename: str = "") -> list[dict[str, Any]]:
-    """Choisit le lecteur d'après le contenu (le nom de fichier n'est qu'un indice)."""
+    """Choose the reader from the content (the file name is only a hint)."""
     stripped = text.lstrip("﻿").strip()
     if not stripped:
         raise ChapterError("Fichier vide.")
@@ -132,7 +132,7 @@ def parse_any(text: str, filename: str = "") -> list[dict[str, Any]]:
 
 
 def normalize(chapters: list[dict[str, Any]], duration_seconds: float | None) -> list[dict[str, Any]]:
-    """Trie, valide (titres, bornes, doublons) et complète les fins manquantes."""
+    """Sort, validate (titles, bounds, duplicates) and fill in the missing ends."""
     if len(chapters) > MAX_CHAPTERS:
         raise ChapterError(f"{MAX_CHAPTERS} chapitres au maximum.")
     ordered = sorted(chapters, key=lambda item: item["start_seconds"])
@@ -159,7 +159,7 @@ def normalize(chapters: list[dict[str, Any]], duration_seconds: float | None) ->
 
 
 def read_embedded(file_path: str) -> list[dict[str, Any]]:
-    """Chapitres incorporés au conteneur (MKV, MP4) ; liste vide s'il n'y en a pas."""
+    """Chapters embedded in the container (MKV, MP4); empty list when there are none."""
     try:
         completed = run_ffprobe(
             [FFPROBE_BIN, "-v", "error", "-print_format", "json", "-show_chapters", file_path],
@@ -185,7 +185,7 @@ def read_embedded(file_path: str) -> list[dict[str, Any]]:
 
 
 def chapters_directory():
-    """Dossier des fichiers de chapitres importés, à côté de celui des sous-titres (créé au besoin)."""
+    """Folder of the imported chapter files, next to the subtitle folder (created when needed)."""
     from pathlib import Path
 
     from app.config import settings
@@ -196,7 +196,7 @@ def chapters_directory():
 
 
 def drop_source(video) -> None:
-    """Supprime la copie du fichier importé : elle ne décrit plus les chapitres actuels (ou la vidéo disparaît)."""
+    """Delete the copy of the imported file: it no longer describes the current chapters (or the video goes away)."""
     from pathlib import Path
 
     if video.chapters_file:
@@ -208,7 +208,7 @@ def drop_source(video) -> None:
 
 
 def save_source(video, filename: str, content: bytes) -> None:
-    """Garde le fichier importé (`<uid de la vidéo>_<nom>`) et note son chemin sur la vidéo."""
+    """Keep the imported file (`<video uid>_<name>`) and note its path on the video."""
     drop_source(video)
     name = re.sub(r"[^A-Za-z0-9._-]+", "_", filename or "chapitres.txt").strip("._") or "chapitres.txt"
     path = chapters_directory() / f"{video.uid or video.id}_{name}"

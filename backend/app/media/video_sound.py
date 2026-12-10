@@ -1,4 +1,4 @@
-"""Réglages de son d'un canal vidéo (câblé, réseau) : mêmes réglages et mêmes bornes que ceux de la radio."""
+"""Sound settings of a video channel (wired, network): same settings and same bounds as those of the radio."""
 from __future__ import annotations
 
 import json
@@ -20,7 +20,7 @@ def video_sound_setting_key(channel: str) -> str:
 
 
 def load_video_sound(db: Session, channel: str) -> dict[str, Any]:
-    """Réglages persistés d'un canal, ou réglages neutres si absents ou illisibles (jamais d'exception)."""
+    """Persisted settings of a channel, or neutral settings when absent or unreadable (never an exception)."""
     value = get_setting(db, video_sound_setting_key(channel))
     if not value:
         return default_sound()
@@ -39,7 +39,7 @@ def save_video_sound(db: Session, channel: str, sound: dict[str, Any]) -> None:
 
 
 def load_all_video_sounds_into_managers(db: Session) -> None:
-    """Charge les réglages persistés dans l'état de chaque canal vidéo (au démarrage)."""
+    """Load the persisted settings into the state of every video channel (at startup)."""
     from app.playback.manager import get_all_playback_managers
 
     for channel, manager in get_all_playback_managers().items():
@@ -47,7 +47,7 @@ def load_all_video_sounds_into_managers(db: Session) -> None:
 
 
 async def apply_video_sound(db: Session, manager, raw, client_ts: float | None = None) -> dict[str, Any]:
-    """Réglages de son d'UN canal : bornés (jamais d'erreur), champs absents inchangés ; persistés puis diffusés."""
+    """Sound settings of one channel: bounded (never an error), absent fields unchanged; persisted then broadcast."""
     from app import config_mirror
 
     sound = sanitize_sound(raw, base=manager.state.get("sound"))

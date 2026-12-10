@@ -1,4 +1,4 @@
-"""Stockage principal : modèle et occupation du dossier des médias."""
+"""Main storage: model and usage of the media folder."""
 from .model import get_storage_model
 from .usage import get_storage_usage
 

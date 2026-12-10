@@ -1,4 +1,4 @@
-"""Reprise des programmations en cours au démarrage du serveur."""
+"""Resume of the running schedules at server startup."""
 from __future__ import annotations
 
 import asyncio
@@ -49,7 +49,7 @@ def _last_occurrence(db: Session, channel: str, now: datetime) -> ResumeCandidat
 
 
 def choose_candidate(db: Session, channel: str, now: datetime) -> ResumeCandidate | None:
-    """Ce qu'il faut relancer sur `channel`, ou `None`."""
+    """What to relaunch on `channel`, or `None`."""
     record = scheduled_launch_store.get(db, channel)
     recorded_at = ensure_utc(record.started_at) if record else None
     occurrence = _last_occurrence(db, channel, now)
@@ -98,7 +98,7 @@ async def _retry(pending: tuple[str, ...]) -> None:
 
 
 async def resume_running_schedules() -> None:
-    """À appeler une fois au démarrage, après le stockage et le planificateur."""
+    """Call once at startup, after the storage and the scheduler."""
     global _retry_task
     pending = await _resume(tuple(CHANNELS))
     if pending:

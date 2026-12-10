@@ -1,4 +1,4 @@
-"""Construction des fichiers de configuration depuis la base, un constructeur par famille."""
+"""Building of the configuration files from the database, one builder per family."""
 
 from __future__ import annotations
 

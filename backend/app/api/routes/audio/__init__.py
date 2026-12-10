@@ -1,5 +1,3 @@
-"""API des cours audio : cours, pistes, envois et flux."""
-
 from fastapi import APIRouter
 
 from . import courses, streams, tracks, uploads

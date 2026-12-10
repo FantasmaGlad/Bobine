@@ -1,4 +1,4 @@
-"""Répondeur mDNS embarqué (bibliothèque `zeroconf`), publiant `bobine.local` sur le réseau local."""
+"""Embedded mDNS responder (`zeroconf` library), publishing `bobine.local` on the local network."""
 
 import logging
 import os
@@ -38,7 +38,7 @@ def _set_status(state: str, detail: str | None = None) -> None:
 
 
 def get_status() -> dict[str, Any]:
-    """État courant du répondeur mDNS — consommé par `GET /api/settings`."""
+    """Current state of the mDNS responder, read by `GET /api/settings`."""
     with _state_lock:
         return {**_status, "host": f"{_hostname}.local"}
 
@@ -172,7 +172,7 @@ def _run_loop(port: int) -> None:
 
 
 def start_mdns_responder(port: int) -> None:
-    """À appeler une fois au démarrage du backend (lifespan)."""
+    """Call once at backend startup (lifespan)."""
     global _thread
     if not _should_self_publish():
         _set_status("disabled" if _disabled_by_environment() else "external")

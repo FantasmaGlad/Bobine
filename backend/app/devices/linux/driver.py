@@ -1,4 +1,4 @@
-"""Pilote Linux : PipeWire (audio), BlueZ par D-Bus (Bluetooth)."""
+"""Linux driver: PipeWire (audio), BlueZ over D-Bus (Bluetooth)."""
 
 from __future__ import annotations
 

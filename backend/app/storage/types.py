@@ -1,4 +1,4 @@
-"""Types communs du stockage externe (données pures, sans E/S)."""
+"""Common types of the external storage (pure data, no I/O)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ _KEY_SAFE = re.compile(r"[^0-9A-Za-z._-]")
 
 @dataclass(frozen=True)
 class Volume:
-    """Un système de fichiers d'un support amovible, tel que vu par l'inventaire du système."""
+    """One file system of a removable drive, as the system inventory sees it."""
 
     key: str
     device: str
@@ -46,7 +46,7 @@ class Volume:
 
     @property
     def mounted_read_only(self) -> bool | None:
-        """Vrai si monté en lecture seule, faux si monté en lecture-écriture, None si non monté."""
+        """True when mounted read-only, false when mounted read-write, None when not mounted."""
         if not self.mounted:
             return None
         return self.read_only_device or "ro" in self.mount_options
@@ -61,7 +61,7 @@ class Volume:
 
 @dataclass(frozen=True)
 class Excluded:
-    """Un support que Bobine refuse de proposer, avec la raison (journal, tests)."""
+    """A drive Bobine refuses to offer, with the reason (log, tests)."""
 
     device: str
     reason: str
@@ -79,7 +79,7 @@ def uuid_key(fs_uuid: str) -> str:
 
 
 def make_key(fs_uuid: str | None, serial: str | None, model: str | None, partn: str | None, size: int) -> str:
-    """Clé stable d'un volume : UUID du système de fichiers, sinon empreinte du matériel."""
+    """Stable key of a volume: UUID of the file system, otherwise a hardware fingerprint."""
     if fs_uuid:
         return uuid_key(fs_uuid)
     raw = "|".join([serial or "", model or "", partn or "", str(size)])
@@ -87,7 +87,7 @@ def make_key(fs_uuid: str | None, serial: str | None, model: str | None, partn: 
 
 
 def volume_public(volume: Volume) -> dict[str, Any]:
-    """Représentation publique : jamais de chemin de périphérique (`/dev/...`) ni de série."""
+    """Public representation: never a device path (`/dev/...`) nor a serial number."""
     return {
         "key": volume.key,
         "name": volume.display_name,

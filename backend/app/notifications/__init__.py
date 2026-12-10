@@ -1,1 +1,1 @@
-"""Notifications : évènements qui en méritent une, préférences, fil servi aux émetteurs."""
+"""Notifications: events that deserve one, preferences, feed served to the emitters."""

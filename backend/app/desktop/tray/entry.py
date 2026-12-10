@@ -1,5 +1,3 @@
-"""Point d'entrée du plateau de Bobine (bureau Windows, macOS, Linux)."""
-
 from __future__ import annotations
 
 import functools
@@ -29,7 +27,7 @@ def _background(target, name: str, *args) -> None:
 
 
 def run() -> None:
-    """Point d'entrée — `python -m app.desktop.tray.entry` en développement, et l'exécutable `BobineTray.exe` une fois empaqueté."""
+    """Entry point: `python -m app.desktop.tray.entry` in development, the `BobineTray.exe` executable once packaged."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     if is_backend_running():
         logger.info("Bobine is already running in the background. Opening the web interface.")

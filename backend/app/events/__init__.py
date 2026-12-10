@@ -1,1 +1,1 @@
-"""Diffusion aux écrans connectés et journal d'activité."""
+"""Broadcast to the connected screens and activity log."""

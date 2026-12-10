@@ -1,4 +1,4 @@
-"""Câblage des moteurs de lecture au chargement : nombre d'écrans par canal et fin de piste radio côté serveur."""
+"""Wiring of the playback engines at load: screen count per channel and server-side end of a radio track."""
 from app.events.ws_manager import manager as ws_manager
 
 from .core import playback_managers, radio_managers

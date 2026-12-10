@@ -1,4 +1,4 @@
-"""PipeWire : sorties, détails, balance, son de test, profils, volume."""
+"""PipeWire: outputs, details, balance, test tone, profiles, volume."""
 
 from __future__ import annotations
 

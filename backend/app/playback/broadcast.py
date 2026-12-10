@@ -1,4 +1,4 @@
-"""Diffusion périodique de la position et fin d'un média que l'écran n'a pas signalée."""
+"""Periodic broadcast of the position, and end of a media file the screen did not report."""
 import asyncio
 import logging
 import time
@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 class BroadcastMixin:
     def start_position_broadcast_loop(self):
-        """À appeler une fois au démarrage du worker (lifespan FastAPI)."""
+        """Call once at worker startup (FastAPI lifespan)."""
         if self._position_broadcast_task is None or self._position_broadcast_task.done():
             self._position_broadcast_task = asyncio.create_task(self._position_broadcast_loop())
 

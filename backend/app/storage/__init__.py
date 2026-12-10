@@ -1,1 +1,1 @@
-"""Stockage externe : détection à chaud, exploration, import, bibliothèque externe, longévité."""
+"""External storage: hot-plug detection, browsing, import, external library, longevity."""

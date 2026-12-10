@@ -1,4 +1,4 @@
-"""Surveillance des écrans et orchestration du projecteur quand ils changent."""
+"""Display watch and orchestration of the projector when displays change."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ REPORT_REFRESH_SECONDS = 60.0
 
 
 class DisplayWatcher(threading.Thread):
-    """Interroge la topologie des moniteurs et appelle `on_change(monitors)` à la première lecture stable puis à chaque changement stable."""
+    """Poll the monitor topology and call `on_change(monitors)` at the first stable read, then at every stable change."""
 
     def __init__(
         self,
@@ -54,11 +54,11 @@ class DisplayWatcher(threading.Thread):
         self._wake.set()
 
     def notify(self) -> None:
-        """Un écran a changé selon le système : relire tout de suite."""
+        """A display changed according to the system: read again at once."""
         self._wake.set()
 
     def poll_once(self, state: dict) -> None:
-        """Un tour de sondage (séparé de `run` pour être testable)."""
+        """One polling round, separate from `run` to be testable."""
         try:
             current = tuple(self._list_fn())
         except Exception as exc:
@@ -93,7 +93,7 @@ class DisplayWatcher(threading.Thread):
 
 
 class DisplayOrchestrator:
-    """Relie surveillance, rapport au backend et fenêtre projecteur."""
+    """Link the watch, the report to the backend and the projector window."""
 
     BACKEND_WAIT_SECONDS = 60.0
 
@@ -121,7 +121,7 @@ class DisplayOrchestrator:
         thread.start()
 
     def join(self, timeout: float = 5.0) -> None:
-        """Attend la fin des tâches en cours (tests)."""
+        """Wait for the end of the running tasks (tests)."""
         for thread in list(self._threads):
             thread.join(timeout)
 
@@ -151,7 +151,7 @@ class DisplayOrchestrator:
                 self._projector.close()
 
     def reopen_projector(self) -> bool:
-        """Rouvre la fenêtre projecteur (menu du tray) si un écran externe existe."""
+        """Reopen the projector window (tray menu) when an external display exists."""
         externals = self._last_externals
         if not externals:
             return False
@@ -159,7 +159,7 @@ class DisplayOrchestrator:
             return self._projector.show_on(externals[0])
 
     def refresh_report(self) -> None:
-        """Ré-émet l'état courant (le backend le garde en mémoire seulement)."""
+        """Send the current state again (the backend keeps it in memory only)."""
         externals = self._last_externals
         self._spawn(
             self._reporter, self._state_url, len(externals),

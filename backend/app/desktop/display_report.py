@@ -1,5 +1,3 @@
-"""Rapport de l'état des écrans au backend."""
-
 from __future__ import annotations
 
 import json
@@ -39,7 +37,7 @@ def report_display_state(
     urlopen=urllib.request.urlopen,
     max_attempts: int = 60,
 ) -> bool:
-    """`PUT /api/display/state` avec nouvelles tentatives (backend pas encore prêt au démarrage)."""
+    """`PUT /api/display/state` with retries (backend not ready yet at startup)."""
     global _report_generation
     with _report_lock:
         _report_generation += 1

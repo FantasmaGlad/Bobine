@@ -1,4 +1,4 @@
-"""Codes de refus de l'assistant de formatage : un code stable, un statut HTTP et un message simple."""
+"""Refusal codes of the formatting assistant: a stable code, an HTTP status and a plain message."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ REFUSALS: dict[str, tuple[int, str]] = {
 
 
 class FormatRefusal(DeviceError):
-    """Refus (ou échec) de l'assistant de formatage ; `extra` transporte les actions proposées."""
+    """Refusal (or failure) of the formatting assistant; `extra` carries the proposed actions."""
 
     def __init__(self, code: str, message: str | None = None, *, status: int | None = None, **extra: Any):
         default_status, default_message = REFUSALS.get(code, (409, "Opération de formatage refusée."))

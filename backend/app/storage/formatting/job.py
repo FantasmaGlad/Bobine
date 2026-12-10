@@ -1,4 +1,4 @@
-"""Tâche de formatage : étapes, état public, contrôles et annulation."""
+"""Formatting job: steps, public state, checks and cancellation."""
 
 from __future__ import annotations
 

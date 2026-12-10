@@ -1,1 +1,1 @@
-"""Planning : occurrences, lancement des cibles sur leur canal, tâches planifiées et reprise après redémarrage."""
+"""Schedule: occurrences, launch of the targets on their channel, scheduled jobs and resume after a restart."""

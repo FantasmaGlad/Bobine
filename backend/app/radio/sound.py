@@ -1,4 +1,4 @@
-"""Réglages de son d'une sortie radio (égaliseur 5 bandes, basses, loudness, limiteur)."""
+"""Sound settings of a radio output (5-band equalizer, bass, loudness, limiter)."""
 import json
 import logging
 import math
@@ -27,7 +27,7 @@ DEFAULT_SOUND: dict[str, Any] = {
 
 
 def default_sound() -> dict[str, Any]:
-    """Copie indépendante des réglages neutres (jamais l'objet partagé)."""
+    """Independent copy of the neutral settings (never the shared object)."""
     return {**DEFAULT_SOUND, "bands": list(DEFAULT_SOUND["bands"])}
 
 
@@ -46,7 +46,7 @@ def _as_bool(value: Any, fallback: bool) -> bool:
 
 
 def sanitize_sound(raw: Any, base: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Réglages valides à partir d'une entrée quelconque."""
+    """Valid settings from any input."""
     current = base if isinstance(base, dict) else DEFAULT_SOUND
     if not isinstance(raw, dict):
         raw = {}
@@ -87,7 +87,7 @@ def sound_setting_key(radio_channel: str) -> str:
 
 
 def load_sound(db: Session, radio_channel: str) -> dict[str, Any]:
-    """Réglages persistés d'une sortie, ou réglages neutres si absents/illisibles (jamais d'exception : un JSON corrompu ne doit pas empêcher le démarrage)."""
+    """Persisted settings of an output, or neutral settings when absent or unreadable (never an exception: a corrupted JSON must not prevent startup)."""
     value = get_setting(db, sound_setting_key(radio_channel))
     if not value:
         return default_sound()
@@ -106,7 +106,7 @@ def save_sound(db: Session, radio_channel: str, sound: dict[str, Any]) -> None:
 
 
 def load_all_sounds_into_managers(db: Session) -> None:
-    """Charge les réglages persistés dans l'état de chaque moteur radio (au démarrage)."""
+    """Load the persisted settings into the state of every radio engine (at startup)."""
     from app.api.contract import RADIO_CHANNELS
     from app.radio.manager import get_all_radio_managers
 

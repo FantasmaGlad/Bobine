@@ -1,5 +1,3 @@
-"""Commandes du mode coach : cours et playlists audio, pistes, enchaînement."""
-
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 

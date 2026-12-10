@@ -1,4 +1,4 @@
-"""Android interdit un retour à une version plus ancienne sans désinstaller l'application."""
+"""Android forbids a return to an older version without uninstalling the application."""
 import asyncio
 from typing import Any
 from app.updates.github import commit_distance_blocking
@@ -15,7 +15,7 @@ ANDROID_DOWNGRADE_MESSAGE = (
 async def refuse_android_downgrade(
     profile: str, local: dict[str, Any], release_data: dict[str, Any], evaluation: dict[str, Any]
 ) -> dict[str, Any]:
-    """Android refuse d'installer un APK dont le versionCode est inférieur à celui installé."""
+    """Android refuses to install an APK whose versionCode is lower than the installed one."""
     if profile != "android" or not evaluation["has_update"]:
         return evaluation
     local_commit, ref = local.get("current_commit") or "", release_target_ref(release_data)

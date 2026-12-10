@@ -1,5 +1,3 @@
-"""Pistes de sous-titres d'une vidéo."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -24,7 +22,7 @@ router = APIRouter()
 
 @router.get("/{video_id}/subtitles", response_model=List[VideoSubtitleResponse])
 def list_subtitles(video_id: RowId, db: Session = Depends(get_db)):
-    """Liste les pistes de sous-titres associées à une vidéo."""
+    """List the subtitle tracks of a video."""
     return [subtitle_response(sub) for sub in video_or_404(db, video_id).subtitles]
 
 
@@ -36,7 +34,7 @@ def upload_subtitle(
     language_label: str | None = Form(None),
     db: Session = Depends(get_db),
 ):
-    """Importe un fichier .srt ou .vtt pour une vidéo, le convertit en WebVTT si nécessaire et l'enregistre."""
+    """Import a .srt or .vtt file for a video, convert it to WebVTT when needed and record it."""
     video_or_404(db, video_id)
     content = file.file.read(MAX_SUBTITLE_BYTES + 1)
     try:
@@ -49,7 +47,7 @@ def upload_subtitle(
 
 @router.delete("/{video_id}/subtitles/{subtitle_id}", response_model=Message)
 def delete_subtitle(video_id: RowId, subtitle_id: RowId, db: Session = Depends(get_db)):
-    """Supprime une piste de sous-titres sur disque et en base."""
+    """Delete a subtitle track on disk and in the database."""
     remove_subtitle(db, subtitle_or_404(db, video_id, subtitle_id))
     notify_library("subtitles_changed")
     return {"message": "Sous-titre supprimé"}
@@ -57,7 +55,7 @@ def delete_subtitle(video_id: RowId, subtitle_id: RowId, db: Session = Depends(g
 
 @router.get("/{video_id}/subtitles/{subtitle_id}/vtt", **binary("text/vtt"))
 def get_subtitle_vtt(video_id: RowId, subtitle_id: RowId, db: Session = Depends(get_db)):
-    """Sert le fichier WebVTT pour les balises HTML5 <track> avec les bons en-têtes CORS et Content-Type."""
+    """Serve the WebVTT file for HTML5 <track> elements with the right CORS and Content-Type headers."""
     path = Path(subtitle_or_404(db, video_id, subtitle_id).file_path)
     db.close()
     if not path.exists():

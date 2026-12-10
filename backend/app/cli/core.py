@@ -1,5 +1,3 @@
-"""Socle de la ligne de commande : codes de sortie, erreur typée, sortie texte ou JSON, lecture des paramètres."""
-
 from __future__ import annotations
 
 import argparse
@@ -48,12 +46,12 @@ class Output:
 
 
 def segment(value: object) -> str:
-    """Un identifiant inséré dans un chemin d'URL : jamais de `/`, `?`, `#` ou `..` pris pour de la structure."""
+    """An identifier inserted in a URL path: never a `/`, `?`, `#` or `..` taken for structure."""
     return urllib.parse.quote(str(value), safe="")
 
 
 def parse_params(pairs: list[str]) -> dict[str, Any]:
-    """`video_id=12 volume=40 subtitle=off` : la valeur est lue en JSON quand c'est possible, sinon en texte."""
+    """`video_id=12 volume=40 subtitle=off`: the value is read as JSON when possible, otherwise as text."""
     params: dict[str, Any] = {}
     for pair in pairs:
         key, sep, value = pair.partition("=")

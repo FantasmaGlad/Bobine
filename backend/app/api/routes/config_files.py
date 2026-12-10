@@ -1,4 +1,4 @@
-"""API « Configuration » (`/api/config/*`) : les fichiers JSON de `app/config_files.py`, un par type de réglage."""
+"""Configuration API (`/api/config/*`): the JSON files of `app/config_files.py`, one per type of setting."""
 from __future__ import annotations
 
 from typing import Any
@@ -18,13 +18,13 @@ router = APIRouter(prefix="/api/config", tags=["config"])
 
 @router.get("")
 def list_config_files() -> dict[str, Any]:
-    """Fichiers de configuration disponibles."""
+    """Available configuration files."""
     return {"schema": config_files.SCHEMA, "files": ["manifest.json", *config_builders.BUILDERS]}
 
 
 @router.get("/export")
 async def export_config(db: Session = Depends(get_db)) -> dict[str, Any]:
-    """Tous les fichiers d'un coup : `{"schema": 2, "files": {"settings.json": {...}, "playlists/video.json": {...}, ...}}`."""
+    """All files at once: `{"schema": 2, "files": {"settings.json": {...}, "playlists/video.json": {...}, ...}}`."""
     return {"schema": config_files.SCHEMA, "files": await run_in_threadpool(config_builders.export_all, db)}
 
 
@@ -49,7 +49,7 @@ async def apply_config(
     include_machine: bool = Query(False),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    """Applique un ou plusieurs fichiers (`{"files": {"settings.json": {...}}}`) en une seule transaction."""
+    """Apply one or more files (`{"files": {"settings.json": {...}}}`) in a single transaction."""
     files = payload.get("files")
     if not isinstance(files, dict) or not files:
         raise HTTPException(status_code=422, detail={"code": "no_files", "message": "Aucun fichier fourni (« files »)."})

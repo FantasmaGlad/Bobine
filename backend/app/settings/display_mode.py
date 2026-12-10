@@ -1,4 +1,4 @@
-"""Mode d'affichage de l'écran câblé (étendu, miroir, seul) : réglage et valeur effective."""
+"""Display mode of the wired screen (extended, mirror, single): setting and effective value."""
 
 from sqlalchemy.orm import Session
 
@@ -21,7 +21,7 @@ def get_display_mode_setting(db: Session) -> str:
 
 
 def get_effective_wired_display_mode(db: Session) -> str:
-    """Mode d'affichage câblé effectif : forçage admin, sinon dérivé des écrans externes réellement connectés."""
+    """Effective wired display mode: forced from the administration, otherwise derived from the external displays really connected."""
     default = "dual_screen" if get_deployment_profile() == "android" else "headless"
     return effective_wired_display_mode(
         get_display_mode_setting(db), get_hardware_state().external_count, default

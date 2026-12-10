@@ -1,4 +1,4 @@
-"""Service des périphériques : pilote unique du processus, évènements WebSocket, routage des sorties."""
+"""Device service: single driver of the process, WebSocket events, output routing."""
 
 from __future__ import annotations
 
@@ -44,13 +44,13 @@ class DevicesService:
         return self._driver
 
     def set_driver(self, driver: DeviceDriver | None) -> None:
-        """Remplace le pilote (tests, rechargement)."""
+        """Replace the driver (tests, reload)."""
         self._driver = driver
         if driver is not None:
             driver.set_change_callback(self.notify)
 
     def notify(self, scope: str) -> None:
-        """Signale un changement (appelable depuis n'importe quel thread)."""
+        """Report a change (callable from any thread)."""
         now = time.monotonic()
         if now - self._last_event.get(scope, 0.0) < _EVENT_MIN_GAP:
             return
@@ -123,7 +123,7 @@ class DevicesService:
                 logger.debug("Stopping the device driver: %s", exc)
 
     async def current_sinks(self) -> list[dict[str, Any]] | None:
-        """Sorties audio actuelles, ou None si la plateforme ne sait pas les lister (route alors « inconnue »)."""
+        """Current audio outputs, or None when the platform cannot list them (the route is then unknown)."""
         try:
             caps = await self.driver.capabilities()
             if not caps.get("audio_list", {}).get("supported"):
@@ -135,7 +135,7 @@ class DevicesService:
         return list(listing.get("devices", [])) if listing.get("supported") else None
 
     def schedule_reconcile(self) -> None:
-        """Programme une réconciliation des routes (sans attendre, une seule à la fois)."""
+        """Schedule a route reconciliation (without waiting, one at a time)."""
         if self._reconcile_task is not None and not self._reconcile_task.done():
             return
         try:
@@ -147,12 +147,12 @@ class DevicesService:
         return self._server_status.get(channel)
 
     def note_player_report(self, channel: str) -> None:
-        """Un lecteur a rapporté le résultat de sa route : les interfaces ouvertes se relisent, et le serveur réévalue (il ne déplace un flux que si le navigateur n'a pas pu appliquer la route lui-même)."""
+        """A player reported the result of its route: open interfaces read again, and the server re-evaluates (it moves a stream only when the browser could not apply the route itself)."""
         self.notify("routing")
         self.schedule_reconcile()
 
     async def reconcile_routes(self) -> None:
-        """Résout les routes mémorisées contre les sorties actuelles, publie l'état « route » aux lecteurs de chaque sortie radio, puis laisse le serveur déplacer un flux quand c'est possible et nécessaire."""
+        """Resolve the stored routes against the current outputs, publish the route state to the players of every radio output, then let the server move a stream when possible and needed."""
         from app.database.offload import run_db
         from app.radio.manager import get_all_radio_managers
 
@@ -210,7 +210,7 @@ class DevicesService:
 
 def _server_route_verdict(route: dict[str, Any] | None, local: list[dict[str, Any]], capability: dict[str, Any],
                           sinks: list[dict[str, Any]] | None, manager: Any) -> tuple[str, Any]:
-    """`forget`, `status` avec l'état publié, ou `candidate` avec la sortie vers laquelle le serveur peut déplacer le flux."""
+    """`forget`, `status` with the published state, or `candidate` with the output the server can move the stream to."""
     if route is None or not local:
         return "forget", None
     if not capability.get("supported"):

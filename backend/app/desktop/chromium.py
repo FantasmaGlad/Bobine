@@ -1,4 +1,4 @@
-"""Options Chromium d'un kiosque sans accès aux services de l'éditeur."""
+"""Chromium options of a kiosk without access to the services of its vendor."""
 
 OFFLINE_FLAGS = (
     "--disable-background-networking",

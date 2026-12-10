@@ -1,4 +1,4 @@
-"""Normalisation d'une vidéo existante en tâche de fond ; l'original est remis en place si elle échoue."""
+"""Normalization of an existing video as a background job; the original is put back when it fails."""
 
 from __future__ import annotations
 

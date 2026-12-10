@@ -1,4 +1,4 @@
-"""Boucles de visuels par canal, stockées dans les réglages `signage_<canal>`."""
+"""Visual loops per channel, stored in the `signage_<channel>` settings."""
 
 from __future__ import annotations
 

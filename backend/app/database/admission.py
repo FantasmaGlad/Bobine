@@ -1,4 +1,4 @@
-"""File d'attente des requêtes : jamais plus de requêtes en traitement que de fils pour les servir."""
+"""Request queue: never more requests in progress than threads to serve them."""
 from __future__ import annotations
 
 import asyncio
@@ -8,7 +8,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 
 class RequestAdmission:
-    """Une requête garde sa connexion à la base en attendant un fil : au-delà du nombre de fils, les suivantes attendent leur tour ici."""
+    """A request keeps its database connection while waiting for a thread: beyond the thread count, the next ones wait here."""
 
     def __init__(self, app: ASGIApp, capacity: int | None = None) -> None:
         self.app = app

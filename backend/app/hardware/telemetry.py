@@ -1,4 +1,4 @@
-"""Télémétrie assemblée : durée de fonctionnement, instantanés en base, purge."""
+"""Assembled telemetry: uptime, snapshots in the database, purge."""
 
 import logging
 import time
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 
 def get_runtime_info() -> dict[str, Any]:
-    """Retourne les informations d'uptime du système et de runtime de Bobine."""
+    """Uptime of the system and runtime of Bobine."""
     now = time.time()
     service_uptime = int(now - _SERVICE_START_TIME)
 
@@ -46,7 +46,7 @@ def get_runtime_info() -> dict[str, Any]:
 
 
 def format_duration_short(seconds: int) -> str:
-    """Formate une durée en 'Xj Yh Zm' ou 'Yh Zm'."""
+    """Format a duration as 'Xj Yh Zm' or 'Yh Zm'."""
     days = seconds // 86400
     hours = (seconds % 86400) // 3600
     minutes = (seconds % 3600) // 60
@@ -84,7 +84,7 @@ def _memory_usage() -> tuple[int, int, float]:
 
 
 def get_system_telemetry_payload() -> dict[str, Any]:
-    """Génère la télémétrie matérielle complète unifiée consommée par /api/settings/system et /api/metrics/dashboard."""
+    """Full hardware telemetry read by /api/settings/system and /api/metrics/dashboard."""
     gpu_name, gpu_percent, gpu_temp_c = get_gpu_info()
     ram_info = get_ram_info()
     storage_info = get_storage_usage()
@@ -121,7 +121,7 @@ def get_system_telemetry_payload() -> dict[str, Any]:
 
 
 def record_hardware_snapshot(db, extra: dict[str, Any] | None = None) -> None:
-    """Enregistre un instantané matériel dans la table system_metrics_history."""
+    """Record a hardware snapshot in the system_metrics_history table."""
     try:
         telemetry = get_system_telemetry_payload()
         import json
@@ -151,7 +151,7 @@ def record_hardware_snapshot(db, extra: dict[str, Any] | None = None) -> None:
 
 
 def purge_expired_logs_and_metrics(db, retention_days: int = 7) -> dict[str, int]:
-    """Supprime les logs d'activité et métriques système plus anciens que retention_days."""
+    """Delete the activity logs and system metrics older than retention_days."""
     from app.models import ActivityLog, SystemMetricsHistory
     purged_logs = 0
     purged_metrics = 0

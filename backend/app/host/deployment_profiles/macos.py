@@ -1,4 +1,4 @@
-"""Handler du profil `macos` (app de bureau macOS, bundle `.app`)."""
+"""Handler of the `macos` profile (macOS desktop application, `.app` bundle)."""
 
 import logging
 import os
@@ -47,7 +47,7 @@ def _is_bobine_tray(pid: int) -> bool:
 
 
 def remove_installation(launch_agent: Path, app_path: Path) -> bool:
-    """Retire l'agent de lancement puis le bundle ; s'arrête au premier échec, journalisé."""
+    """Remove the launch agent then the bundle; stops at the first failure, logged."""
     try:
         launch_agent.unlink(missing_ok=True)
         if app_path.exists():
@@ -67,7 +67,7 @@ class MacOSHandler(ProfileHandler):
         os._exit(0)
 
     def relaunch_application(self) -> None:
-        """Redémarre tout le bundle (tray + backend) depuis les fichiers fraîchement installés."""
+        """Restart the whole bundle (tray and backend) from the freshly installed files."""
         tray_pid = os.getppid()
         if not _is_bobine_tray(tray_pid):
             logger.warning("Backend parent is not BobineTray: restarting the backend only.")
@@ -167,7 +167,7 @@ def _detach(mount_point: str) -> None:
 
 
 def admin_command(command: list[str]) -> list[str]:
-    """Commande lancée avec l'invite d'administrateur de macOS, comme pkexec sous Linux."""
+    """Command run with the macOS administrator prompt, like pkexec on Linux."""
     script = shlex.join(command).replace("\\", "\\\\").replace('"', '\\"')
     return ["osascript", "-e", f'do shell script "{script}" with prompt "Bobine installe sa mise à jour." with administrator privileges']
 

@@ -1,5 +1,3 @@
-"""Analyseur d'arguments : options communes et arbre des commandes."""
-
 from __future__ import annotations
 
 import argparse

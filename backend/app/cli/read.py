@@ -1,5 +1,3 @@
-"""Commandes de consultation : état, bibliothèque, playlists, planning, appareils, stockage, mesures, imports, affichage, journaux."""
-
 from __future__ import annotations
 
 import argparse

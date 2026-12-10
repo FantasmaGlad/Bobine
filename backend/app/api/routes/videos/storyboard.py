@@ -1,4 +1,4 @@
-"""Mosaïque d'aperçu d'une vidéo pour la barre de lecture (générée en arrière-plan, voir app/videos/storyboard.py)."""
+"""Preview mosaic of a video for the seek bar, generated in the background by `app/videos/storyboard.py`."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ class StoryboardResponse(BaseModel):
 
 @router.get("/{video_id}/storyboard", response_model=StoryboardResponse)
 def get_storyboard(video_id: RowId, db: Session = Depends(get_db)):
-    """Planches d'aperçu (une vignette par intervalle, planches de colonnes x lignes, de gauche à droite) ; 404 tant qu'elles ne sont pas prêtes."""
+    """Preview boards (one thumbnail per interval, boards of columns by rows, left to right); 404 until they are ready."""
     video = video_or_404(db, video_id)
     layout = storyboard_layout(video.duration_seconds)
     paths = [sheet_path(video.id, n) for n in range(layout.sheets)] if layout else []

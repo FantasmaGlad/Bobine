@@ -7,7 +7,7 @@ ENCODER = "h264_vaapi"
 
 
 def find_vaapi_device() -> str | None:
-    """Premier nœud de rendu DRM accessible en lecture et écriture."""
+    """First DRM render node open for reading and writing."""
     candidates = ["/dev/dri/renderD128", "/dev/dri/renderD129"]
     dri_dir = Path("/dev/dri")
     if dri_dir.exists():

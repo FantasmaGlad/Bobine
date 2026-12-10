@@ -1,5 +1,3 @@
-"""Sauvegarde, restauration et remise à zéro des données."""
-
 import asyncio
 import io
 import json
@@ -68,7 +66,7 @@ def _sanitized_db_bytes(db_path: Path) -> bytes:
 
 @router.get("/backup/export", **binary("application/zip"))
 def export_backup() -> Response:
-    """Exporte une archive ZIP de sauvegarde contenant."""
+    """Export a ZIP backup archive."""
     if not _IS_SQLITE:
         raise HTTPException(status_code=409, detail="L'export de sauvegarde n'est supporté que pour SQLite.")
 
@@ -127,7 +125,7 @@ async def restore_backup(
     background_tasks: BackgroundTasks = BackgroundTasks(),
     db: Session = Depends(get_db),
 ) -> dict[str, str]:
-    """Restaure une sauvegarde depuis une archive ZIP uploadée."""
+    """Restore a backup from an uploaded ZIP archive."""
     if not _IS_SQLITE:
         raise HTTPException(status_code=409, detail="La restauration n'est supportée que pour SQLite.")
 
@@ -280,7 +278,7 @@ async def _run_reset_data_restart():
 
 @router.post("/system/reset-data")
 async def reset_data_system(payload: ResetDataRequest, background_tasks: BackgroundTasks) -> dict[str, str]:
-    """Remise à zéro d'usine : médias, journaux et base de données."""
+    """Factory reset: media, logs and database."""
     phrase = payload.confirm.strip().upper().replace("É", "E")
     if phrase != "REINITIALISER":
         raise HTTPException(status_code=422, detail="Phrase de confirmation incorrecte. Saisissez REINITIALISER.")

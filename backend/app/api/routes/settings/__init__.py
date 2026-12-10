@@ -1,4 +1,4 @@
-"""Réglages de l'application : chaque module inscrit ses routes sur le routeur commun de `core`."""
+"""Application settings: every module registers its routes on the shared router of `core`."""
 from . import backup, display, inputs, laptop_lid, maintenance, screen_sleep, values
 from .core import router
 

@@ -1,4 +1,4 @@
-"""Sorties de diffusion : une seule table, d'où viennent canaux, sorties radio, modes d'écran et capacités."""
+"""Broadcast outputs: a single table, the source of channels, radio outputs, display modes and capabilities."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -44,11 +44,11 @@ def output_of_radio(radio_channel: str) -> Output | None:
 
 
 def radio_channel_of(output_id: str) -> str:
-    """Radio d'une sortie ; la radio par défaut pour une valeur inconnue."""
+    """Radio of an output; the default radio for an unknown value."""
     output = _BY_ID.get(output_id)
     return output.radio_channel if output else DEFAULT_RADIO_CHANNEL
 
 
 def display_modes() -> tuple[str, ...]:
-    """Tous les modes d'écran, dans l'ordre de leur première apparition."""
+    """Every display mode, in the order of first appearance."""
     return tuple(dict.fromkeys(mode for output in OUTPUTS for mode in output.modes))

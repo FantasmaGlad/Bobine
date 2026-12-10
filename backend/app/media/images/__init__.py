@@ -1,4 +1,4 @@
-"""Opérations d'image de Bobine, faites par l'implémentation de la plateforme (`registry.py`)."""
+"""Image operations of Bobine, done by the implementation of the platform (`registry.py`)."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,32 +9,32 @@ Source = Path | bytes
 
 
 def verify(source: Source) -> None:
-    """Vérifie qu'une image d'un format accepté se lit ; ValueError sinon."""
+    """Check that an image of an accepted format can be read; ValueError otherwise."""
     platform_codec().verify(source)
 
 
 def fit_jpeg(source: Source, box: tuple[int, int], quality: int) -> bytes:
-    """JPEG réduit pour tenir dans `box`, proportions gardées ; ValueError si l'image ne se lit pas."""
+    """JPEG reduced to fit in `box`, proportions kept; ValueError when the image cannot be read."""
     return platform_codec().fit_jpeg(source, box, quality)
 
 
 def fit_png(source: Source, box: tuple[int, int]) -> bytes:
-    """PNG avec transparence, réduit pour tenir dans `box` ; ValueError si l'image ne se lit pas."""
+    """PNG with transparency, reduced to fit in `box`; ValueError when the image cannot be read."""
     return platform_codec().fit_png(source, box)
 
 
 def to_web(source: Path, stem: Path) -> Path:
-    """Copie lisible par tous les navigateurs à côté de `stem`, extension choisie par la plateforme."""
+    """Copy readable by every browser next to `stem`, extension chosen by the platform."""
     return platform_codec().to_web(source, stem)
 
 
 def placeholder_jpeg(letter: str, size: tuple[int, int]) -> bytes:
-    """Miniature de secours : dégradé sobre et initiale centrée."""
+    """Fallback thumbnail: plain gradient and centred initial."""
     return platform_codec().placeholder_jpeg(letter, size)
 
 
 def decode_to_png(source: Path, original_filename: str) -> Path:
-    """Décode `source` en PNG à côté de lui avec le décodeur de la plateforme ; lève ValueError si impossible."""
+    """Decode `source` to a PNG next to it with the decoder of the platform; raise ValueError when impossible."""
     dest = source.with_name(f"{source.name}.decoded.png")
     try:
         platform_decoder()(source, dest, Path(original_filename).suffix.lower())

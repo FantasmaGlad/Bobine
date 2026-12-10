@@ -1,5 +1,3 @@
-"""Diagnostic des imports : dossiers, exécuteurs, tâches et zone de transit."""
-
 import logging
 import sys
 import tempfile
@@ -142,7 +140,7 @@ def _problems(report: dict) -> list[str]:
 
 @router.get("/import")
 def import_diagnostics() -> dict:
-    """État de la chaîne d'import : binaires, dossiers, exécuteur et tâches."""
+    """State of the import chain: binaries, folders, executor and jobs."""
     from app.config import settings
 
     report: dict = {

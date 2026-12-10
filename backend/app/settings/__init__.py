@@ -1,1 +1,1 @@
-"""Réglages de l'application : logique partagée par les routes, l'ordonnancement et la configuration."""
+"""Application settings: logic shared by the routes, the scheduling and the configuration."""

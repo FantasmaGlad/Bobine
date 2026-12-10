@@ -1,4 +1,4 @@
-"""Métadonnées d'un média importé, avec repli quand ffprobe échoue."""
+"""Metadata of an imported media file, with a fallback when ffprobe fails."""
 import logging
 from pathlib import Path
 from app.media.probe.probe import UnreadableMediaError, extract_metadata
@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 
 def extract_metadata_or_unknown(file_path: str, original_filename: str) -> dict:
-    """Métadonnées du fichier, inconnues quand ffprobe ne peut pas tourner ; un fichier que ffprobe refuse est rejeté."""
+    """Metadata of the file, unknown when ffprobe cannot run; a file that ffprobe refuses is rejected."""
     try:
         return extract_metadata(file_path)
     except UnreadableMediaError as e:

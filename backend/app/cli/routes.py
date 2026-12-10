@@ -1,4 +1,4 @@
-"""Qui couvre quelle route de l'API : une commande `bobine`, ou une exemption motivée."""
+"""Who covers which API route: a `bobine` command, or a justified exemption."""
 from __future__ import annotations
 
 import re
@@ -89,7 +89,7 @@ EXEMPT: tuple[Exemption, ...] = (
 
 
 def exemption_for(route: str) -> list[Exemption]:
-    """Règles qui exemptent la route ; une route couverte par une commande n'est jamais exemptée."""
+    """Rules that exempt the route; a route covered by a command is never exempted."""
     if route in COVERED:
         return []
     return [rule for rule in EXEMPT if rule.matches(route)]

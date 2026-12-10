@@ -1,4 +1,3 @@
-"""Lecture des métadonnées d'un média par ffprobe."""
 import subprocess
 import json
 import logging
@@ -12,11 +11,11 @@ logger = logging.getLogger(__name__)
 
 
 class UnreadableMediaError(ValueError):
-    """ffprobe a lu le fichier et le refuse."""
+    """ffprobe read the file and refuses it."""
 
 
 def get_video_info(file_path: str) -> dict:
-    """Exécute ffprobe pour extraire les informations de flux et de format de la vidéo au format JSON."""
+    """Run ffprobe to extract the stream and format information of the video as JSON."""
     cmd = [
         FFPROBE_BIN,
         "-v", "error",
@@ -86,13 +85,13 @@ def _is_drm(streams: list[dict]) -> bool:
 
 
 def extract_metadata(file_path: str) -> dict:
-    """Extrait les métadonnées pertinentes (durée, résolution, codecs, DRM) du fichier vidéo."""
+    """Extract the relevant metadata (duration, resolution, codecs, DRM) of the video file."""
     native = get_media_client().probe_video(file_path) if media_native.is_enabled() else None
     return metadata_from_probe(native if native is not None else get_video_info(file_path))
 
 
 def metadata_from_probe(info: dict) -> dict:
-    """Métadonnées retenues d'une sortie au format de ffprobe (`format`, `streams`)."""
+    """Metadata kept from an output in the ffprobe format (`format`, `streams`)."""
     streams = info.get("streams", [])
     fmt = info.get("format", {})
     video = next((s for s in streams if s.get("codec_type") == "video"), None) or {}

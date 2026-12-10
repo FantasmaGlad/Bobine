@@ -1,4 +1,4 @@
-"""Gestionnaire de lecture d'un canal de diffusion, et registre des gestionnaires par canal."""
+"""Playback manager of a broadcast channel, and registry of the managers per channel."""
 import asyncio
 import logging
 from typing import Any, Callable
@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 class PlaybackManager(VideoMixin, PlaylistMixin, AudioMixin, ControlsMixin, BroadcastMixin, StateMixin):
-    """État de lecture global et partagé de l'écran cinéma."""
+    """Global shared playback state of the cinema screen."""
 
     def __init__(self, broadcast: BroadcastFn, channel: str = DEFAULT_CHANNEL):
         self._broadcast = broadcast
@@ -66,7 +66,7 @@ _managers: dict[str, PlaybackManager] = {}
 
 
 def init_playback_managers(broadcast: BroadcastFn) -> dict[str, PlaybackManager]:
-    """Crée les deux gestionnaires d'état, un par canal de diffusion."""
+    """Create the state managers, one per broadcast channel."""
     global _managers
     _managers = {channel: PlaybackManager(broadcast, channel) for channel in CHANNELS}
     return _managers

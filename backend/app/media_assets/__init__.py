@@ -1,1 +1,1 @@
-"""Espaces de médias visuels (images, GIF, vidéos courtes) : un descripteur par espace, un importeur et des routes communs."""
+"""Visual media spaces (images, GIF, short videos): one descriptor per space, a shared importer and shared routes."""

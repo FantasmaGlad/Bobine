@@ -1,4 +1,4 @@
-"""Moteur des règles temporelles de rappels : « toutes les X minutes » et « à heures fixes »."""
+"""Engine of the timed reminder rules: "every X minutes" and "at fixed times"."""
 import asyncio
 import json
 import logging

@@ -40,13 +40,13 @@ class ImportJobResponse(BaseModel):
 
 @router.get("", response_model=List[ImportJobResponse])
 def get_import_jobs(page: Window = Depends(window)):
-    """File d'attente des imports en direct : uploads web ET dossiers surveillés confondus, triés par ordre de création."""
+    """Live import queue: web uploads and watched folders together, in creation order."""
     return page.items(list_jobs())
 
 
 @router.delete("/{job_id}", response_model=CancelledJob)
 def cancel_import_job(job_id: str):
-    """Annule immédiatement une tâche d'importation en cours ou en attente, interrompt FFmpeg le cas échéant et supprime les fichiers temporaires."""
+    """Cancel a running or queued import job at once, stop FFmpeg if needed and delete the temporary files."""
     found = cancel_job(job_id)
     if not found:
         raise HTTPException(status_code=404, detail="Tâche d'importation introuvable ou déjà terminée")

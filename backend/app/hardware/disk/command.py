@@ -5,7 +5,7 @@ logger = logging.getLogger(__name__)
 
 
 def first_line(command: list[str], timeout: float, select=lambda line: line) -> str:
-    """Première ligne utile de la sortie d'une commande ; vide si elle échoue."""
+    """First useful line of the output of a command; empty when it fails."""
     try:
         out = subprocess.check_output(command, text=True, timeout=timeout)
     except Exception as exc:

@@ -1,4 +1,4 @@
-"""Fenêtres kiosque ouvertes par le plateau : un profil de navigateur jetable par session du plateau."""
+"""Kiosk windows opened by the tray: one throwaway browser profile per tray session."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def _held(lock_path: str, pid_exists: Callable[[int], bool]) -> bool:
 
 
 def profile_in_use(profile_dir: str, pid_exists: Callable[[int], bool] = psutil.pid_exists) -> bool:
-    """Vrai tant qu'un navigateur vivant tient le verrou du profil ; un verrou laissé par un processus mort ne compte pas."""
+    """True while a live browser holds the lock of the profile; a lock left by a dead process does not count."""
     return any(_held(os.path.join(profile_dir, name), pid_exists) for name in LOCK_NAMES)
 
 
@@ -51,7 +51,7 @@ def _age_seconds(path: str, now: float) -> float:
 
 
 def abandoned_profiles(temp_dir: str, now: float) -> list[str]:
-    """Profils d'une session précédente : ni verrouillés, ni assez récents pour appartenir à un navigateur qui démarre."""
+    """Profiles of a previous session: neither locked nor recent enough to belong to a starting browser."""
     try:
         names = sorted(os.listdir(temp_dir))
     except OSError as exc:
@@ -66,7 +66,7 @@ def abandoned_profiles(temp_dir: str, now: float) -> list[str]:
 
 
 class KioskWindows:
-    """Ouvre les kiosques du plateau dans un profil créé à la première ouverture et retiré à l'arrêt."""
+    """Open the kiosks of the tray in a profile created at the first opening and removed at stop."""
 
     def __init__(
         self,
@@ -148,7 +148,7 @@ def _stop(process) -> bool:
 
 
 def _remove_unless_used(profile_dir: str, patience_seconds: float) -> None:
-    """Un navigateur arrêté écrit encore un instant dans son profil : la suppression se répète, bornée."""
+    """A stopped browser still writes to its profile for a moment: the removal is repeated, bounded."""
     deadline = time.monotonic() + patience_seconds
     while True:
         if not profile_in_use(profile_dir):

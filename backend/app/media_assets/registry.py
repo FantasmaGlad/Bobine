@@ -1,4 +1,3 @@
-"""Les espaces de médias visuels de Bobine."""
 from __future__ import annotations
 
 from app.config import settings

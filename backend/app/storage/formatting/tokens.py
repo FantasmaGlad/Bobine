@@ -1,4 +1,4 @@
-"""Jeton de formatage : court (≈ 2 minutes), à usage unique, lié à l'identité du support et au demandeur."""
+"""Formatting token: short-lived (about 2 minutes), single use, bound to the identity of the drive and to the requester."""
 
 from __future__ import annotations
 
@@ -51,13 +51,13 @@ class PlanTokens:
         return token
 
     def check_age(self, token: str | None) -> None:
-        """Refuse sans brûler le jeton si le délai de réflexion n'est pas écoulé."""
+        """Refuse without burning the token when the reflection delay has not elapsed."""
         record = self._live.get(self._hash(token or ""))
         if record is not None and self._clock() - record.issued_at < self.min_age:
             raise FormatRefusal("format_too_early")
 
     def consume(self, token: str | None, *, owner: str) -> TokenRecord:
-        """Valide ET brûle le jeton (usage unique) ; toute autre issue lève un refus explicite."""
+        """Validate and burn the token (single use); any other outcome raises an explicit refusal."""
         if not token:
             raise FormatRefusal("format_token_missing")
         digest = self._hash(token)

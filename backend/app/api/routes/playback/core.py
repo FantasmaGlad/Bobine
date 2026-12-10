@@ -1,5 +1,3 @@
-"""Socle de la lecture : routeur, moteurs par canal, refus typé d'une commande."""
-
 import logging
 
 from fastapi import APIRouter
@@ -27,7 +25,7 @@ def _resolve_channel(value) -> str:
 
 
 class CommandRejected(Exception):
-    """Commande refusée sans rien changer."""
+    """Command refused without changing anything."""
 
     def __init__(self, reason: str, channel: str, message: str, status: int = 409) -> None:
         super().__init__(message)

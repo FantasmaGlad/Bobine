@@ -1,4 +1,4 @@
-"""Bibliothèque radio, étiquettes, playlists et annonces."""
+"""Radio library, tags, playlists and announcements."""
 
 from __future__ import annotations
 

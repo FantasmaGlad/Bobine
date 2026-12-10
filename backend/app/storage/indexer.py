@@ -1,4 +1,4 @@
-"""Indexation d'une bibliothèque externe : les médias du support sont enregistrés en base SANS être copiés."""
+"""Indexing of an external library: the media of the drive are recorded in the database without being copied."""
 
 from __future__ import annotations
 
@@ -13,12 +13,12 @@ logger = logging.getLogger(__name__)
 
 
 def mounted_path(root: str, rel: str) -> str:
-    """Chemin enregistré en base : point de montage courant + chemin relatif (le même calcul que le remappage)."""
+    """Path stored in the database: current mount point plus relative path (the same computation as the remapping)."""
     return os.path.join(root, *rel.split("/"))
 
 
 def plan_index(root: str, entries: list[dict[str, str]], kind: str) -> Plan:
-    """Même sélection que l'import (sans contrôle d'espace ni d'historique d'import)."""
+    """Same selection as the import (without the free space check or the import history)."""
     from app.storage.import_plan import plan_import
 
     return plan_import(root, entries, kind, source_id="", db=None, force=True)

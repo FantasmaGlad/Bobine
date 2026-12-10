@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 
 def get_storage_usage() -> dict[str, Any]:
-    """Espace disque du volume qui porte le dossier des médias."""
+    """Disk space of the volume that holds the media folder."""
     probe = Path(settings.media_dir)
     while not probe.exists() and probe != probe.parent:
         probe = probe.parent

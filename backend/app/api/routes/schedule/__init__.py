@@ -1,5 +1,3 @@
-"""API du planning : programmations et exceptions d'occurrence."""
-
 from fastapi import APIRouter
 
 from . import overrides, schedules

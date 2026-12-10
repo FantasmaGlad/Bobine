@@ -1,5 +1,3 @@
-"""Compression HTTP (gzip) des réponses texte/JSON de l'API et du frontend statique."""
-
 from __future__ import annotations
 
 import ipaddress
@@ -27,7 +25,7 @@ _COMPRESSIBLE_TYPES = frozenset(
 
 
 def accepts_gzip(accept_encoding: str | None) -> bool:
-    """Vrai si `Accept-Encoding` autorise gzip (ou `*`) avec un q > 0."""
+    """True when `Accept-Encoding` allows gzip (or `*`) with q > 0."""
     if not accept_encoding:
         return False
     wildcard = False
@@ -52,7 +50,7 @@ def accepts_gzip(accept_encoding: str | None) -> bool:
 
 
 def is_compressible_media_type(content_type: str | None) -> bool:
-    """Texte et formats structurés seulement (jamais audio/vidéo/image/ZIP)."""
+    """Text and structured formats only, never audio, video, image or ZIP."""
     if not content_type:
         return False
     media_type = content_type.split(";", 1)[0].strip().lower()
@@ -77,7 +75,7 @@ def is_loopback_client(scope: Scope) -> bool:
 
 
 def request_allows_gzip(scope: Scope) -> bool:
-    """Négociation côté requête, commune à l'API et au frontend statique."""
+    """Request-side negotiation, shared by the API and the static frontend."""
     headers = Headers(scope=scope)
     if headers.get("range") or scope.get("method", "GET").upper() == "HEAD":
         return False
@@ -102,7 +100,7 @@ def add_vary_accept_encoding(headers: MutableHeaders) -> None:
 
 
 class ApiCompressionMiddleware:
-    """gzip des réponses JSON/texte de `/api/*`, uniquement quand le client le demande et que la réponse est une représentation complète sans validateur."""
+    """gzip of the JSON and text answers of `/api/*`, only when the client asks for it and the answer is a full representation without a validator."""
 
     def __init__(
         self,

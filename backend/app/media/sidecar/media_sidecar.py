@@ -355,7 +355,7 @@ class MediaClient:
         return self._call("probe_audio", path, profile, validate)
 
     def probe_video(self, path: os.PathLike | str) -> dict | None:
-        """Document au format de ffprobe (`format.duration`, flux H.264 puis AAC) pour le sous-ensemble natif, sinon None."""
+        """Document in the ffprobe format (`format.duration`, H.264 then AAC streams) for the native subset, otherwise None."""
         def validate(result: dict) -> dict:
             if result.get("status") != "ok" or not _video_probe(result.get("probe")):
                 raise Failure("protocol")

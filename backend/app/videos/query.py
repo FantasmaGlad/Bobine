@@ -1,4 +1,4 @@
-"""Requêtes de la bibliothèque vidéo : liste filtrée et triée, programmes présents."""
+"""Queries of the video library: filtered and sorted list, programs present."""
 
 from __future__ import annotations
 

@@ -20,7 +20,7 @@ def _forget_snapshot(session: Session, transaction) -> None:
 
 @contextmanager
 def settings_batch(db: Session) -> Iterator[None]:
-    """Lit toute la table `settings` en une requête pour les lectures du bloc ; une validation ou une annulation l'oublie."""
+    """Read the whole `settings` table in one query for the reads of the block; a commit or a rollback forgets it."""
     if _SNAPSHOT in db.info:
         yield
         return
@@ -32,7 +32,7 @@ def settings_batch(db: Session) -> Iterator[None]:
 
 
 def get_setting(db: Session, key: str) -> str | None:
-    """Valeur enregistrée d'une clé de `settings`, ou `None`."""
+    """Stored value of a `settings` key, or `None`."""
     values = db.info.get(_SNAPSHOT)
     if values is not None:
         return values.get(key)
@@ -40,7 +40,7 @@ def get_setting(db: Session, key: str) -> str | None:
 
 
 def put_setting(db: Session, key: str, value: str | None) -> None:
-    """Écrit, ou efface avec `None`, une clé de `settings` en une seule instruction, sûre face à un écrivain concurrent."""
+    """Write, or erase with `None`, a `settings` key in a single statement, safe against a concurrent writer."""
     cached = db.identity_map.get(identity_key(Setting, key))
     values = db.info.get(_SNAPSHOT)
     if values is not None:

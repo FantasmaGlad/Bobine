@@ -1,4 +1,4 @@
-"""Délais et modes du moteur radio."""
+"""Delays and modes of the radio engine."""
 
 from __future__ import annotations
 

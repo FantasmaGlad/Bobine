@@ -1,4 +1,4 @@
-"""Accès sans numéro de port : `http://bobine.local` (port 80) renvoie vers le port réel de Bobine."""
+"""Access without a port number: `http://bobine.local` (port 80) redirects to the real port of Bobine."""
 from __future__ import annotations
 
 import asyncio
@@ -23,7 +23,7 @@ def is_active() -> bool:
 
 
 def redirect_location(host_header: str, target: str, port: int) -> str:
-    """Même hôte (sans son port), port de Bobine, même chemin et même requête."""
+    """Same host (without its port), port of Bobine, same path and same query."""
     try:
         hostname = urlsplit(f"//{host_header}").hostname or "bobine.local"
     except ValueError:
@@ -65,7 +65,7 @@ async def _handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) ->
 
 
 async def start(target_port: int) -> bool:
-    """Ouvre l'écouteur du port 80 si c'est possible ; renvoie vrai s'il écoute."""
+    """Open the port 80 listener when possible; return true when it listens."""
     global _server, _target_port
     if _server is not None or target_port == REDIRECT_PORT:
         return _server is not None

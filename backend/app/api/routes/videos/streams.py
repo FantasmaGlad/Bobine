@@ -1,5 +1,3 @@
-"""Flux d'une vidéo, avec négociation de la version lisible."""
-
 import logging
 from pathlib import Path
 
@@ -30,7 +28,7 @@ async def stream_video(
     accept: str | None = None,
     db: Session = Depends(get_db),
 ):
-    """Flux d'une vidéo, avec négociation de la version lisible."""
+    """Stream of a video, negotiating the playable rendition."""
     video = await run_in_threadpool(lambda: db.query(Video).filter(Video.id == video_id).first())
     if not video:
         raise HTTPException(status_code=404, detail="Vidéo non trouvée")
@@ -52,7 +50,7 @@ async def stream_video(
 
 
 def reset_stale_web_rendition_status() -> None:
-    """Une version web « en cours » trouvée au démarrage ne peut venir que d'un arrêt brutal du processus."""
+    """A web rendition found "in progress" at startup can only come from an abrupt stop of the process."""
     db = SessionLocal()
     try:
         db.query(Video).filter(Video.web_status == "pending").update({Video.web_status: None})

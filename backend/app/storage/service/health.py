@@ -1,4 +1,4 @@
-"""Santé des disques, TRIM et maintenance périodique."""
+"""Disk health, TRIM and periodic maintenance."""
 
 from __future__ import annotations
 
@@ -96,7 +96,7 @@ class HealthMixin:
 
 
 def _standby_due(now: float, last: float, minutes: int, state: dict[str, Any] | None) -> bool:
-    """Disque inactif depuis le délai réglé, et jamais mis en veille, ou en échec à retenter, ou réveillé depuis."""
+    """Disk idle for the configured delay, and never put in standby, or failed and to retry, or woken since."""
     if now - last < minutes * 60:
         return False
     return state is None or (state.get("ok") is False and now - state.get("mono", 0) >= STANDBY_RETRY) or last > state.get("mono", 0)

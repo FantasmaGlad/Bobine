@@ -1,4 +1,4 @@
-"""Analyse de `lsblk -J -b` et règles d'exclusion strictes (logique pure, testée sans matériel)."""
+"""Parsing of `lsblk -J -b` and strict exclusion rules (pure logic, tested without hardware)."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ class MountInfo:
 
 
 def parse_mountinfo(text: str) -> list[MountInfo]:
-    """Analyse `/proc/self/mountinfo` : options par montage (ro/rw, noatime…) pour chaque point de montage."""
+    """Parse `/proc/self/mountinfo`: options per mount (ro/rw, noatime) for each mount point."""
     entries: list[MountInfo] = []
     for line in text.splitlines():
         parts = line.split()
@@ -98,7 +98,7 @@ def is_system_mount(mountpoint: str) -> bool:
 
 
 def overlaps_protected(mountpoint: str, protected_paths: Iterable[str]) -> bool:
-    """Vrai si le point de montage contient un dossier de données de Bobine, est l'un d'eux, ou est monté dedans."""
+    """True when the mount point contains a data folder of Bobine, is one of them, or is mounted inside one."""
     m = _norm(mountpoint)
     for raw in protected_paths:
         if not raw:
@@ -124,7 +124,7 @@ def _mountpoints(node: dict[str, Any]) -> list[str]:
 
 
 def classify_kind(*, transport: str | None, rotational: bool | None, sd_card: bool, name: str, size: int, dev_type: str) -> str:
-    """Nature indicative du support (règles de longévité et icône) ; une clé USB et un SSD USB ne se distinguent pas toujours."""
+    """Indicative kind of the drive (longevity rules and icon); a USB stick and a USB SSD cannot always be told apart."""
     if dev_type == "loop":
         return "image"
     if sd_card or name.startswith("mmcblk"):
@@ -151,7 +151,7 @@ def _is_system_disk(nodes: list[dict[str, Any]]) -> bool:
 
 
 def _disk_facts(top: dict[str, Any], name: str, sd_probe: Callable[[str], bool]) -> tuple:
-    """Faits du disque dans l'ordre attendu par `_build` (après le nom)."""
+    """Facts of the disk in the order `_build` expects (after the name)."""
     return (
         _opt_flag(top.get("rota")), as_text(top.get("tran")), as_flag(top.get("rm")), as_flag(top.get("hotplug")),
         as_text(top.get("vendor")), as_text(top.get("model")), as_text(top.get("serial")), sd_probe(name),
@@ -207,7 +207,7 @@ def parse_lsblk(
     is_sd_card: Callable[[str], bool] | None = None,
     include_images: bool = True,
 ) -> Inventory:
-    """Transforme la sortie de lsblk en inventaire de supports proposables + liste des exclusions."""
+    """Turn the lsblk output into an inventory of offerable drives plus the list of exclusions."""
     payload = json.loads(data) if isinstance(data, str) else data
     mountinfo = list(mountinfo)
     protected = [p for p in protected_paths if p]
@@ -220,7 +220,7 @@ def parse_lsblk(
 
 
 def dedupe_keys(volumes: list[Volume]) -> list[Volume]:
-    """Deux supports portant le même UUID (clones) ne doivent jamais partager une clé : chacun reçoit un suffixe (leur enregistrement est de toute façon refusé, voir `duplicate_uuids`)."""
+    """Two drives carrying the same UUID (clones) must never share a key: each gets a suffix (their registration is refused anyway, see `duplicate_uuids`)."""
     counts: dict[str, int] = {}
     for v in volumes:
         counts[v.key] = counts.get(v.key, 0) + 1
@@ -262,7 +262,7 @@ def _build(node, top, disk_name, rotational, transport, removable, hotplug, vend
 
 
 def duplicate_uuids(volumes: Iterable[Volume]) -> set[str]:
-    """UUID portés par plusieurs volumes branchés à la fois (supports clonés) : jamais enregistrables."""
+    """UUIDs carried by several volumes plugged at once (cloned drives): never registrable."""
     seen: dict[str, int] = {}
     for v in volumes:
         if v.fs_uuid:

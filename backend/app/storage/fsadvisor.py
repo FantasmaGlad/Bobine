@@ -1,4 +1,4 @@
-"""Conseiller de système de fichiers (logique PURE, textes d'interface côté frontend en FR/EN)."""
+"""File system advisor (pure logic; the interface texts live in the frontend)."""
 
 from __future__ import annotations
 
@@ -103,7 +103,7 @@ def assess_filesystem(
     dirty: bool = False,
     use: str = "library",
 ) -> Assessment:
-    """Évalue le système de fichiers d'un volume branché pour l'usage prévu (`library` = lecture directe, `transfer` = import/export)."""
+    """Assess the file system of a plugged volume for the intended use (`library`: direct playback, `transfer`: import and export)."""
     fs = normalize_fs(fstype)
     info = _FS.get(fs)
     others = tuple(o for o in other_oses if o in OSES and o != host_os)
@@ -155,7 +155,7 @@ def recommend_format(
     use: str = "library",
     legacy_readers: bool = False,
 ) -> dict[str, Any]:
-    """Système de fichiers conseillé selon l'OS hôte de Bobine et les autres OS qui brancheront le support."""
+    """Recommended file system from the host OS of Bobine and the other OSes that will plug the drive."""
     host = host_os if host_os in OSES else "linux"
     others = tuple(sorted({o for o in other_oses if o in OSES and o != host}))
     fs, reason, notes = _format_choice(host, others, media, legacy_readers)

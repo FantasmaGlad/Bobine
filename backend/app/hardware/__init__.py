@@ -1,1 +1,1 @@
-"""Télémétrie matérielle : sondes par domaine, toutes avec repli (jamais d'exception vers l'API)."""
+"""Hardware telemetry: probes per domain, all with a fallback (never an exception towards the API)."""

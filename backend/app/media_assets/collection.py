@@ -1,4 +1,4 @@
-"""Description d'un espace de médias visuels : dossiers, préfixes, libellés et modèle."""
+"""Description of a visual media space: folders, prefixes, labels and model."""
 from __future__ import annotations
 
 from dataclasses import dataclass

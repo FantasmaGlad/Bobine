@@ -46,7 +46,7 @@ def _set_sqlite_pragma(dbapi_connection, connection_record):
 
 
 class RetryingSession(Session):
-    """Filet de sécurité au-dessus de busy_timeout."""
+    """Safety net above busy_timeout."""
 
     _MAX_RETRIES = 3
     _BASE_DELAY_SECONDS = 0.2
@@ -75,7 +75,7 @@ SessionLocal = sessionmaker(
 
 
 def release_sqlite_files(db_path: Path) -> None:
-    """Vide le journal WAL, ferme le pool et supprime `-wal` et `-shm` avant de remplacer ou d'effacer la base."""
+    """Empty the WAL journal, close the pool and delete `-wal` and `-shm` before replacing or erasing the database."""
     from sqlalchemy import text
 
     try:
@@ -92,7 +92,7 @@ _release_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="db-rel
 
 
 async def release_session(db: Session) -> None:
-    """Rend la connexion d'une session sur des fils réservés ; avant un flux, sinon elle reste prise tant que le client lit."""
+    """Return the connection of a session on reserved threads; before a stream, otherwise it stays taken while the client reads."""
     await asyncio.get_running_loop().run_in_executor(_release_executor, db.close)
 
 

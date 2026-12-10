@@ -1,4 +1,4 @@
-"""Opérations d'image par ImageDecoder et Bitmap d'Android, appelés depuis Python par Chaquopy."""
+"""Image operations through the ImageDecoder and Bitmap of Android, called from Python through Chaquopy."""
 from __future__ import annotations
 
 import logging
@@ -18,7 +18,7 @@ LETTER_SIZE = 160
 
 
 def sample_size(width: int, height: int, max_pixels: int = MAX_PIXELS) -> int:
-    """Plus petit facteur de réduction (puissance de 2) qui ramène l'image sous la borne de pixels."""
+    """Smallest reduction factor (power of 2) that brings the image under the pixel bound."""
     size = 1
     while (width // size) * (height // size) > max_pixels:
         size *= 2
@@ -26,7 +26,7 @@ def sample_size(width: int, height: int, max_pixels: int = MAX_PIXELS) -> int:
 
 
 def fitted_size(width: int, height: int, box: tuple[int, int]) -> tuple[int, int]:
-    """Dimensions tenant dans `box`, proportions gardées, jamais agrandies."""
+    """Dimensions that fit in `box`, proportions kept, never enlarged."""
     scale = min(1.0, box[0] / width, box[1] / height)
     return max(1, round(width * scale)), max(1, round(height * scale))
 

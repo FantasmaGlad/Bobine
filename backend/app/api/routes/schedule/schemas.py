@@ -1,5 +1,3 @@
-"""Schémas de l'API du planning."""
-
 from datetime import datetime
 from typing import List
 

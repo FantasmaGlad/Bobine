@@ -1,10 +1,9 @@
-"""Attente de la fin de copie d'un fichier déposé."""
 import os
 import time
 
 
 def wait_for_file_to_copy(file_path: str, stable_secs: int = 3, timeout: int = 300) -> bool:
-    """Attend que la taille du fichier se stabilise (indiquant que la copie/l'upload est terminé)."""
+    """Wait until the file size settles, which shows that the copy or the upload is finished."""
     last_size = -1
     stable_since = 0
     start_time = time.time()

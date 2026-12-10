@@ -1,4 +1,4 @@
-"""Icône du plateau : couleur du canal de mise à jour courant."""
+"""Tray icon: color of the current update channel."""
 
 
 from __future__ import annotations

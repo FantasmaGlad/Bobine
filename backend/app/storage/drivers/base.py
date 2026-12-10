@@ -1,4 +1,4 @@
-"""Interface commune des pilotes de stockage externe."""
+"""Common interface of the external storage drivers."""
 from __future__ import annotations
 
 import logging
@@ -47,18 +47,18 @@ class StorageDriver(ABC):
                 logger.debug("_emit: %s", exc)
 
     async def start(self) -> None:  # pragma: no cover - crochet optionnel
-        """Démarre les ressources longues (abonnement D-Bus...)."""
+        """Start the long-lived resources (D-Bus subscription)."""
 
     async def stop(self) -> None:  # pragma: no cover - crochet optionnel
-        """Libère les ressources longues."""
+        """Release the long-lived resources."""
 
     @abstractmethod
     async def capabilities(self) -> dict[str, dict[str, Any]]:
-        """`{clé: {"supported": bool, "reason"?: str}}` pour chaque clé de CAPABILITY_KEYS."""
+        """`{key: {"supported": bool, "reason"?: str}}` for each key of CAPABILITY_KEYS."""
 
     @abstractmethod
     async def inventory(self, protected_paths: list[str]) -> Inventory:
-        """Supports branchés (déjà débarrassés des disques système et des données de Bobine)."""
+        """Plugged drives (system disks and Bobine data already left out)."""
 
     async def mount(self, volume: Volume, options: list[str]) -> str:
         raise DeviceError("unsupported", "Le montage de supports n'est pas possible sur cette plateforme.", 501)
@@ -67,7 +67,7 @@ class StorageDriver(ABC):
         raise DeviceError("unsupported", "Le démontage n'est pas possible sur cette plateforme.", 501)
 
     async def power_off(self, volume: Volume) -> bool:
-        """Éteint le support après démontage."""
+        """Power the drive off after unmounting."""
         return False
 
     async def smart(self, volume: Volume) -> dict[str, Any]:
@@ -80,15 +80,15 @@ class StorageDriver(ABC):
         raise DeviceError("unsupported", "TRIM n'est pas disponible sur cette plateforme.", 501)
 
     async def facts(self) -> dict[str, Any]:
-        """Faits machine pour le rapport de longévité (root, minuteur TRIM...)."""
+        """Machine facts for the longevity report (root, TRIM timer)."""
         return {"is_root": False, "fstrim_timer_enabled": None, "standby_supported": False}
 
     async def disks(self) -> list[DiskInfo]:
-        """Disques entiers avec partitions, relus à chaque appel (jamais un cache)."""
+        """Whole disks with partitions, read again at every call (never a cache)."""
         return []
 
     async def format_support(self) -> dict[str, Any]:
-        """`{"supported": bool, "reason": str|None, "tools": {système de fichiers: outil présent}}`."""
+        """`{"supported": bool, "reason": str|None, "tools": {file system: tool present}}`."""
         return {"supported": False, "reason": "Le formatage n'est pas pris en charge sur cette plateforme.", "tools": {}}
 
     async def unmount_device(self, device_path: str) -> None:
@@ -98,11 +98,11 @@ class StorageDriver(ABC):
         raise DeviceError("unsupported", "Le formatage n'est pas possible sur cette plateforme.", 501)
 
     async def create_partition_and_format(self, disk: DiskInfo, spec: FormatSpec) -> str:
-        """Crée la partition alignée et son système de fichiers ; renvoie le chemin du nouveau périphérique."""
+        """Create the aligned partition and its file system; return the path of the new device."""
         raise DeviceError("unsupported", "Le formatage n'est pas possible sur cette plateforme.", 501)
 
     async def wipe_disk(self, disk: DiskInfo) -> None:
-        """Retire les signatures (table de partitions comprise) : retour à un support vierge après un échec."""
+        """Remove the signatures (partition table included): back to a blank drive after a failure."""
         raise DeviceError("unsupported", "Le formatage n'est pas possible sur cette plateforme.", 501)
 
     async def portable_status(self) -> dict[str, Any]:
@@ -116,7 +116,7 @@ class StorageDriver(ABC):
 
 
 class NullStorageDriver(StorageDriver):
-    """Plateforme dont le pilote n'est pas encore livré : tout est « non disponible », avec la raison."""
+    """Platform whose driver is not shipped yet: everything is "not available", with the reason."""
 
     name = "none"
 

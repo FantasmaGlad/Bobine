@@ -1,4 +1,4 @@
-"""Machine à états de la mise à jour système."""
+"""State machine of the system update."""
 
 import asyncio
 import hashlib
@@ -48,17 +48,17 @@ def _public_state() -> dict[str, Any]:
 
 
 def is_running() -> bool:
-    """Utilisé par `POST /api/updates/apply` pour répondre 409 plutôt que de lancer un deuxième pipeline concurrent."""
+    """Used by `POST /api/updates/apply` to answer 409 instead of starting a second concurrent pipeline."""
     return _lock.locked()
 
 
 def get_status() -> dict[str, Any]:
-    """État courant (ou dernier connu) — copie défensive, jamais l'objet interne muté par le pipeline."""
+    """Current state (or last known): defensive copy, never the internal object the pipeline mutates."""
     return _public_state()
 
 
 def status_file_path() -> Path:
-    """Chemin public — utilisé aussi par les handlers dont l'installeur s'exécute dans un script détaché SURVIVANT à la sortie de ce process."""
+    """Public path, also used by the handlers whose installer runs in a detached script that outlives this process."""
     from app.config import settings as runtime_settings
     return Path(runtime_settings.logs_dir) / "update_status.json"
 
@@ -77,7 +77,7 @@ def _persist_state() -> None:
 
 
 def load_persisted_state_at_startup() -> None:
-    """Recharge le dernier état connu au démarrage du process."""
+    """Reload the last known state at process startup."""
     try:
         path = _status_file_path()
         if not path.exists():
@@ -115,12 +115,12 @@ async def report_external_event(
     error: str | None = None,
     percent: int | None = None,
 ) -> None:
-    """Point d'entrée public pour un évènement qui n'arrive PAS depuis `run_update_pipeline` lui-même — aujourd'hui uniquement le rappel Android."""
+    """Public entry point for an event that does not come from `run_update_pipeline` itself; today only the Android callback."""
     await _set_state(step=step, message=message, error=error, percent=percent)
 
 
 async def acknowledge_current() -> dict[str, Any]:
-    """Marque le cycle de mise à jour COURANT (`started_at`) comme vu par l'utilisateur — appelé par `POST /api/updates/acknowledge` quand la notification/bannière est fermée manuellement."""
+    """Mark the current update cycle (`started_at`) as seen by the user; called by `POST /api/updates/acknowledge` when the notification or the banner is closed by hand."""
     _state["acknowledged_started_at"] = _state.get("started_at")
     try:
         await ws_manager.broadcast({"event": "update_progress", **_public_state()})
@@ -141,7 +141,7 @@ async def _set_state(**kwargs: Any) -> None:
 
 
 def make_reporter(loop: asyncio.AbstractEventLoop) -> Callable[..., None]:
-    """Callback SYNCHRONE passé aux handlers de profil (`ProfileHandler."""
+    """Synchronous callback passed to the profile handlers."""
 
     def report(step: str, percent: int | None = None, message: str | None = None) -> None:
         asyncio.run_coroutine_threadsafe(
@@ -152,7 +152,7 @@ def make_reporter(loop: asyncio.AbstractEventLoop) -> Callable[..., None]:
 
 
 def clean_subprocess_env() -> dict[str, str]:
-    """Environnement assaini pour tout sous-processus invoquant un binaire SYSTÈME externe (systemctl, dpkg, git...) depuis ce process."""
+    """Sanitized environment for any subprocess that runs an external system binary (systemctl, dpkg, git) from this process."""
     env = dict(os.environ)
     for name in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "LIBPATH"):
         original = env.pop(f"{name}_ORIG", None)
@@ -168,7 +168,7 @@ def run_checked(
     cwd: Path | str | None = None,
     timeout: float = 45.0,
 ) -> subprocess.CompletedProcess:
-    """`subprocess.run` qui échoue BRUYAMMENT (exception avec stdout/ stderr inclus) au lieu de laisser l'appelant oublier de vérifier `returncode`."""
+    """`subprocess.run` that fails loudly (exception with stdout and stderr included) instead of letting the caller forget to check `returncode`."""
     result = subprocess.run(
         cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout,
         env=clean_subprocess_env(),
@@ -188,7 +188,7 @@ def download_with_progress(
     on_progress: Callable[[int], None] | None = None,
     on_verifying: Callable[[], None] | None = None,
 ) -> None:
-    """Téléchargement par blocs, avec délai et vérification d'intégrité."""
+    """Chunked download, with a timeout and an integrity check."""
     if not expected_digest:
         raise RuntimeError(
             "Empreinte d'intégrité indisponible pour cet asset — "
@@ -275,7 +275,7 @@ async def run_update_pipeline(
     asset_digest: str | None = None,
     triggered_by: str = "manual",
 ) -> None:
-    """Applique la mise à jour et redémarre les services, via le handler du profil courant."""
+    """Apply the update and restart the services, through the handler of the current profile."""
     if _lock.locked():
         logger.warning("An update is already in progress: new request ignored.")
         return

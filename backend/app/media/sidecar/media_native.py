@@ -1,4 +1,4 @@
-"""Activation du composant média natif (`bobine-media`)."""
+"""Activation of the native media component (`bobine-media`)."""
 from __future__ import annotations
 
 import logging
@@ -18,17 +18,17 @@ _explicit = False
 
 
 def parse_setting(value: Any) -> bool:
-    """`"true"` seulement : toute autre valeur stockée vaut « désactivé »."""
+    """`"true"` only: any other stored value means disabled."""
     return isinstance(value, str) and value.strip().lower() == "true"
 
 
 def stored_enabled(value: Any) -> bool:
-    """Valeur stockée, ou valeur par défaut si la clé n'a jamais été écrite."""
+    """Stored value, or the default value when the key was never written."""
     return parse_setting(DEFAULT_VALUE if value is None else value)
 
 
 def configure(value: Any, explicit: bool = True) -> None:
-    """Reflète le réglage persisté (appelé au démarrage et à chaque écriture)."""
+    """Mirror the persisted setting (called at startup and at every write)."""
     global _setting_enabled, _explicit
     enabled = value if isinstance(value, bool) else parse_setting(value)
     with _lock:
@@ -40,7 +40,7 @@ def configure(value: Any, explicit: bool = True) -> None:
 
 
 def load_from_database(db) -> None:
-    """Lit le réglage dans la table `settings` (session SQLAlchemy ouverte par l'appelant)."""
+    """Read the setting in the `settings` table (SQLAlchemy session opened by the caller)."""
     from app.database.settings_store import get_setting
 
     value = get_setting(db, SETTING_KEY)
@@ -48,12 +48,12 @@ def load_from_database(db) -> None:
 
 
 def reset() -> None:
-    """Retour à la valeur par défaut, comme une base où la clé n'a jamais été écrite."""
+    """Back to the default value, like a database where the key was never written."""
     configure(DEFAULT_VALUE, explicit=False)
 
 
 def env_override() -> bool | None:
-    """`True` / `False` si l'environnement impose un choix, `None` s'il laisse le réglage décider."""
+    """`True` or `False` when the environment forces a choice, `None` when it lets the setting decide."""
     value = os.environ.get(ENV_VARIABLE)
     if value == "1":
         return True
@@ -73,7 +73,7 @@ def is_enabled() -> bool:
 
 
 def source() -> str:
-    """`env` (forçage), `setting` (réglage enregistré) ou `default` (clé jamais écrite)."""
+    """`env` (forced), `setting` (stored setting) or `default` (key never written)."""
     if env_override() is not None:
         return "env"
     with _lock:
@@ -81,7 +81,7 @@ def source() -> str:
 
 
 def status() -> dict[str, Any]:
-    """État réel du composant, pour la page Paramètres."""
+    """Real state of the component, for the settings page."""
     from app.media.sidecar.media_sidecar import find_binary, get_media_client
 
     enabled = is_enabled()

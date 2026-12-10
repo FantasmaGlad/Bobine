@@ -1,4 +1,4 @@
-"""Moteur de lecture d'une sortie radio : état, horloge, diffusion, playlist ; un moteur par sortie."""
+"""Playback engine of a radio output: state, clock, broadcast, playlist; one engine per output."""
 
 from __future__ import annotations
 
@@ -174,7 +174,7 @@ class RadioPlaybackManager(TransportMixin, OutputMixin, OrderMixin):
     async def load_playlist(self, playlist_id: int, name: str, tracks: list[dict],
                             shuffle: bool | None = None, client_ts: float | None = None,
                             repeat: str | None = None, start_paused: bool = False):
-        """`repeat`, si fourni, force le mode de répétition APRÈS chargement."""
+        """`repeat`, when given, forces the repeat mode after loading."""
         if shuffle is not None:
             self.state["shuffle"] = bool(shuffle)
         if repeat is not None:
@@ -200,7 +200,7 @@ class RadioPlaybackManager(TransportMixin, OutputMixin, OrderMixin):
         await self._emit("radio_load_playlist", client_ts)
 
     async def report_position(self, position_seconds: float):
-        """Rapport de position du lecteur /radio (pas de diffusion à chaque appel — la boucle de position s'en charge)."""
+        """Position report of the /radio player (no broadcast at each call: the position loop handles it)."""
         self._last_direct_report = time.monotonic()
 
 
@@ -208,14 +208,14 @@ _managers: dict[str, RadioPlaybackManager] = {}
 
 
 def init_radio_managers(broadcast: BroadcastFn) -> dict[str, RadioPlaybackManager]:
-    """Crée les deux moteurs radio, un par sortie."""
+    """Create the radio engines, one per output."""
     global _managers
     _managers = {channel: RadioPlaybackManager(broadcast, channel) for channel in RADIO_CHANNELS}
     return _managers
 
 
 def get_radio_manager(channel: str | None = None) -> RadioPlaybackManager:
-    """Moteur de la sortie demandée (alias historique accepté ; défaut : réseau)."""
+    """Engine of the requested output (historical alias accepted; default: network)."""
     manager = _managers.get(normalize_radio_channel(channel))
     if manager is None:
         raise RuntimeError("RadioPlaybackManager non initialisé")

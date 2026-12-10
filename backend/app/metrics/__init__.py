@@ -1,1 +1,1 @@
-"""Métriques du club : tableau de bord des cours et historique matériel."""
+"""Club metrics: course dashboard and hardware history."""

@@ -1,4 +1,4 @@
-"""Commandes déclaratives (`specs`) et imports de fichiers avec suivi des tâches."""
+"""Declarative commands (`specs`) and file imports with job tracking."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def _run_spec(client: Client, out: Output, args: argparse.Namespace) -> int:
 
 
 def add_spec_commands(sub: Any, sub_common: argparse.ArgumentParser) -> None:
-    """Ajoute au parser chaque `Spec` : sous-commande de sa commande (créée si elle n'existe pas encore)."""
+    """Add every `Spec` to the parser: sub-command of its command, created when it does not exist yet."""
     for spec in SPECS:
         command = sub.choices.get(spec.command)
         if command is None:
@@ -107,7 +107,7 @@ def _summary(result: dict) -> str:
 
 
 def cmd_import(client: Client, out: Output, args: argparse.Namespace) -> int:
-    """`bobine <famille> import FICHIER...` : envoi d'un ou plusieurs fichiers, avec attente facultative des tâches."""
+    """`bobine <family> import FILE...`: send one or more files, optionally waiting for the jobs."""
     route, zip_route, field_name, one_per_file, form = IMPORT_FAMILIES[args.command]
     files, fields = _checked_inputs(args, form, one_per_file)
     uploads = _uploads(files, route, zip_route, field_name, one_per_file)

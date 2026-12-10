@@ -1,4 +1,4 @@
-"""Fichiers d'une vidéo : renommage d'après le titre, miniature manuelle, suppression complète."""
+"""Files of a video: rename from the title, manual thumbnail, full deletion."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ _STORED_NAME = re.compile(r"^video_([a-f0-9]{32})_(.+)$")
 
 
 def rename_video_file(video: Video, title: str) -> None:
-    """Renomme le fichier d'une vidéo d'après son titre ; jamais sur un support externe (le titre change alors en base seulement)."""
+    """Rename the file of a video from its title; never on an external drive (the title then changes in the database only)."""
     old_path = Path(video.file_path)
     if not old_path.exists() or video.storage_id is not None:
         return
@@ -46,7 +46,7 @@ def rename_video_file(video: Video, title: str) -> None:
 
 
 def write_manual_thumbnail(source: BinaryIO) -> Path:
-    """Image envoyée par l'utilisateur, vérifiée puis réduite en JPEG ; ValueError si ce n'est pas une image."""
+    """Image sent by the user, checked then reduced to JPEG; ValueError when it is not an image."""
     thumbnails_dir = Path(settings.thumbnails_dir)
     thumbnails_dir.mkdir(parents=True, exist_ok=True)
     handle, staged_name = tempfile.mkstemp(dir=thumbnails_dir, suffix=".upload")
@@ -85,7 +85,7 @@ def _owned_files(video: Video) -> list[tuple[str, str]]:
 
 
 def delete_video(db: Session, video: Video) -> None:
-    """Retire la vidéo de la base (playlists, planning, chapitres) puis efface ses fichiers."""
+    """Remove the video from the database (playlists, schedule, chapters) then delete its files."""
     files = _owned_files(video)
     for item in list(video.playlist_items):
         db.delete(item)

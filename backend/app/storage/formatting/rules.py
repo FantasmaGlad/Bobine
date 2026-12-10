@@ -1,4 +1,4 @@
-"""Cascade de vérifications PURES avant toute écriture (aucune entrée/sortie : le contexte est fourni par le service)."""
+"""Cascade of pure checks before any write (no input or output: the service supplies the context)."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ class Check:
 
 @dataclass
 class GuardContext:
-    """Tout ce que la cascade doit savoir, déjà collecté (jamais de chemin donné par le client)."""
+    """Everything the cascade must know, already collected (never a path given by the client)."""
 
     supported: bool = True
     disk: DiskInfo | None = None
@@ -40,12 +40,12 @@ class GuardContext:
 
 
 def is_external(disk: DiskInfo) -> bool:
-    """Amovible au sens strict : drapeau RM, bus USB ou carte SD."""
+    """Removable in the strict sense: RM flag, USB bus or SD card."""
     return disk.removable or disk.transport == "usb" or disk.sd_card
 
 
 def candidates(disks: Iterable[DiskInfo], *, allow_images: bool = False) -> list[DiskInfo]:
-    """Supports que l'assistant pourrait proposer (sert à l'empreinte de l'inventaire)."""
+    """Drives the assistant could offer (feeds the inventory fingerprint)."""
     out = []
     for d in disks:
         if d.dev_type == "loop":
@@ -122,7 +122,7 @@ _DISK_RULES = (
 
 
 def evaluate(ctx: GuardContext) -> list[Check]:
-    """Toutes les vérifications, dans l'ordre de la cascade."""
+    """Every check, in the order of the cascade."""
     disk = ctx.disk
     checks = [
         _check("platform", ctx.supported, "format_unsupported_platform"),

@@ -1,4 +1,3 @@
-"""Choix des implémentations d'image selon le profil de déploiement."""
 from __future__ import annotations
 
 from pathlib import Path

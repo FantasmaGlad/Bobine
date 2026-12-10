@@ -1,4 +1,4 @@
-"""Playlists vidéo et audio, suppression des absentes (`prune`)."""
+"""Video and audio playlists, removal of the missing ones (`prune`)."""
 from __future__ import annotations
 from app.models import (
     AudioPlaylist, AudioPlaylistItem, Playlist, PlaylistItem,

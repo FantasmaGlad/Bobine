@@ -1,4 +1,4 @@
-"""Analyse de `lsblk -J -b` en disques entiers avec leurs partitions (logique pure, testée sans matériel)."""
+"""Parsing of `lsblk -J -b` into whole disks with their partitions (pure logic, tested without hardware)."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def _flatten(node: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def parse_disks(data: str | dict[str, Any], *, is_sd_card: Callable[[str], bool] | None = None) -> list[DiskInfo]:
-    """Un `DiskInfo` par disque ou image disque de premier niveau (lecteurs optiques et disques en mémoire ignorés)."""
+    """One `DiskInfo` per top-level disk or disk image (optical drives and RAM disks ignored)."""
     payload = json.loads(data) if isinstance(data, str) else data
     sd_probe = is_sd_card or (lambda _name: False)
     disks: list[DiskInfo] = []

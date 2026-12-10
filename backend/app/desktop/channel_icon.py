@@ -1,4 +1,4 @@
-"""Icône de la barre système (tray) selon le canal de mise à jour choisi."""
+"""System tray icon for the chosen update channel."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def detect_channel(
     fetch_settings: Callable[[], dict | None],
     hint_file: Path = release_channel.INSTALL_HINT_PATH,
 ) -> str:
-    """Canal choisi : réglage du backend en premier."""
+    """Chosen channel: backend setting first."""
     try:
         settings = fetch_settings()
     except Exception as exc:
@@ -37,7 +37,7 @@ def detect_channel(
 
 
 def icon_candidates(channel: str, exe_dir: Path, images_dir: Path) -> list[Path]:
-    """Emplacements essayés dans l'ordre : à côté de l'exécutable."""
+    """Locations tried in order: next to the executable first."""
     names = [channel_icon_filename(channel), DEFAULT_ICON_FILENAME]
     roots = [exe_dir, exe_dir.parent / "Resources", images_dir]
     return [root / name for root in roots for name in names]
@@ -54,7 +54,7 @@ def _square_thumbnail(path: Path, size: int) -> Image.Image:
 
 
 def load_tray_image(channel: str, candidates: Iterable[Path], size: int = TRAY_ICON_SIZE) -> Image.Image:
-    """Première image lisible parmi `candidates`, sinon un carré uni (la barre système doit toujours avoir une icône, même dans une installation incomplète)."""
+    """First readable image among `candidates`, otherwise a plain square: the system tray always needs an icon, even in an incomplete installation."""
     for path in candidates:
         if not path.exists():
             continue

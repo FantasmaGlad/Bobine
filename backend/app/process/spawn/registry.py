@@ -18,27 +18,27 @@ def _platform():
 
 
 def executable_name(name: str) -> str:
-    """Nom du fichier exécutable d'un programme sur cette plateforme."""
+    """Name of the executable file of a program on this platform."""
     return f"{name}{_platform().SUFFIX}"
 
 
 def hidden_console_kwargs() -> dict:
-    """Arguments de `Popen` qui empêchent l'ouverture d'une console (Windows)."""
+    """`Popen` arguments that prevent a console from opening (Windows)."""
     return _platform().hidden_console_kwargs()
 
 
 def tied_to_parent_kwargs() -> dict:
-    """Arguments de `Popen` d'un démon qui doit s'arrêter avec Bobine (signal de mort du parent sous Linux)."""
+    """`Popen` arguments of a daemon that must stop with Bobine (parent death signal under Linux)."""
     return _platform().tied_to_parent_kwargs()
 
 
 def restrict_directory(path) -> None:
-    """Réserve un dossier au seul utilisateur courant (POSIX)."""
+    """Reserve a folder for the current user alone (POSIX)."""
     _platform().restrict_directory(path)
 
 
 def system_binary(name: str) -> str | None:
-    """Chemin d'un binaire du système : dossiers connus de la plateforme, sinon le PATH, journalisé une fois."""
+    """Path of a system binary: known folders of the platform, otherwise the PATH, logged once."""
     if name in _resolved:
         return _resolved[name]
     filename = executable_name(name)
@@ -57,7 +57,7 @@ def system_binary(name: str) -> str | None:
 
 
 def system_command(name: str, *arguments: str) -> list[str]:
-    """Ligne de commande d'un binaire du système par son chemin ; `FileNotFoundError` s'il est absent."""
+    """Command line of a system binary by its path; `FileNotFoundError` when it is absent."""
     path = system_binary(name)
     if path is None:
         raise FileNotFoundError(name)

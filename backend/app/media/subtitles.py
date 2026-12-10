@@ -40,7 +40,7 @@ LANGUAGE_MAP: dict[str, str] = {
 
 
 def detect_language_from_filename(filename: str) -> tuple[str, str]:
-    """Détecte le code et libellé de langue depuis le nom de fichier (ex: course.fr.srt, film.en.vtt)."""
+    """Detect the language code and label from the file name (e.g. course.fr.srt, film.en.vtt)."""
     clean_name = filename.lower()
     match = re.search(r"[._-]([a-z]{2,3})\.(?:srt|vtt)$", clean_name)
     if match:
@@ -52,7 +52,7 @@ def detect_language_from_filename(filename: str) -> tuple[str, str]:
 
 
 def convert_srt_to_vtt(content: str) -> str:
-    """Convertit une chaîne SRT en format WebVTT standard."""
+    """Convert an SRT string to standard WebVTT."""
     text = content.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
     if text.strip().startswith("WEBVTT"):
         return text
@@ -62,7 +62,7 @@ def convert_srt_to_vtt(content: str) -> str:
 
 
 def get_subtitles_directory() -> Path:
-    """Renvoie le répertoire de stockage des sous-titres, créé s'il n'existe pas."""
+    """Subtitle storage directory, created when it does not exist."""
     target = Path(settings.subtitles_dir)
     target.mkdir(parents=True, exist_ok=True)
     return target

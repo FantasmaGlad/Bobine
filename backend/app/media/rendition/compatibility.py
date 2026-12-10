@@ -1,4 +1,4 @@
-"""Ce qu'il faut faire d'un média importé pour qu'il soit lisible partout (aucun, remux, transcodage)."""
+"""What to do with an imported media file so that it plays everywhere (nothing, remux, transcode)."""
 from pathlib import Path
 from app.media.probe.container import is_faststart_mp4
 
@@ -10,7 +10,7 @@ COMPATIBLE_COURSE_VIDEO_CODECS = COMPATIBLE_VIDEO_CODECS | {"hevc", "vp9"}
 
 
 def check_compatibility(metadata: dict, file_path: str, strict_video_codec: bool = False) -> dict:
-    """Vérifie la compatibilité de la vidéo par rapport aux règles de lecture directe du navigateur."""
+    """Check the video against the direct playback rules of the browser."""
     if metadata["is_drm"]:
         return {
             "is_compatible": False,

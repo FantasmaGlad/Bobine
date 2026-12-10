@@ -1,5 +1,3 @@
-"""Socle des réglages : routeur commun et chemin de la base SQLite."""
-
 from pathlib import Path
 
 from fastapi import APIRouter

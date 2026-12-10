@@ -1,1 +1,1 @@
-"""Gestion des périphériques (audio, Bluetooth) — voir `base.py` et `api/routes/devices.py`."""
+"""Device management (audio, Bluetooth): see `base.py` and `api/routes/devices`."""

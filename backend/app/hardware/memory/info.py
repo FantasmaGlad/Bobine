@@ -23,7 +23,7 @@ def _sources() -> list[tuple[Callable[[Found], bool], Callable[[], Found]]]:
 
 
 def get_ram_info() -> dict[str, Any]:
-    """Retourne les informations matérielles détaillées de la mémoire vive."""
+    """Detailed hardware information of the memory."""
     if _HARDWARE_CACHE.get("ram_info"):
         return _HARDWARE_CACHE["ram_info"]
     found: Found = {}

@@ -46,7 +46,7 @@ def value_text(value: Any) -> str:
 
 
 def minutes(seconds: Any) -> str:
-    """Durée arrondie à la minute la plus proche, comme l'interface (`formatMinutes`)."""
+    """Duration rounded to the nearest minute, as the interface does (`formatMinutes`)."""
     return f"{math.floor(seconds / 60 + 0.5)} min" if isinstance(seconds, (int, float)) and seconds > 0 else "-"
 
 
@@ -67,7 +67,7 @@ def _field_lines(payload: dict, indent: str, depth: int) -> list[str]:
 
 
 def describe(payload: Any, args: Any = None) -> str:
-    """Affichage d'une lecture : liste ou ligne d'identification, sinon le détail des champs."""
+    """Display of a read: list or identification line, otherwise the detail of the fields."""
     if isinstance(payload, dict) and _items(payload) is None and not _row(payload):
         return "\n".join(_field_lines(payload, "", 0)) or "(empty)"
     return summary(payload, args)

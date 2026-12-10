@@ -1,4 +1,4 @@
-"""Pilote Windows / macOS : sidecar Rust `bobine-devices` (JSON-RPC 2.0 sur stdin/stdout)."""
+"""Windows and macOS driver: Rust sidecar `bobine-devices` (JSON-RPC 2.0 over stdin and stdout)."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ _STATUS_BY_CODE = {"unsupported": 501, "tool_missing": 501, "timeout": 504, "not
 
 
 def find_binary(profile: str) -> list[str] | None:
-    """Emplacements habituels du sidecar : variable d'environnement, à côté de l'exécutable (paquets Windows/macOS), puis dépôt de développement."""
+    """Usual locations of the sidecar: environment variable, next to the executable (Windows and macOS packages), then the development tree."""
     binary = executable_name(BINARY_NAME)
     candidates: list[Path] = []
     override = os.environ.get(BINARY_ENV)

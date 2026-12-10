@@ -1,4 +1,4 @@
-"""Correspondances entre entrées (clavier, télécommande, manette) et actions de lecture."""
+"""Bindings between inputs (keyboard, remote, gamepad) and playback actions."""
 
 from fastapi import Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
@@ -37,13 +37,13 @@ async def _publish(db: Session, overrides: Overrides) -> dict:
 
 @router.get("/inputs", response_model=RemoteInputs)
 def get_inputs(db: Session = Depends(get_db)):
-    """Actions, table par défaut, correspondances choisies et table appliquée."""
+    """Actions, default table, chosen bindings and applied table."""
     return _payload(store.load(db))
 
 
 @router.patch("/inputs", response_model=RemoteInputs)
 async def patch_input(payload: InputPatch, db: Session = Depends(get_db)):
-    """Associe une entrée à des actions par ordre de préférence ; liste vide : entrée désactivée ; `null` : valeur par défaut."""
+    """Bind an input to actions in order of preference; empty list: input disabled; `null`: default value."""
     try:
         overrides = with_override(await run_in_threadpool(store.load, db), payload.input, payload.actions)
     except ValueError as exc:
@@ -53,5 +53,5 @@ async def patch_input(payload: InputPatch, db: Session = Depends(get_db)):
 
 @router.delete("/inputs", response_model=RemoteInputs)
 async def reset_inputs(db: Session = Depends(get_db)):
-    """Rend toutes les entrées à la table par défaut."""
+    """Restore the default table for all inputs."""
     return await _publish(db, {})

@@ -1,5 +1,3 @@
-"""Client HTTP de l'API locale : requêtes, envois et téléchargements, port et délai par défaut."""
-
 from __future__ import annotations
 
 import argparse
@@ -85,7 +83,7 @@ class Client:
         return payload
 
     def upload(self, path: str, files: list[tuple[str, Path]], fields: dict[str, str] | None = None, method: str = "POST") -> Any:
-        """Envoie des fichiers en multipart sans les charger en mémoire (une vidéo peut peser plusieurs Gio)."""
+        """Send files as multipart without loading them in memory (a video can weigh several GiB)."""
         boundary = "bobine" + uuid.uuid4().hex
         parts: list[bytes | Path] = []
         for name, value in (fields or {}).items():
@@ -130,7 +128,7 @@ class Client:
         return self._interpret(status, raw, url)
 
     def download(self, path: str, destination: Path) -> int:
-        """Enregistre une réponse binaire (sauvegarde) dans `destination` ; renvoie sa taille."""
+        """Save a binary answer (backup) to `destination`; return its size."""
         url = self.base + path
         self.out.log(1, f"GET {url}")
         try:

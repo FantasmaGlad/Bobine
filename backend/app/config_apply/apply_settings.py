@@ -1,4 +1,3 @@
-"""Réglages, machine et sorties d'affichage."""
 from __future__ import annotations
 import json
 from app.api.contract import CHANNELS

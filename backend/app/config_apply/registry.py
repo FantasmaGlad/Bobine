@@ -1,4 +1,3 @@
-"""Applicateur de chaque fichier et ordre d'application."""
 from __future__ import annotations
 from typing import Callable
 from app import config_files

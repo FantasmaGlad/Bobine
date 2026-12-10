@@ -10,7 +10,7 @@ from . import linux, macos, other, windows
 
 
 def platform_id() -> str:
-    """Identifiant brut du système (`sys.platform`), pour les tables indexées par système."""
+    """Raw identifier of the system (`sys.platform`), for tables indexed by system."""
     return sys.platform
 
 
@@ -25,7 +25,7 @@ def _current() -> ModuleType:
 
 
 def os_key() -> str:
-    """« android », « macos », « windows » ou « linux », la clé des messages d'aide."""
+    """`android`, `macos`, `windows` or `linux`, the key of the help messages."""
     return "android" if is_android() else _current().KEY
 
 
@@ -34,12 +34,12 @@ def display_name() -> str:
 
 
 def open_folder(path: str) -> None:
-    """Ouvre un dossier dans le gestionnaire de fichiers du bureau ; sans effet sur un système inconnu."""
+    """Open a folder in the desktop file manager; no effect on an unknown system."""
     _current().open_folder(path)
 
 
 def bundle_resources(executable: Path) -> Path:
-    """Dossier des ressources d'une application figée (`Contents/Resources` d'un paquet macOS)."""
+    """Resource folder of a frozen application (`Contents/Resources` of a macOS bundle)."""
     return _current().bundle_resources(executable)
 
 
@@ -56,7 +56,7 @@ def media_read_block_size() -> int:
 
 
 def frontend_directory(backend_dir: Path) -> Path:
-    """Dossier du frontend exporté : embarqué sur Android, dans les ressources d'une application figée, sinon dans le dépôt."""
+    """Folder of the exported frontend: embedded on Android, in the resources of a frozen application, otherwise in the repository."""
     if is_android():
         return backend_dir / "frontend_out"
     if getattr(sys, "frozen", False):

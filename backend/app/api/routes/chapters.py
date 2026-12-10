@@ -1,4 +1,4 @@
-"""Chapitres des cours : lecture, remplacement, import (JSON, WebVTT, texte, chapitres incorporés au fichier) et export."""
+"""Course chapters: read, replace, import (JSON, WebVTT, text, chapters embedded in the file) and export."""
 
 import logging
 from typing import List
@@ -80,7 +80,7 @@ def list_chapters(video_id: RowId, db: Session = Depends(get_db)):
 
 @router.put("/{video_id}/chapters", response_model=List[ChapterResponse])
 def replace_chapters(video_id: RowId, payload: ChaptersPayload, db: Session = Depends(get_db)):
-    """Remplace tous les chapitres du cours (liste vide = les supprimer)."""
+    """Replace all chapters of the course (an empty list removes them)."""
     video = video_or_404(db, video_id)
     raw = [{"start_seconds": c.start_seconds, "end_seconds": c.end_seconds, "title": c.title} for c in payload.chapters]
     result = _replace(db, video, raw, source="manual")
@@ -90,7 +90,7 @@ def replace_chapters(video_id: RowId, payload: ChaptersPayload, db: Session = De
 
 @router.post("/{video_id}/chapters/import", response_model=List[ChapterResponse])
 def import_chapters(video_id: RowId, file: UploadFile = File(...), db: Session = Depends(get_db)):
-    """Importe un fichier de chapitres (.json, .vtt ou texte « 05:00 Titre ») et remplace ceux du cours."""
+    """Import a chapter file (.json, .vtt or text `05:00 Title`) and replace those of the course."""
     video = video_or_404(db, video_id)
     content = file.file.read(chapter_utils.MAX_CHAPTER_BYTES + 1)
     if len(content) > chapter_utils.MAX_CHAPTER_BYTES:
@@ -110,7 +110,7 @@ def import_chapters(video_id: RowId, file: UploadFile = File(...), db: Session =
 
 @router.post("/{video_id}/chapters/from-file", response_model=List[ChapterResponse])
 def import_embedded_chapters(video_id: RowId, db: Session = Depends(get_db)):
-    """Lit les chapitres incorporés à la vidéo (MKV, MP4) et remplace ceux du cours."""
+    """Read the chapters embedded in the video (MKV, MP4) and replace those of the course."""
     video = video_or_404(db, video_id)
     raw = chapter_utils.read_embedded(video.file_path)
     if not raw:
@@ -122,7 +122,7 @@ def import_embedded_chapters(video_id: RowId, db: Session = Depends(get_db)):
 
 @router.get("/{video_id}/chapters/export")
 def export_chapters(video_id: RowId, db: Session = Depends(get_db)):
-    """Chapitres au format d'import JSON (téléchargeable)."""
+    """Chapters in the JSON import format, as a download."""
     video = video_or_404(db, video_id)
     body = {
         "version": 1,

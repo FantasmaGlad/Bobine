@@ -1,4 +1,4 @@
-"""Stockage local passé sous la réserve qu'exige une copie : journalisé une fois, jusqu'au retour au-dessus."""
+"""Local storage fallen under the reserve a copy requires: logged once, until it comes back above."""
 from __future__ import annotations
 
 from collections.abc import Callable

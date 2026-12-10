@@ -1,5 +1,3 @@
-"""Handler du profil `android` (app Chaquopy)."""
-
 import logging
 import os
 from typing import Callable
@@ -23,7 +21,7 @@ class AndroidHandler(ProfileHandler):
     _store_managed: bool | None = None
 
     def asset_variant(self) -> str | None:
-        """"tv" si l'application tourne sous le flavor Android TV (`applicationId` = `com.bobine.app.tv`, cf."""
+        """"tv" when the application runs under the Android TV flavor (`applicationId` = `com.bobine.app.tv`)."""
         try:
             return "tv" if str(_get_android_context().getPackageName()).endswith(".tv") else "mobile"
         except Exception:
@@ -68,7 +66,7 @@ class AndroidHandler(ProfileHandler):
         return False
 
     def is_store_managed(self) -> bool:
-        """Vrai pour le build Google Play."""
+        """True for the Google Play build."""
         if self._store_managed is not None:
             return self._store_managed
         try:

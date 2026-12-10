@@ -1,4 +1,4 @@
-"""Parcours, import, indexation et export entre Bobine et un support."""
+"""Browsing, import, indexing and export between Bobine and a drive."""
 
 from __future__ import annotations
 
@@ -112,7 +112,7 @@ class TransferMixin:
         return {"job_id": job_id, "files": plan.total_files, "units": len(plan.units), "bytes": plan.total_bytes, "skipped": plan.skipped, "truncated": plan.truncated}
 
     async def start_index(self, key: str, entries: list[dict[str, str]], kind: str) -> dict[str, Any]:
-        """« Utiliser comme extension » : enregistre les médias du support en base, sans copie (lecture directe, lecture seule)."""
+        """"Use as an extension": record the media of the drive in the database, without a copy (direct playback, read-only)."""
         from app.database import SessionLocal
         from app.storage import indexer
         from app.imports.import_jobs import create_job, register_job_future
@@ -188,7 +188,7 @@ class TransferMixin:
         await self.refresh()
 
     async def start_export(self, key: str, kind: str, ids: list[int], dest: str | None) -> dict[str, Any]:
-        """Copie des médias LOCAUX vers le support : écriture temporaire, explicite ; remonte ensuite en lecture seule."""
+        """Copy local media to the drive: temporary, explicit write access; remounted read-only afterwards."""
         from app.imports.import_jobs import create_job, register_job_future
 
         source, vol = self._check_export_target(key, ids, dest)

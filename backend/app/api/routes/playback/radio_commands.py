@@ -1,5 +1,3 @@
-"""Commandes de la radio : pistes, fins de piste, rappels vocaux."""
-
 import logging
 
 from fastapi import WebSocket

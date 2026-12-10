@@ -1,5 +1,3 @@
-"""Point d'entrée : préparation de la sortie, exécution d'une commande, code de retour."""
-
 from __future__ import annotations
 
 import json
@@ -12,7 +10,7 @@ from .parser import build_parser
 
 
 def prepare_console() -> None:
-    """Un caractère que la console ne sait pas encoder s'écrit échappé au lieu d'interrompre la commande."""
+    """A character the console cannot encode is written escaped instead of stopping the command."""
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(errors="backslashreplace")

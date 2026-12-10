@@ -1,5 +1,3 @@
-"""API des cours audio : liste, pistes, programmes, fiche, modification et suppression."""
-
 import logging
 import os
 from pathlib import Path
@@ -34,7 +32,7 @@ def list_audio_courses(db: Session = Depends(get_db), page: Window = Depends(win
 
 @router.get("/tracks", response_model=List[AudioTrackWithCourseResponse])
 def list_all_tracks(db: Session = Depends(get_db), page: Window = Depends(window)):
-    """Toutes les pistes de tous les cours audio, à plat, avec leur contexte de cours d'origine."""
+    """All tracks of all audio courses, flat, with the context of their course."""
     tracks = page.rows(
         db.query(AudioTrack)
         .join(AudioCourse, AudioTrack.audio_course_id == AudioCourse.id)
@@ -61,7 +59,7 @@ def list_all_tracks(db: Session = Depends(get_db), page: Window = Depends(window
 
 @router.get("/programs", response_model=List[str])
 def list_audio_programs(db: Session = Depends(get_db)):
-    """Catégories (programmes) réellement présentes parmi les cours audio, triées."""
+    """Categories (programs) present among the audio courses, sorted."""
     return audio_programs(db)
 
 

@@ -1,5 +1,3 @@
-"""Schémas de l'API des cours audio."""
-
 from typing import List
 
 from pydantic import BaseModel
@@ -57,7 +55,7 @@ class TrackReorderInput(BaseModel):
 
 
 class AudioTrackWithCourseResponse(BaseModel):
-    """Piste individuelle avec le contexte de son cours d'origine."""
+    """Single track with the context of its course."""
     id: int
     number: int | None
     title: str

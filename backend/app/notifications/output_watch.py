@@ -1,4 +1,4 @@
-"""Dernier écran d'une sortie parti pendant une lecture : journalisé s'il n'est pas revenu au bout d'un tour de ping."""
+"""Last screen of an output gone during playback: logged when it has not come back after one ping round."""
 from __future__ import annotations
 
 import asyncio
@@ -36,7 +36,7 @@ def output_name(channel: str) -> str:
 async def last_screen_left(
     channel: str, screens: Callable[[str], int], wait: Callable[[float], Awaitable[object]] = asyncio.sleep,
 ) -> None:
-    """À appeler quand une sortie n'a plus d'écran ; une seule attente par sortie."""
+    """Call when an output has no screen left; a single wait per output."""
     if channel in _watched or not is_playing(channel):
         return
     _watched.add(channel)

@@ -1,4 +1,4 @@
-"""Lecture et validation des valeurs d'un fichier, sans accès à la base."""
+"""Reading and validation of the values of a file, without database access."""
 from __future__ import annotations
 import difflib
 import json

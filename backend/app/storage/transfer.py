@@ -1,4 +1,4 @@
-"""Tâche d'import depuis un support : mise en transit, import local, bilan."""
+"""Import job from a drive: staging, local import, report."""
 
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ _FATAL_TRANSFER_CODES = ("source_io", "insufficient_space", "dest_io")
 
 
 class _ImportRun:
-    """État d'une tâche d'import : octets copiés, bilan, premier média importé."""
+    """State of an import job: bytes copied, report, first media imported."""
 
     def __init__(self, job_id: str, source_id: str, plan: Plan, verify_source: bool, resume: bool) -> None:
         self.job_id, self.source_id, self.plan = job_id, source_id, plan
@@ -112,7 +112,7 @@ class _ImportRun:
         self.summary["imported"] += 1
 
     def unit(self, index: int, unit) -> bool:
-        """Importe une unité ; False si l'erreur rend la suite inutile."""
+        """Import a unit; False when the error makes the rest pointless."""
         from app.imports.import_jobs import JobCancelledError, update_job
 
         if self.cancelled():
@@ -145,7 +145,7 @@ def run_import_job(
     resume: bool = True,
     on_finished: Callable[[], None] = lambda: None,
 ) -> dict[str, Any]:
-    """Exécute le plan : copie vérifiée de chaque unité puis importeur existant."""
+    """Run the plan: verified copy of each unit then the existing importer."""
     from app.imports.import_jobs import JobCancelledError, update_job
 
     run = _ImportRun(job_id, source_id, plan, verify_source, resume)

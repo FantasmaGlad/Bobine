@@ -1,4 +1,4 @@
-"""Santé d'un support : analyse de `smartctl -j -a` (logique PURE) et avertissements."""
+"""Health of a drive: parsing of `smartctl -j -a` (pure logic) and warnings."""
 
 from __future__ import annotations
 
@@ -144,7 +144,7 @@ def _health(report: dict) -> dict[str, Any]:
 
 
 def parse_smartctl(output: str | dict[str, Any]) -> dict[str, Any]:
-    """Résume la sortie JSON de smartctl en rapport de santé (voir `unavailable` pour les échecs)."""
+    """Summarize the JSON output of smartctl into a health report (see `unavailable` for the failures)."""
     try:
         report = json.loads(output) if isinstance(output, str) else output
     except ValueError:
@@ -159,7 +159,7 @@ WRITE_WARN_BYTES = {"sd": 50 * GIB, "usb": 100 * GIB, "ssd": 1024 * GIB, "hdd": 
 
 
 def write_wear_level(kind: str, bytes_written: int) -> str:
-    """`ok`, `warning` (seuil atteint) ou `critical` (trois fois le seuil) pour le compteur d'écritures de Bobine."""
+    """`ok`, `warning` (threshold reached) or `critical` (three times the threshold) for the write counter of Bobine."""
     limit = WRITE_WARN_BYTES.get(kind, WRITE_WARN_BYTES["other"])
     if not limit or bytes_written < limit:
         return "ok"
@@ -167,7 +167,7 @@ def write_wear_level(kind: str, bytes_written: int) -> str:
 
 
 def combine_status(*statuses: str) -> str:
-    """Pire état parmi `ok`, `warning`, `critical` ; `unknown` ne masque rien."""
+    """Worst state among `ok`, `warning`, `critical`; `unknown` hides nothing."""
     order = {"ok": 0, "unknown": 0, "warning": 1, "critical": 2}
     worst = max((order.get(s, 0) for s in statuses), default=0)
     return {0: "ok", 1: "warning", 2: "critical"}[worst]

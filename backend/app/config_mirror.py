@@ -1,4 +1,4 @@
-"""Miroir sur disque des fichiers de configuration, réécrit peu après chaque changement."""
+"""On-disk mirror of the configuration files, rewritten shortly after every change."""
 
 from __future__ import annotations
 
@@ -26,14 +26,14 @@ _mirror_timer: threading.Timer | None = None
 
 
 def mirror_dir() -> Path:
-    """`config/` à côté des journaux, dans le dossier de données de Bobine (jamais dans le dossier du code)."""
+    """`config/` next to the logs, in the Bobine data folder (never in the code folder)."""
     from app.config import settings as runtime_settings
 
     return Path(runtime_settings.logs_dir).parent / "config"
 
 
 def write_mirror() -> int:
-    """Réécrit les fichiers dont le contenu a changé (écriture atomique) ; renvoie leur nombre."""
+    """Rewrite the files whose content changed (atomic write); return their count."""
     from app.database import SessionLocal
 
     target = mirror_dir()
@@ -75,7 +75,7 @@ def _mirror_now() -> None:
 
 
 def schedule_mirror() -> None:
-    """Demande une mise à jour de la copie ; plusieurs demandes rapprochées n'en font qu'une."""
+    """Request an update of the copy; several close requests make a single one."""
     global _mirror_timer
     with _mirror_lock:
         if _mirror_timer is not None:
@@ -86,7 +86,7 @@ def schedule_mirror() -> None:
 
 
 class ConfigMirrorTrigger:
-    """Après chaque requête réussie qui modifie quelque chose sous `/api/`, demande la mise à jour de la copie : un seul point d'accroche pour toutes les routes, présentes et futures."""
+    """After every successful request that changes something under `/api/`, request the update of the copy: one hook for all routes."""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app

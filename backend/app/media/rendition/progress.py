@@ -1,4 +1,3 @@
-"""Exécution de ffmpeg avec suivi de progression."""
 import logging
 import queue
 import subprocess
@@ -105,7 +104,7 @@ class _Progress:
         return max(0, int((self.duration - done) / factor)) if factor > 0.05 else None
 
     def advanced(self, line: str) -> bool:
-        """Vrai si la ligne fait avancer l'encodage ; avant la première position, toute ligne compte."""
+        """True when the line advances the encode; before the first position, any line counts."""
         if not line.startswith("out_time_us="):
             return self.position is None
         try:
@@ -188,7 +187,7 @@ def run_ffmpeg_with_progress(
     width: int | None = None,
     height: int | None = None,
 ) -> tuple[int, str]:
-    """Exécute FFmpeg en sous-processus Popen avec télémétrie en direct, arrêté s'il n'avance plus ; un encodage à la fois."""
+    """Run FFmpeg in a Popen subprocess with live telemetry, stopped when it no longer advances; one encode at a time."""
     from app.imports.import_jobs import JobCancelledError, is_job_cancelled
 
     full_cmd = with_nostdin(cmd)

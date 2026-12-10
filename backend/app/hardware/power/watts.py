@@ -22,7 +22,7 @@ def _power_probes() -> list[Callable[[], float | None]]:
 
 
 def get_power_watts() -> float | None:
-    """Consommation instantanée de la machine en watts, ou `None` si aucune sonde ne répond."""
+    """Instant power draw of the machine in watts, or `None` when no probe answers."""
     for probe in _power_probes():
         try:
             watts = probe()

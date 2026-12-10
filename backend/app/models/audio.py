@@ -1,4 +1,4 @@
-"""Fonds, cours audio, pistes et playlists audio."""
+"""Backgrounds, audio courses, tracks and audio playlists."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class AudioCourse(UidMixin, CatalogKeysMixin, Base):
 
     @property
     def available(self) -> bool:
-        """Vrai si au moins une piste est lisible ; `partially_available` signale les cours dont des pistes manquent."""
+        """True when at least one track is playable; `partially_available` flags the courses with missing tracks."""
         return not self.tracks or any(t.available for t in self.tracks)
 
     @property

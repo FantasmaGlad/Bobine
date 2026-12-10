@@ -1,5 +1,3 @@
-"""WebSocket des écrans et des tableaux de bord : identification, synchronisation, commandes."""
-
 import logging
 import time
 from dataclasses import dataclass

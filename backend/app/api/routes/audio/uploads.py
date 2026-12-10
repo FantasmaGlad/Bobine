@@ -1,5 +1,3 @@
-"""API d'envoi de cours audio, fichiers ou archive, importés en tâche de fond."""
-
 import logging
 import shutil
 from pathlib import Path
@@ -42,7 +40,7 @@ def upload_audio_course(
     program: str | None = Form(None),
     release: str | None = Form(None),
 ):
-    """Import multi-fichiers MP3 d'un cours, traité en arrière-plan — voir `_run_audio_files_import_job` et `GET /api/import-jobs`."""
+    """Import the MP3 files of a course in the background; progress in `GET /api/import-jobs`."""
     if not title.strip():
         raise HTTPException(status_code=422, detail="Le titre du cours est requis")
 
@@ -61,7 +59,7 @@ def upload_audio_course_zip(
     program: str | None = Form(None),
     release: str | None = Form(None),
 ):
-    """Import d'une archive ZIP d'un cours complet, traité en arrière-plan — voir `_run_audio_zip_import_job` et `GET /api/import-jobs`."""
+    """Import the ZIP archive of a whole course in the background; progress in `GET /api/import-jobs`."""
     if not title.strip():
         raise HTTPException(status_code=422, detail="Le titre du cours est requis")
 

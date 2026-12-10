@@ -1,4 +1,4 @@
-"""Position de reprise d'une programmation interrompue par un arrêt du serveur."""
+"""Resume position of a schedule interrupted by a server stop."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -7,7 +7,7 @@ MIN_REMAINING_SECONDS = 20.0
 
 
 def playback_offset(started_at: datetime, now: datetime, duration_seconds: float | None) -> float | None:
-    """Position (en secondes) où reprendre un média lancé à `started_at`, ou `None` s'il n'y a plus rien à jouer."""
+    """Position (in seconds) where to resume a media file started at `started_at`, or `None` when nothing is left to play."""
     if not duration_seconds or duration_seconds <= 0:
         return None
     elapsed = (now - started_at).total_seconds()
@@ -19,7 +19,7 @@ def playback_offset(started_at: datetime, now: datetime, duration_seconds: float
 def playlist_resume_point(
     durations: list[float | None], gap_seconds: float, elapsed: float
 ) -> tuple[int, float] | None:
-    """Vidéo et position où reprendre une playlist lancée depuis `elapsed` secondes, ou `None` si elle est finie."""
+    """Video and position where to resume a playlist started `elapsed` seconds ago, or `None` when it is over."""
     if elapsed < 0:
         return None
     for index, duration in enumerate(durations):

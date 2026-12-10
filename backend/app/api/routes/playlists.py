@@ -63,7 +63,7 @@ class PlaylistSummaryResponse(OrmModel):
 
 @router.get("", response_model=List[PlaylistSummaryResponse])
 def list_playlists(db: Session = Depends(get_db), page: Window = Depends(window)):
-    """Liste toutes les playlists avec le nombre d'éléments, la durée totale et une miniature de repli (1er élément en ayant une)."""
+    """List all playlists with their item count, total duration and a fallback thumbnail (first item that has one)."""
     playlists = page.rows(
         db.query(Playlist)
         .options(selectinload(Playlist.items).joinedload(PlaylistItem.video))
@@ -89,7 +89,7 @@ def list_playlists(db: Session = Depends(get_db), page: Window = Depends(window)
 
 @router.get("/{playlist_id}", response_model=PlaylistDetailResponse)
 def get_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
-    """Détails d'une playlist avec ses éléments ordonnés et les métadonnées des vidéos associées."""
+    """Detail of a playlist with its ordered items and the metadata of their videos."""
     playlist = (
         db.query(Playlist)
         .options(selectinload(Playlist.items).joinedload(PlaylistItem.video))
@@ -113,7 +113,7 @@ def get_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
 
 @router.post("", response_model=PlaylistDetailResponse)
 def create_playlist(data: PlaylistInput, db: Session = Depends(get_db)):
-    """Crée une nouvelle playlist avec ses éléments."""
+    """Create a playlist with its items."""
     if not data.name.strip():
         raise HTTPException(status_code=422, detail="Le nom de la playlist ne peut pas être vide")
 
@@ -143,7 +143,7 @@ def create_playlist(data: PlaylistInput, db: Session = Depends(get_db)):
 
 @router.put("/{playlist_id}", response_model=PlaylistDetailResponse)
 def update_playlist(playlist_id: RowId, data: PlaylistInput, db: Session = Depends(get_db)):
-    """Met à jour le nom et/ou les éléments d'une playlist (remplace proprement la liste ordonnée des éléments)."""
+    """Update the name or the items of a playlist (the ordered list is replaced)."""
     playlist = db.query(Playlist).filter(Playlist.id == playlist_id).first()
     if not playlist:
         raise HTTPException(status_code=404, detail="Playlist non trouvée")
@@ -177,7 +177,7 @@ def update_playlist(playlist_id: RowId, data: PlaylistInput, db: Session = Depen
 
 @router.delete("/{playlist_id}", response_model=Message)
 def delete_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
-    """Supprime la playlist (les éléments associés sont supprimés en cascade)."""
+    """Delete the playlist; its items are deleted in cascade."""
     playlist = db.query(Playlist).filter(Playlist.id == playlist_id).first()
     if not playlist:
         raise HTTPException(status_code=404, detail="Playlist non trouvée")
@@ -193,7 +193,7 @@ def delete_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
 
 @router.post("/{playlist_id}/duplicate", response_model=PlaylistDetailResponse)
 def duplicate_playlist(playlist_id: RowId, db: Session = Depends(get_db)):
-    """Duplique une playlist existante (copie le nom en y ajoutant " (copie)" et clone ses éléments)."""
+    """Duplicate a playlist: its name with " (copie)" appended, its items cloned."""
     original = db.query(Playlist).filter(Playlist.id == playlist_id).first()
     if not original:
         raise HTTPException(status_code=404, detail="Playlist non trouvée")

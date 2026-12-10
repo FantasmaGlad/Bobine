@@ -1,4 +1,4 @@
-"""Horloges des cours lancés sur les écrans cinéma d'un canal."""
+"""Clocks of the courses started on the cinema screens of a channel."""
 
 from app.playback.clock import PlaybackClock
 

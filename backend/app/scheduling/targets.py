@@ -1,4 +1,4 @@
-"""Planning d'une cible supprimée (vidéo, playlist, playlist radio)."""
+"""Schedule of a deleted target (video, playlist, radio playlist)."""
 from __future__ import annotations
 
 from sqlalchemy.orm import Session
@@ -8,7 +8,7 @@ from app.scheduling.jobs import remove_schedule_job
 
 
 def drop_schedules_targeting(db: Session, target_type: ScheduleTargetType, target_ids: list[int]) -> list[int]:
-    """Retire du planning ce qui vise des cibles supprimées, sans valider la transaction."""
+    """Remove from the schedule what targets deleted items, without committing the transaction."""
     if not target_ids:
         return []
     schedules = db.query(Schedule).filter(Schedule.target_type == target_type, Schedule.target_id.in_(target_ids)).all()
@@ -34,6 +34,6 @@ def drop_schedules_targeting(db: Session, target_type: ScheduleTargetType, targe
 
 
 def remove_jobs(schedule_ids: list[int]) -> None:
-    """Retire les tâches du planificateur des programmations supprimées (après validation de la base)."""
+    """Remove the scheduler jobs of the deleted schedules (after the database commit)."""
     for schedule_id in schedule_ids:
         remove_schedule_job(schedule_id)

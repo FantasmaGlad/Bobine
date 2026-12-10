@@ -1,4 +1,4 @@
-"""Envoi de vidéos : un fichier (avec ses sous-titres) ou une archive, importés en tâche suivie."""
+"""Video upload: one file (with its subtitles) or an archive, imported as a tracked job."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def _stage_subtitles(subtitles: List[UploadFile] | None) -> list[tuple[str, str]
 
 @router.post("/upload-zip", response_model=ImportJobAccepted, status_code=202)
 def upload_videos_archive(file: UploadFile | None = File(None), upload_id: str | None = Form(None)):
-    """Import d'une archive (ZIP ou tar) de vidéos : un cours par fichier, en une seule tâche."""
+    """Import an archive (ZIP or tar) of videos: one course per file, in a single job."""
     temp_path, filename = receive_single_upload(file, upload_id, forced_suffix=".zip")
     job_id = create_job("video", filename, Path(filename).stem)
     future = media_executor.submit(MediaPriority.IMPORT, run_video_archive_job, job_id, temp_path)
@@ -57,7 +57,7 @@ def upload_video(
     description: str | None = Form(None),
     subtitles: List[UploadFile] = File(None),
 ):
-    """Upload une vidéo en HTTP et enregistre une tâche d'import suivie en arrière-plan (normalisation automatique si requise) — voir `GET /api/import-jobs`."""
+    """Upload a video over HTTP and register a tracked background import job (automatic normalization when required); progress in `GET /api/import-jobs`."""
     subtitle_temps = _stage_subtitles(subtitles)
     try:
         temp_path, filename = receive_single_upload(file, upload_id)

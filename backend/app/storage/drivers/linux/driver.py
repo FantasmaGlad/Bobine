@@ -1,4 +1,4 @@
-"""Pilote Linux : lsblk (inventaire), udisksctl et udisks2 (montage sans privilèges), smartctl, GVFS."""
+"""Linux driver: lsblk (inventory), udisksctl and udisks2 (mount without privileges), smartctl, GVFS."""
 
 from __future__ import annotations
 

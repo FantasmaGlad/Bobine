@@ -1,4 +1,4 @@
-"""Appels udisks2 par D-Bus : disques, formats pris en charge, partitionnement et formatage."""
+"""udisks2 calls over D-Bus: disks, supported formats, partitioning and formatting."""
 
 from __future__ import annotations
 

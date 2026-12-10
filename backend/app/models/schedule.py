@@ -1,4 +1,4 @@
-"""Planning et exceptions."""
+"""Schedule and exceptions."""
 
 from __future__ import annotations
 

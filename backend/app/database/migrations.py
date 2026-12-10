@@ -1,4 +1,4 @@
-"""Migrations du schéma SQLite appliquées au démarrage, idempotentes."""
+"""SQLite schema migrations applied at startup, idempotent."""
 
 import logging
 import uuid
@@ -181,7 +181,7 @@ _RULE_COLUMNS = "rule_type, n_tracks, interval_minutes, times_of_day, enabled, c
 
 
 def migrate_radio_outputs():
-    """La radio réseau devient celle de Réseau 2, une seule fois : planning, règles, réglages et route audio ; règles « les deux » recopiées sur chaque ancienne sortie."""
+    """The network radio becomes the one of Network 2, once: schedule, rules, settings and audio route; rules for both outputs are copied to each former output."""
     from sqlalchemy import text
 
     if not database._IS_SQLITE:
@@ -228,7 +228,7 @@ def _move_audio_route(conn) -> None:
 
 
 def migrate_schedule_lanes_to_outputs():
-    """Une ligne de planning par sortie : une fenêtre radio rejoint la sortie de sa radio."""
+    """One schedule row per output: a radio window joins the output of its radio."""
     from sqlalchemy import text
 
     from app.outputs import OUTPUTS

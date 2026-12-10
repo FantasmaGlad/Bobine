@@ -1,4 +1,4 @@
-"""Handler du profil `windows` (app de bureau, .exe PyInstaller + installeur Inno Setup)."""
+"""Handler of the `windows` profile (desktop application, PyInstaller .exe and Inno Setup installer)."""
 
 import logging
 import os

@@ -1,4 +1,4 @@
-"""Disposition des planches d'aperçu d'une vidéo : calcul pur, partagé par la génération et l'API."""
+"""Layout of the preview sheets of a video: pure computation, shared by the generation and the API."""
 from __future__ import annotations
 
 import math
@@ -24,7 +24,7 @@ class StoryboardLayout:
 
 
 def storyboard_layout(duration_seconds: float | None) -> StoryboardLayout | None:
-    """Une vignette 320x180 toutes les 10 s au moins, 240 au plus, par planches de 10x10 ; None sans durée connue."""
+    """One 320x180 thumbnail every 10 s at least, 240 at most, in sheets of 10x10; None without a known duration."""
     if not duration_seconds or duration_seconds <= 0:
         return None
     interval = max(MIN_INTERVAL_SECONDS, math.ceil(duration_seconds / MAX_TILES))

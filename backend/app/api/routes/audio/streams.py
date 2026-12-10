@@ -1,5 +1,3 @@
-"""Flux d'une piste de cours audio."""
-
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request

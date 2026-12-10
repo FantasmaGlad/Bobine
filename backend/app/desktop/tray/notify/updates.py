@@ -1,4 +1,4 @@
-"""Mises à jour vues du plateau : vérification périodique, état, notifications."""
+"""Updates seen from the tray: periodic check, state, notifications."""
 
 from __future__ import annotations
 

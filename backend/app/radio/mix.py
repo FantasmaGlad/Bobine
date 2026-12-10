@@ -1,4 +1,4 @@
-"""Table de mixage applicative d'une sortie radio."""
+"""Application mixing desk of a radio output."""
 import json
 import logging
 import math
@@ -17,7 +17,7 @@ STRIPS = ("music", "announcements")
 
 
 def default_mix() -> dict[str, Any]:
-    """Réglages neutres (jamais l'objet partagé)."""
+    """Neutral settings (never the shared object)."""
     return {
         "master": {"gain_db": 0, "muted": False},
         "music": {"gain_db": 0, "muted": False, "solo": False},
@@ -40,7 +40,7 @@ def _flag(value: Any, fallback: bool) -> bool:
 
 
 def sanitize_mix(raw: Any, base: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Réglages valides à partir d'une entrée quelconque ; champs absents ou invalides = valeur de `base` (réglages courants), sinon valeur neutre."""
+    """Valid settings from any input; absent or invalid fields take the value of `base` (current settings), otherwise the neutral value."""
     neutral = default_mix()
     current = base if isinstance(base, dict) else neutral
     data = raw if isinstance(raw, dict) else {}
@@ -77,7 +77,7 @@ def mix_setting_key(radio_channel: str) -> str:
 
 
 def load_mix(db: Session, radio_channel: str) -> dict[str, Any]:
-    """Réglages persistés d'une sortie, ou réglages neutres (jamais d'exception : un JSON corrompu ne bloque pas le démarrage)."""
+    """Persisted settings of an output, or neutral settings (never an exception: a corrupted JSON does not block startup)."""
     value = get_setting(db, mix_setting_key(radio_channel))
     if not value:
         return default_mix()
@@ -96,7 +96,7 @@ def save_mix(db: Session, radio_channel: str, mix: dict[str, Any]) -> None:
 
 
 def load_all_mixes_into_managers(db: Session) -> None:
-    """Charge les mixages persistés dans l'état de chaque moteur radio (au démarrage)."""
+    """Load the persisted mixes into the state of every radio engine (at startup)."""
     from app.api.contract import RADIO_CHANNELS
     from app.radio.manager import get_all_radio_managers
 
@@ -108,7 +108,7 @@ def load_all_mixes_into_managers(db: Session) -> None:
 
 
 def sanitize_levels(raw: Any) -> dict[str, int]:
-    """Niveaux du vumètre rapportés par le lecteur : `{tranche: 0..100}` pour les seules tranches connues."""
+    """Meter levels reported by the player: `{strip: 0..100}` for the known strips only."""
     if not isinstance(raw, dict):
         return {}
     levels: dict[str, int] = {}

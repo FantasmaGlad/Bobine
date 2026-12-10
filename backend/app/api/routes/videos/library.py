@@ -1,5 +1,3 @@
-"""Bibliothèque vidéo : liste, détail, modification, suppression, version web, miniature, normalisation."""
-
 from __future__ import annotations
 
 import logging
@@ -48,25 +46,25 @@ def list_videos(
     db: Session = Depends(get_db),
     page: Window = Depends(window),
 ):
-    """Récupère la liste des vidéos de la bibliothèque avec filtres et tris."""
+    """List the videos of the library, with filters and sorting."""
     return encoded(VideoResponse, page.rows(video_query(db, search, program, release, sort_by, order)), page.response)
 
 
 @router.get("/programs", response_model=List[str])
 def list_programs(db: Session = Depends(get_db)):
-    """Catégories (programmes) réellement présentes dans la bibliothèque, triées."""
+    """Categories (programs) present in the library, sorted."""
     return video_programs(db)
 
 
 @router.get("/{video_id}", response_model=VideoResponse)
 def get_video(video_id: RowId, db: Session = Depends(get_db)):
-    """Récupère les détails d'une vidéo spécifique."""
+    """Detail of one video."""
     return video_or_404(db, video_id)
 
 
 @router.put("/{video_id}", response_model=VideoResponse)
 def update_video(video_id: RowId, payload: VideoUpdate, db: Session = Depends(get_db)):
-    """Met à jour les métadonnées modifiables d'une vidéo (titre, programme, release)."""
+    """Update the editable metadata of a video (title, program, release)."""
     video = video_or_404(db, video_id)
     if payload.title is not None and not payload.title.strip():
         raise HTTPException(status_code=422, detail="Le titre ne peut pas être vide")
@@ -87,7 +85,7 @@ def update_video(video_id: RowId, payload: VideoUpdate, db: Session = Depends(ge
 
 @router.delete("/{video_id}", response_model=Message)
 def delete_video(video_id: RowId, db: Session = Depends(get_db)):
-    """Supprime physiquement les fichiers de la vidéo et de sa miniature, puis supprime son entrée en BDD."""
+    """Delete the files of the video and of its thumbnail, then its database row."""
     remove_video(db, video_or_404(db, video_id))
     notify_library("video_deleted")
     return {"message": "Vidéo supprimée avec succès"}
@@ -95,7 +93,7 @@ def delete_video(video_id: RowId, db: Session = Depends(get_db)):
 
 @router.post("/{video_id}/web-rendition", response_model=ImportJobAccepted, status_code=202)
 def create_web_rendition(video_id: RowId, db: Session = Depends(get_db)):
-    """Lance la production de la version « lisible partout » (H.264 8 bits, ≤ 1080p, AAC) — suivie via `GET /api/import-jobs`, état dans `web_status`."""
+    """Start producing the rendition playable everywhere (8-bit H.264, 1080p at most, AAC); progress in `GET /api/import-jobs`, state in `web_status`."""
     if video_or_404(db, video_id).web_safe:
         raise HTTPException(status_code=409, detail="Cette vidéo est déjà lisible sur tous les navigateurs : aucune version web n'est nécessaire.")
     job_id = request_web_rendition(video_id)
@@ -116,7 +114,7 @@ def delete_web_rendition(video_id: RowId, db: Session = Depends(get_db)):
 
 @router.put("/{video_id}/thumbnail", response_model=VideoResponse)
 async def upload_video_thumbnail(video_id: RowId, file: UploadFile = File(...), db: Session = Depends(get_db)):
-    """Miniature manuelle."""
+    """Thumbnail supplied by hand."""
     video = await run_in_threadpool(_store_manual_thumbnail, db, video_id, file.file)
     notify_library("thumbnail_changed")
     return video
@@ -134,7 +132,7 @@ def _store_manual_thumbnail(db: Session, video_id: int, source):
 
 @router.post("/{video_id}/normalize", response_model=Message)
 def manual_normalize(video_id: RowId, db: Session = Depends(get_db)):
-    """Déclenche manuellement la normalisation d'une vidéo si elle n'est pas Direct Play."""
+    """Start the normalization of a video by hand when it is not Direct Play."""
     video = video_or_404(db, video_id)
     if video.storage_id is not None:
         raise HTTPException(status_code=409, detail=_EXTERNAL_READ_ONLY)

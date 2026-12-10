@@ -1,4 +1,4 @@
-"""Plan d'un import depuis un support : unités, fichiers retenus, doublons écartés."""
+"""Plan of an import from a drive: units, files kept, duplicates left out."""
 
 from __future__ import annotations
 
@@ -101,7 +101,7 @@ def _plan_files(plan: Plan, seen: set[str], root: str, rel: str, kind: str, know
 
 
 def plan_import(root: str, entries: list[dict[str, str]], kind: str, source_id: str, db=None, force: bool = False) -> Plan:
-    """Transforme la sélection (fichiers/dossiers) en unités d'import d'UNE nature (`video`, `audio_course`, `radio`)."""
+    """Turn the selection (files and folders) into import units of one kind (`video`, `audio_course`, `radio`)."""
     if kind not in KIND_TO_MEDIA:
         raise TransferError("bad_kind", "Nature d'import inconnue.", 400)
 

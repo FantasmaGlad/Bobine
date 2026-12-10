@@ -1,4 +1,4 @@
-"""Modèles SQLAlchemy de Bobine, un module par domaine ; importer ce paquet enregistre toutes les tables."""
+"""SQLAlchemy models of Bobine, one module per domain; importing this package registers every table."""
 
 from .audio import AudioCourse, AudioPlaylist, AudioPlaylistItem, AudioTrack, Background
 from .base import Base, ImportSource, OverrideAction, RadioAnnouncementRuleType, RadioCoverSource, ScheduleTargetType, ScheduleType, UidMixin

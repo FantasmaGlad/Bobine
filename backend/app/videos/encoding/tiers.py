@@ -12,7 +12,7 @@ def tier(name: str, encoder: str, hw_in: list[str], enc_args: list[str]) -> dict
 
 
 def hardware_tiers(prefix: str, encoder: str, hw_in: list[str], enc_args: list[str], hybrid_args: list[str] | None = None) -> list[dict]:
-    """Décodage et encodage matériels, puis encodage matériel seul, puis logiciel."""
+    """Hardware decode and encode, then hardware encode alone, then software."""
     return [tier(f"{prefix}_full", encoder, hw_in, enc_args),
             tier(f"{prefix}_hybrid", encoder, [], hybrid_args or enc_args),
             dict(SOFTWARE_TIER)]

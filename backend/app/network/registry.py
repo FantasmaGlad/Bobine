@@ -10,5 +10,5 @@ def _platform():
 
 
 def prepare_listen_socket(sock: socket.socket) -> None:
-    """Options d'un socket d'écoute : réutilisation de l'adresse sous POSIX, où elle n'autorise pas deux écoutes actives."""
+    """Options of a listen socket: address reuse under POSIX, where it does not allow two active listeners."""
     _platform().prepare_listen_socket(sock)

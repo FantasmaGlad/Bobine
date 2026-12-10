@@ -1,4 +1,4 @@
-"""Lecture directe d'un conteneur MP4 : durée et position de l'index (faststart)."""
+"""Direct reading of an MP4 container: duration and position of the index (faststart)."""
 import os
 import logging
 
@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 
 
 def is_faststart_mp4(file_path: str) -> bool:
-    """Vrai si l'atome 'moov' (index des échantillons) précède l'atome 'mdat'."""
+    """True when the 'moov' atom (sample index) comes before the 'mdat' atom."""
     try:
         with open(file_path, "rb") as f:
             file_size = os.fstat(f.fileno()).st_size
@@ -39,7 +39,7 @@ def is_faststart_mp4(file_path: str) -> bool:
 
 
 def _box_header(f, pos: int, end: int) -> tuple[int, int, bytes] | None:
-    """(taille totale, longueur de l'en-tête, type) de la boîte qui commence à `pos`."""
+    """(total size, header length, type) of the box that starts at `pos`."""
     f.seek(pos)
     header = f.read(8)
     if len(header) < 8:
@@ -56,7 +56,7 @@ def _box_header(f, pos: int, end: int) -> tuple[int, int, bytes] | None:
 
 
 def _find_child_box(f, start: int, end: int, target: bytes) -> tuple[int, int] | None:
-    """Cherche `target` parmi les boîtes enfants directes de [start, end) ; renvoie (offset_contenu, taille_contenu)."""
+    """Look for `target` among the direct child boxes of [start, end); return (content offset, content size)."""
     pos = start
     while pos < end:
         box = _box_header(f, pos, end)
@@ -85,7 +85,7 @@ def _mvhd_duration(f, mvhd_start: int) -> float | None:
 
 
 def read_mp4_duration_seconds(file_path: str) -> float | None:
-    """Lit la durée d'un MP4/M4V directement dans l'atome 'mvhd'."""
+    """Read the duration of an MP4 or M4V directly in the 'mvhd' atom."""
     try:
         with open(file_path, "rb") as f:
             moov = _find_child_box(f, 0, os.fstat(f.fileno()).st_size, b"moov")

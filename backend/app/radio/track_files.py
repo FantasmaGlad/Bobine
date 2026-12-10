@@ -1,4 +1,3 @@
-"""Utilitaires du module Radio."""
 import json
 import logging
 import os
@@ -36,7 +35,7 @@ def content_type_for(file_path: str) -> str:
 
 
 def clean_filename_label(file_path: str) -> str:
-    """Dérive un libellé lisible depuis un nom de fichier."""
+    """Derive a readable label from a file name."""
     stem = Path(file_path).stem.replace("_", " ").strip()
     return stem or Path(file_path).stem
 
@@ -69,7 +68,7 @@ def _year_from(value: str | None) -> int | None:
 
 
 def extract_radio_metadata(file_path: str) -> dict:
-    """Métadonnées d'un morceau via ffprobe (tags de conteneur + du 1er flux audio fusionnés)."""
+    """Metadata of a track through ffprobe (container tags merged with those of the first audio stream)."""
     meta: dict = {
         "title": None, "artist": None, "album": None, "album_artist": None,
         "track_number": None, "disc_number": None, "year": None, "genre": None,
@@ -113,7 +112,7 @@ def extract_radio_metadata(file_path: str) -> dict:
 
 
 def extract_embedded_cover(file_path: str, covers_dir: str, file_id: str) -> str | None:
-    """Extrait la pochette embarquée (APIC / cover art) vers un JPEG redimensionné dans `covers_dir`."""
+    """Extract the embedded cover (APIC, cover art) to a resized JPEG in `covers_dir`."""
     Path(covers_dir).mkdir(parents=True, exist_ok=True)
     tmp = tempfile.NamedTemporaryFile(suffix=".jpg", delete=False)
     tmp.close()
@@ -136,7 +135,7 @@ def extract_embedded_cover(file_path: str, covers_dir: str, file_id: str) -> str
 
 
 def save_cover_image(src_image_path: str, covers_dir: str, file_id: str) -> str:
-    """Enregistre une pochette fournie manuellement (upload) : redimensionnée et normalisée en JPEG, comme les pochettes extraites."""
+    """Save a cover supplied by hand (upload): resized and normalized to JPEG, like the extracted covers."""
     Path(covers_dir).mkdir(parents=True, exist_ok=True)
     dest = Path(covers_dir) / f"cover_{file_id}.jpg"
     dest.write_bytes(images.fit_jpeg(Path(src_image_path), (600, 600), 85))
@@ -144,7 +143,7 @@ def save_cover_image(src_image_path: str, covers_dir: str, file_id: str) -> str:
 
 
 def transcode_to_web(src_path: str, dest_path: str) -> None:
-    """Transcode un format non lu par le navigateur."""
+    """Transcode a format the browser does not play."""
     cmd = [FFMPEG_BIN, "-y", "-i", src_path, "-vn", "-c:a", "aac", "-b:a", "256k", dest_path]
     res = run_ffmpeg(cmd, FFMPEG_NORMALIZE_TIMEOUT_SECONDS)
     if res.returncode != 0:
@@ -174,7 +173,7 @@ def _measure_loudnorm(src_path: str, target_lufs: float) -> dict | None:
 
 
 def normalize_announcement_loudness(src_path: str, dest_path: str, target_lufs: float = -10.0) -> None:
-    """Normalise le loudness d'un rappel (filtre EBU R128 `loudnorm`) au niveau d'une musique commerciale, puis ré-encode en AAC/.m4a."""
+    """Normalize the loudness of an announcement (EBU R128 `loudnorm` filter) to the level of commercial music, then re-encode to AAC (.m4a)."""
     measured = _measure_loudnorm(src_path, target_lufs)
     if measured is not None:
         af = (

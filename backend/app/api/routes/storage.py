@@ -1,4 +1,4 @@
-"""API « Stockage externe » (`/api/storage/*`) : supports amovibles, appareils portables, bibliothèque externe, longévité."""
+"""External storage API (`/api/storage/*`): removable drives, portable devices, external library, longevity."""
 
 from __future__ import annotations
 
@@ -124,21 +124,21 @@ async def browse(
 
 @router.post("/volumes/{key}/import", status_code=202)
 async def start_import(key: str, payload: TransferRequest, _: Access = Depends(require_access)) -> dict[str, Any]:
-    """Copie vérifiée vers le stockage local puis importeur existant ; suivi par `GET /api/import-jobs`."""
+    """Verified copy to local storage, then the existing importer; progress in `GET /api/import-jobs`."""
     entries = [{"path": e.path} for e in payload.entries]
     return await _guard(service.start_import(_key(key), entries, payload.kind, payload.force))
 
 
 @router.post("/volumes/{key}/index", status_code=202)
 async def start_index(key: str, payload: TransferRequest, _: Access = Depends(require_access)) -> dict[str, Any]:
-    """« Utiliser comme extension » : indexe les médias sélectionnés sans les copier (lecture directe, lecture seule)."""
+    """Use as an extension: index the selected media without copying them (direct, read-only playback)."""
     entries = [{"path": e.path} for e in payload.entries]
     return await _guard(service.start_index(_key(key), entries, payload.kind))
 
 
 @router.post("/volumes/{key}/export", status_code=202)
 async def start_export(key: str, payload: ExportRequest, _: Access = Depends(require_access)) -> dict[str, Any]:
-    """Copie de médias locaux vers le support : remontage en écriture temporaire et explicite, puis retour en lecture seule."""
+    """Copy local media to the drive: explicit temporary remount for writing, then back to read-only."""
     return await _guard(service.start_export(_key(key), payload.kind, payload.ids, payload.dest))
 
 
@@ -169,7 +169,7 @@ async def update_volume_settings(key: str, payload: SettingsRequest, _: Access =
 
 @router.put("/settings")
 async def update_default_settings(payload: SettingsRequest, _: Access = Depends(require_access)) -> dict[str, Any]:
-    """Valeurs par défaut des réglages de longévité (supports non enregistrés et nouveaux supports)."""
+    """Default values of the longevity settings (unregistered drives and new drives)."""
     return await _guard(service.update_settings(None, payload.values()))
 
 
@@ -181,7 +181,7 @@ async def advisor_format(
     legacy: bool = False,
     _: Access = Depends(require_access),
 ) -> dict[str, Any]:
-    """Système de fichiers conseillé selon l'OS hôte (par défaut celui où tourne Bobine) et les OS qui brancheront le support."""
+    """Recommended file system for the host system (by default the one running Bobine) and the systems that will read the drive."""
     other_oses = tuple(o for o in others.split(",") if o)
     return fsadvisor.recommend_format(host or os_key(), other_oses, media, legacy_readers=legacy)
 
@@ -217,7 +217,7 @@ class FormatExecuteRequest(BaseModel):
 
 @router.post("/format/plan")
 async def format_plan(payload: FormatPlanRequest, access: Access = Depends(require_access)) -> dict[str, Any]:
-    """Plan de formatage : n'écrit RIEN."""
+    """Formatting plan: writes nothing."""
     return await _guard(service.formatter.plan(_key(payload.key), owner=access.ip, travels=payload.travels))
 
 
@@ -244,7 +244,7 @@ async def format_job(job_id: str, _: Access = Depends(require_access)) -> dict[s
 
 @router.delete("/format/jobs/{job_id}")
 async def format_cancel(job_id: str, _: Access = Depends(require_access)) -> dict[str, Any]:
-    """Annule AVANT le point de non-retour (aucun effacement n'a eu lieu) ; refusé ensuite."""
+    """Cancel before the point of no return (nothing was erased); refused afterwards."""
     if not _KEY.fullmatch(job_id):
         raise fail(404, "format_job_not_found", "Opération introuvable.")
     return await _guard(_sync(lambda: service.formatter.cancel(job_id)))

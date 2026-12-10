@@ -1,4 +1,4 @@
-"""SMART, mise en veille et TRIM des disques."""
+"""SMART, standby and TRIM of the disks."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ class MaintenanceMixin:
         return health.parse_smartctl(out)
 
     async def standby(self, volume: Volume) -> str:
-        """Met le disque en veille : udisks2 (`PmStandby`, sans droits si polkit l'autorise) puis `hdparm -y` (root)."""
+        """Put the disk in standby: udisks2 (`PmStandby`, without rights when polkit allows it) then `hdparm -y` (root)."""
         if not volume.disk:
             raise DeviceError("standby_failed", "Disque inconnu.", 400)
         errors: list[str] = []

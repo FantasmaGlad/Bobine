@@ -1,4 +1,4 @@
-"""Configuration de Bobine en fichiers JSON lisibles, rangés par famille : schéma, noms et sérialisation."""
+"""Bobine configuration as readable JSON files, grouped by family: schema, names and serialization."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ LEGACY_NAMES: dict[str, str] = {
 
 
 def canonical_name(name: str) -> str:
-    """Nom d'un fichier dans l'arborescence actuelle (traduit les noms plats de la version 5.1)."""
+    """Name of a file in the current tree (translates the flat names of version 5.1)."""
     return LEGACY_NAMES.get(name.replace("\\", "/"), name.replace("\\", "/"))
 
 

@@ -1,4 +1,4 @@
-"""Chaîne commune d'import d'un média : sonde, normalisation ou déplacement, miniature, enregistrement."""
+"""Common import chain of a media file: probe, normalization or move, thumbnail, record."""
 import logging
 import os
 import shutil

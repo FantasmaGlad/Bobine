@@ -1,4 +1,4 @@
-"""File de lecture d'une radio : piste suivante, durée restante et page, sans effet sur l'état."""
+"""Play queue of a radio: next track, remaining duration and page, without effect on the state."""
 
 from __future__ import annotations
 

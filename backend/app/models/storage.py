@@ -1,4 +1,4 @@
-"""Supports externes enregistrés et imports depuis un support."""
+"""Registered external drives and imports from a drive."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from .base import Base, utcnow
 
 
 class ExternalVolume(Base):
-    """Support externe enregistré comme « bibliothèque » : identifié par l'UUID de son système de fichiers (jamais par son point de montage, qui change à chaque branchement)."""
+    """External drive registered as a "library": identified by the UUID of its file system (never by its mount point, which changes at every plug)."""
     __tablename__ = "external_volumes"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -31,7 +31,7 @@ class ExternalVolume(Base):
 
 
 class StorageImport(Base):
-    """Trace d'un média déjà importé depuis un support (ou un appareil portable) vers le stockage local."""
+    """Record of a media file already imported from a drive (or a portable device) to the local storage."""
     __tablename__ = "storage_imports"
 
     id: Mapped[int] = mapped_column(primary_key=True)

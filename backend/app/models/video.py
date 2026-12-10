@@ -1,4 +1,4 @@
-"""Vidéos, sous-titres, chapitres et playlists vidéo."""
+"""Videos, subtitles, chapters and video playlists."""
 
 from __future__ import annotations
 

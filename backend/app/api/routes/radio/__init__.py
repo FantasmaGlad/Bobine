@@ -1,5 +1,3 @@
-"""API du module Radio : sorties, bibliothèque musicale, catalogue et flux."""
-
 from fastapi import APIRouter
 
 from . import catalog, outputs, streams, tracks, uploads

@@ -1,5 +1,3 @@
-"""API des sorties radio : état, son et ambiance par défaut."""
-
 from fastapi import APIRouter, Body, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -14,7 +12,7 @@ router = APIRouter()
 
 @router.get("/sound", response_model=RadioSound)
 def get_radio_sound(channel: str | None = None):
-    """Réglages de son courants d'UNE sortie radio (réseau par défaut) : même valeur que le champ `sound` de l'état diffusé, pour les clients sans WebSocket."""
+    """Current sound settings of one radio output (network by default): same value as the `sound` field of the broadcast state, for clients without a WebSocket."""
     from app.radio.manager import get_radio_manager
 
     return get_radio_manager(channel).state["sound"]
@@ -22,7 +20,7 @@ def get_radio_sound(channel: str | None = None):
 
 @router.put("/sound", response_model=RadioSound)
 async def set_radio_sound(payload: dict = Body(...), channel: str | None = None, db: Session = Depends(get_db)):
-    """Modifie les réglages de son d'UNE sortie radio."""
+    """Change the sound settings of one radio output."""
     from app.radio.manager import get_radio_manager
     from app.radio.commands import apply_sound
 
@@ -36,7 +34,7 @@ class DefaultPlaylistInput(BaseModel):
 
 @router.get("/default-playlist", response_model=DefaultPlaylists)
 def get_default_playlists(db: Session = Depends(get_db)):
-    """Ambiance par défaut de chaque sortie radio."""
+    """Default ambiance of every radio output."""
     from app.api.contract import RADIO_CHANNELS
     from app.scheduling.radio import get_radio_default_playlist_override, resolve_radio_default_playlist
 
@@ -52,7 +50,7 @@ def get_default_playlists(db: Session = Depends(get_db)):
 
 @router.put("/default-playlist", response_model=DefaultPlaylists)
 def set_default_playlist(payload: DefaultPlaylistInput, db: Session = Depends(get_db)):
-    """Choisit l'ambiance par défaut d'UNE sortie radio (démarrage automatique, fin de fenêtre de planning, bascule de la sortie câblée sur Radio)."""
+    """Choose the default ambiance of one radio output (automatic start, end of a schedule window, switch of the wired output to Radio)."""
     from app.api.contract import RADIO_CHANNELS
     from app.scheduling.radio import set_radio_default_playlist_override
 

@@ -1,4 +1,4 @@
-"""Identifiants stables des objets de Bobine : `<préfixe>_<12 hexadécimaux>` (`vid_3f9a1c07b2de`)."""
+"""Stable identifiers of the Bobine objects: `<prefix>_<12 hex digits>` (`vid_3f9a1c07b2de`)."""
 from __future__ import annotations
 
 import re
@@ -17,6 +17,6 @@ def new_uid(prefix: str) -> str:
 
 
 def is_uid(value: object, prefix: str | None = None) -> bool:
-    """Vrai pour un identifiant bien formé (du préfixe donné, le cas échéant)."""
+    """True for a well-formed identifier (of the given prefix, when one is given)."""
     match = _UID_RE.fullmatch(value) if isinstance(value, str) else None
     return bool(match) and match.group(1) in PREFIXES and (prefix is None or match.group(1) == prefix)

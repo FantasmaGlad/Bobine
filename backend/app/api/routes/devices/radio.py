@@ -1,5 +1,3 @@
-"""Routes des sorties radio : carte, routage audio et mixage."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -34,7 +32,7 @@ class MixerRequest(BaseModel):
 
 @router.get("/topology")
 async def topology(_: Access = Depends(require_access), db: Session = Depends(get_db)) -> dict[str, Any]:
-    """Graphe machine → sorties audio, Bluetooth, Ethernet, écrans et télécommandes Bobine."""
+    """Graph from the machine to its audio outputs, Bluetooth, Ethernet, displays and Bobine remotes."""
     return await topology_view(service, db)
 
 
@@ -45,7 +43,7 @@ async def get_routing(_: Access = Depends(require_access), db: Session = Depends
 
 @router.put("/routing")
 async def set_routing(payload: RoutingRequest, _: Access = Depends(require_access), db: Session = Depends(get_db)) -> dict[str, Any]:
-    """Choisit (ou efface) la sortie audio d'une sortie radio, ou change son repli quand la sortie est absente."""
+    """Choose or clear the audio output of a radio output, or change its fallback when the output is missing."""
     detail = await translate(apply_route(service, db, payload.channel, payload.sink_id, payload.fallback, payload.clear))
     await run_in_threadpool(log, db, "devices_audio_route", detail[:120])
     await service.reconcile_routes()
@@ -60,6 +58,6 @@ async def get_mixer(_: Access = Depends(require_access)) -> dict[str, Any]:
 
 @router.put("/mixer/{channel}")
 async def set_mixer(channel: str, payload: MixerRequest, _: Access = Depends(require_access), db: Session = Depends(get_db)) -> dict[str, Any]:
-    """Modifie le mixage et/ou l'égaliseur de la musique d'une sortie radio."""
+    """Change the mix or the equalizer of the music of a radio output."""
     await translate(apply_mixer(db, channel, payload.mix, payload.sound))
     return mixer_view()

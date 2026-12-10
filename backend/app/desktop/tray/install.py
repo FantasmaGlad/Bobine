@@ -1,4 +1,4 @@
-"""Intégration au système : agent de lancement macOS, raccourci de bureau."""
+"""System integration: macOS launch agent, desktop shortcut."""
 
 from __future__ import annotations
 

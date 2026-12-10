@@ -1,4 +1,4 @@
-"""Paramètres numériques et identifiants des commandes de lecture, vérifiés avant toute action."""
+"""Numeric parameters and identifiers of the playback commands, checked before any action."""
 
 import math
 from typing import Any

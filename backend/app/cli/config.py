@@ -1,5 +1,3 @@
-"""Commandes de configuration : export et application des fichiers, réglages, sauvegarde et restauration."""
-
 from __future__ import annotations
 
 import argparse

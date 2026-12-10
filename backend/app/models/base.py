@@ -1,4 +1,4 @@
-"""Base déclarative, identifiant stable et énumérations communes."""
+"""Declarative base, stable identifier and shared enumerations."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ class Base(DeclarativeBase):
 
 
 class UidMixin:
-    """Identifiant stable, propre à l'objet et jamais modifié."""
+    """Stable identifier, unique to the object and never changed."""
 
     __uid_prefix__ = "x"
     uid: Mapped[str | None] = mapped_column(String(32), unique=True, index=True, nullable=True)
@@ -32,7 +32,7 @@ class UidMixin:
 
 
 class ExternalMediaMixin:
-    """Média éventuellement rangé sur un support externe : disponible seulement si ce support est branché."""
+    """Media that may live on an external drive: available only while that drive is plugged in."""
 
     @property
     def available(self) -> bool:
@@ -50,7 +50,7 @@ class StoredFileMixin:
 
 
 class CatalogKeysMixin:
-    """Clés pliées (casse, accents) de la recherche et du tri du catalogue, recalculées à chaque écriture."""
+    """Folded keys (case, accents) of the catalog search and sort, recomputed at every write."""
 
     __catalog_fields__: tuple[str, ...] = ("title",)
     search_key: Mapped[str | None] = mapped_column(String, nullable=True)
@@ -102,21 +102,21 @@ class OverrideAction(str, enum.Enum):
 
 
 class RadioCoverSource(str, enum.Enum):
-    """Origine de la pochette d'un morceau radio : `id3` = extraite du fichier à l'import, `manual` = image fournie/remplacée depuis l'admin, `none` = pas de pochette."""
+    """Origin of a radio track cover: `id3` extracted from the file at import, `manual` supplied or replaced from the administration, `none` no cover."""
     id3 = "id3"
     manual = "manual"
     none = "none"
 
 
 class RadioAnnouncementRuleType(str, enum.Enum):
-    """Type de déclenchement d'un rappel : entre les morceaux (`every_n_tracks`), à intervalle régulier (`every_x_minutes`) ou à horaires fixes récurrents (`fixed_times`)."""
+    """Trigger type of a reminder rule: between tracks (`every_n_tracks`), at a regular interval (`every_x_minutes`) or at recurring fixed times (`fixed_times`)."""
     every_n_tracks = "every_n_tracks"
     every_x_minutes = "every_x_minutes"
     fixed_times = "fixed_times"
 
 
 class VisualAssetMixin(StoredFileMixin):
-    """Colonnes d'un média visuel (image, GIF ou vidéo courte), communes aux fonds animés et aux visuels diffusés."""
+    """Columns of a visual media file (image, GIF or short video), shared by the animated backgrounds and the broadcast visuals."""
 
     id: Mapped[int] = mapped_column(primary_key=True)
     file_path: Mapped[str] = mapped_column(unique=True)

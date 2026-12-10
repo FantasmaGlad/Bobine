@@ -1,4 +1,4 @@
-"""Réponses HTTP des flux média (vidéo, audio, pochettes, fonds) conformes à la RFC 9110, pour TOUS les navigateurs — Firefox compris."""
+"""HTTP answers of the media streams (video, audio, covers, backgrounds) compliant with RFC 9110, for every browser."""
 
 import asyncio
 from email.utils import formatdate, parsedate_to_datetime
@@ -16,11 +16,11 @@ _READ_BLOCK_SIZE = host.media_read_block_size()
 
 
 class RangeNotSatisfiable(Exception):
-    """Début de plage au-delà de la fin du fichier (réponse 416)."""
+    """Range start beyond the end of the file (answer 416)."""
 
 
 def parse_byte_range(header: str | None, size: int) -> tuple[int, int] | None:
-    """Renvoie (début, fin) inclusifs, ou None pour servir le fichier entier (en-tête absent, d'une autre unité, multiple ou illisible — la RFC 9110 autorise à ignorer `Range`)."""
+    """Return inclusive (start, end), or None to serve the whole file (header missing, of another unit, multiple or unreadable; RFC 9110 allows ignoring `Range`)."""
     if not header:
         return None
     unit, _, spec = header.partition("=")
@@ -97,7 +97,7 @@ async def build_media_response(
     method: str,
     content_type: str,
 ) -> Response:
-    """Sert `file_path` (GET ou HEAD) avec support complet de `Range`."""
+    """Serve `file_path` (GET or HEAD) with full `Range` support."""
     try:
         stat = await run_in_threadpool(file_path.stat)
     except OSError:

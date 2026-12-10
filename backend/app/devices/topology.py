@@ -1,4 +1,4 @@
-"""Carte des périphériques : graphe « système solaire »."""
+"""Device map: graph centred on the machine."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ RING_NETWORK, RING_DEVICES, RING_SCREENS = 1, 2, 3
 
 
 def ethernet_interfaces() -> list[dict[str, Any]]:
-    """Interfaces filaires actives (hors Wi-Fi, boucle locale et interfaces virtuelles) avec adresse IPv4."""
+    """Active wired interfaces (Wi-Fi, loopback and virtual interfaces excluded) with an IPv4 address."""
     try:
         import psutil
 
@@ -60,7 +60,7 @@ def _in_subnet(ip: str, subnet: str | None) -> bool:
 
 
 def client_medium(ip: str, own_ips: frozenset[str], ethernet_subnets: list[str]) -> str:
-    """Comment un client atteint la machine : `local` (même machine), `wired` ou `lan` (autre réseau local)."""
+    """How a client reaches the machine: `local` (same machine), `wired` or `lan` (other local network)."""
     if not ip or ip in own_ips or ip.startswith("127.") or ip in ("::1",):
         return "local"
     if any(_in_subnet(ip, s) for s in ethernet_subnets):

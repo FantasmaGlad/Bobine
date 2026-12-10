@@ -1,4 +1,4 @@
-"""Registre en mémoire des supports externes en ligne."""
+"""In-memory registry of the external drives online."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ _online: dict[int, str] = {}
 
 
 def set_online(mapping: dict[int, str]) -> None:
-    """Remplace d'un bloc l'ensemble des supports en ligne (atomique pour les lecteurs)."""
+    """Replace the whole set of online drives at once (atomic for the readers)."""
     global _online
     with _lock:
         _online = dict(mapping)
@@ -27,12 +27,12 @@ def is_online(storage_id: int | None) -> bool:
 
 
 def media_available(storage_id: int | None) -> bool:
-    """Un média local est toujours « disponible » (son absence reste un 404 comme avant) ; un média externe seulement support en ligne."""
+    """A local media file is always "available" (its absence stays a 404); an external one only while its drive is online."""
     return storage_id is None or storage_id in _online
 
 
 def placeholder_path(fs_uuid: str, rel_path: str) -> str:
-    """Chemin d'attente d'un média dont le support est absent : unique, jamais résolvable sur le disque."""
+    """Placeholder path of a media file whose drive is absent: unique, never resolvable on disk."""
     return f"{PLACEHOLDER_PREFIX}//{fs_uuid}/{rel_path}"
 
 

@@ -1,4 +1,4 @@
-"""Carte des périphériques : sources du pilote réunies sans qu'une source absente bloque les autres."""
+"""Device map: driver sources gathered so that a missing source does not block the others."""
 
 from __future__ import annotations
 

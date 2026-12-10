@@ -1,4 +1,4 @@
-"""Lecture, validation, écriture et diffusion des réglages, partagées par les routes et l'application des fichiers de configuration."""
+"""Read, validation, write and broadcast of the settings, shared by the routes and the application of the configuration files."""
 
 import logging
 from typing import Any
@@ -115,7 +115,7 @@ _PATH_SETTINGS = ("database_url", *SHOWN_DATA_DIRS)
 
 
 def read_settings(db: Session) -> dict[str, Any]:
-    """Réglages effectifs, tels que les renvoie `GET /api/settings`."""
+    """Effective settings, as `GET /api/settings` returns them."""
     with settings_batch(db):
         return _settings_payload(db)
 
@@ -140,7 +140,7 @@ def _store_settings(updates: dict[str, Any], db: Session) -> dict[str, Any]:
 
 
 def settings_updates(payload: SettingsUpdate) -> dict[str, Any]:
-    """Champs fournis, convertis par le modèle ; `wired_display_mode` (ancien client) vaut choix manuel du mode."""
+    """Supplied fields, converted by the model; `wired_display_mode` (former client) counts as a manual choice of the mode."""
     dump = getattr(payload, "model_dump", None) or payload.dict
     updates = dump(exclude_unset=True)
     if updates.get("wired_display_mode") and "display_mode_setting" not in updates:
@@ -204,7 +204,7 @@ def _stored_value(key: str, value: Any, db: Session) -> str:
 
 
 def stage_settings(updates: dict[str, Any], db: Session) -> None:
-    """Valide puis écrit les réglages dans la session SANS valider la transaction (l'appelant le fait), pour que la route et l'application des fichiers de configuration partagent les mêmes règles."""
+    """Validate then write the settings in the session without committing the transaction (the caller does), so that the route and the application of the configuration files share the same rules."""
     with settings_batch(db):
         _resolve_theme(updates, db)
         for key, value in updates.items():
@@ -226,12 +226,12 @@ def _effective_settings(updates: dict[str, Any], db: Session) -> dict[str, Any]:
 
 
 async def after_settings_change(updates: dict[str, Any], db: Session) -> dict[str, Any]:
-    """Effets à chaud de réglages déjà enregistrés ; renvoie les réglages effectifs."""
+    """Live effects of settings already stored; return the effective settings."""
     return await publish_settings_change(updates, await run_in_threadpool(_effective_settings, updates, db))
 
 
 async def publish_settings_change(updates: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
-    """Applique et diffuse les effets à chaud de réglages relus (`result`), puis les renvoie."""
+    """Apply and broadcast the live effects of settings read again (`result`), then return them."""
     if "media_native" in updates:
         media_native.configure(result["media_native"])
 

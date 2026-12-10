@@ -1,4 +1,4 @@
-"""Bonnes pratiques de longévité des supports, configurées automatiquement MAIS visibles et désactivables."""
+"""Good practices for drive longevity, configured automatically yet visible and switchable off."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ FORBIDDEN_OPTIONS = frozenset({"sync", "dirsync", "discard", "flush"})
 
 
 def normalize_settings(raw: dict[str, Any] | None, base: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Valide et complète les réglages : types stricts, bornes, clés inconnues ignorées."""
+    """Validate and complete the settings: strict types, bounds, unknown keys ignored."""
     out = dict(DEFAULTS)
     if base:
         out.update({k: v for k, v in base.items() if k in DEFAULTS})
@@ -33,7 +33,7 @@ def normalize_settings(raw: dict[str, Any] | None, base: dict[str, Any] | None =
 
 
 def mount_options(settings: dict[str, Any], *, writable: bool) -> list[str]:
-    """Options passées à `udisksctl mount -o` : lecture seule par défaut, aucune option interdite."""
+    """Options passed to `udisksctl mount -o`: read-only by default, no forbidden option."""
     options = ["rw" if writable else "ro"]
     if settings.get("noatime", True):
         options += ["noatime", "nodiratime"]
@@ -44,7 +44,7 @@ def mount_options(settings: dict[str, Any], *, writable: bool) -> list[str]:
 
 @dataclass(frozen=True)
 class Facts:
-    """Faits mesurés sur le support et la machine, fournis par le pilote (aucune E/S ici)."""
+    """Facts measured on the drive and the machine, supplied by the driver (no I/O here)."""
 
     mounted: bool
     mounted_read_only: bool | None
@@ -59,7 +59,7 @@ class Facts:
 
 
 def report(settings: dict[str, Any], f: Facts) -> list[dict[str, Any]]:
-    """État honnête de chaque réglage de longévité (voir l'en-tête du module)."""
+    """Honest state of each longevity setting (see the module header)."""
     items: list[dict[str, Any]] = []
 
     def add(item_id: str, enabled: bool, status: str, reason: str | None = None) -> None:

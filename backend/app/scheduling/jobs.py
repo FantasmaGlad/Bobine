@@ -1,4 +1,4 @@
-"""Tâches du planificateur : programmations, fins de fenêtre radio, mise à jour automatique, instantanés et purge."""
+"""Scheduler jobs: schedules, radio window ends, automatic update, snapshots and purge."""
 
 import asyncio
 import json
@@ -39,7 +39,7 @@ def _job_id_end(schedule_id: int) -> str:
 
 
 def missed_schedule(job_id: str) -> int | None:
-    """Programmation dont la tâche de lancement a été manquée ; `None` pour toute autre tâche."""
+    """Schedule whose launch job was missed; `None` for any other job."""
     prefix, _, schedule_id = job_id.partition("-")
     return int(schedule_id) if prefix == "schedule" and schedule_id.isdigit() else None
 
@@ -52,7 +52,7 @@ def _on_job_missed(event: JobEvent) -> None:
 
 
 def sync_schedule_job(schedule: Schedule) -> None:
-    """(Ré)enregistre le job APScheduler d'une programmation, ou le retire si elle est inactive/déjà passée."""
+    """(Re)register the APScheduler job of a schedule, or remove it when it is inactive or already past."""
     if _scheduler is None:
         logger.debug(f"Scheduler not started: synchronization skipped ({_job_id(schedule.id)})")
         return
@@ -165,7 +165,7 @@ async def _run_auto_update_check() -> None:
 
 
 def sync_auto_update_job(enabled: bool, time_str: str) -> None:
-    """(Ré)enregistre ou retire le job planifié de mise à jour automatique."""
+    """(Re)register or remove the scheduled job of the automatic update."""
     if _scheduler is None:
         logger.debug("Scheduler not started: synchronization of the automatic update skipped")
         return
@@ -245,7 +245,7 @@ def start_scheduler() -> None:
 
 
 def scheduler_running() -> bool:
-    """Vrai quand le planificateur tourne : sans lui, aucune programmation ne se déclenche."""
+    """True when the scheduler runs: without it, no schedule fires."""
     return _scheduler is not None and _scheduler.running
 
 

@@ -1,4 +1,4 @@
-"""Décodage d'une image fixe par ffmpeg (ordinateurs) ; HEIC exige ffmpeg 7.1 ou plus récent."""
+"""Decoding of a still image by ffmpeg (computers); HEIC needs ffmpeg 7.1 or later."""
 from __future__ import annotations
 
 import re
@@ -12,7 +12,7 @@ HEIF = frozenset({".heic", ".heif"})
 
 
 def supports_heif(version_line: str) -> bool:
-    """Grilles HEIF lues depuis ffmpeg 7.1 ; une version de développement (N-…) est récente."""
+    """HEIF grids are read since ffmpeg 7.1; a development version (N-…) is recent."""
     match = re.search(r"ffmpeg version (\S+)", version_line)
     if not match:
         return False

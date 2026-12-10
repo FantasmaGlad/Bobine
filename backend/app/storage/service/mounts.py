@@ -1,4 +1,4 @@
-"""Montage, démontage, éjection et supports portables (téléphones)."""
+"""Mount, unmount, eject and portable devices (phones)."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ class MountMixin:
         return await asyncio.to_thread(self._settings_for, vol)
 
     def request_refresh(self) -> None:
-        """Demande une relecture immédiate de l'inventaire (retrait brutal soupçonné par un flux)."""
+        """Ask for an immediate re-read of the inventory (abrupt removal suspected by a stream)."""
         self._on_driver_event("volumes")
 
     def touch(self, key: str | None) -> None:
@@ -35,7 +35,7 @@ class MountMixin:
             self._activity[key] = time.monotonic()
 
     def touch_storage(self, storage_id: int | None) -> None:
-        """Appelé à chaque lecture d'un média externe : réveille le suivi d'inactivité (veille des disques)."""
+        """Called at every read of an external media file: wakes the idle tracking (disk standby)."""
         if storage_id is None:
             return
         root = self._online.get(storage_id)
@@ -124,7 +124,7 @@ class MountMixin:
         return {"mounted": False}
 
     async def eject(self, key: str) -> dict[str, Any]:
-        """Retrait sûr : synchronisation, démontage, extinction du support."""
+        """Safe removal: sync, unmount, power off of the drive."""
         async with self._lock:
             vol = self._need(key)
             if self._busy.get(key):

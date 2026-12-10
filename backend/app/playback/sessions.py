@@ -1,4 +1,4 @@
-"""Écritures en base liées à la lecture (sessions de visionnage, lancement programmé) : jamais bloquantes."""
+"""Database writes tied to playback (watch sessions, scheduled launch): never blocking."""
 import logging
 
 logger = logging.getLogger(__name__)

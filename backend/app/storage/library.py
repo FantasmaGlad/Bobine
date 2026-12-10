@@ -1,4 +1,4 @@
-"""Accès base de données du stockage externe : bibliothèques enregistrées, remappage des chemins, ind."""
+"""Database access of the external storage: registered libraries, path remapping, index."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def save_global_defaults(db: Session, values: dict[str, Any]) -> dict[str, Any]:
 
 
 def settings_of(db: Session, lib: ExternalVolume | None) -> dict[str, Any]:
-    """Réglages effectifs : défauts globaux, surchargés par ceux du support enregistré."""
+    """Effective settings: global defaults, overridden by those of the registered drive."""
     base = global_defaults(db)
     if lib is None or not lib.settings:
         return base
@@ -100,12 +100,12 @@ def stats(db: Session, storage_id: int) -> dict[str, int]:
 
 
 def mark_all_offline(db: Session) -> int:
-    """Au démarrage : tout média externe passe en chemin d'attente (un chemin conservé de la session précédente pourrait désigner, au même point de montage, un AUTRE support)."""
+    """At startup: every external media file goes to a placeholder path (a path kept from the previous session could name another drive at the same mount point)."""
     return _apply(db, {lib.id: None for lib in all_libraries(db)})
 
 
 def apply_mapping(db: Session, online: dict[int, str], previous: dict[int, str]) -> bool:
-    """Remappe les chemins des seuls supports dont l'état a changé ; vrai si quelque chose a bougé."""
+    """Remap the paths of the drives whose state changed, and only those; true when something moved."""
     changed: dict[int, str | None] = {}
     for lib in all_libraries(db):
         if online.get(lib.id) != previous.get(lib.id):
@@ -145,7 +145,7 @@ def _apply(db: Session, targets: dict[int, str | None]) -> int:
 
 
 def purge_index(db: Session, storage_id: int) -> dict[str, int]:
-    """Retire de la base les médias indexés d'un support (jamais les fichiers du support) et leurs fichiers INTERNES (miniatures, pochettes) ; nettoie les éléments de playlists qui les référençaient."""
+    """Remove from the database the indexed media of a drive (never the files of the drive) and their internal files (thumbnails, covers); clean the playlist items that referenced them."""
     removed = {"videos": 0, "audio_tracks": 0, "radio_tracks": 0, "audio_courses": 0}
     videos = db.query(Video).filter(Video.storage_id == storage_id).all()
     ids = [v.id for v in videos]
@@ -192,7 +192,7 @@ def _unlink_internal(path: str | None) -> None:
 
 
 def indexed_lookup(db: Session, storage_id: int, rels: list[str]) -> dict[str, dict[str, Any]]:
-    """Pour une page de l'explorateur : lesquels de ces chemins sont déjà indexés (+ durée connue, sans rien décoder)."""
+    """For a page of the browser: which of these paths are already indexed (with the known duration, without decoding anything)."""
     if not rels:
         return {}
     found: dict[str, dict[str, Any]] = {}
@@ -214,7 +214,7 @@ def add_bytes_written(db: Session, storage_id: int, amount: int) -> int:
 
 
 def already_imported(db: Session, source_id: str, rel: str, size: int, mtime_ns: int, kind: str) -> bool:
-    """Vrai si ce fichier du support a déjà été importé ET que le média local existe encore (supprimé : on peut le réimporter)."""
+    """True when this file of the drive was already imported and the local media still exists (once deleted, it can be imported again)."""
     row = (
         db.query(StorageImport)
         .filter(

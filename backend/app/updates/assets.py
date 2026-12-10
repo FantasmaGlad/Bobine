@@ -1,4 +1,4 @@
-"""Choix de l'artefact d'une release selon le profil, la variante et l'architecture."""
+"""Choice of the artifact of a release from the profile, the variant and the architecture."""
 from typing import Any
 
 
@@ -11,13 +11,13 @@ ASSET_EXTENSION_BY_PROFILE = {
 
 
 def asset_matches_variant(name: str, variant: str | None) -> bool:
-    """Android publie deux APK par release (`Bobine-<v>.apk` pour téléphone/ tablette, `Bobine-TV-<v>.apk` pour Android TV, `applicationId` différents)."""
+    """Android publishes two APKs per release (`Bobine-<v>.apk` for phone and tablet, `Bobine-TV-<v>.apk` for Android TV, different `applicationId`)."""
     is_tv = "-tv-" in name or name.startswith("bobine-tv")
     return is_tv if variant == "tv" else not is_tv
 
 
 def detect_cpu_arch() -> str:
-    """Normalise l'architecture CPU courante en `'arm64'` ou `'x86_64'`."""
+    """Normalize the current CPU architecture to `'arm64'` or `'x86_64'`."""
     import os
     import platform
 
@@ -28,7 +28,7 @@ def detect_cpu_arch() -> str:
 
 
 def asset_matches_arch(name: str, arch: str) -> bool:
-    """Départage les assets multi-architectures (`amd64`/`x86_64` vs `arm64`/`aarch64`)."""
+    """Tell apart the multi-architecture assets (`amd64`/`x86_64` against `arm64`/`aarch64`)."""
     has_arm = "arm64" in name or "aarch64" in name
     has_x86 = "amd64" in name or "x86_64" in name or "x64" in name
     if arch == "arm64":
@@ -40,7 +40,7 @@ MACOS_INTEL_MARKER = "-intel-"
 
 
 def asset_matches_macos_arch(name: str, arch: str) -> bool:
-    """macOS publie `Bobine-<v>.dmg` (Apple Silicon) et `Bobine-Intel-<v>.dmg` (x86_64)."""
+    """macOS publishes `Bobine-<v>.dmg` (Apple Silicon) and `Bobine-Intel-<v>.dmg` (x86_64)."""
     return (MACOS_INTEL_MARKER in name) == (arch == "x86_64")
 
 
@@ -85,7 +85,7 @@ def resolve_asset(
     arch: str | None = None,
     linux_ext: str | None = None,
 ) -> dict[str, Any]:
-    """Cherche l'asset adapté au profil de déploiement courant parmi ceux d'une release GitHub."""
+    """Look for the asset that fits the current deployment profile among those of a GitHub release."""
     extension = _extension(profile, linux_ext)
     candidates = [
         asset for asset in (release_data or {}).get("assets") or []

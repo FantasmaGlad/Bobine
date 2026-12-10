@@ -1,5 +1,3 @@
-"""Commandes du mode cinéma : rapports du lecteur et ordres relayés aux écrans."""
-
 from datetime import datetime
 
 from fastapi.concurrency import run_in_threadpool

@@ -1,4 +1,4 @@
-"""Délais et seuils du service de stockage."""
+"""Delays and thresholds of the storage service."""
 
 POLL_SECONDS = 5.0
 POLL_SAFETY_SECONDS = 20.0

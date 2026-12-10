@@ -1,4 +1,4 @@
-"""Diffusion d'un visuel : boucle ordonnée d'images et de vidéos par canal."""
+"""Visual playback: ordered loop of images and videos per channel."""
 
 from typing import Any, List
 
@@ -50,13 +50,13 @@ def _check_channel(channel: str) -> str:
 
 @router.get("", response_model=SignageLoop)
 def get_signage(channel: str = Query(DEFAULT_CHANNEL, pattern=regex(CHANNELS)), db: Session = Depends(get_db)):
-    """Boucle de visuels du canal, dans l'ordre de diffusion ; un visuel supprimé n'y figure plus."""
+    """Visual loop of the channel, in playback order; a deleted visual no longer appears."""
     return _payload(db, channel, store.load(db, channel))
 
 
 @router.put("", response_model=SignageLoop)
 async def put_signage(payload: SignageUpdate, db: Session = Depends(get_db)):
-    """Remplace la boucle du canal ; `seconds` null : 10 s pour une image, la vidéo entière pour une vidéo."""
+    """Replace the loop of the channel; `seconds` null: 10 s for an image, the whole video for a video."""
     channel = _check_channel(payload.channel)
     try:
         items = parse_items(payload.items)

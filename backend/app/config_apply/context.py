@@ -1,4 +1,4 @@
-"""Contexte d'une application : session, erreurs accumulées, effets à chaud, identifiants réservés."""
+"""Context of an application: session, accumulated errors, live effects, reserved identifiers."""
 from __future__ import annotations
 import json
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Port d'écoute du backend : résolution unique avec repli dynamique, et publication du port réellement utilisé."""
+"""Listen port of the backend: single resolution with a dynamic fallback, and publication of the port really used."""
 
 import atexit
 import json
@@ -29,7 +29,7 @@ _cleanup_hooks_installed = False
 
 
 class PortUnavailableError(RuntimeError):
-    """Aucun port d'écoute utilisable (port préféré occupé en mode strict, ou le système n'a pas pu en attribuer un)."""
+    """No usable listen port (preferred port taken in strict mode, or the system could not assign one)."""
 
 
 def is_strict() -> bool:
@@ -37,7 +37,7 @@ def is_strict() -> bool:
 
 
 def preferred_port() -> int:
-    """Port préféré : `settings.port` (`BOBINE_PORT`, `config.toml`), sinon 1903."""
+    """Preferred port: `settings.port` (`BOBINE_PORT`, `config.toml`), otherwise 1903."""
     try:
         from app.config import settings
         return int(settings.port)
@@ -75,7 +75,7 @@ def _system_assigned_port(host: str = _LISTEN_HOST) -> int:
 
 
 def resolve_port(preferred: int | None = None, *, strict: bool | None = None) -> int:
-    """Port d'écoute à utiliser : le préféré s'il est libre ; sinon les `FALLBACK_SPAN` suivants, puis un port attribué par le système."""
+    """Listen port to use: the preferred one when free; otherwise the next `FALLBACK_SPAN` ports, then a port assigned by the system."""
     wanted = preferred_port() if preferred is None else int(preferred)
     strict = is_strict() if strict is None else strict
     if not 1 <= wanted <= 65535:
@@ -99,7 +99,7 @@ def resolve_port(preferred: int | None = None, *, strict: bool | None = None) ->
 
 
 def runtime_dir() -> Path:
-    """Dossier du fichier d'exécution : stockage interne de l'application sur Android (lu aussi par le code Kotlin), sinon racine des données."""
+    """Folder of the runtime file: internal storage of the application on Android (also read by the Kotlin code), otherwise the data root."""
     from app.config import DATA_ROOT
     from app.paths import internal_root
 
@@ -111,7 +111,7 @@ def runtime_file(directory: Path | str | None = None) -> Path:
 
 
 def write_runtime_file(port: int, preferred: int | None = None, directory: Path | str | None = None) -> Path | None:
-    """Écrit (remplacement atomique) le fichier d'exécution."""
+    """Write the runtime file (atomic replacement)."""
     preferred = preferred_port() if preferred is None else preferred
     payload = {
         "port": int(port),
@@ -143,7 +143,7 @@ def write_runtime_file(port: int, preferred: int | None = None, directory: Path 
 
 
 def clear_runtime_file(directory: Path | str | None = None) -> None:
-    """Supprime le fichier d'exécution s'il appartient à ce processus (un autre backend ayant démarré entre-temps garde le sien)."""
+    """Delete the runtime file when it belongs to this process (another backend started meanwhile keeps its own)."""
     try:
         target = runtime_file(directory)
         info = _read_file(target)
@@ -170,7 +170,7 @@ def _read_file(path: Path) -> dict[str, Any] | None:
 
 
 def read_runtime(directory: Path | str | None = None, *, require_live: bool = True) -> dict[str, Any] | None:
-    """Contenu du fichier d'exécution, ou None s'il manque, est illisible ou (par défaut) décrit un processus qui n'existe plus."""
+    """Content of the runtime file, or None when it is missing, unreadable or (by default) describes a process that no longer exists."""
     try:
         info = _read_file(runtime_file(directory))
     except Exception:
@@ -188,12 +188,12 @@ def read_runtime_port(directory: Path | str | None = None) -> int | None:
 
 
 def current_port() -> int:
-    """Port à joindre pour parler au backend : celui du fichier d'exécution d'un backend vivant, sinon le port préféré."""
+    """Port to reach the backend: the one of the runtime file of a live backend, otherwise the preferred port."""
     return read_runtime_port() or preferred_port()
 
 
 def active_port() -> int:
-    """Port sur lequel CE processus écoute (publié par `acquire_listen_port`), sinon le port préféré (tests, `uvicorn app.main:app` lancé à la main)."""
+    """Port this process listens on (published by `acquire_listen_port`), otherwise the preferred port (tests, `uvicorn app.main:app` started by hand)."""
     return _active_port if _active_port is not None else preferred_port()
 
 
@@ -214,7 +214,7 @@ def _install_cleanup_hooks() -> None:
 
 
 def acquire_listen_port() -> int:
-    """À appeler une fois, avant `uvicorn.run` : résout le port, le publie (fichier d'exécution, `active_port()`) et signale clairement tout repli."""
+    """Call once, before `uvicorn.run`: resolve the port, publish it (runtime file, `active_port()`) and report any fallback clearly."""
     global _active_port
     wanted = preferred_port()
     port = resolve_port(wanted)
@@ -234,7 +234,7 @@ def acquire_listen_port() -> int:
 
 
 def release_port() -> None:
-    """À appeler quand uvicorn s'est arrêté : supprime le fichier d'exécution."""
+    """Call once uvicorn has stopped: delete the runtime file."""
     global _active_port
     _active_port = None
     clear_runtime_file()

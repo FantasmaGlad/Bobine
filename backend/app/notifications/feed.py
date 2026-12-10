@@ -1,4 +1,4 @@
-"""Préférences de notification et fil des évènements à montrer, lu dans le journal d'activité."""
+"""Notification preferences and feed of the events to show, read from the activity log."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -40,7 +40,7 @@ def states(db: Session) -> list[dict[str, Any]]:
 
 
 def pending(db: Session, after: int = 0, since: float | None = None) -> dict[str, Any]:
-    """Évènements activés du journal après l'identifiant `after` et l'instant `since` (secondes Unix), les plus anciens d'abord."""
+    """Enabled log events after the identifier `after` and the instant `since` (Unix seconds), oldest first."""
     notice_of = {event: notice for notice in CATALOG if is_enabled(db, notice) for event in notice.events}
     query = db.query(ActivityLog).filter(ActivityLog.id > after, ActivityLog.event_type.in_(notice_of))
     if since is not None:

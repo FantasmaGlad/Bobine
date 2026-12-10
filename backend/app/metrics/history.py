@@ -1,4 +1,4 @@
-"""Historique d'une métrique matérielle : points échantillonnés et statistiques."""
+"""History of a hardware metric: sampled points and statistics."""
 
 from datetime import datetime, timedelta, timezone
 from typing import Any

@@ -75,7 +75,7 @@ def _measure(path: str | None, source, now: float, last: tuple[float, float, flo
 
 
 def get_cpu_percent() -> float:
-    """Calcule la charge CPU globale du système de manière non bloquante et lissée."""
+    """Global CPU load of the system, non-blocking and smoothed."""
     global _LAST_CPU_TIMES, _LAST_SMOOTH_CPU_PCT
     now = time.time()
     if _LAST_CPU_TIMES[0] > 0 and (now - _LAST_CPU_TIMES[0]) < 1.5:

@@ -1,4 +1,4 @@
-"""Service du stockage externe : surveillance, état, actions, évènements WebSocket, remappage des chemins."""
+"""External storage service: watch, state, actions, WebSocket events, path remapping."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ class StorageService(MonitorMixin, MountMixin, ViewMixin, TransferMixin, Library
         return self._driver
 
     def set_driver(self, driver: StorageDriver | None) -> None:
-        """Remplace le pilote (tests)."""
+        """Replace the driver (tests)."""
         self._driver = driver
         if driver is not None:
             driver.set_change_callback(self._on_driver_event)
@@ -71,7 +71,7 @@ class StorageService(MonitorMixin, MountMixin, ViewMixin, TransferMixin, Library
             self._loop.call_soon_threadsafe(self._wake.set)
 
     def notify(self, scope: str, changes: list[str] | None = None) -> None:
-        """Évènement WebSocket sans donnée sensible (portée + nature)."""
+        """WebSocket event without sensitive data (scope and kind)."""
         from app.events.ws_manager import manager as ws_manager
 
         now = time.monotonic()

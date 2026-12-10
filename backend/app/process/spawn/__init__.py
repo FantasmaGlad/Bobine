@@ -1,4 +1,4 @@
-"""Lancement des programmes annexes : nom de l'exécutable, console, lien avec le processus parent."""
+"""Start of the helper programs: executable name, console, tie to the parent process."""
 from .registry import (
     executable_name,
     hidden_console_kwargs,

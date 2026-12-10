@@ -1,4 +1,4 @@
-"""Valeurs que l'API, l'interface et la commande `bobine` doivent partager : canaux, sorties, périodes, niveaux, actions."""
+"""Values the API, the interface and the `bobine` command must share: channels, outputs, periods, levels, actions."""
 from __future__ import annotations
 
 import re
@@ -82,5 +82,5 @@ PLAYABLE_MEDIA = {
 
 
 def regex(values: tuple[str, ...]) -> str:
-    """Motif de validation d'un paramètre de requête (`Query(pattern=...)`) qui n'accepte que ces valeurs."""
+    """Validation pattern of a query parameter (`Query(pattern=...)`) that accepts only these values."""
     return "^(" + "|".join(re.escape(value) for value in values) + ")$"

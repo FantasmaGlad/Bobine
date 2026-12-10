@@ -1,4 +1,4 @@
-"""Lecture d'une vidéo ou d'une piste de sous-titres, 404 si elle n'existe pas."""
+"""Read a video or a subtitle track, 404 when it does not exist."""
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session

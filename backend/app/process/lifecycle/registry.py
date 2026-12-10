@@ -8,12 +8,12 @@ def _platform():
 
 
 def pid_alive(pid: int) -> bool:
-    """Vrai si un processus de ce PID existe encore."""
+    """True when a process with this PID still exists."""
     if pid <= 0:
         return False
     return _platform().pid_alive(pid)
 
 
 def install_termination_handler(handler) -> None:
-    """Appelle `handler` sur SIGTERM là où ce signal existe (POSIX) ; à appeler depuis le fil principal."""
+    """Call `handler` on SIGTERM where this signal exists (POSIX); call from the main thread."""
     _platform().install_termination_handler(handler)

@@ -1,4 +1,3 @@
-"""Radio : sorties, playlists, étiquettes, annonces et règles d'annonce."""
 from __future__ import annotations
 import json
 from sqlalchemy.orm import Session
@@ -94,7 +93,7 @@ def _apply_radio_tags(ctx: _Context, file: str, document: dict) -> None:
     kept: list = []
 
     def tag(entry) -> RadioTag | None:
-        """`entry` : un nom (version 5.1) ou `{"uid", "name"}`."""
+        """`entry`: a name (version 5.1) or `{"uid", "name"}`."""
         name = entry.get("name") if isinstance(entry, dict) else entry
         if not isinstance(name, str) or not name.strip():
             ctx.fail(file, f"étiquette invalide : {entry!r}")

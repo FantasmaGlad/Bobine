@@ -1,4 +1,4 @@
-"""Relais des entrées natives : lance `bobine-devices inputs` et diffuse chaque appui aux écrans de cette machine."""
+"""Relay of the native inputs: run `bobine-devices inputs` and broadcast every press to the screens of this machine."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def _relay(process: subprocess.Popen, send: Callable[[dict], None]) -> None:
 
 
 def start(profile: str, send: Callable[[dict], None]) -> bool:
-    """Démarre le relais si le composant natif est présent ; False sinon (le navigateur reste la seule voie)."""
+    """Start the relay when the native component is present; False otherwise (the browser stays the only path)."""
     global _process
     command = find_binary(profile)
     if not command or _process is not None:
@@ -53,7 +53,7 @@ def start(profile: str, send: Callable[[dict], None]) -> bool:
 
 
 def stop() -> None:
-    """Ferme l'entrée standard du composant, qui s'arrête ; attente bornée puis arrêt forcé."""
+    """Close the standard input of the component, which stops; bounded wait then forced stop."""
     global _process
     process, _process = _process, None
     if process is None:

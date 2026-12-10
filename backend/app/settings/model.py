@@ -1,4 +1,4 @@
-"""Réglages modifiables : table (type, valeur par défaut, choix admis, portable, diffusé), modèle de requête, langue enregistrée."""
+"""Editable settings: table (type, default value, accepted choices, portable, broadcast), request model, stored language."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -95,7 +95,7 @@ class SettingsUpdate(BaseModel):
 
 
 def stored_language(db: Session) -> str:
-    """Langue enregistrée (valeur par défaut `fr`) ; l'export servi est celui de cette langue au démarrage."""
+    """Stored language (default `fr`); the export served is the one of this language at startup."""
     value = get_setting(db, "language")
     return value if value in ui_language.LANGUAGES else ui_language.DEFAULT_LANGUAGE
 

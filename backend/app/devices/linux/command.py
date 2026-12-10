@@ -1,5 +1,3 @@
-"""Exécution de commandes système sans shell pour les pilotes Linux."""
-
 from __future__ import annotations
 
 import asyncio
@@ -13,7 +11,7 @@ Runner = Callable[..., Awaitable[CommandResult]]
 
 
 async def run_command(*args: str, timeout: float = 10.0, stdin: str | None = None) -> CommandResult:
-    """Exécute une commande sans shell, avec délai d'expiration et environnement stable (`LC_ALL=C`)."""
+    """Run a command without a shell, with a timeout and a stable environment (`LC_ALL=C`)."""
     env = dict(os.environ, LC_ALL="C", LANG="C")
     runtime_dir = f"/run/user/{os.getuid()}" if hasattr(os, "getuid") else ""
     if not env.get("XDG_RUNTIME_DIR") and runtime_dir and os.path.isdir(runtime_dir):
