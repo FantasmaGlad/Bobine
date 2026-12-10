@@ -1,4 +1,4 @@
-"""Sortie affichée par canal (kiosque, cinéma, radio) : lecture et enregistrement."""
+"""Output shown per channel (kiosk, cinema, radio): read and write."""
 
 from sqlalchemy.orm import Session
 
@@ -13,7 +13,7 @@ DISPLAY_OUTPUT_KEYS = {channel: f"display_output_{channel}" for channel in CHANN
 
 
 def get_display_output_value(db: Session, channel: str = WIRED_OUTPUT.id) -> str:
-    """Valeur de sortie active pour un canal, réutilisable hors endpoint (verrouillage cinéma dans api/routes/playback/)."""
+    """Active output value of a channel, usable outside a route (cinema lock in api/routes/playback/)."""
     value = get_setting(db, DISPLAY_OUTPUT_KEYS[channel])
     if value in DISPLAY_OUTPUTS_BY_CHANNEL[channel]:
         return value

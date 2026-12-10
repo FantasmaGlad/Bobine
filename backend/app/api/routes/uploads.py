@@ -1,4 +1,4 @@
-"""Téléversement par morceaux reprenable — voir `app/imports/staged_uploads.py` pour le protocole et la justification."""
+"""Resumable chunked upload; protocol and rationale in `app/imports/staged_uploads.py`."""
 
 import logging
 import time

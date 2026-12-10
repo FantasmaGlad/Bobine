@@ -1,5 +1,3 @@
-"""Routes du Bluetooth."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -37,7 +35,7 @@ async def bluetooth_status(_: Access = Depends(require_access)) -> dict[str, Any
 
 @router.post("/bluetooth/permission")
 async def bluetooth_permission(_: Access = Depends(require_access)) -> dict[str, bool]:
-    """Android : affiche sur l'appareil la demande d'autorisation « Appareils à proximité »."""
+    """Android: show the "Nearby devices" permission request on the device."""
     await guard(service.driver.bluetooth_request_permission())
     return {"ok": True}
 

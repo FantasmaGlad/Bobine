@@ -1,5 +1,3 @@
-"""API « Périphériques » : audio, Bluetooth et sorties radio (moteurs dans app/devices/)."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -32,7 +30,7 @@ async def get_status(request: Request) -> dict[str, Any]:
 
 @router.post("/system-settings")
 async def open_system_settings(payload: SystemSettingsRequest, _: Access = Depends(require_access)) -> dict[str, bool]:
-    """Ouvre l'écran de réglages correspondant SUR la machine (pour l'écran local ou la télécommande)."""
+    """Open the matching settings screen on the machine itself, for the local screen or the remote."""
     if payload.target not in ("bluetooth", "sound"):
         raise fail(400, "bad_target", "Réglage inconnu.")
     await guard(service.driver.open_system_settings(payload.target))

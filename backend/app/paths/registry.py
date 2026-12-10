@@ -14,7 +14,7 @@ def _system() -> str:
 
 
 def install_root(source_dir: Path) -> Path:
-    """Dossier des ressources : à côté de l'exécutable figé (`Resources` du paquet macOS), sinon le dossier du backend."""
+    """Resource folder: next to the frozen executable (`Resources` of the macOS bundle), otherwise the backend folder."""
     if not getattr(sys, "frozen", False):
         return source_dir
     executable_dir = Path(sys.executable).resolve().parent
@@ -22,7 +22,7 @@ def install_root(source_dir: Path) -> Path:
 
 
 def data_root(root_dir: Path) -> Path:
-    """Dossier des données de la plateforme, sinon le dossier d'installation."""
+    """Data folder of the platform, otherwise the installation folder."""
     if is_android():
         return android.data_root() or root_dir
     system = _system()
@@ -33,12 +33,12 @@ def data_root(root_dir: Path) -> Path:
 
 
 def internal_root() -> Path | None:
-    """Stockage interne de l'application sur Android (miniatures, journaux, base), absent ailleurs."""
+    """Internal storage of the application on Android (thumbnails, logs, database), absent elsewhere."""
     return android.internal_root() if is_android() else None
 
 
 def global_config_path() -> Path:
-    """Fichier de configuration globale de la plateforme, sinon `/etc/bobine/config.toml`."""
+    """Global configuration file of the platform, otherwise `/etc/bobine/config.toml`."""
     system = _system()
     if system == "linux" and is_android():
         system = "android"

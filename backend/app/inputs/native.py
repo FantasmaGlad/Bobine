@@ -1,4 +1,4 @@
-"""Entrées lues par le composant natif (`bobine-devices inputs --watch`) traduites en sources de liaison."""
+"""Inputs read by the native component (`bobine-devices inputs --watch`) translated into binding sources."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ STATES = ("press", "repeat", "release")
 
 
 def source_for(support: str, code: int) -> str | None:
-    """Source de liaison (`key:…` ou `pad:…`, la même que le navigateur) d'un code evdev, None s'il n'a pas de nom."""
+    """Binding source (`key:…` or `pad:…`, the same as the browser) of an evdev code, None when it has no name."""
     if support == "remote" and code in REMOTE_KEYS:
         return f"key:{REMOTE_KEYS[code]}"
     if support == "gamepad" and code in GAMEPAD_BUTTONS:
@@ -32,7 +32,7 @@ def source_for(support: str, code: int) -> str | None:
 
 
 def failure_for(line: str) -> str | None:
-    """Échec signalé par le composant (`{"error": …}`), None pour toute autre ligne."""
+    """Failure reported by the component (`{"error": …}`), None for any other line."""
     if len(line) > MAX_LINE_CHARS:
         return None
     try:
@@ -44,7 +44,7 @@ def failure_for(line: str) -> str | None:
 
 
 def message_for(line: str) -> dict | None:
-    """Message diffusé aux écrans locaux pour une ligne du composant, None pour une ligne invalide ou sans source."""
+    """Message broadcast to the local screens for a line of the component, None for an invalid line or one without a source."""
     if len(line) > MAX_LINE_CHARS:
         return None
     try:

@@ -1,4 +1,4 @@
-"""Cours audio et playlists audio : pistes, fond, enchaînement."""
+"""Audio courses and audio playlists: tracks, background, sequencing."""
 import asyncio
 import logging
 import time
@@ -21,7 +21,7 @@ class AudioMixin:
         background_title: str | None = None,
         background_is_image: bool = False,
     ):
-        """Lance un cours audio : bascule immédiate en mode coach, lecture de la première piste."""
+        """Start an audio course: immediate switch to coach mode, playback of the first track."""
         self._cancel_waiting()
         await self._close_scheduled_launch()
         self._cancel_audio_chain_wait()
@@ -62,7 +62,7 @@ class AudioMixin:
         chain_timer_seconds: float | None = None,
         client_ts: float | None = None,
     ):
-        """Lance une playlist audio ("édition mixée")."""
+        """Start an audio playlist ("mixed edition")."""
         if not tracks:
             await self.stop(client_ts)
             return
@@ -115,7 +115,6 @@ class AudioMixin:
             await self._emit("audio_previous_track", client_ts)
 
     async def audio_restart_track(self, client_ts: float | None = None):
-        """Relance la piste en cours depuis le début."""
         if self.state["audio_track_index"] is None:
             return
         self._cancel_audio_chain_wait()
@@ -127,7 +126,6 @@ class AudioMixin:
         await self._emit("audio_restart_track", client_ts)
 
     async def audio_jump_to_track(self, index: int, client_ts: float | None = None):
-        """Saut direct à une piste depuis la liste (bottom sheet)."""
         if self._goto_track(index, client_ts):
             await self._emit("audio_jump_to_track", client_ts)
 
@@ -138,7 +136,7 @@ class AudioMixin:
         is_image: bool,
         client_ts: float | None = None,
     ):
-        """Change (ou retire) le fond d'ambiance du mode coach EN COURS de lecture."""
+        """Change (or remove) the ambiance background of the coach mode during playback."""
         if self.state["current_audio_course"] is None:
             return
         self.state["current_audio_course"]["background_id"] = background_id
@@ -160,7 +158,7 @@ class AudioMixin:
         await self._emit("audio_chain_timer", client_ts)
 
     async def audio_report_position(self, position_seconds: float):
-        """Même logique silencieuse que report_position, côté piste audio."""
+        """Same silent logic as report_position, for an audio track."""
         if self.state["current_audio_course"] is None:
             return
         self._last_direct_report = time.monotonic()
@@ -186,7 +184,7 @@ class AudioMixin:
             pass
 
     async def audio_track_ended(self, client_ts: float | None = None, track_index: int | None = None):
-        """Fin naturelle d'une piste signalée par le kiosk (`<audio onEnded>`)."""
+        """Natural end of a track reported by the kiosk (`<audio onEnded>`)."""
         if self.state["current_audio_course"] is None:
             return
 

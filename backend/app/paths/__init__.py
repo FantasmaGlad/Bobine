@@ -1,4 +1,4 @@
-"""Emplacements de Bobine selon la plateforme : installation, données, configuration globale."""
+"""Locations of Bobine per platform: installation, data, global configuration."""
 from pathlib import Path
 
 from .registry import data_root, global_config_path, install_root, internal_root

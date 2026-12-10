@@ -1,4 +1,4 @@
-"""Actions rapides du menu de la barre système : état, pause, reprise et arrêt de la diffusion."""
+"""Quick actions of the system tray menu: state, pause, resume and stop of playback."""
 from __future__ import annotations
 
 import http.client
@@ -48,7 +48,7 @@ def _states_of(payload: list | None) -> dict[tuple[str, str], str | None]:
 
 
 class Controls:
-    """État mis en cache quelques instants (le menu se redessine plusieurs fois à l'ouverture) et actions rapides."""
+    """State cached for a few moments (the menu redraws several times when it opens) and quick actions."""
 
     def __init__(self, admin_url: Callable[[], str], transport: Transport = _http, clock: Callable[[], float] = time.monotonic,
                  say: Callable[..., str] = texts.french) -> None:
@@ -57,7 +57,7 @@ class Controls:
         self._cache: tuple[float, dict[tuple[str, str], str | None]] | None = None
 
     def states(self) -> dict[tuple[str, str], str | None]:
-        """État de chaque sortie ; `None` quand le backend ne répond pas."""
+        """State of every output; `None` when the backend does not answer."""
         with self._lock:
             if self._cache and self._clock() - self._cache[0] < STATE_TTL_SECONDS:
                 return self._cache[1]
@@ -74,7 +74,7 @@ class Controls:
             self._cache = None
 
     def label(self, kind: str, target: str, name: str) -> str:
-        """« Câblé : lecture — Pause », « Réseau : en pause — Reprendre », « Radio câblée : en attente »."""
+        """Menu label of an output: its name, its state and the action offered."""
         state = self.states().get((kind, target))
         if state is None:
             return self._say("output_offline", name=name)
@@ -84,11 +84,11 @@ class Controls:
 
     @staticmethod
     def next_action(state: str | None) -> str | None:
-        """`pause` pendant une lecture, `play` pendant une pause, rien sinon (rien à mettre en pause ni à reprendre)."""
+        """`pause` during playback, `play` during a pause, nothing otherwise."""
         return {"playing": "pause", "paused": "play"}.get(state or "")
 
     def toggle(self, kind: str, target: str) -> bool:
-        """Pause une sortie qui joue, reprend celle qui est en pause ; faux si rien n'a été envoyé ou si l'envoi a échoué."""
+        """Pause an output that plays, resume one that is paused; false when nothing was sent or the request failed."""
         self.invalidate()
         action = self.next_action(self.states().get((kind, target)))
         if action is None:
@@ -98,7 +98,7 @@ class Controls:
         return ok
 
     def stop_all(self) -> int:
-        """Arrête la lecture et la radio de chaque sortie ; renvoie le nombre d'arrêts acceptés (un échec n'empêche pas les autres)."""
+        """Stop playback and radio of every output; return the count of accepted stops (one failure does not prevent the others)."""
         accepted = sum(self._send(kind, target, "stop") for kind, target in TARGETS)
         self.invalidate()
         return accepted
@@ -118,7 +118,7 @@ UPDATE_NOTIFICATION_MAX_AGE_SECONDS = 600
 
 
 def should_notify_update_outcome(status: dict, last_notified_started_at, now: float | None = None) -> bool:
-    """Vrai pour une issue (terminée ou échouée) récente, jamais notifiée et non acquittée dans l'interface."""
+    """True for a recent outcome (finished or failed), never notified and not acknowledged in the interface."""
     started_at = status.get("started_at")
     if status.get("step") not in ("done", "failed") or started_at is None:
         return False

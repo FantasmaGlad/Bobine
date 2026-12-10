@@ -1,4 +1,4 @@
-"""Rapprochement au démarrage des fichiers de médias et de la base."""
+"""Reconciliation at startup of the media files and the database."""
 import logging
 from pathlib import Path
 from app.config import settings
@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def reconcile_orphaned_media() -> None:
-    """Filet de sécurité au démarrage : import_video/import_asset déplacent déjà le fichier vers son dossier final AVANT le commit DB, avec un nettoyage sur exception Python."""
+    """Safety net at startup for the files an abrupt stop left between their move to the final folder and the database commit."""
     from app.media_assets.registry import COLLECTIONS
 
     db = SessionLocal()

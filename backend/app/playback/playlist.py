@@ -1,4 +1,4 @@
-"""Enchaînement d'une playlist vidéo et attente entre deux cours."""
+"""Sequencing of a video playlist and wait between two courses."""
 import asyncio
 import logging
 from app.storage.availability import media_available
@@ -18,7 +18,7 @@ class PlaylistMixin:
         start_index: int = 0,
         start_position: float = 0.0,
     ):
-        """Lance une playlist à la vidéo `start_index` (la première, sauf reprise d'une programmation interrompue)."""
+        """Start a playlist at video `start_index` (the first, unless an interrupted schedule resumes)."""
         self._cancel_waiting()
 
         self.state["playlist_id"] = playlist_id
@@ -108,13 +108,13 @@ class PlaylistMixin:
             await self.stop(client_ts)
 
     async def next_video(self, client_ts: float | None = None):
-        """Passe immédiatement à la vidéo suivante de la playlist active."""
+        """Go at once to the next video of the active playlist."""
         if self.state["playlist_items"] is None or self.state["playlist_index"] is None:
             return
         await self._play_next_video(client_ts)
 
     async def previous_video(self, client_ts: float | None = None):
-        """Revient immédiatement à la vidéo précédente de la playlist active."""
+        """Go back at once to the previous video of the active playlist."""
         idx = self.state["playlist_index"]
         items = self.state["playlist_items"]
         if idx is None or items is None or idx - 1 < 0:
@@ -146,7 +146,7 @@ class PlaylistMixin:
         )
 
     async def skip_waiting(self, client_ts: float | None = None):
-        """Passe immédiatement le compte à rebours d'attente intercalée."""
+        """Skip the countdown of the wait between two courses."""
         if self.state["state"] != PlaybackStateEnum.playlist_waiting.value:
             return
         await self._play_next_video(client_ts)

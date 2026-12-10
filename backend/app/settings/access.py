@@ -1,4 +1,4 @@
-"""Adresses d'accès annoncées à l'utilisateur : nom mDNS, adresse locale, liens exacts par interface."""
+"""Access addresses announced to the user: mDNS name, local address, exact links per interface."""
 
 import socket
 import time

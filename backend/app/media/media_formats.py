@@ -1,4 +1,4 @@
-"""Extensions de fichiers acceptées à l'import : la liste unique du serveur."""
+"""File extensions accepted at import: the single list of the server."""
 from __future__ import annotations
 
 WEB_PLAYABLE_AUDIO = frozenset({".mp3", ".m4a", ".aac", ".mp4", ".ogg", ".oga", ".opus", ".webm", ".flac", ".wav"})

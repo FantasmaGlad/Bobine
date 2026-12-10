@@ -1,1 +1,1 @@
-"""Application des fichiers de configuration (`app/config_files.py`) : tout ou rien."""
+"""Application of the configuration files (`app/config_files.py`): all or nothing."""

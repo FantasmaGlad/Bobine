@@ -1,4 +1,4 @@
-"""Occurrences du planning : récurrences développées, annulations et remplacements résolus (aucun effet de bord)."""
+"""Schedule occurrences: recurrences expanded, cancellations and replacements resolved (no side effect)."""
 
 import json
 from collections.abc import Callable
@@ -28,7 +28,7 @@ _MAX_OCCURRENCES_PER_SCHEDULE = 1000
 
 
 def ensure_utc(value: datetime) -> datetime:
-    """SQLite ne conserve pas le fuseau des datetimes stockés : tout instant passe en UTC, un instant sans fuseau est réputé UTC."""
+    """SQLite does not keep the time zone of stored datetimes: every instant goes to UTC, an instant without a zone is taken as UTC."""
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
@@ -42,7 +42,7 @@ def _build_cron_trigger(schedule: Schedule) -> CronTrigger:
 def resolve_target_title(
     db: Session, target_type: ScheduleTargetType, target_id: int
 ) -> tuple[str | None, str | None]:
-    """Titre + programme d'une cible de programmation, pour l'affichage (planning, overrides)."""
+    """Title and program of a schedule target, for display (schedule, overrides)."""
     if target_type == ScheduleTargetType.video:
         video = db.query(Video).filter(Video.id == target_id).first()
         return (video.title, video.program) if video else (None, None)
@@ -54,7 +54,7 @@ def resolve_target_title(
 
 
 def resolve_target_display(db: Session, target_type: ScheduleTargetType, target_id: int) -> dict:
-    """Titre/programme/durée/miniature d'une cible de programmation, pour le planning visuel."""
+    """Title, program, duration and thumbnail of a schedule target, for the visual schedule."""
     if target_type == ScheduleTargetType.video:
         video = db.query(Video).filter(Video.id == target_id).first()
         if not video:
@@ -158,7 +158,7 @@ def _fire_times(schedule: Schedule, start: datetime, end: datetime):
 def expand_occurrences(
     db: Session, schedules: list[Schedule], start: datetime, end: datetime
 ) -> list[dict]:
-    """Développe une liste de programmations actives en occurrences concrètes dans l'intervalle [start, end], overrides résolus."""
+    """Expand a list of active schedules into concrete occurrences in the interval [start, end], overrides resolved."""
     if not schedules:
         return []
     overrides = db.query(ScheduleOverride).filter(ScheduleOverride.schedule_id.in_([s.id for s in schedules])).all()

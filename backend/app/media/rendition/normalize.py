@@ -1,4 +1,3 @@
-"""Normalisation d'une vidéo importée."""
 import os
 import logging
 from pathlib import Path
@@ -14,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 def estimate_normalize_seconds(source_metadata: dict) -> float | None:
-    """Estimation de la durée de réencodage AVANT le démarrage de ffmpeg."""
+    """Estimate of the re-encode duration before ffmpeg starts."""
     from app.host.deployment import get_deployment_profile
     from app.media.rendition.encode_speed_stats import get_estimated_speed, resolution_bucket
 
@@ -78,7 +77,7 @@ def normalize_video(
     source_metadata: dict | None = None,
     job_id: str | None = None,
 ) -> str:
-    """Normalise le conteneur ou la piste audio/vidéo d'une vidéo de manière optimisée."""
+    """Normalize the container or the audio and video tracks of a video, with the least work needed."""
     from app.host.deployment import get_deployment_profile
     from app.imports.import_jobs import is_job_cancelled, JobCancelledError
 

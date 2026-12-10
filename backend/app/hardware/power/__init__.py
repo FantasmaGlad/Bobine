@@ -1,4 +1,4 @@
-"""Consommation électrique instantanée et énergie cumulée depuis le démarrage."""
+"""Instant power draw and energy accumulated since startup."""
 from .energy import get_average_power_watts, get_cumulative_energy_wh, update_cumulative_energy
 from .watts import get_power_watts
 

@@ -1,5 +1,3 @@
-"""Commandes d'action : lecture, diagnostic, mise à jour, ouverture d'une page, appel direct d'une route."""
-
 from __future__ import annotations
 
 import argparse
@@ -93,7 +91,7 @@ _API_PATH = re.compile(r"^/api/[A-Za-z0-9_./{}%~-]+$")
 
 
 def cmd_api(client: Client, out: Output, args: argparse.Namespace) -> int:
-    """`bobine api METHODE /api/chemin` : n'importe quelle route de l'API, pour ce qu'aucune commande ne couvre encore."""
+    """`bobine api METHOD /api/path`: any route of the API, for what no command covers yet."""
     method, path = args.method.upper(), args.path
     canonical = posixpath.normpath(urllib.parse.unquote(path))
     if not _API_PATH.fullmatch(path) or ".." in path.split("/") or ".." in canonical.split("/"):
@@ -124,7 +122,7 @@ OPEN_PAGES = {**{action.id: action.path for action in QUICK_ACTIONS}, "kiosk": "
 
 
 def cmd_open(client: Client, out: Output, args: argparse.Namespace) -> int:
-    """Ouvre une page dans le navigateur, sur le port réel de cette machine (raccourcis du bureau, sans port écrit en dur)."""
+    """Open a page in the browser, on the real port of this machine (desktop shortcuts, no hard-coded port)."""
     import webbrowser
 
     if args.page not in OPEN_PAGES:

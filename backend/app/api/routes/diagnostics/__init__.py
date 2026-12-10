@@ -1,5 +1,3 @@
-"""API des diagnostics : imports et système."""
-
 from fastapi import APIRouter
 
 from . import imports, system

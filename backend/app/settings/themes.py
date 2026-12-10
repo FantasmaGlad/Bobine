@@ -1,4 +1,4 @@
-"""Thèmes de l'interface : neuf couleurs, chacune en clair et en sombre."""
+"""Interface themes: nine colours, each in light and dark."""
 from __future__ import annotations
 
 THEMES = ("ardoise", "chili", "canary", "rose-vif", "charbon", "orchidee", "foret", "ocean", "pumpkin")
@@ -16,7 +16,7 @@ LEGACY_THEMES: dict[str, tuple[str, str]] = {
 
 
 def legacy_target(theme: str | None, mode: str | None) -> tuple[str, str] | None:
-    """Couleur et mode d'un ancien nom de thème, ou None si `theme` est un nom actuel."""
+    """Colour and mode of a former theme name, or None when `theme` is a current name."""
     if theme not in LEGACY_THEMES:
         return None
     legacy_theme, legacy_mode = LEGACY_THEMES[theme]
@@ -26,7 +26,7 @@ def legacy_target(theme: str | None, mode: str | None) -> tuple[str, str] | None
 
 
 def resolve(theme: str | None, mode: str | None) -> tuple[str, str]:
-    """Couleur et mode effectifs d'après les valeurs stockées ; une valeur inconnue retombe sur le défaut."""
+    """Effective colour and mode from the stored values; an unknown value falls back to the default."""
     legacy = legacy_target(theme, mode)
     if legacy:
         return legacy

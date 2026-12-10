@@ -55,7 +55,7 @@
      "path": "/api/audio/programs",
      "path_parameters": [],
      "query": [],
-     "summary": "Catégories (programmes) réellement présentes parmi les cours audio, triées."
+     "summary": "Categories (programs) present among the audio courses, sorted."
     },
     {
      "body": null,
@@ -76,7 +76,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Toutes les pistes de tous les cours audio, à plat, avec leur contexte de cours d'origine."
+     "summary": "All tracks of all audio courses, flat, with the context of their course."
     },
     {
      "body": null,
@@ -127,7 +127,7 @@
      "path": "/api/audio/upload",
      "path_parameters": [],
      "query": [],
-     "summary": "Import multi-fichiers MP3 d'un cours, traité en arrière-plan — voir `_run_audio_files_import_job` et `GET /api/import-jobs`."
+     "summary": "Import the MP3 files of a course in the background; progress in `GET /api/import-jobs`."
     },
     {
      "body": {
@@ -169,7 +169,7 @@
      "path": "/api/audio/upload-zip",
      "path_parameters": [],
      "query": [],
-     "summary": "Import d'une archive ZIP d'un cours complet, traité en arrière-plan — voir `_run_audio_zip_import_job` et `GET /api/import-jobs`."
+     "summary": "Import the ZIP archive of a whole course in the background; progress in `GET /api/import-jobs`."
     },
     {
      "body": null,
@@ -273,7 +273,7 @@
       }
      ],
      "query": [],
-     "summary": "Réordonnancement des pistes par glisser-déposer."
+     "summary": "Reorder the tracks of a course."
     },
     {
      "body": {
@@ -348,7 +348,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Liste toutes les playlists audio (\"éditions mixées\") avec le nombre de pistes et la durée totale."
+     "summary": "List all audio playlists with their track count and total duration."
     },
     {
      "body": {
@@ -611,7 +611,7 @@
      "path": "/api/config",
      "path_parameters": [],
      "query": [],
-     "summary": "Fichiers de configuration disponibles."
+     "summary": "Available configuration files."
     },
     {
      "body": {
@@ -635,7 +635,7 @@
        "type": "boolean"
       }
      ],
-     "summary": "Applique un ou plusieurs fichiers (`{\"files\": {\"settings.json\": {...}}}`) en une seule transaction."
+     "summary": "Apply one or more files (`{\"files\": {\"settings.json\": {...}}}`) in a single transaction."
     },
     {
      "body": null,
@@ -643,7 +643,7 @@
      "path": "/api/config/export",
      "path_parameters": [],
      "query": [],
-     "summary": "Tous les fichiers d'un coup : `{\"schema\": 2, \"files\": {\"settings.json\": {...}, \"playlists/video.json\": {...}, ...}}`."
+     "summary": "All files at once: `{\"schema\": 2, \"files\": {\"settings.json\": {...}, \"playlists/video.json\": {...}, ...}}`."
     },
     {
      "body": null,
@@ -758,7 +758,7 @@
      "path": "/api/devices/audio/meta",
      "path_parameters": [],
      "query": [],
-     "summary": "Nom personnalisé et masquage d'une sortie : réglages de Bobine, communs à toutes les plateformes."
+     "summary": "Custom name and hiding of an output: Bobine settings, shared by all platforms."
     },
     {
      "body": {
@@ -948,7 +948,7 @@
      "path": "/api/devices/bluetooth/permission",
      "path_parameters": [],
      "query": [],
-     "summary": "Android : affiche sur l'appareil la demande d'autorisation « Appareils à proximité »."
+     "summary": "Android: show the \"Nearby devices\" permission request on the device."
     },
     {
      "body": {
@@ -1023,7 +1023,7 @@
       }
      ],
      "query": [],
-     "summary": "Modifie le mixage et/ou l'égaliseur de la musique d'une sortie radio."
+     "summary": "Change the mix or the equalizer of the music of a radio output."
     },
     {
      "body": null,
@@ -1067,7 +1067,7 @@
      "path": "/api/devices/routing",
      "path_parameters": [],
      "query": [],
-     "summary": "Choisit (ou efface) la sortie audio d'une sortie radio, ou change son repli quand la sortie est absente."
+     "summary": "Choose or clear the audio output of a radio output, or change its fallback when the output is missing."
     },
     {
      "body": null,
@@ -1093,7 +1093,7 @@
      "path": "/api/devices/system-settings",
      "path_parameters": [],
      "query": [],
-     "summary": "Ouvre l'écran de réglages correspondant SUR la machine (pour l'écran local ou la télécommande)."
+     "summary": "Open the matching settings screen on the machine itself, for the local screen or the remote."
     },
     {
      "body": null,
@@ -1101,7 +1101,7 @@
      "path": "/api/devices/topology",
      "path_parameters": [],
      "query": [],
-     "summary": "Graphe machine → sorties audio, Bluetooth, Ethernet, écrans et télécommandes Bobine."
+     "summary": "Graph from the machine to its audio outputs, Bluetooth, Ethernet, displays and Bobine remotes."
     }
    ]
   },
@@ -1114,7 +1114,7 @@
      "path": "/api/diagnostics/import",
      "path_parameters": [],
      "query": [],
-     "summary": "État de la chaîne d'import : binaires, dossiers, exécuteur et tâches."
+     "summary": "State of the import chain: binaries, folders, executor and jobs."
     },
     {
      "body": null,
@@ -1122,7 +1122,7 @@
      "path": "/api/diagnostics/system",
      "path_parameters": [],
      "query": [],
-     "summary": "État de santé de Bobine : `status` (`ok`, `warning`, `critical`, ou `unknown` si une sonde n'a pas pu répondre sans qu'aucun problème soit trouvé), `problems` triés par gravité, chacun `{code, severity, message, remedy}` avec un code stable, et `checks` (chaque sonde, même saine)."
+     "summary": "Health of Bobine: `status` (`ok`, `warning`, `critical`, or `unknown` when a probe could not answer and no problem was found), `problems` sorted by severity, each `{code, severity, message, remedy}` with a stable code, and `checks` (every probe, even healthy)."
     }
    ]
   },
@@ -1178,7 +1178,7 @@
      "path": "/api/health",
      "path_parameters": [],
      "query": [],
-     "summary": "Contrôle de santé lisible par machine, pour toute supervision externe."
+     "summary": "Machine-readable health check, for any external supervision."
     }
    ]
   },
@@ -1204,7 +1204,7 @@
        "type": "integer"
       }
      ],
-     "summary": "File d'attente des imports en direct : uploads web ET dossiers surveillés confondus, triés par ordre de création."
+     "summary": "Live import queue: web uploads and watched folders together, in creation order."
     },
     {
      "body": null,
@@ -1219,7 +1219,7 @@
       }
      ],
      "query": [],
-     "summary": "Annule immédiatement une tâche d'importation en cours ou en attente, interrompt FFmpeg le cas échéant et supprime les fichiers temporaires."
+     "summary": "Cancel a running or queued import job at once, stop FFmpeg if needed and delete the temporary files."
     }
    ]
   },
@@ -1257,7 +1257,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Journaux en JSON stable, du plus récent au plus ancien."
+     "summary": "Logs as stable JSON, newest first."
     },
     {
      "body": null,
@@ -1278,7 +1278,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Supprime des logs d'activité : par identifiants précis (sélection dans le tableau), les `limit` plus récents (purge), ou tout si aucun des deux n'est fourni (bouton \"vider\")."
+     "summary": "Delete activity log entries: by identifier, the `limit` most recent ones, or all when neither is given."
     },
     {
      "body": null,
@@ -1305,7 +1305,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Log d'activité filtrable."
+     "summary": "Activity log, with filters."
     },
     {
      "body": null,
@@ -1321,7 +1321,7 @@
      "path": "/api/logs/technical",
      "path_parameters": [],
      "query": [],
-     "summary": "Vide le log technique."
+     "summary": "Empty the technical log."
     },
     {
      "body": null,
@@ -1336,7 +1336,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Log technique brut : erreurs backend, échecs de lecture, etc."
+     "summary": "Raw technical log: backend errors, playback failures."
     },
     {
      "body": null,
@@ -1344,7 +1344,7 @@
      "path": "/api/logs/technical/download",
      "path_parameters": [],
      "query": [],
-     "summary": "Téléchargement du log technique complet."
+     "summary": "Download of the full technical log."
     }
    ]
   },
@@ -1390,7 +1390,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Médias de toutes les bibliothèques avec leur identifiant de lecture, filtrés et paginés, le nombre par type et le surlignage de la recherche."
+     "summary": "Media of all libraries with their playback identifier, filtered and paged, the count per type and the search highlight."
     },
     {
      "body": {
@@ -1414,7 +1414,7 @@
      "path": "/api/media/names",
      "path_parameters": [],
      "query": [],
-     "summary": "Titre, programme et version proposés pour des noms de fichiers ou de dossiers, avant l'envoi."
+     "summary": "Title, program and release proposed for file or folder names, before the upload."
     }
    ]
   },
@@ -1450,7 +1450,7 @@
        "type": "string"
       }
      ],
-     "summary": "Tableau de bord unifié des métriques club et télémétrie matérielle."
+     "summary": "Dashboard of the club metrics and the hardware telemetry."
     },
     {
      "body": null,
@@ -1479,7 +1479,7 @@
        "type": "string"
       }
      ],
-     "summary": "Historique temporel d'une métrique matérielle (1h, 6h, 24h, 7j, 30j, mois en cours, tout l'historique conservé) avec statistiques et points échantillonnés."
+     "summary": "History of a hardware metric (1h, 6h, 24h, 7d, 30d, current month, all kept history) with statistics and sampled points."
     },
     {
      "body": null,
@@ -1506,7 +1506,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Liste les évaluations récentes."
+     "summary": "List the recent ratings."
     },
     {
      "body": {
@@ -1542,7 +1542,7 @@
      "path": "/api/metrics/ratings",
      "path_parameters": [],
      "query": [],
-     "summary": "Enregistre l'évaluation 5 étoiles d'un cours vidéo."
+     "summary": "Record the five-star rating of a video course."
     },
     {
      "body": {
@@ -1572,7 +1572,7 @@
      "path": "/api/metrics/sessions/end",
      "path_parameters": [],
      "query": [],
-     "summary": "Clôture manuellement une session de lecture."
+     "summary": "Close a playback session by hand."
     },
     {
      "body": {
@@ -1608,7 +1608,7 @@
      "path": "/api/metrics/sessions/start",
      "path_parameters": [],
      "query": [],
-     "summary": "Démarre manuellement une session de lecture."
+     "summary": "Start a playback session by hand."
     }
    ]
   },
@@ -1634,7 +1634,7 @@
        "type": "number"
       }
      ],
-     "summary": "Évènements activés du journal d'activité après l'identifiant `after` et l'instant `since` (secondes Unix), vingt au plus, les plus anciens d'abord."
+     "summary": "Enabled events of the activity log after the identifier `after` and the instant `since` (Unix seconds), twenty at most, oldest first."
     },
     {
      "body": null,
@@ -1642,7 +1642,7 @@
      "path": "/api/notifications/events",
      "path_parameters": [],
      "query": [],
-     "summary": "Évènements qui peuvent être notifiés, avec leur état et leur état par défaut."
+     "summary": "Events that can be notified, with their state and their default state."
     },
     {
      "body": {
@@ -1667,7 +1667,7 @@
       }
      ],
      "query": [],
-     "summary": "Active ou désactive la notification d'un évènement."
+     "summary": "Enable or disable the notification of an event."
     }
    ]
   },
@@ -1680,7 +1680,7 @@
      "path": "/api/outputs",
      "path_parameters": [],
      "query": [],
-     "summary": "Chaque sortie avec son mode affiché, l'état de sa lecture et celui de sa radio."
+     "summary": "Every output with its displayed mode, the state of its playback and of its radio."
     },
     {
      "body": null,
@@ -1720,7 +1720,7 @@
       }
      ],
      "query": [],
-     "summary": "Bascule le mode affiché d'une sortie (kiosque, cinéma, radio, visuel), sans toucher aux autres."
+     "summary": "Switch the displayed mode of an output (kiosk, cinema, radio, visual), without touching the others."
     },
     {
      "body": {
@@ -1744,7 +1744,7 @@
       }
      ],
      "query": [],
-     "summary": "Commande de lecture d'une sortie ; corps JSON : les paramètres de la commande WebSocket."
+     "summary": "Playback command of an output; JSON body: the parameters of the WebSocket command."
     },
     {
      "body": null,
@@ -1772,7 +1772,7 @@
        "type": "integer"
       }
      ],
-     "summary": "File de la radio d'une sortie, par page ; le rang d'une piste est `offset` plus sa place dans la page."
+     "summary": "Radio queue of an output, by page; the rank of a track is `offset` plus its place in the page."
     },
     {
      "body": {
@@ -1796,7 +1796,7 @@
       }
      ],
      "query": [],
-     "summary": "Commande de la radio d'une sortie ; même contrat que la lecture."
+     "summary": "Radio command of an output; same contract as playback."
     }
    ]
   },
@@ -1816,7 +1816,7 @@
        "type": "string"
       }
      ],
-     "summary": "Abandonne la lecture interrompue du canal sans la relancer."
+     "summary": "Drop the interrupted playback of the channel without relaunching it."
     },
     {
      "body": null,
@@ -1831,7 +1831,7 @@
        "type": "string"
       }
      ],
-     "summary": "Dernière action différée en attente de reprise/relance explicite depuis l'interface, POUR UN CANAL DONNÉ."
+     "summary": "Last deferred action waiting for an explicit resume or relaunch from the interface, for one channel."
     },
     {
      "body": null,
@@ -1846,7 +1846,7 @@
        "type": "string"
       }
      ],
-     "summary": "Relance l'action différée du canal : reprise à la position exacte pour une interruption par programmation, relance depuis zéro de la cible reportée par le mode coach."
+     "summary": "Relaunch the deferred action of the channel: resume at the exact position after an interruption by a schedule, relaunch from zero for the target postponed by coach mode."
     }
    ]
   },
@@ -1872,7 +1872,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Liste toutes les playlists avec le nombre d'éléments, la durée totale et une miniature de repli (1er élément en ayant une)."
+     "summary": "List all playlists with their item count, total duration and a fallback thumbnail (first item that has one)."
     },
     {
      "body": {
@@ -1896,7 +1896,7 @@
      "path": "/api/playlists",
      "path_parameters": [],
      "query": [],
-     "summary": "Crée une nouvelle playlist avec ses éléments."
+     "summary": "Create a playlist with its items."
     },
     {
      "body": null,
@@ -1911,7 +1911,7 @@
       }
      ],
      "query": [],
-     "summary": "Supprime la playlist (les éléments associés sont supprimés en cascade)."
+     "summary": "Delete the playlist; its items are deleted in cascade."
     },
     {
      "body": null,
@@ -1926,7 +1926,7 @@
       }
      ],
      "query": [],
-     "summary": "Détails d'une playlist avec ses éléments ordonnés et les métadonnées des vidéos associées."
+     "summary": "Detail of a playlist with its ordered items and the metadata of their videos."
     },
     {
      "body": {
@@ -1957,7 +1957,7 @@
       }
      ],
      "query": [],
-     "summary": "Met à jour le nom et/ou les éléments d'une playlist (remplace proprement la liste ordonnée des éléments)."
+     "summary": "Update the name or the items of a playlist (the ordered list is replaced)."
     },
     {
      "body": null,
@@ -1972,7 +1972,7 @@
       }
      ],
      "query": [],
-     "summary": "Duplique une playlist existante (copie le nom en y ajoutant \" (copie)\" et clone ses éléments)."
+     "summary": "Duplicate a playlist: its name with \" (copie)\" appended, its items cloned."
     }
    ]
   },
@@ -1985,7 +1985,7 @@
      "path": "/api/radio/albums",
      "path_parameters": [],
      "query": [],
-     "summary": "Albums dérivés par regroupement (album_artist, album)."
+     "summary": "Albums derived by grouping (album_artist, album)."
     },
     {
      "body": null,
@@ -2177,7 +2177,7 @@
      "path": "/api/radio/announcements/play-now",
      "path_parameters": [],
      "query": [],
-     "summary": "Déclenchement manuel — toujours en mode « duck » (fondu immédiat, la musique continue)."
+     "summary": "Manual trigger, always in duck mode: immediate fade, the music goes on."
     },
     {
      "body": {
@@ -2201,7 +2201,7 @@
      "path": "/api/radio/announcements/upload",
      "path_parameters": [],
      "query": [],
-     "summary": "Import synchrone (un seul fichier + description obligatoire) : pas de job d'arrière-plan, contrairement aux morceaux — le traitement ffprobe/ffmpeg d'un unique fichier reste rapide."
+     "summary": "Synchronous import of one file with a required description: no background job, the ffprobe and ffmpeg work on one file stays short."
     },
     {
      "body": {
@@ -2219,7 +2219,7 @@
      "path": "/api/radio/announcements/upload-batch",
      "path_parameters": [],
      "query": [],
-     "summary": "Import groupé (plusieurs fichiers ou dossier entier) : traité en arrière-plan comme les morceaux — voir GET /api/import-jobs."
+     "summary": "Grouped import (several files or a whole folder) in the background; progress in `GET /api/import-jobs`."
     },
     {
      "body": null,
@@ -2280,7 +2280,7 @@
       }
      ],
      "query": [],
-     "summary": "Flux audio d'un rappel."
+     "summary": "Audio stream of an announcement."
     },
     {
      "body": null,
@@ -2288,7 +2288,7 @@
      "path": "/api/radio/artists",
      "path_parameters": [],
      "query": [],
-     "summary": "Artistes dérivés par regroupement (album_artist sinon artist)."
+     "summary": "Artists derived by grouping (album_artist, otherwise artist)."
     },
     {
      "body": null,
@@ -2296,7 +2296,7 @@
      "path": "/api/radio/default-playlist",
      "path_parameters": [],
      "query": [],
-     "summary": "Ambiance par défaut de chaque sortie radio."
+     "summary": "Default ambiance of every radio output."
     },
     {
      "body": {
@@ -2320,7 +2320,7 @@
      "path": "/api/radio/default-playlist",
      "path_parameters": [],
      "query": [],
-     "summary": "Choisit l'ambiance par défaut d'UNE sortie radio (démarrage automatique, fin de fenêtre de planning, bascule de la sortie câblée sur Radio)."
+     "summary": "Choose the default ambiance of one radio output (automatic start, end of a schedule window, switch of the wired output to Radio)."
     },
     {
      "body": null,
@@ -2441,7 +2441,7 @@
       }
      ],
      "query": [],
-     "summary": "Retire le statut « par défaut » (plus aucune playlist d'ambiance)."
+     "summary": "Remove the default status: no ambiance playlist remains."
     },
     {
      "body": null,
@@ -2456,7 +2456,7 @@
       }
      ],
      "query": [],
-     "summary": "Désigne la playlist d'ambiance par défaut : une seule à la fois, garantie applicativement."
+     "summary": "Set the default ambiance playlist: one at a time, enforced by the application."
     },
     {
      "body": {
@@ -2481,7 +2481,7 @@
       }
      ],
      "query": [],
-     "summary": "Ajoute un morceau à la fin de la playlist (bouton « ajouter à la playlist » depuis la vue Morceaux)."
+     "summary": "Add a track at the end of the playlist."
     },
     {
      "body": null,
@@ -2496,7 +2496,7 @@
        "type": "string"
       }
      ],
-     "summary": "Réglages de son courants d'UNE sortie radio (réseau par défaut) : même valeur que le champ `sound` de l'état diffusé, pour les clients sans WebSocket."
+     "summary": "Current sound settings of one radio output (network by default): same value as the `sound` field of the broadcast state, for clients without a WebSocket."
     },
     {
      "body": {
@@ -2514,7 +2514,7 @@
        "type": "string"
       }
      ],
-     "summary": "Modifie les réglages de son d'UNE sortie radio."
+     "summary": "Change the sound settings of one radio output."
     },
     {
      "body": null,
@@ -2631,7 +2631,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Liste filtrable des morceaux (vue « Morceaux » + filtres artiste/album/ genre/tag des autres vues)."
+     "summary": "Filterable list of the tracks (artist, album, genre and tag filters)."
     },
     {
      "body": {
@@ -2649,7 +2649,7 @@
      "path": "/api/radio/tracks/upload",
      "path_parameters": [],
      "query": [],
-     "summary": "Import multi-fichiers de morceaux (tous formats audio), traité en arrière-plan — voir GET /api/import-jobs."
+     "summary": "Import several track files (any audio format) in the background; progress in `GET /api/import-jobs`."
     },
     {
      "body": {
@@ -2673,7 +2673,7 @@
      "path": "/api/radio/tracks/upload-zip",
      "path_parameters": [],
      "query": [],
-     "summary": "Import d'une archive ZIP de morceaux, traité en arrière-plan."
+     "summary": "Import a ZIP archive of tracks in the background."
     },
     {
      "body": null,
@@ -2776,7 +2776,7 @@
       }
      ],
      "query": [],
-     "summary": "Édition manuelle des métadonnées et des tags."
+     "summary": "Edit the metadata and the tags by hand."
     },
     {
      "body": null,
@@ -2791,7 +2791,7 @@
       }
      ],
      "query": [],
-     "summary": "Pochette d'un morceau radio (JPEG normalisé, extrait ID3 ou uploadé)."
+     "summary": "Cover of a radio track (normalized JPEG, extracted from ID3 or uploaded)."
     },
     {
      "body": {
@@ -2816,7 +2816,7 @@
       }
      ],
      "query": [],
-     "summary": "Pochette fournie manuellement : remplace la pochette existante."
+     "summary": "Cover supplied by hand: replaces the existing cover."
     },
     {
      "body": null,
@@ -2831,7 +2831,7 @@
       }
      ],
      "query": [],
-     "summary": "Flux audio d'un morceau radio."
+     "summary": "Audio stream of a radio track."
     }
    ]
   },
@@ -2844,7 +2844,7 @@
      "path": "/api/reference",
      "path_parameters": [],
      "query": [],
-     "summary": "Routes de l'API et commandes bobine de la version installée."
+     "summary": "API routes and bobine commands of the installed version."
     }
    ]
   },
@@ -2876,7 +2876,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Liste des programmations, filtrable par canal de diffusion."
+     "summary": "List of the schedules, filterable by playback channel."
     },
     {
      "body": {
@@ -2970,7 +2970,7 @@
        "type": "string"
       }
      ],
-     "summary": "Prochaine occurrence active à venir, récurrence et overrides résolus, pour le bloc « prochain cours » de l'écran d'attente."
+     "summary": "Next active occurrence, recurrence and overrides resolved, for the \"next course\" block of the waiting screen."
     },
     {
      "body": null,
@@ -3009,7 +3009,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Occurrences résolues (récurrence + overrides) dans [start, end], pour les vues planning calendrier/liste."
+     "summary": "Occurrences resolved (recurrence and overrides) in [start, end], for the calendar and list views."
     },
     {
      "body": null,
@@ -3337,7 +3337,7 @@
      "path": "/api/settings/backup/export",
      "path_parameters": [],
      "query": [],
-     "summary": "Exporte une archive ZIP de sauvegarde contenant."
+     "summary": "Export a ZIP backup archive."
     },
     {
      "body": {
@@ -3355,7 +3355,7 @@
      "path": "/api/settings/backup/restore",
      "path_parameters": [],
      "query": [],
-     "summary": "Restaure une sauvegarde depuis une archive ZIP uploadée."
+     "summary": "Restore a backup from an uploaded ZIP archive."
     },
     {
      "body": null,
@@ -3363,7 +3363,7 @@
      "path": "/api/settings/inputs",
      "path_parameters": [],
      "query": [],
-     "summary": "Rend toutes les entrées à la table par défaut."
+     "summary": "Restore the default table for all inputs."
     },
     {
      "body": null,
@@ -3371,7 +3371,7 @@
      "path": "/api/settings/inputs",
      "path_parameters": [],
      "query": [],
-     "summary": "Actions, table par défaut, correspondances choisies et table appliquée."
+     "summary": "Actions, default table, chosen bindings and applied table."
     },
     {
      "body": {
@@ -3395,7 +3395,7 @@
      "path": "/api/settings/inputs",
      "path_parameters": [],
      "query": [],
-     "summary": "Associe une entrée à des actions par ordre de préférence ; liste vide : entrée désactivée ; `null` : valeur par défaut."
+     "summary": "Bind an input to actions in order of preference; empty list: input disabled; `null`: default value."
     },
     {
      "body": null,
@@ -3403,7 +3403,7 @@
      "path": "/api/settings/laptop-lid",
      "path_parameters": [],
      "query": [],
-     "summary": "Vérifie si la machine a un capot et renvoie le réglage actuel."
+     "summary": "Tell whether the machine has a lid and return the current setting."
     },
     {
      "body": {
@@ -3421,7 +3421,7 @@
      "path": "/api/settings/laptop-lid",
      "path_parameters": [],
      "query": [],
-     "summary": "Active ou désactive la mise en veille à la fermeture du capot."
+     "summary": "Enable or disable sleep when the lid closes."
     },
     {
      "body": null,
@@ -3429,7 +3429,7 @@
      "path": "/api/settings/logo",
      "path_parameters": [],
      "query": [],
-     "summary": "Retire le logo personnalisé et repasse le réglage actif sur le logo par défaut."
+     "summary": "Remove the custom logo and set the active setting back to the default logo."
     },
     {
      "body": {
@@ -3447,7 +3447,7 @@
      "path": "/api/settings/logo",
      "path_parameters": [],
      "query": [],
-     "summary": "Upload d'un logo personnalisé : normalisé en PNG sous un nom fixe (`_LOGO_FILENAME`) pour une URL stable (/api/branding/logo.png), remplace tout logo custom précédent."
+     "summary": "Upload a custom logo: normalized to PNG under a fixed name for a stable URL (/api/branding/logo.png), replacing any previous custom logo."
     },
     {
      "body": null,
@@ -3462,7 +3462,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Purge manuelle des journaux d'activité et historiques de métriques."
+     "summary": "Manual purge of the activity logs and metric histories."
     },
     {
      "body": null,
@@ -3470,7 +3470,7 @@
      "path": "/api/settings/media-native",
      "path_parameters": [],
      "query": [],
-     "summary": "État réel du composant audio natif : désactivé, actif, en repli ou absent."
+     "summary": "Real state of the native audio component: disabled, active, fallback or missing."
     },
     {
      "body": {
@@ -3488,7 +3488,7 @@
      "path": "/api/settings/open-path",
      "path_parameters": [],
      "query": [],
-     "summary": "Ouvre un dossier de données Bobine dans le gestionnaire de fichiers natif de l'OS (xdg-open, explorer, open)."
+     "summary": "Open a Bobine data folder in the native file manager of the system (xdg-open, explorer, open)."
     },
     {
      "body": null,
@@ -3496,7 +3496,7 @@
      "path": "/api/settings/screen-sleep",
      "path_parameters": [],
      "query": [],
-     "summary": "Indique si le système éteindra l'écran après un délai sans action à la télécommande."
+     "summary": "Tell whether the system turns the screen off after a delay without remote action."
     },
     {
      "body": null,
@@ -3504,7 +3504,7 @@
      "path": "/api/settings/storage",
      "path_parameters": [],
      "query": [],
-     "summary": "Indicateur de capacité de stockage : espace disque du volume qui héberge les médias (total / utilisé / libre) et empreinte propre de l'application (somme des dossiers de médias)."
+     "summary": "Storage capacity: disk space of the volume that holds the media (total, used, free) and footprint of the application (sum of the media folders)."
     },
     {
      "body": null,
@@ -3512,7 +3512,7 @@
      "path": "/api/settings/system",
      "path_parameters": [],
      "query": [],
-     "summary": "Charge CPU, GPU, RAM, Températures, Puissance (W), Modèles des composants et Runtime."
+     "summary": "CPU, GPU and RAM load, temperatures, power (W), component models and runtime."
     },
     {
      "body": null,
@@ -3520,7 +3520,7 @@
      "path": "/api/settings/system/reset",
      "path_parameters": [],
      "query": [],
-     "summary": "Réinitialisation complète : force le rechargement de tous les écrans connectés puis redémarre le kiosk et le backend."
+     "summary": "Full reset: force every connected screen to reload, then restart the kiosk and the backend."
     },
     {
      "body": {
@@ -3538,7 +3538,7 @@
      "path": "/api/settings/system/reset-data",
      "path_parameters": [],
      "query": [],
-     "summary": "Remise à zéro d'usine : médias, journaux et base de données."
+     "summary": "Factory reset: media, logs and database."
     },
     {
      "body": null,
@@ -3546,7 +3546,7 @@
      "path": "/api/settings/system/restart",
      "path_parameters": [],
      "query": [],
-     "summary": "Redémarrage simple (sans effacer de données), par exemple pour appliquer un changement de langue."
+     "summary": "Plain restart, without erasing data, for example to apply a language change."
     },
     {
      "body": {
@@ -3564,7 +3564,7 @@
      "path": "/api/settings/system/uninstall",
      "path_parameters": [],
      "query": [],
-     "summary": "Remise à zéro complète de la machine."
+     "summary": "Full reset of the machine."
     }
    ]
   },
@@ -3588,7 +3588,7 @@
        "type": "string"
       }
      ],
-     "summary": "Boucle de visuels du canal, dans l'ordre de diffusion ; un visuel supprimé n'y figure plus."
+     "summary": "Visual loop of the channel, in playback order; a deleted visual no longer appears."
     },
     {
      "body": {
@@ -3612,7 +3612,7 @@
      "path": "/api/signage",
      "path_parameters": [],
      "query": [],
-     "summary": "Remplace la boucle du canal ; `seconds` null : 10 s pour une image, la vidéo entière pour une vidéo."
+     "summary": "Replace the loop of the channel; `seconds` null: 10 s for an image, the whole video for a video."
     }
    ]
   },
@@ -3650,7 +3650,7 @@
        "type": "boolean"
       }
      ],
-     "summary": "Système de fichiers conseillé selon l'OS hôte (par défaut celui où tourne Bobine) et les OS qui brancheront le support."
+     "summary": "Recommended file system for the host system (by default the one running Bobine) and the systems that will read the drive."
     },
     {
      "body": null,
@@ -3721,7 +3721,7 @@
       }
      ],
      "query": [],
-     "summary": "Annule AVANT le point de non-retour (aucun effacement n'a eu lieu) ; refusé ensuite."
+     "summary": "Cancel before the point of no return (nothing was erased); refused afterwards."
     },
     {
      "body": null,
@@ -3760,7 +3760,7 @@
      "path": "/api/storage/format/plan",
      "path_parameters": [],
      "query": [],
-     "summary": "Plan de formatage : n'écrit RIEN."
+     "summary": "Formatting plan: writes nothing."
     },
     {
      "body": null,
@@ -3846,7 +3846,7 @@
      "path": "/api/storage/settings",
      "path_parameters": [],
      "query": [],
-     "summary": "Valeurs par défaut des réglages de longévité (supports non enregistrés et nouveaux supports)."
+     "summary": "Default values of the longevity settings (unregistered drives and new drives)."
     },
     {
      "body": null,
@@ -3960,7 +3960,7 @@
       }
      ],
      "query": [],
-     "summary": "Copie de médias locaux vers le support : remontage en écriture temporaire et explicite, puis retour en lecture seule."
+     "summary": "Copy local media to the drive: explicit temporary remount for writing, then back to read-only."
     },
     {
      "body": null,
@@ -4019,7 +4019,7 @@
       }
      ],
      "query": [],
-     "summary": "Copie vérifiée vers le stockage local puis importeur existant ; suivi par `GET /api/import-jobs`."
+     "summary": "Verified copy to local storage, then the existing importer; progress in `GET /api/import-jobs`."
     },
     {
      "body": {
@@ -4056,7 +4056,7 @@
       }
      ],
      "query": [],
-     "summary": "« Utiliser comme extension » : indexe les médias sélectionnés sans les copier (lecture directe, lecture seule)."
+     "summary": "Use as an extension: index the selected media without copying them (direct, read-only playback)."
     },
     {
      "body": null,
@@ -4226,7 +4226,7 @@
      "path": "/api/time",
      "path_parameters": [],
      "query": [],
-     "summary": "Retourne l'heure serveur en millisecondes Unix."
+     "summary": "Server time in Unix milliseconds."
     }
    ]
   },
@@ -4261,7 +4261,7 @@
      "path": "/api/updates/_android-callback",
      "path_parameters": [],
      "query": [],
-     "summary": "Rappel interne (boucle locale uniquement, jamais exposé au delà de 127.0.0.1 par la configuration réseau du profil Android) : `UpdateManager."
+     "summary": "Internal callback of `UpdateManager.kt`: local loop only, never exposed beyond 127.0.0.1 by the network configuration of the Android profile."
     },
     {
      "body": null,
@@ -4269,7 +4269,7 @@
      "path": "/api/updates/acknowledge",
      "path_parameters": [],
      "query": [],
-     "summary": "Acquitte le cycle de mise à jour courant."
+     "summary": "Acknowledge the current update cycle."
     },
     {
      "body": null,
@@ -4277,7 +4277,7 @@
      "path": "/api/updates/apply",
      "path_parameters": [],
      "query": [],
-     "summary": "Déclenche la mise à jour du système en tâche de fond."
+     "summary": "Start the system update in the background."
     },
     {
      "body": null,
@@ -4292,7 +4292,7 @@
        "type": "boolean"
       }
      ],
-     "summary": "Vérifie la disponibilité d'une nouvelle release officielle sur GitHub, en respectant le canal choisi dans Réglages → Mises à jour (Stable, Bêta ou Canary)."
+     "summary": "Check whether a new official release exists on GitHub, for the channel chosen in the settings (Stable, Beta or Canary)."
     },
     {
      "body": null,
@@ -4300,7 +4300,7 @@
      "path": "/api/updates/status",
      "path_parameters": [],
      "query": [],
-     "summary": "État courant (ou dernier connu) du pipeline de mise à jour."
+     "summary": "Current or last known state of the update pipeline."
     },
     {
      "body": null,
@@ -4308,7 +4308,7 @@
      "path": "/api/updates/store/complete",
      "path_parameters": [],
      "query": [],
-     "summary": "Build Google Play : installe la mise à jour téléchargée (l'application redémarre)."
+     "summary": "Google Play build: install the downloaded update (the application restarts)."
     },
     {
      "body": null,
@@ -4316,7 +4316,7 @@
      "path": "/api/updates/store/open",
      "path_parameters": [],
      "query": [],
-     "summary": "Build Google Play : ouvre la fiche de l'application dans Google Play."
+     "summary": "Google Play build: open the page of the application in Google Play."
     },
     {
      "body": null,
@@ -4324,7 +4324,7 @@
      "path": "/api/updates/store/start",
      "path_parameters": [],
      "query": [],
-     "summary": "Build Google Play : lance la mise à jour par Google Play (téléchargement en arrière-plan)."
+     "summary": "Google Play build: start the update through Google Play (background download)."
     }
    ]
   },
@@ -4467,7 +4467,7 @@
        "type": "integer"
       }
      ],
-     "summary": "Récupère la liste des vidéos de la bibliothèque avec filtres et tris."
+     "summary": "List the videos of the library, with filters and sorting."
     },
     {
      "body": null,
@@ -4475,7 +4475,7 @@
      "path": "/api/videos/programs",
      "path_parameters": [],
      "query": [],
-     "summary": "Catégories (programmes) réellement présentes dans la bibliothèque, triées."
+     "summary": "Categories (programs) present in the library, sorted."
     },
     {
      "body": {
@@ -4529,7 +4529,7 @@
      "path": "/api/videos/upload",
      "path_parameters": [],
      "query": [],
-     "summary": "Upload une vidéo en HTTP et enregistre une tâche d'import suivie en arrière-plan (normalisation automatique si requise) — voir `GET /api/import-jobs`."
+     "summary": "Upload a video over HTTP and register a tracked background import job (automatic normalization when required); progress in `GET /api/import-jobs`."
     },
     {
      "body": {
@@ -4553,7 +4553,7 @@
      "path": "/api/videos/upload-zip",
      "path_parameters": [],
      "query": [],
-     "summary": "Import d'une archive (ZIP ou tar) de vidéos : un cours par fichier, en une seule tâche."
+     "summary": "Import an archive (ZIP or tar) of videos: one course per file, in a single job."
     },
     {
      "body": null,
@@ -4568,7 +4568,7 @@
       }
      ],
      "query": [],
-     "summary": "Supprime physiquement les fichiers de la vidéo et de sa miniature, puis supprime son entrée en BDD."
+     "summary": "Delete the files of the video and of its thumbnail, then its database row."
     },
     {
      "body": null,
@@ -4583,7 +4583,7 @@
       }
      ],
      "query": [],
-     "summary": "Récupère les détails d'une vidéo spécifique."
+     "summary": "Detail of one video."
     },
     {
      "body": {
@@ -4626,7 +4626,7 @@
       }
      ],
      "query": [],
-     "summary": "Met à jour les métadonnées modifiables d'une vidéo (titre, programme, release)."
+     "summary": "Update the editable metadata of a video (title, program, release)."
     },
     {
      "body": null,
@@ -4666,7 +4666,7 @@
       }
      ],
      "query": [],
-     "summary": "Remplace tous les chapitres du cours (liste vide = les supprimer)."
+     "summary": "Replace all chapters of the course (an empty list removes them)."
     },
     {
      "body": null,
@@ -4681,7 +4681,7 @@
       }
      ],
      "query": [],
-     "summary": "Chapitres au format d'import JSON (téléchargeable)."
+     "summary": "Chapters in the JSON import format, as a download."
     },
     {
      "body": null,
@@ -4696,7 +4696,7 @@
       }
      ],
      "query": [],
-     "summary": "Lit les chapitres incorporés à la vidéo (MKV, MP4) et remplace ceux du cours."
+     "summary": "Read the chapters embedded in the video (MKV, MP4) and replace those of the course."
     },
     {
      "body": {
@@ -4721,7 +4721,7 @@
       }
      ],
      "query": [],
-     "summary": "Importe un fichier de chapitres (.json, .vtt ou texte « 05:00 Titre ») et remplace ceux du cours."
+     "summary": "Import a chapter file (.json, .vtt or text `05:00 Title`) and replace those of the course."
     },
     {
      "body": null,
@@ -4736,7 +4736,7 @@
       }
      ],
      "query": [],
-     "summary": "Déclenche manuellement la normalisation d'une vidéo si elle n'est pas Direct Play."
+     "summary": "Start the normalization of a video by hand when it is not Direct Play."
     },
     {
      "body": null,
@@ -4751,7 +4751,7 @@
       }
      ],
      "query": [],
-     "summary": "Planches d'aperçu (une vignette par intervalle, planches de colonnes x lignes, de gauche à droite) ; 404 tant qu'elles ne sont pas prêtes."
+     "summary": "Preview boards (one thumbnail per interval, boards of columns by rows, left to right); 404 until they are ready."
     },
     {
      "body": null,
@@ -4779,7 +4779,7 @@
        "type": "string"
       }
      ],
-     "summary": "Flux d'une vidéo, avec négociation de la version lisible."
+     "summary": "Stream of a video, negotiating the playable rendition."
     },
     {
      "body": null,
@@ -4794,7 +4794,7 @@
       }
      ],
      "query": [],
-     "summary": "Liste les pistes de sous-titres associées à une vidéo."
+     "summary": "List the subtitle tracks of a video."
     },
     {
      "body": {
@@ -4831,7 +4831,7 @@
       }
      ],
      "query": [],
-     "summary": "Importe un fichier .srt ou .vtt pour une vidéo, le convertit en WebVTT si nécessaire et l'enregistre."
+     "summary": "Import a .srt or .vtt file for a video, convert it to WebVTT when needed and record it."
     },
     {
      "body": null,
@@ -4852,7 +4852,7 @@
       }
      ],
      "query": [],
-     "summary": "Supprime une piste de sous-titres sur disque et en base."
+     "summary": "Delete a subtitle track on disk and in the database."
     },
     {
      "body": null,
@@ -4873,7 +4873,7 @@
       }
      ],
      "query": [],
-     "summary": "Sert le fichier WebVTT pour les balises HTML5 <track> avec les bons en-têtes CORS et Content-Type."
+     "summary": "Serve the WebVTT file for HTML5 <track> elements with the right CORS and Content-Type headers."
     },
     {
      "body": {
@@ -4898,7 +4898,7 @@
       }
      ],
      "query": [],
-     "summary": "Miniature manuelle."
+     "summary": "Thumbnail supplied by hand."
     },
     {
      "body": null,
@@ -4928,7 +4928,7 @@
       }
      ],
      "query": [],
-     "summary": "Lance la production de la version « lisible partout » (H.264 8 bits, ≤ 1080p, AAC) — suivie via `GET /api/import-jobs`, état dans `web_status`."
+     "summary": "Start producing the rendition playable everywhere (8-bit H.264, 1080p at most, AAC); progress in `GET /api/import-jobs`, state in `web_status`."
     }
    ]
   },

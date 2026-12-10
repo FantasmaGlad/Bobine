@@ -1,4 +1,3 @@
-"""Extensions acceptées à l'import (vidéos, fonds)."""
 from pathlib import Path
 from app.media import media_formats
 
@@ -13,5 +12,5 @@ BACKGROUND_SUPPORTED_EXTENSIONS = media_formats.BACKGROUND_VIDEO | IMAGE_EXTENSI
 
 
 def is_image_background(file_path: str) -> bool:
-    """Fond image fixe ou animée, reconnu à l'extension du fichier enregistré (les formats convertis sont stockés en WebP)."""
+    """Still or animated image background, recognized by the extension of the stored file (converted formats are stored as WebP)."""
     return Path(file_path).suffix.lower() in media_formats.BACKGROUND_IMAGE

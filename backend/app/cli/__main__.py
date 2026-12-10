@@ -1,4 +1,4 @@
-"""`python -m app.cli` : même commande que le lanceur `bobine`."""
+"""`python -m app.cli`: same command as the `bobine` launcher."""
 from .entry import main
 
 raise SystemExit(main())

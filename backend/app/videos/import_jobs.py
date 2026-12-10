@@ -1,4 +1,4 @@
-"""Tâches d'import en arrière-plan : une vidéo envoyée (avec ses sous-titres) ou une archive de vidéos."""
+"""Background import jobs: an uploaded video (with its subtitles) or an archive of videos."""
 
 from __future__ import annotations
 

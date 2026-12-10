@@ -1,1 +1,1 @@
-"""Pilotes de stockage par plateforme (même patron que `app/devices/`)."""
+"""Storage drivers per platform (same pattern as `app/devices/`)."""

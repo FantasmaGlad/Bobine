@@ -1,4 +1,4 @@
-"""Images fixes qu'Android ne lit pas (TIFF, TGA, PCX, PNM, QOI, SGI, DDS, JPEG 2000) converties en PNG par ffmpeg."""
+"""Still images Android does not read (TIFF, TGA, PCX, PNM, QOI, SGI, DDS, JPEG 2000) converted to PNG by ffmpeg."""
 from __future__ import annotations
 
 import os
@@ -18,7 +18,7 @@ EXTENSION_ONLY = frozenset({".tga"})
 
 
 def demuxer(path: Path) -> str | None:
-    """Démultiplexeur d'image reconnu au contenu, ou par l'extension pour TGA qui n'a pas de signature."""
+    """Image demuxer recognized by the content, or by the extension for TGA, which has no signature."""
     if path.suffix.lower() in EXTENSION_ONLY:
         return "image2"
     result = run_ffprobe([FFPROBE_BIN, "-v", "error", "-show_entries", "format=format_name", "-of", "csv=p=0", str(path)],
@@ -37,7 +37,7 @@ def _temporary(suffix: str, content: bytes | None = None) -> Path:
 
 @contextmanager
 def as_png(source: Path | bytes) -> Iterator[Path | None]:
-    """PNG temporaire tiré d'une image fixe reconnue, None pour tout autre contenu ; supprimé à la sortie."""
+    """Temporary PNG made from a recognized still image, None for any other content; deleted on exit."""
     created = []
     try:
         path = source if isinstance(source, Path) else _temporary(".bin", source)

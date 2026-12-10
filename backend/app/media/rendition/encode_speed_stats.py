@@ -1,4 +1,4 @@
-"""Historique de vitesse d'encodage ffmpeg : mémorise, par couple (encodeur, palier de résolution), la vitesse moyenne réellement observée."""
+"""ffmpeg encode speed history: stores, per (encoder, resolution tier) pair, the mean speed really observed."""
 
 import json
 import logging
@@ -21,7 +21,7 @@ _DEFAULT_SPEED_BY_ENCODER = {
 
 
 def resolution_bucket(width: int | None, height: int | None) -> str:
-    """Même paliers que `get_target_bitrate` (videos/encoding/bitrate.py) : la vitesse d'encodage dépend avant tout de la résolution source, pas de sa valeur exacte en pixels."""
+    """Same tiers as `get_target_bitrate`: the encode speed depends first on the source resolution, not on its exact pixel count."""
     w = width or 1920
     h = height or 1080
     pixels = w * h
@@ -37,7 +37,7 @@ def _key(encoder_name: str, bucket: str) -> str:
 
 
 def get_estimated_speed(encoder_name: str, bucket: str) -> float:
-    """Vitesse moyenne (x temps réel) observée pour ce couple (encodeur, résolution), ou un repère par défaut tant qu'aucun échantillon n'existe."""
+    """Mean speed (times real time) observed for this (encoder, resolution) pair, or a default mark while no sample exists."""
     db = SessionLocal()
     try:
         value = get_setting(db, _key(encoder_name, bucket))
@@ -54,7 +54,7 @@ def get_estimated_speed(encoder_name: str, bucket: str) -> float:
 
 
 def record_speed_sample(encoder_name: str, bucket: str, speed_factor: float) -> None:
-    """Met à jour la moyenne mobile de vitesse d'encodage pour ce couple (encodeur, résolution) — appelé après chaque réencodage réussi."""
+    """Update the moving average of the encode speed for this (encoder, resolution) pair, after every successful re-encode."""
     if not speed_factor or speed_factor <= 0:
         return
     key = _key(encoder_name, bucket)

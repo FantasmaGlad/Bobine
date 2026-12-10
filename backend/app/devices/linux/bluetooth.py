@@ -1,4 +1,4 @@
-"""BlueZ par D-Bus : bus, adaptateur, état, recherche, connexion."""
+"""BlueZ over D-Bus: bus, adapter, state, scan, connection."""
 
 from __future__ import annotations
 

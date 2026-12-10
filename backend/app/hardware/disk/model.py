@@ -6,7 +6,7 @@ _IMPLEMENTATIONS = {"android": android, "linux": linux, "macos": macos, "windows
 
 
 def get_storage_model() -> str:
-    """Modèle matériel du disque principal (SSD, NVMe, UFS, eMMC)."""
+    """Hardware model of the main disk (SSD, NVMe, UFS, eMMC)."""
     if _HARDWARE_CACHE["storage_model"]:
         return _HARDWARE_CACHE["storage_model"]
     model = first_answer(_IMPLEMENTATIONS, lambda implementation: implementation.storage_model()) or "Stockage Système"

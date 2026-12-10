@@ -1,4 +1,4 @@
-"""Registre des entrées (clavier, télécommande, manette) et des actions de lecture qu'elles déclenchent."""
+"""Registry of the inputs (keyboard, remote, gamepad) and of the playback actions they trigger."""
 
 from __future__ import annotations
 

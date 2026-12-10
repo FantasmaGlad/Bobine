@@ -1,4 +1,4 @@
-"""Réponse de flux à plages HTTP pour un fichier média, support externe débranché compris."""
+"""HTTP range stream answer for a media file, unplugged external drive included."""
 
 from pathlib import Path
 

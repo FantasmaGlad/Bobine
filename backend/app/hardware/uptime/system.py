@@ -9,7 +9,7 @@ _IMPLEMENTATIONS = {"android": android, "linux": linux}
 
 
 def system_uptime_seconds(service_uptime: int) -> int:
-    """Durée depuis le démarrage de la machine ; à défaut, celle du service."""
+    """Time since the machine booted; failing that, since the service started."""
     uptime = first_answer(_IMPLEMENTATIONS, lambda implementation: max(0, implementation.system_uptime()))
     if uptime:
         return uptime

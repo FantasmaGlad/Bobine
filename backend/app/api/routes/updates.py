@@ -1,4 +1,3 @@
-"""Routes de mise à jour : recherche, statut, application, boutique Android."""
 import asyncio
 import logging
 from datetime import datetime, timezone
@@ -37,7 +36,7 @@ router = APIRouter(prefix="/api/updates", tags=["updates"])
 
 
 class AndroidUpdateCallback(BaseModel):
-    """Rappel émis par `UpdateManager.kt` pendant."""
+    """Callback sent by `UpdateManager.kt` during an update."""
 
     status: str
     message: str | None = None
@@ -97,7 +96,7 @@ async def _release_report(handler, profile: str, channel: str, local_info: dict,
 
 @router.get("/check")
 async def check_updates(refresh: bool = False, db: Session = Depends(get_db)) -> dict[str, Any]:
-    """Vérifie la disponibilité d'une nouvelle release officielle sur GitHub, en respectant le canal choisi dans Réglages → Mises à jour (Stable, Bêta ou Canary)."""
+    """Check whether a new official release exists on GitHub, for the channel chosen in the settings (Stable, Beta or Canary)."""
     local_info = await run_in_threadpool(get_local_version_info)
     channel = await run_in_threadpool(get_update_channel, db)
     profile = get_deployment_profile()
@@ -123,19 +122,19 @@ async def check_updates(refresh: bool = False, db: Session = Depends(get_db)) ->
 
 @router.get("/status")
 async def get_update_status() -> dict[str, Any]:
-    """État courant (ou dernier connu) du pipeline de mise à jour."""
+    """Current or last known state of the update pipeline."""
     return get_status()
 
 
 @router.post("/acknowledge")
 async def acknowledge_update() -> dict[str, Any]:
-    """Acquitte le cycle de mise à jour courant."""
+    """Acknowledge the current update cycle."""
     return await acknowledge_current()
 
 
 @router.post("/_android-callback")
 async def android_update_callback(payload: AndroidUpdateCallback) -> dict[str, str]:
-    """Rappel interne (boucle locale uniquement, jamais exposé au delà de 127.0.0.1 par la configuration réseau du profil Android) : `UpdateManager."""
+    """Internal callback of `UpdateManager.kt`: local loop only, never exposed beyond 127.0.0.1 by the network configuration of the Android profile."""
     if payload.status == "progress":
         await report_external_event("downloading", message=payload.message, percent=payload.percent)
     elif payload.status == "downloaded":
@@ -163,19 +162,19 @@ async def _store_action(action: str) -> dict[str, Any]:
 
 @router.post("/store/start")
 async def store_start() -> dict[str, Any]:
-    """Build Google Play : lance la mise à jour par Google Play (téléchargement en arrière-plan)."""
+    """Google Play build: start the update through Google Play (background download)."""
     return await _store_action("store_update_start")
 
 
 @router.post("/store/complete")
 async def store_complete() -> dict[str, Any]:
-    """Build Google Play : installe la mise à jour téléchargée (l'application redémarre)."""
+    """Google Play build: install the downloaded update (the application restarts)."""
     return await _store_action("store_update_complete")
 
 
 @router.post("/store/open")
 async def store_open() -> dict[str, Any]:
-    """Build Google Play : ouvre la fiche de l'application dans Google Play."""
+    """Google Play build: open the page of the application in Google Play."""
     return await _store_action("store_open_listing")
 
 
@@ -231,7 +230,7 @@ def _ensure_package(asset: dict, target_tag: str | None, profile: str) -> None:
 
 @router.post("/apply")
 async def apply_update(background_tasks: BackgroundTasks, db: Session = Depends(get_db)) -> dict[str, str]:
-    """Déclenche la mise à jour du système en tâche de fond."""
+    """Start the system update in the background."""
     handler = get_profile_handler()
     _ensure_auto_apply(handler)
     profile = get_deployment_profile()

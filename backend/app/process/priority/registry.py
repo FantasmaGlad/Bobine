@@ -9,11 +9,11 @@ def _platform():
 
 
 def background_priority_popen_kwargs() -> dict:
-    """Arguments de `Popen` qui créent le processus en priorité réduite (Windows)."""
+    """`Popen` arguments that create the process at reduced priority (Windows)."""
     return _platform().popen_kwargs() if shares_machine_with_browser() else {}
 
 
 def lower_process_priority(pid: int) -> None:
-    """Réduit la priorité d'un processus déjà lancé (`nice 10` sous POSIX)."""
+    """Reduce the priority of a process already started (`nice 10` under POSIX)."""
     if shares_machine_with_browser():
         _platform().lower(pid)

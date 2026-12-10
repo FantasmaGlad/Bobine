@@ -1,4 +1,3 @@
-"""Métadonnées des médias existants (`library/`)."""
 from __future__ import annotations
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session

@@ -1,4 +1,4 @@
-"""État matériel des écrans externes et mode d'affichage câblé EFFECTIF."""
+"""Hardware state of the external displays and effective wired display mode."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ VALID_SOURCES = ("android", "windows", "macos", "linux", "manual")
 
 @dataclass
 class DisplayHardwareState:
-    """Dernier rapport matériel reçu (None = aucun rapport depuis le démarrage)."""
+    """Last hardware report received (None: no report since startup)."""
 
     external_count: int | None = None
     source: str | None = None
@@ -28,13 +28,12 @@ def get_hardware_state() -> DisplayHardwareState:
 
 
 def reset_hardware_state() -> None:
-    """Remet à zéro le rapport (tests)."""
+    """Reset the report (tests)."""
     global _state
     _state = DisplayHardwareState()
 
 
 def effective_wired_display_mode(setting: str, external_count: int | None, default: str = "headless") -> str:
-    """Mode d'affichage câblé effectif."""
     if setting in ("dual_screen", "headless"):
         return setting
     if external_count is None:
@@ -43,7 +42,6 @@ def effective_wired_display_mode(setting: str, external_count: int | None, defau
 
 
 def report_external_displays(count: int, source: str | None, resolution: str | None = None) -> bool:
-    """Enregistre un rapport matériel."""
     global _state
     count = max(0, int(count))
     changed = _state.external_count != count

@@ -1,4 +1,4 @@
-"""Surveillance : démarrage, boucle de détection, ingestion de l'inventaire, synchronisation des bibliothèques."""
+"""Watch: startup, detection loop, inventory ingestion, library synchronization."""
 
 from __future__ import annotations
 

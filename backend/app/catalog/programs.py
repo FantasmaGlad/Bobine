@@ -1,4 +1,3 @@
-"""Programmes déjà présents dans la bibliothèque, par type de média."""
 from __future__ import annotations
 
 from sqlalchemy.orm import Session

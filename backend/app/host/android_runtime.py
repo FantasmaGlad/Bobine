@@ -1,4 +1,4 @@
-"""Détection d'Android indépendante de la version de CPython."""
+"""Android detection independent of the CPython version."""
 
 import os
 import platform

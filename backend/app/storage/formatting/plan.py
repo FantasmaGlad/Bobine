@@ -1,4 +1,4 @@
-"""Plan du formatage en lecture seule : garde, contexte, refus, contenu actuel et options."""
+"""Read-only formatting plan: guard, context, refusals, current content and options."""
 
 from __future__ import annotations
 

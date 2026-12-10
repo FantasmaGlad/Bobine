@@ -1,5 +1,3 @@
-"""Contexte d'une commande de lecture vidéo ou audio, partagé par ses gestionnaires."""
-
 import logging
 from dataclasses import dataclass
 from typing import Any

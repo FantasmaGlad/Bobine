@@ -1,4 +1,4 @@
-"""Ambiance radio : playlist par défaut de chaque sortie, lancement, retour à l'ambiance."""
+"""Radio ambiance: default playlist of each output, launch, return to the ambiance."""
 
 import logging
 
@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 
 def radio_track_dict(track) -> dict:
-    """Forme d'une piste radio dans l'état du RadioPlaybackManager."""
+    """Shape of a radio track in the state of the RadioPlaybackManager."""
     return {
         "id": track.id,
         "title": track.title,
@@ -34,12 +34,12 @@ def radio_track_dict(track) -> dict:
 
 
 def radio_default_playlist_key(radio_channel: str) -> str:
-    """Clé `settings` de l'ambiance par défaut d'UNE sortie radio (aucune migration de schéma : la table `settings` est une simple paire clé/valeur)."""
+    """`settings` key of the default ambiance of one radio output (no schema migration: the `settings` table is a plain key and value pair)."""
     return f"radio_default_playlist_id_{normalize_radio_channel(radio_channel)}"
 
 
 def get_radio_default_playlist_override(db: Session, radio_channel: str) -> int | None:
-    """Identifiant de l'ambiance propre à la sortie, ou None si aucune n'a été choisie."""
+    """Identifier of the ambiance of the output, or None when none was chosen."""
     value = get_setting(db, radio_default_playlist_key(radio_channel))
     if not value:
         return None
@@ -50,13 +50,13 @@ def get_radio_default_playlist_override(db: Session, radio_channel: str) -> int 
 
 
 def set_radio_default_playlist_override(db: Session, radio_channel: str, playlist_id: int | None) -> None:
-    """Enregistre (ou efface, avec None) l'ambiance propre à une sortie."""
+    """Store (or clear, with None) the ambiance of an output."""
     put_setting(db, radio_default_playlist_key(radio_channel), None if playlist_id is None else str(playlist_id))
     db.commit()
 
 
 def resolve_radio_default_playlist(db: Session, radio_channel: str) -> RadioPlaylist | None:
-    """Ambiance par défaut d'une sortie : le choix propre à la sortie s'il existe encore, sinon la playlist marquée `is_default`."""
+    """Default ambiance of an output: the choice of the output when it still exists, otherwise the playlist marked `is_default`."""
     override_id = get_radio_default_playlist_override(db, radio_channel)
     if override_id is not None:
         playlist = db.query(RadioPlaylist).filter(RadioPlaylist.id == override_id).first()
@@ -66,7 +66,7 @@ def resolve_radio_default_playlist(db: Session, radio_channel: str) -> RadioPlay
 
 
 def _radio_output_is_audible(db: Session, radio_channel: str) -> bool:
-    """Vrai si la radio s'entend : sortie sans mode radio à l'écran, ou écran basculé sur la radio."""
+    """True when the radio can be heard: output without a radio mode on screen, or screen switched to the radio."""
     output = output_of_radio(normalize_radio_channel(radio_channel))
     if "radio" not in output.modes:
         return True
@@ -116,7 +116,7 @@ async def _launch_radio_shuffle_all(
 async def start_radio_ambiance(
     db: Session, radio_channel: str = DEFAULT_RADIO_CHANNEL, *, start_paused: bool = False,
 ) -> str | None:
-    """Charge l'ambiance par défaut d'une sortie (choix propre à la sortie, sinon playlist `is_default`, sinon toute la bibliothèque en aléatoire)."""
+    """Load the default ambiance of an output (choice of the output, otherwise the `is_default` playlist, otherwise the whole library shuffled)."""
     playlist = await run_in_threadpool(resolve_radio_default_playlist, db, radio_channel)
     if playlist is not None:
         await _launch_radio_target(db, playlist.id, radio_channel, start_paused=start_paused)
@@ -125,7 +125,7 @@ async def start_radio_ambiance(
 
 
 async def activate_radio_output(db: Session, radio_channel: str) -> None:
-    """Rend une sortie radio audible : reprend une lecture en pause, ou démarre l'ambiance si le moteur est à l'arrêt."""
+    """Make a radio output audible: resume a paused playback, or start the ambiance when the engine is stopped."""
     manager = get_radio_manager(radio_channel)
     state = manager.state["state"]
     if state == "idle":
@@ -137,7 +137,7 @@ async def activate_radio_output(db: Session, radio_channel: str) -> None:
 
 
 async def autostart_default_radio_playlist() -> None:
-    """Auto-démarrage au boot : si un moteur radio est au repos et `radio_autostart_on_boot` est actif, charge son ambiance par défaut."""
+    """Autostart at boot: when a radio engine is idle and `radio_autostart_on_boot` is on, load its default ambiance."""
     from app.config import settings as runtime_settings
 
     if not runtime_settings.radio_autostart_on_boot:

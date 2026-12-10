@@ -1,4 +1,4 @@
-"""Écrans branchés et leur topologie : écran intégré (dalle de portable) ou externe, par système."""
+"""Connected displays and their topology: built-in panel (laptop) or external, per system."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ BUILTIN_CONNECTORS = ("eDP", "LVDS", "DSI")
 
 
 def is_builtin_connector(name: str) -> bool:
-    """Dalle intégrée d'un portable ou d'une tablette, d'après le nom du connecteur (DRM, xrandr)."""
+    """Built-in panel of a laptop or a tablet, from the connector name (DRM, xrandr)."""
     return name.startswith(BUILTIN_CONNECTORS)
 
 
@@ -43,7 +43,7 @@ _XRANDR_MONITOR_RE = re.compile(
 
 
 def parse_xrandr_listmonitors(output: str) -> list[Monitor]:
-    """Analyse la sortie de `xrandr --listmonitors` (pur, testable)."""
+    """Parse the output of `xrandr --listmonitors`."""
     monitors: list[Monitor] = []
     for line in output.splitlines():
         match = _XRANDR_MONITOR_RE.match(line)
@@ -67,7 +67,7 @@ _RESOLUTION_RE = re.compile(r"(\d+)\s*x\s*(\d+)")
 
 
 def parse_macos_displays(profiler_json: str) -> list[Monitor]:
-    """Analyse `system_profiler SPDisplaysDataType -json` (pur, testable)."""
+    """Parse `system_profiler SPDisplaysDataType -json`."""
     try:
         data = json.loads(profiler_json)
     except (ValueError, TypeError):
@@ -92,7 +92,7 @@ def parse_macos_displays(profiler_json: str) -> list[Monitor]:
 
 
 def _first_answer(implementation) -> list[Monitor]:
-    """Première source qui répond, dans l'ordre de la plateforme : la sonde native répond si elle n'est pas en échec, la sonde système si elle trouve un écran."""
+    """First source that answers, in the order of the platform: the native probe answers when it has not failed, the system probe when it finds a display."""
     from app.desktop.native_displays import native_monitors
 
     for source in implementation.MONITOR_ORDER:
@@ -108,7 +108,7 @@ def _first_answer(implementation) -> list[Monitor]:
 
 
 def list_monitors() -> list[Monitor]:
-    """Moniteurs connectés ; liste vide si l'énumération est impossible (ne lève jamais)."""
+    """Connected monitors; empty list when enumeration is impossible (never raises)."""
     try:
         return _first_answer(system.current())
     except Exception as exc:  # pragma: no cover - dépend de l'OS
@@ -117,7 +117,7 @@ def list_monitors() -> list[Monitor]:
 
 
 def external_monitors(monitors: Sequence[Monitor]) -> list[Monitor]:
-    """Moniteurs EXTERNES : à côté d'une dalle intégrée, tous les autres ; sans dalle intégrée, tous sauf le principal."""
+    """External monitors: next to a built-in panel, all the others; without a built-in panel, all but the primary."""
     if any(m.builtin for m in monitors):
         return [m for m in monitors if not m.builtin]
     if len(monitors) <= 1:
@@ -127,7 +127,7 @@ def external_monitors(monitors: Sequence[Monitor]) -> list[Monitor]:
 
 
 def display_topology(monitors: Sequence[Monitor] | None) -> str:
-    """`unknown` (sonde en échec), `headless`, `builtin_only`, `external_only` ou `dual`."""
+    """`unknown` (probe failed), `headless`, `builtin_only`, `external_only` or `dual`."""
     if monitors is None:
         return "unknown"
     builtin = any(m.builtin for m in monitors)
@@ -143,7 +143,7 @@ MAX_NATIVE_REPORT_BYTES = 64 * 1024
 
 
 def parse_native_displays(report: str) -> list[Monitor] | None:
-    """Rapport JSON de `bobine-devices displays` (pur, testable) ; None si la sonde a échoué."""
+    """JSON report of `bobine-devices displays`; None when the probe failed."""
     if len(report) > MAX_NATIVE_REPORT_BYTES:
         return None
     try:

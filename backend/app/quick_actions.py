@@ -1,4 +1,4 @@
-"""Actions rapides du clic droit (application web installée, lanceur du bureau, plateau) : liste unique."""
+"""Quick actions of the right click (installed web application, desktop launcher, tray): single list."""
 
 from __future__ import annotations
 

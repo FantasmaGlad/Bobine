@@ -16,7 +16,7 @@ def start_playback_session(
     launch_type: str = "kiosk",
     total_duration_seconds: float = 0.0,
 ) -> int | None:
-    """Crée et persiste une nouvelle session de lecture pour le suivi d'assiduité."""
+    """Create and persist a new playback session for attendance tracking."""
     try:
         if not total_duration_seconds or total_duration_seconds <= 0:
             video = db.query(Video).filter(Video.id == video_id).first()
@@ -52,7 +52,7 @@ def update_playback_session_progress(
     session_id: int,
     position_seconds: float,
 ) -> None:
-    """Met à jour silencieusement la durée de visionnage atteinte."""
+    """Silently update the watch duration reached."""
     try:
         session = db.query(PlaybackSession).filter(PlaybackSession.id == session_id).first()
         if not session or session.ended_at is not None:
@@ -82,7 +82,7 @@ def close_playback_session(
     position_seconds: float | None = None,
     completed: bool | None = None,
 ) -> None:
-    """Clôture la session de lecture et calcule le statut d'achèvement définitif."""
+    """Close the playback session and compute the final completion status."""
     try:
         session = db.query(PlaybackSession).filter(PlaybackSession.id == session_id).first()
         if not session or session.ended_at is not None:

@@ -1,4 +1,4 @@
-"""Ordre de lecture du moteur radio : aléatoire, répétition, file d'attente."""
+"""Playback order of the radio engine: shuffle, repeat, queue."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ class OrderMixin:
         await self._emit("radio_set_repeat", client_ts)
 
     async def add_to_queue(self, track: dict, client_ts: float | None = None):
-        """Ajoute une piste en FIN de file d'attente."""
+        """Add a track at the end of the queue."""
         order = self.state["order"]
         order.append(track)
         self.state["order"] = order
@@ -35,7 +35,7 @@ class OrderMixin:
         await self._emit("radio_queue_changed", client_ts)
 
     async def play_next(self, track: dict, client_ts: float | None = None):
-        """« Lire ensuite » : insère une piste juste après la piste courante, devant tout ce qui est déjà en file d'attente."""
+        """"Play next": insert a track right after the current one, ahead of everything already queued."""
         order = self.state["order"]
         idx = self.state["index"]
         insert_at = (idx + 1) if idx is not None else len(order)
@@ -47,7 +47,7 @@ class OrderMixin:
         await self._emit("radio_queue_changed", client_ts)
 
     async def move_in_order(self, from_index: int, to_index: int, client_ts: float | None = None):
-        """Déplace une piste de la file « À suivre » (glisser-déposer de l'admin)."""
+        """Move a track of the "Up next" queue (drag and drop in the administration)."""
         order = self.state["order"]
         cur = self.state["index"]
         if cur is None or not order:
@@ -63,7 +63,7 @@ class OrderMixin:
         await self._emit("radio_queue_changed", client_ts)
 
     async def remove_from_order(self, index: int, client_ts: float | None = None):
-        """Retire une piste de l'ordre de lecture (file d'attente)."""
+        """Remove a track from the playback order (queue)."""
         order = self.state["order"]
         if not (0 <= index < len(order)):
             return

@@ -1,4 +1,4 @@
-"""Boucle de visuels : validation des éléments, sans base ni réseau."""
+"""Visual loop: validation of the items, without database or network."""
 
 from __future__ import annotations
 
@@ -30,14 +30,14 @@ def check_item(raw: object) -> SignageItem:
 
 
 def parse_items(raw: object) -> tuple[SignageItem, ...]:
-    """Une liste abîmée est refusée en entier."""
+    """A damaged list is refused as a whole."""
     if not isinstance(raw, list) or len(raw) > MAX_ITEMS:
         raise ValueError(f"éléments : liste de {MAX_ITEMS} au plus")
     return tuple(check_item(item) for item in raw)
 
 
 def resolved_seconds(item: SignageItem, is_image: bool) -> int | None:
-    """Durée d'affichage : celle choisie, sinon 10 s pour une image et la vidéo entière pour une vidéo."""
+    """Display duration: the chosen one, otherwise 10 s for an image and the whole video for a video."""
     if item.seconds is not None:
         return item.seconds
     return DEFAULT_IMAGE_SECONDS if is_image else None

@@ -1,4 +1,4 @@
-"""Interface commune des pilotes de périphériques (audio, Bluetooth)."""
+"""Common interface of the device drivers (audio, Bluetooth)."""
 from __future__ import annotations
 
 import logging
@@ -31,7 +31,7 @@ CAPABILITY_KEYS = (
 
 
 class DeviceError(Exception):
-    """Erreur d'OS convertie en réponse structurée (jamais une 500)."""
+    """System error converted into a structured answer (never a 500)."""
 
     def __init__(self, code: str, message: str, status: int = 400):
         super().__init__(message)
@@ -41,17 +41,17 @@ class DeviceError(Exception):
 
 
 def unsupported(reason: str, **extra: Any) -> dict[str, Any]:
-    """Réponse standard d'une fonction que la plateforme ne permet pas."""
+    """Standard answer of a function the platform does not allow."""
     return {"supported": False, "reason": reason, **extra}
 
 
 def no_capabilities(reason: str) -> dict[str, dict[str, Any]]:
-    """Toutes les capacités à faux, avec la même raison (pilote nul)."""
+    """All capabilities false, with the same reason (null driver)."""
     return {key: {"supported": False, "reason": reason} for key in CAPABILITY_KEYS}
 
 
 class DeviceDriver(ABC):
-    """Contrat d'un pilote."""
+    """Contract of a driver."""
 
     name: str = "none"
 
@@ -69,18 +69,18 @@ class DeviceDriver(ABC):
                 logger.debug("_emit : %s", exc)
 
     async def start(self) -> None:  # pragma: no cover - crochet optionnel
-        """Démarre les ressources longues (agent d'appairage, sous-processus...)."""
+        """Start the long-lived resources (pairing agent, subprocess)."""
 
     async def stop(self) -> None:  # pragma: no cover - crochet optionnel
-        """Libère les ressources longues."""
+        """Release the long-lived resources."""
 
     @abstractmethod
     async def capabilities(self) -> dict[str, dict[str, Any]]:
-        """`{clé: {"supported": bool, "reason"?: str}}` pour chaque clé de CAPABILITY_KEYS."""
+        """`{key: {"supported": bool, "reason"?: str}}` for every key of CAPABILITY_KEYS."""
 
     @abstractmethod
     async def audio_list(self) -> dict[str, Any]:
-        """`{"supported": True, "devices": [...], "default_id": str|None}` ou `unsupported()`."""
+        """`{"supported": True, "devices": [...], "default_id": str|None}` or `unsupported()`."""
 
     async def audio_set_default(self, device_id: str) -> None:
         raise DeviceError("unsupported", "Changer la sortie audio par défaut n'est pas possible sur cette plateforme.", 501)
@@ -89,30 +89,30 @@ class DeviceDriver(ABC):
         raise DeviceError("unsupported", "Régler le volume système n'est pas possible sur cette plateforme.", 501)
 
     async def audio_details(self, device_id: str) -> dict[str, Any]:
-        """Analyse d'une sortie : état, canaux, fréquence, format, latence, carte, profil, codec Bluetooth, balance."""
+        """Analysis of an output: state, channels, rate, format, latency, card, profile, Bluetooth codec, balance."""
         return unsupported("L'analyse détaillée d'une sortie audio n'est pas disponible sur cette plateforme.")
 
     async def audio_set_balance(self, device_id: str, balance: float) -> None:
-        """Balance gauche/droite, de -1 (tout à gauche) à +1 (tout à droite), niveau maître conservé."""
+        """Left-right balance, from -1 (all left) to +1 (all right), master level kept."""
         raise DeviceError("unsupported", "La balance gauche/droite n'est pas réglable sur cette plateforme.", 501)
 
     async def audio_test_tone(self, device_id: str, channel: str) -> None:
-        """Joue brièvement une tonalité de test (`left`, `right` ou `both`) sur cette sortie."""
+        """Play a short test tone (`left`, `right` or `both`) on this output."""
         raise DeviceError("unsupported", "Le son de test n'est pas disponible sur cette plateforme.", 501)
 
     async def audio_set_profile(self, device_id: str, profile_index: int) -> None:
         raise DeviceError("unsupported", "Le changement de profil audio n'est pas possible sur cette plateforme.", 501)
 
     async def audio_route_stream(self, sink_id: str | None) -> dict[str, Any]:
-        """Routage par sortie radio : amène vers `sink_id` le flux audio du navigateur qui joue la radio sur CETTE machine, ou le rend à la sortie par défaut (`None`)."""
+        """Routing per radio output: bring to `sink_id` the audio stream of the browser that plays the radio on this machine, or give it back to the default output (`None`)."""
         raise DeviceError("unsupported", "Le déplacement du flux audio d'une application n'est pas possible sur cette plateforme.", 501)
 
     @abstractmethod
     async def bluetooth_status(self) -> dict[str, Any]:
-        """`{"supported": True, "powered": bool, "discovering": bool, "devices": [...], "pending_pairing": {...}|None}` ou `unsupported()`."""
+        """`{"supported": True, "powered": bool, "discovering": bool, "devices": [...], "pending_pairing": {...}|None}` or `unsupported()`."""
 
     async def bluetooth_request_permission(self) -> None:
-        """Demande l'autorisation système d'utiliser le Bluetooth (Android : « Appareils à proximité »)."""
+        """Request the system permission to use Bluetooth (Android: "Nearby devices")."""
 
     async def bluetooth_set_power(self, on: bool) -> None:
         raise DeviceError("unsupported", "Le Bluetooth ne peut pas être activé ici.", 501)
@@ -136,12 +136,12 @@ class DeviceDriver(ABC):
         raise DeviceError("unsupported", "L'oubli d'un appareil Bluetooth n'est pas possible ici.", 501)
 
     async def open_system_settings(self, target: str) -> None:
-        """Ouvre l'écran de réglages du système (« bluetooth », « sound ») sur la machine."""
+        """Open the system settings screen (`bluetooth`, `sound`) on the machine."""
         raise DeviceError("unsupported", "Les réglages du système ne peuvent pas être ouverts depuis Bobine ici.", 501)
 
 
 class NullDriver(DeviceDriver):
-    """Pilote des plateformes sans implémentation : tout est « non pris en charge », rien ne plante."""
+    """Driver of the platforms without an implementation: everything is unsupported, nothing crashes."""
 
     name = "none"
 

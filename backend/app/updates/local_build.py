@@ -1,4 +1,4 @@
-"""Version, tag, commit et canal du build installé."""
+"""Version, tag, commit and channel of the installed build."""
 import logging
 import re
 import subprocess
@@ -26,7 +26,7 @@ def get_update_channel(db: Session) -> str:
 
 
 def git_lines(args: list[str], repo_dir: Path) -> list[str]:
-    """Sortie ligne par ligne d'une commande git en lecture seule, liste vide en cas d'échec — jamais d'exception : ce code sert à de l'AFFICHAGE."""
+    """Line-by-line output of a read-only git command, empty list on failure; never an exception: this code feeds a display."""
     try:
         res = subprocess.run(
             ["git", *args], cwd=repo_dir, capture_output=True, text=True, timeout=3, check=True,
@@ -38,7 +38,7 @@ def git_lines(args: list[str], repo_dir: Path) -> list[str]:
 
 
 def rolling_build_info(channel: release_channel.ReleaseChannel, commit: str) -> dict[str, Any]:
-    """Construit le résultat de `get_local_version_info()` pour un build posé sur le tag mobile."""
+    """Build the result of `get_local_version_info()` for a build sitting on the moving tag."""
     base = get_app_version().lstrip("vV")
     version = f"V{base}" if "-" in base else f"V{base}-{channel.version_suffix}"
     return {
@@ -48,7 +48,7 @@ def rolling_build_info(channel: release_channel.ReleaseChannel, commit: str) -> 
 
 
 def get_local_version_info() -> dict[str, Any]:
-    """Détermine la version, le commit et la NATURE (stable/bêta/canary) du build local."""
+    """Determine the version, the commit and the kind (stable, beta, canary) of the local build."""
     commit = get_app_commit()
     tag = get_app_tag()
 

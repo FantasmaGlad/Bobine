@@ -1,4 +1,4 @@
-"""Opérations d'image par Pillow, ouverture bornée aux formats que Bobine accepte."""
+"""Image operations through Pillow, opening bounded to the formats Bobine accepts."""
 from __future__ import annotations
 
 import io
@@ -63,7 +63,7 @@ def fit_png(source: Source, box: tuple[int, int]) -> bytes:
 
 
 def web_image_format() -> tuple[str, str]:
-    """WebP quand Pillow sait l'écrire, sinon PNG (APNG pour une animation), lu par tous les navigateurs."""
+    """WebP when Pillow can write it, otherwise PNG (APNG for an animation), read by every browser."""
     from PIL import Image
 
     Image.init()

@@ -1,4 +1,4 @@
-"""Inventaire lsblk, montage et démontage sans privilèges, mise hors tension."""
+"""lsblk inventory, mount and unmount without privileges, power off."""
 
 from __future__ import annotations
 
@@ -82,7 +82,7 @@ class InventoryMixin:
             raise DeviceError(error_code, message, status)
 
     async def power_off(self, volume: Volume) -> bool:
-        """Extinction du disque parent (USB) ; une image disque n'a rien à éteindre (on libère le périphérique loop)."""
+        """Power off the parent disk (USB); a disk image has nothing to power off (the loop device is released)."""
         if volume.dev_type == "loop":
             code, out, err = await self._run("udisksctl", "loop-delete", "-b", volume.device, "--no-user-interaction", timeout=20.0)
             return code == 0

@@ -1,4 +1,4 @@
-"""Validation d'une programmation : canal, cible, horaires, et sa vue publique."""
+"""Validation of a schedule: channel, target, times, and its public view."""
 
 import json
 from datetime import datetime, timezone
@@ -26,7 +26,7 @@ _CHANNELS = SCHEDULE_CHANNELS
 
 
 def normalize_channel(value: str | None) -> str | None:
-    """Sortie d'une programmation ; lève 422 si une valeur fournie ne désigne pas une sortie."""
+    """Output of a schedule; raises 422 when a given value does not name an output."""
     if value is None:
         return None
     if value in _CHANNELS:
@@ -52,7 +52,7 @@ def check_target_exists(db: Session, target_type: ScheduleTargetType, target_id:
 
 def check_radio_overlap(db: Session, data: ScheduleInput, recurrence_rule: str | None, channel: str,
                         exclude_id: int | None = None) -> None:
-    """Lève 409 si la fenêtre radio demandée chevauche une autre fenêtre radio active de la même sortie."""
+    """Raise 409 when the requested radio window overlaps another active radio window of the same output."""
     window = radio_window(data.target_type, data.schedule_type, data.active, recurrence_rule)
     if window is None:
         return

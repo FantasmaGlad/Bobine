@@ -25,7 +25,7 @@ def _probe(file_path: str, profile: str) -> dict | None:
 
 
 def extract_radio_metadata(file_path: str) -> dict:
-    """Balises natives vérifiées, avec repli sur le nom du fichier."""
+    """Verified native tags, with a fallback on the file name."""
     metadata = _probe(file_path, "radio-v1")
     if metadata is None:
         return track_files.extract_radio_metadata(file_path)

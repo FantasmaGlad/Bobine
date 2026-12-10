@@ -1,5 +1,3 @@
-"""API d'envoi de pistes musicales, fichiers ou archive, importées en tâche de fond."""
-
 import logging
 import shutil
 from pathlib import Path
@@ -35,7 +33,7 @@ def _run_zip_import_job(job_id: str, temp_path: str) -> None:
 
 @router.post("/tracks/upload", response_model=ImportJobAccepted, status_code=202)
 def upload_tracks(files: List[UploadFile] = File(...)):
-    """Import multi-fichiers de morceaux (tous formats audio), traité en arrière-plan — voir GET /api/import-jobs."""
+    """Import several track files (any audio format) in the background; progress in `GET /api/import-jobs`."""
     tmp_dir, temp_paths = receive_multiple_uploads(files, "olmc_radio_upload_", AUDIO_UPLOAD_MAX_BYTES)
 
     label = Path(files[0].filename).name if files else "morceaux"
@@ -46,7 +44,7 @@ def upload_tracks(files: List[UploadFile] = File(...)):
 
 @router.post("/tracks/upload-zip", response_model=ImportJobAccepted, status_code=202)
 def upload_tracks_zip(file: UploadFile | None = File(None), upload_id: str | None = Form(None)):
-    """Import d'une archive ZIP de morceaux, traité en arrière-plan."""
+    """Import a ZIP archive of tracks in the background."""
     temp_path, filename = receive_single_upload(file, upload_id, forced_suffix=".zip")
 
     job_id = create_job("radio", filename or "archive.zip", filename)

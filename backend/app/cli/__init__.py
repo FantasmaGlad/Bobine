@@ -1,4 +1,4 @@
-"""Commande `bobine` : piloter et diagnostiquer Bobine sans navigateur, en local ou sur une machine du réseau."""
+"""`bobine` command: control and diagnose Bobine without a browser, locally or on a machine of the network."""
 from .client import Client, local_version
 from .core import COMMANDS, EXIT_ERROR, EXIT_NOT_FOUND, EXIT_OK, EXIT_REFUSED, EXIT_UNREACHABLE, EXIT_USAGE, CliError
 from .entry import main

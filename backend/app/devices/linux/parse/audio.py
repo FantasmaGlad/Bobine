@@ -1,4 +1,4 @@
-"""Analyse pure des sorties PipeWire (pw-dump, wpctl) : sorties audio et flux."""
+"""Pure parsing of PipeWire outputs (pw-dump, wpctl): audio outputs and streams."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ def _props(obj: dict[str, Any]) -> dict[str, Any]:
 
 
 def audio_kind(node: dict[str, Any], device: dict[str, Any]) -> str:
-    """Type de sortie : bluetooth | hdmi | usb | jack | internal | virtual | other."""
+    """Output kind: bluetooth | hdmi | usb | jack | internal | virtual | other."""
     haystack = " ".join(
         str(v).lower()
         for v in (
@@ -79,7 +79,7 @@ def _sink(obj: dict[str, Any], props: dict[str, Any], device: dict[str, Any], de
 
 
 def parse_pw_dump(data: list[dict[str, Any]]) -> dict[str, Any]:
-    """Sorties audio (sinks) d'un `pw-dump`, avec l'identifiant numérique PipeWire (pour wpctl)."""
+    """Audio outputs (sinks) of a `pw-dump`, with the numeric PipeWire identifier (for wpctl)."""
     devices = {obj["id"]: _props(obj) for obj in _of_type(data, "Interface:Device")}
     default_name = _default_sink_name(data)
     sinks: list[dict[str, Any]] = []
@@ -94,7 +94,7 @@ _BROWSER_RE = re.compile(r"(chrom|firefox|brave|vivaldi|opera|msedge|microsoft-e
 
 
 def parse_output_streams(data: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Flux de lecture (`Stream/Output/Audio`) d'un `pw-dump` : identifiant, application, état et sortie à laquelle chacun est relié (`sink`, nom de nœud PipeWire, ou None s'il n'est relié à aucune)."""
+    """Playback streams (`Stream/Output/Audio`) of a `pw-dump`: identifier, application, state and the output each is linked to (`sink`, PipeWire node name, or None when linked to none)."""
     names = {obj["id"]: _props(obj).get("node.name") for obj in data if str(obj.get("type", "")).endswith("Interface:Node")}
     linked: dict[int, int] = {}
     for obj in data:
@@ -127,7 +127,7 @@ def parse_output_streams(data: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def choose_browser_stream(streams: list[dict[str, Any]]) -> tuple[str, dict[str, Any] | None]:
-    """Le flux du navigateur qui joue la radio : `("one", flux)` s'il y a EXACTEMENT un flux de navigateur en lecture, `("none", None)` s'il n'y en a aucun, `("ambiguous", None)` sinon."""
+    """The stream of the browser that plays the radio: `("one", stream)` with exactly one playing browser stream, `("none", None)` with none, `("ambiguous", None)` otherwise."""
     running = [s for s in streams if s["browser"] and s["state"] == "running"]
     if not running:
         return "none", None
@@ -140,7 +140,7 @@ _VOLUME_RE = re.compile(r"Volume:\s*([0-9.]+)(?:\s*\[(MUTED)\])?")
 
 
 def parse_wpctl_volume(text: str) -> tuple[float | None, bool | None]:
-    """`Volume: 0.40 [MUTED]` → (0.4, True)."""
+    """`Volume: 0.40 [MUTED]` gives (0.4, True)."""
     match = _VOLUME_RE.search(text or "")
     if not match:
         return None, None

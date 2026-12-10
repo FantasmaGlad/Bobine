@@ -1,4 +1,4 @@
-"""Appairage Bluetooth : tâche de fond et confirmation relayée à l'interface."""
+"""Bluetooth pairing: background task and confirmation relayed to the interface."""
 
 from __future__ import annotations
 

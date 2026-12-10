@@ -25,10 +25,10 @@ def select_accelerator(is_android: bool) -> Accelerator:
 
 
 def get_encoder_args(is_android: bool, width: int | None, height: int | None) -> tuple[list[str], str]:
-    """Arguments d'encodage de l'accélérateur retenu et nom de l'encodeur."""
+    """Encode arguments of the selected accelerator and name of the encoder."""
     return select_accelerator(is_android).encoder_args(get_target_bitrate(width, height))
 
 
 def get_transcode_pipeline(is_android: bool, in_codec: str, width: int | None, height: int | None) -> list[dict]:
-    """Paliers de transcodage de l'accélérateur retenu, du plus matériel au logiciel."""
+    """Transcode tiers of the selected accelerator, from the most hardware to software."""
     return select_accelerator(is_android).tiers(in_codec, get_target_bitrate(width, height))

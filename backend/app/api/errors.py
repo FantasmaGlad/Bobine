@@ -1,4 +1,4 @@
-"""Forme unique des erreurs de l'API : `{"detail": {"code", "message", ...}}`."""
+"""Single shape of the API errors: `{"detail": {"code", "message", ...}}`."""
 
 import json
 import re
@@ -32,7 +32,7 @@ _ABSOLUTE_PATH = re.compile(r"(?<![\w/\\])(?:[A-Za-z]:[\\/]|/)(?:[^\s'\"<>|:/\\]
 
 
 def redact_paths(text: str) -> str:
-    """Réduit chaque chemin absolu d'un message à son dernier élément."""
+    """Reduce every absolute path of a message to its last element."""
     return _ABSOLUTE_PATH.sub(lambda match: match.group(1), text)
 
 
@@ -46,7 +46,7 @@ def error_body(status: int, detail: object) -> dict:
 
 
 async def send_forbidden(send: Send, code: str, message: str) -> None:
-    """Réponse 403 d'un middleware ASGI, sous la forme commune des erreurs."""
+    """403 answer of an ASGI middleware, in the common error shape."""
     body = json.dumps({"detail": {"code": code, "message": message}}, ensure_ascii=False).encode("utf-8")
     await send({
         "type": "http.response.start",

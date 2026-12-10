@@ -1,5 +1,3 @@
-"""Schémas de l'API de la bibliothèque musicale."""
-
 from typing import List
 
 from pydantic import BaseModel

@@ -1,4 +1,4 @@
-"""Icône et menu du plateau : canal courant, sorties d'affichage, actions."""
+"""Tray icon and menu: current channel, display outputs, actions."""
 
 from __future__ import annotations
 

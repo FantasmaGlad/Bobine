@@ -12,7 +12,7 @@ def _nvidia_fill(name, percent, temp):
 
 
 def get_gpu_info() -> tuple[str, float | None, float | None]:
-    """Retourne (gpu_name, gpu_percent, gpu_temp_c)."""
+    """Return (gpu_name, gpu_percent, gpu_temp_c)."""
     name = _HARDWARE_CACHE["gpu_name"]
     percent: float | None = None
     temp: float | None = None

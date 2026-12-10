@@ -1,4 +1,4 @@
-"""Notifications du plateau : préférence de chaque évènement et fil des évènements à montrer, lus au backend."""
+"""Tray notifications: preference of every event and feed of the events to show, read from the backend."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def _get_json(url: str):
 
 
 class Notices:
-    """Ce que le backend veut voir notifié depuis le démarrage du plateau."""
+    """What the backend wants notified since the tray started."""
 
     def __init__(self, fetch: Callable[[str], object] = _get_json, clock: Callable[[], float] = time.time) -> None:
         self._fetch = fetch
@@ -35,7 +35,7 @@ class Notices:
         self._after = 0
 
     def enabled(self, notice_id: str) -> bool:
-        """Préférence enregistrée ; l'état par défaut du catalogue tant que le backend ne répond pas."""
+        """Stored preference; the default state of the catalog while the backend does not answer."""
         try:
             states = self._fetch(_notification_events_url())
         except UNREACHABLE as exc:
@@ -44,7 +44,7 @@ class Notices:
         return next(state["enabled"] for state in states if state["id"] == notice_id)
 
     def pending(self) -> list[dict]:
-        """Évènements pas encore montrés ; repart du début quand le journal a été vidé."""
+        """Events not shown yet; starts over when the log was emptied."""
         feed = self._fetch(f"{_notifications_url()}?after={self._after}&since={self._since}")
         if feed["last_id"] < self._after:
             self._after = 0

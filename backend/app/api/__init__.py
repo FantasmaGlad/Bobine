@@ -1,1 +1,1 @@
-"""API publique de Bobine : routes HTTP et WebSocket, contrat, gardes d'accès, erreurs et fichiers statiques."""
+"""Public API of Bobine: HTTP and WebSocket routes, contract, access guards, errors and static files."""

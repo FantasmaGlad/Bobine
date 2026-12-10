@@ -1,4 +1,4 @@
-"""Appareils portables (téléphones, tablettes, appareils photo) via GVFS : MTP, PTP, AFC (iPhone/iPad)."""
+"""Portable devices (phones, tablets, cameras) through GVFS: MTP, PTP, AFC (iPhone, iPad)."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ _BRACKET = re.compile(r"\[usb:(\d+),(\d+)\]")
 
 
 def split_uri(uri: str) -> tuple[str, str]:
-    """(schéma, hôte) d'une URI GVFS ; `urlsplit` refuse les hôtes MTP entre crochets (`mtp://[usb:001,008]/`)."""
+    """(scheme, host) of a GVFS URI; `urlsplit` refuses the bracketed MTP hosts (`mtp://[usb:001,008]/`)."""
     match = re.match(r"^([A-Za-z][A-Za-z0-9+.-]*)://([^/]*)", uri)
     return (match.group(1).lower(), match.group(2)) if match else ("", "")
 
@@ -101,7 +101,7 @@ def _block_location(block: dict[str, Any]) -> tuple[str | None, str | None, str 
 
 
 def parse_gio_mounts(text: str) -> list[PortableDevice]:
-    """Analyse `gio mount -li` : volumes et montages dont l'URI relève de MTP, PTP ou AFC (les autres sont ignorés)."""
+    """Parse `gio mount -li`: volumes and mounts whose URI is MTP, PTP or AFC (the others are ignored)."""
     devices: dict[str, PortableDevice] = {}
     for block in _gio_blocks(text):
         if block["kind"] == "Drive":
@@ -127,7 +127,7 @@ def parse_gio_mounts(text: str) -> list[PortableDevice]:
 
 
 def fuse_root_for(uri: str, gvfs_dir: str) -> str | None:
-    """Dossier FUSE d'un appareil monté : `mtp://HOTE/` → `<gvfs>/mtp:host=HOTE` (nom décodé ou non)."""
+    """FUSE folder of a mounted device: `mtp://HOST/` gives `<gvfs>/mtp:host=HOST` (name decoded or not)."""
     scheme, netloc = split_uri(uri)
     host = urllib.parse.unquote(netloc)
     try:
@@ -144,7 +144,7 @@ def fuse_root_for(uri: str, gvfs_dir: str) -> str | None:
 
 
 def classify_mount_error(stderr: str) -> tuple[str, str]:
-    """(état, code de conseil) d'après le message d'échec de `gio mount`."""
+    """(state, advice code) from the failure message of `gio mount`."""
     low = stderr.lower()
     if "locked" in low or "passcode" in low or "password protected" in low:
         return "locked", "unlock_device"
@@ -177,7 +177,7 @@ def _usb_label(dev: dict[str, Any]) -> str:
 
 
 def parse_sysfs_usb(devices: list[dict[str, Any]]) -> list[PortableDevice]:
-    """Appareils USB qui ressemblent à un téléphone/tablette/appareil photo (interfaces PTP/MTP ou usbmux Apple)."""
+    """USB devices that look like a phone, a tablet or a camera (PTP or MTP interfaces, or Apple usbmux)."""
     found: list[PortableDevice] = []
     for dev in devices:
         vendor = str(dev.get("idVendor") or "").lower()
@@ -190,7 +190,7 @@ def parse_sysfs_usb(devices: list[dict[str, Any]]) -> list[PortableDevice]:
 
 
 def merge(gvfs: list[PortableDevice], usb: list[PortableDevice]) -> list[PortableDevice]:
-    """Fusionne GVFS (précis) et sysfs (présence) : un appareil vu sur le port USB mais absent de GVFS reste `detected`."""
+    """Merge GVFS (precise) and sysfs (presence): a device seen on the USB port but absent from GVFS stays `detected`."""
     known = {(d.bus and d.bus.lstrip("0"), d.dev and d.dev.lstrip("0")) for d in gvfs if d.bus}
     merged = list(gvfs)
     for dev in usb:

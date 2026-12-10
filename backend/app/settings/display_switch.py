@@ -1,4 +1,4 @@
-"""Bascule de la sortie affichée : arrêt de ce qui jouait, radio reprise ou mise en pause, diffusion aux écrans."""
+"""Switch of the output shown: stop of what was playing, radio resumed or paused, broadcast to the screens."""
 
 import logging
 
@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 async def apply_display_output(db: Session, channel: str, output: str, *, activate_radio: bool = True) -> None:
-    """Applique une bascule de mode DÉJÀ validée : persistance, arrêt de ce qui jouait sur la sortie, reprise ou pause de sa radio, diffusion aux clients."""
+    """Apply a mode switch already validated: persistence, stop of what was playing on the output, resume or pause of its radio, broadcast to the clients."""
     previous_output = await run_in_threadpool(persist_display_output, db, channel, output)
     from app import config_mirror
 

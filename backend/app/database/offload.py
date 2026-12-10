@@ -10,7 +10,7 @@ T = TypeVar("T")
 
 
 async def run_db(work: Callable[[Session], T]) -> T:
-    """Exécute `work` avec une session ouverte et fermée dans un fil du pool, jamais sur la boucle."""
+    """Run `work` with a session opened and closed in a pool thread, never on the loop."""
     def run() -> T:
         with SessionLocal() as db:
             return work(db)
@@ -20,7 +20,7 @@ async def run_db(work: Callable[[Session], T]) -> T:
 
 @asynccontextmanager
 async def session_off_loop() -> AsyncIterator[Session]:
-    """Session à passer aux fils du pool ; sa fermeture, qui rend la connexion, se fait hors de la boucle."""
+    """Session to hand to pool threads; its close, which returns the connection, happens off the loop."""
     db = SessionLocal()
     try:
         yield db

@@ -1,4 +1,4 @@
-"""Adresses du backend local suivies par le plateau, d'après le port réellement publié, et cadences de surveillance."""
+"""Addresses of the local backend followed by the tray, from the port really published, and watch intervals."""
 
 from __future__ import annotations
 

@@ -1,4 +1,3 @@
-"""Commande `bobine output` : état, mode affiché et commandes de lecture et de radio d'une sortie."""
 from __future__ import annotations
 
 import argparse

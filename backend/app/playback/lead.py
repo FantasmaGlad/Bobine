@@ -1,4 +1,4 @@
-"""Avance donnée aux écrans avant un départ synchronisé : nulle tant qu'un seul écran suit le canal."""
+"""Lead given to the screens before a synchronized start: none while a single screen follows the channel."""
 import logging
 from typing import Callable
 

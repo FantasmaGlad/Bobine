@@ -1,5 +1,3 @@
-"""Flux des morceaux radio, de leurs pochettes et des rappels."""
-
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -23,7 +21,7 @@ async def stream_radio_track(
     request: Request,
     db: Session = Depends(get_db),
 ):
-    """Flux audio d'un morceau radio."""
+    """Audio stream of a radio track."""
     track = await run_in_threadpool(lambda: db.query(RadioTrack).filter(RadioTrack.id == track_id).first())
     if not track:
         raise HTTPException(status_code=404, detail="Morceau non trouvé")
@@ -38,7 +36,7 @@ async def stream_radio_cover(
     request: Request,
     db: Session = Depends(get_db),
 ):
-    """Pochette d'un morceau radio (JPEG normalisé, extrait ID3 ou uploadé)."""
+    """Cover of a radio track (normalized JPEG, extracted from ID3 or uploaded)."""
     track = await run_in_threadpool(lambda: db.query(RadioTrack).filter(RadioTrack.id == track_id).first())
     if not track or not track.cover_path:
         raise HTTPException(status_code=404, detail="Pochette non trouvée")
@@ -53,7 +51,7 @@ async def stream_radio_announcement(
     request: Request,
     db: Session = Depends(get_db),
 ):
-    """Flux audio d'un rappel."""
+    """Audio stream of an announcement."""
     announcement = await run_in_threadpool(lambda: db.query(RadioAnnouncement).filter(RadioAnnouncement.id == announcement_id).first())
     if not announcement:
         raise HTTPException(status_code=404, detail="Rappel non trouvé")

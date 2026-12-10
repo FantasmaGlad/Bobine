@@ -12,7 +12,7 @@ _LEADING_NUMBER_RE = re.compile(r"(?:^|track\s*)0*(\d{1,3})(?!\d)", re.IGNORECAS
 
 
 def extract_audio_duration(file_path: str) -> float | None:
-    """Durée d'une piste audio via FFPROBE_BIN."""
+    """Duration of an audio track through FFPROBE_BIN."""
     cmd = [
         FFPROBE_BIN, "-v", "error",
         "-show_entries", "format=duration:stream=duration",
@@ -35,7 +35,7 @@ def extract_audio_duration(file_path: str) -> float | None:
 
 
 def parse_track_number_and_title(filename: str) -> tuple[int | None, str]:
-    """Déduit un numéro de piste et un titre lisible à partir d'un nom de fichier MP3."""
+    """Derive a track number and a readable title from an MP3 file name."""
     stem = Path(filename).stem
     match = _LEADING_NUMBER_RE.match(stem)
     number = int(match.group(1)) if match else None

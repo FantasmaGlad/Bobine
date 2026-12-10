@@ -1,4 +1,4 @@
-"""Système hôte : clé d'OS, ouverture de dossier, ressources figées, noms de fichiers réservés, capacités."""
+"""Host system: OS key, folder opening, frozen resources, reserved file names, capabilities."""
 from .registry import (
     bundle_resources,
     display_name,

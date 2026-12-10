@@ -100,7 +100,7 @@ def _validate_background_id(background_id: int | None, db: Session) -> None:
 
 @router.get("", response_model=List[AudioPlaylistSummaryResponse])
 def list_audio_playlists(db: Session = Depends(get_db), page: Window = Depends(window)):
-    """Liste toutes les playlists audio ("éditions mixées") avec le nombre de pistes et la durée totale."""
+    """List all audio playlists with their track count and total duration."""
     playlists = page.rows(
         db.query(AudioPlaylist)
         .options(selectinload(AudioPlaylist.items).joinedload(AudioPlaylistItem.track))

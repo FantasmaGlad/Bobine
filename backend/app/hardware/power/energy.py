@@ -7,7 +7,7 @@ _LAST_ENERGY_SAMPLE_TIME: float = 0.0
 
 
 def update_cumulative_energy(watts: float | None) -> None:
-    """Met à jour l'énergie cumulée en Watt-heures (Wh)."""
+    """Update the accumulated energy in watt-hours (Wh)."""
     global _CUMULATIVE_ENERGY_WH, _LAST_ENERGY_SAMPLE_TIME
     now = time.time()
     if _LAST_ENERGY_SAMPLE_TIME > 0 and watts and watts > 0:

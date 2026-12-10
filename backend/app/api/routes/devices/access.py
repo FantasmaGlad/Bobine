@@ -1,4 +1,4 @@
-"""Provenance des requêtes et traduction des erreurs du pilote pour les routes des périphériques."""
+"""Origin of the requests and translation of driver errors for the device routes."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def _client_ip(request: Request) -> str:
 
 
 def is_local_request(request: Request) -> bool:
-    """Requête venant de la machine elle-même (écran physique)."""
+    """Request coming from the machine itself (physical screen)."""
     if has_forwarding_headers(request.scope.get("headers") or ()):
         return False
     return locality.is_local_client(_client_ip(request))
@@ -41,7 +41,7 @@ class Access:
 
 
 def require_access(request: Request) -> Access:
-    """Provenance de la requête ; ne refuse jamais (réseau local de confiance)."""
+    """Origin of the request; never refuses (trusted local network)."""
     return Access(local=is_local_request(request), ip=_client_ip(request))
 
 
@@ -58,7 +58,7 @@ async def guard(coro: Awaitable[T]) -> T:
 
 
 async def translate(coro: Awaitable[T]) -> T:
-    """Erreurs de validation d'un moteur traduites en réponse ; toute autre erreur suit le gestionnaire global."""
+    """Validation errors of an engine translated into an answer; any other error follows the global handler."""
     try:
         return await coro
     except DeviceError as exc:

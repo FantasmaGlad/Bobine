@@ -1,4 +1,4 @@
-"""Routes d'un espace de médias visuels : envoi, archive, liste, fiche, renommage, suppression et flux."""
+"""Routes of a visual media space: upload, archive, list, detail, rename, delete and stream."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Handler du profil `linux-desktop` (app de bureau Linux : .deb, .rpm ou .pkg.tar.zst)."""
+"""Handler of the `linux-desktop` profile (Linux desktop application: .deb, .rpm or .pkg.tar.zst)."""
 
 import logging
 import os
@@ -19,7 +19,7 @@ _NOOP_REPORT: Callable[..., None] = lambda *a, **k: None
 
 
 def detect_linux_package_format() -> str:
-    """Détecte le format de paquet Linux ayant installé Bobine (ou celui natif de la distribution hôte) : `.deb`, `.rpm` ou `.pkg.tar.zst`."""
+    """Detect the Linux package format that installed Bobine (or the native one of the host distribution): `.deb`, `.rpm` or `.pkg.tar.zst`."""
     env_override = os.environ.get("BOBINE_LINUX_PKG_FORMAT", "").strip().lower()
     if env_override in (".deb", "deb"):
         return ".deb"
@@ -77,7 +77,7 @@ UNINSTALL_TIMEOUT_SECONDS = 300
 
 
 def _run_logged(command: list[str], timeout: float) -> bool:
-    """Lance une commande système sans shell ; vrai si elle réussit, l'échec est journalisé."""
+    """Run a system command without a shell; true when it succeeds, the failure is logged."""
     try:
         result = subprocess.run(
             command, env=clean_subprocess_env(), capture_output=True, text=True, timeout=timeout, start_new_session=True,
@@ -97,7 +97,7 @@ def _restart_then_exit() -> None:
 
 
 def uninstall_commands(pkg_fmt: str) -> list[list[str]]:
-    """Commandes de retrait du paquet, de la plus complète à la plus simple."""
+    """Package removal commands, from the most complete to the simplest."""
     if pkg_fmt == ".pkg.tar.zst":
         return [["pkexec", "pacman", "-Rns", "--noconfirm", "bobine"], ["pkexec", "pacman", "-R", "--noconfirm", "bobine"]]
     if pkg_fmt == ".rpm":

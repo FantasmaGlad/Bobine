@@ -1,4 +1,4 @@
-"""État logique partagé : position, instantané, diffusion aux écrans."""
+"""Shared logical state: position, snapshot, broadcast to the screens."""
 import asyncio
 import logging
 from typing import Any

@@ -1,4 +1,4 @@
-"""Profil vidéo « lisible partout » et version compatible navigateurs."""
+"""Video profile playable everywhere and browser-compatible rendition."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ def web_playback_issues(
     height: int | None,
     fps: float | None,
 ) -> list[str]:
-    """Raisons pour lesquelles le fichier peut ne pas être lu partout."""
+    """Reasons why the file may not play everywhere."""
     issues: list[str] = []
     if codec and codec.lower() != _SAFE_CODEC:
         issues.append(f"decode:codec-{codec.lower()}")
@@ -36,7 +36,7 @@ def web_playback_issues(
 
 
 def client_can_decode(issues: list[str], accept: set[str]) -> bool:
-    """Vrai si un client ayant annoncé `accept` sait décoder le fichier."""
+    """True when a client that announced `accept` can decode the file."""
     for issue in issues:
         if not issue.startswith("decode:"):
             continue
@@ -49,7 +49,7 @@ def client_can_decode(issues: list[str], accept: set[str]) -> bool:
 
 
 def parse_accept(raw: str | None) -> set[str] | None:
-    """`?accept=h264,hevc` -> {"h264","hevc"} ; absent -> None (client qui ne négocie pas : on sert toujours l'original, comportement historique)."""
+    """`?accept=h264,hevc` gives {"h264","hevc"}; absent gives None (a client that does not negotiate always gets the original)."""
     if raw is None:
         return None
     return {part.strip().lower() for part in raw.split(",") if part.strip()}
@@ -62,7 +62,7 @@ def choose_rendition(
     profile: str | None,
     accept: set[str] | None,
 ) -> str:
-    """`"web"` ou `"original"`."""
+    """`"web"` or `"original"`."""
     if profile == "original":
         return "original"
     if not web_ready:
@@ -82,7 +82,7 @@ def build_web_rendition_command(
     fps: float | None,
     has_audio: bool,
 ) -> list[str]:
-    """Ligne de commande ffmpeg de la version web."""
+    """ffmpeg command line of the web rendition."""
     filters = []
     if height and height > 1080:
         filters.append("scale=-2:1080:flags=lanczos")

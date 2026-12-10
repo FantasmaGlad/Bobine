@@ -15,16 +15,16 @@ class MediaPriority(IntEnum):
 
 
 class MediaWorkRunning(RuntimeError):
-    """Le pool média travaille ou est déjà suspendu : il ne peut pas l'être maintenant."""
+    """The media pool is working or already suspended: it cannot be suspended now."""
 
 
 def light_lanes(cores: int | None = None) -> int:
-    """Voies légères en plus de la voie lourde : la moitié des cœurs, de 1 à 4."""
+    """Light lanes on top of the heavy lane: half the cores, from 1 to 4."""
     return max(1, min(4, (cores or os.cpu_count() or 1) // 2))
 
 
 class MediaExecutor:
-    """Pool des travaux médias servis par priorité : une voie lourde (`heavy_lane`), une seule tâche de fond à la fois."""
+    """Pool of the media jobs served by priority: one heavy lane (`heavy_lane`), a single background job at a time."""
 
     def __init__(self, workers: int) -> None:
         self.max_workers = workers
@@ -96,7 +96,7 @@ class MediaExecutor:
 
     @contextmanager
     def suspended(self):
-        """Bloc sans travail média : `MediaWorkRunning` si une tâche tourne ou attend, puis aucune ne démarre avant la sortie."""
+        """Block without media work: `MediaWorkRunning` when a job runs or waits, then none starts before the exit."""
         with self._gate:
             if self._suspended or self._running or not self._pending.empty():
                 raise MediaWorkRunning

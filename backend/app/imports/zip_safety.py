@@ -1,4 +1,4 @@
-"""Extraction sûre d'archives ZIP et tar — un membre nommé `../../etc/x`."""
+"""Safe extraction of ZIP and tar archives: a member named `../../etc/x` never leaves the destination."""
 
 import logging
 import re
@@ -15,11 +15,11 @@ ARCHIVE_EXTENSIONS = media_formats.ARCHIVE
 
 
 class UnsafeZipError(Exception):
-    """Levée quand une archive contient un membre qui sortirait du dossier de destination."""
+    """Raised when an archive holds a member that would leave the destination folder."""
 
 
 class InvalidArchiveError(ValueError):
-    """Le fichier n'est ni un ZIP ni un tar lisible."""
+    """The file is neither a readable ZIP nor a readable tar."""
 
 
 MAX_ARCHIVE_MEMBERS = 50_000
@@ -80,7 +80,7 @@ def _inside(dest_dir: Path, name: str) -> bool:
 
 
 def safe_extract_zip(zf: zipfile.ZipFile, dest_dir: Path) -> None:
-    """Équivalent sûr de `zf.extractall(dest_dir)`."""
+    """Safe equivalent of `zf.extractall(dest_dir)`."""
     dest_dir = dest_dir.resolve()
     members = zf.infolist()
     if len(members) > MAX_ARCHIVE_MEMBERS:
@@ -96,7 +96,7 @@ def safe_extract_zip(zf: zipfile.ZipFile, dest_dir: Path) -> None:
 
 
 def safe_extract_tar(tf: tarfile.TarFile, dest_dir: Path) -> None:
-    """Extrait un tar après avoir vérifié TOUS ses membres : chemins sous `dest_dir`, fichiers et dossiers seulement."""
+    """Extract a tar after checking all its members: paths under `dest_dir`, files and folders only."""
     dest_dir = dest_dir.resolve()
     members: list[tarfile.TarInfo] = []
     total = 0
@@ -130,7 +130,7 @@ def safe_extract_tar(tf: tarfile.TarFile, dest_dir: Path) -> None:
 
 
 def safe_extract_archive(path: Path, dest_dir: Path) -> None:
-    """Extrait un ZIP ou un tar (non compressé, gzip, xz, bzip2), reconnu à son contenu."""
+    """Extract a ZIP or a tar (uncompressed, gzip, xz, bzip2), recognized by its content."""
     if zipfile.is_zipfile(path):
         try:
             with zipfile.ZipFile(path, "r") as zf:

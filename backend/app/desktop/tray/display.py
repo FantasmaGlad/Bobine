@@ -1,4 +1,4 @@
-"""Écrans au lancement : kiosque, projecteur, mise en veille empêchée pendant la projection."""
+"""Displays at launch: kiosk, projector, sleep prevented during projection."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ kiosk_windows = KioskWindows(lambda url, arguments, profile_dir: system.current(
 
 
 def launch_kiosk_browser(url: str | None = None) -> None:
-    """Ouvre le kiosque dans un profil jetable, sinon dans le navigateur par défaut."""
+    """Open the kiosk in a throwaway profile, otherwise in the default browser."""
     target_url = url or _kiosk_url()
     if not kiosk_windows.open(target_url):
         webbrowser.open(target_url)

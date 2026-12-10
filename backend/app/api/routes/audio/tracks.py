@@ -1,5 +1,3 @@
-"""API des pistes d'un cours audio : ordre et modification."""
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -14,7 +12,7 @@ router = APIRouter()
 
 @router.put("/{course_id}/tracks/reorder", response_model=AudioCourseDetailResponse)
 def reorder_tracks(course_id: RowId, payload: TrackReorderInput, db: Session = Depends(get_db)):
-    """Réordonnancement des pistes par glisser-déposer."""
+    """Reorder the tracks of a course."""
     course = db.query(AudioCourse).filter(AudioCourse.id == course_id).first()
     if not course:
         raise HTTPException(status_code=404, detail="Cours audio non trouvé")

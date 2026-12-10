@@ -1,4 +1,4 @@
-"""Analyse pure du détail d'une sortie PipeWire : canaux, balance, profils, son de test."""
+"""Pure parsing of the detail of a PipeWire output: channels, balance, profiles, test tone."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def _position_list(value: Any) -> list[str]:
 
 
 def balance_from_channel_volumes(volumes: list[float]) -> float | None:
-    """Balance de -1 (gauche) à +1 (droite) depuis les volumes de canal cubiques ; seulement pour 2 canaux."""
+    """Balance from -1 (left) to +1 (right) from the cubic channel volumes; for 2 channels only."""
     if len(volumes) != 2:
         return None
     left, right = (max(0.0, _cbrt(v)) for v in volumes)
@@ -39,7 +39,7 @@ def balance_from_channel_volumes(volumes: list[float]) -> float | None:
 
 
 def channel_volumes_for_balance(volumes: list[float], balance: float) -> list[float]:
-    """Nouveaux volumes de canal (cubiques) pour la balance demandée, niveau maître conservé."""
+    """New cubic channel volumes for the requested balance, master level kept."""
     level = max((max(0.0, _cbrt(v)) for v in volumes), default=0.0)
     balance = max(-1.0, min(1.0, balance))
     gain_left, gain_right = min(1.0, 1.0 - balance), min(1.0, 1.0 + balance)
@@ -118,7 +118,7 @@ def _levels(node_props: dict[str, Any], volumes: list[float]) -> dict[str, Any]:
 
 
 def parse_audio_details(data: list[dict[str, Any]], device_id: str) -> dict[str, Any] | None:
-    """Analyse complète d'une sortie depuis `pw-dump` (nœud + carte) ; None si la sortie a disparu."""
+    """Full analysis of an output from `pw-dump` (node and card); None when the output is gone."""
     node = find_sink_node(data, device_id)
     if node is None:
         return None
@@ -144,7 +144,7 @@ def parse_audio_details(data: list[dict[str, Any]], device_id: str) -> dict[str,
 
 
 def tone_wav_bytes(channel: str, seconds: float = 1.5, frequency: float = 440.0, rate: int = 48000, amplitude: float = 0.22) -> bytes:
-    """Tonalité de test stéréo (sinus avec fondu d'entrée et de sortie), un seul canal non silencieux au besoin."""
+    """Stereo test tone (sine with fade in and out), a single non-silent channel when needed."""
     import io
     import struct
     import wave

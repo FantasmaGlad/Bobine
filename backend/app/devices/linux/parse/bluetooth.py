@@ -1,4 +1,4 @@
-"""Analyse pure des objets BlueZ (GetManagedObjects) et des adresses Bluetooth."""
+"""Pure parsing of BlueZ objects (GetManagedObjects) and Bluetooth addresses."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def bluetooth_profiles(uuids: list[str]) -> list[str]:
 
 
 def parse_bluez_objects(objects: dict[str, dict[str, dict[str, Any]]]) -> dict[str, Any]:
-    """`GetManagedObjects` (valeurs natives) → adaptateur + appareils."""
+    """`GetManagedObjects` (native values) to the adapter and the devices."""
     adapter_path: str | None = None
     adapter: dict[str, Any] = {}
     for path, ifaces in sorted(objects.items()):

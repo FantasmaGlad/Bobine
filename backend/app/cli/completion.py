@@ -1,4 +1,4 @@
-"""Complétion des interpréteurs de commandes, calculée depuis un analyseur d'arguments."""
+"""Shell completion, computed from an argument parser."""
 
 from __future__ import annotations
 

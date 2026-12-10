@@ -1,4 +1,4 @@
-"""Canaux de diffusion (Stable, Bêta, Canary) : registre et résolution, source UNIQUE."""
+"""Release channels (Stable, Beta, Canary): registry and resolution, the single source."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def get(channel_id: str) -> ReleaseChannel | None:
 
 
 def normalize(value: object) -> str | None:
-    """Identifiant de canal valide (minuscules, sans espaces) ou None."""
+    """Valid channel identifier (lowercase, no spaces) or None."""
     candidate = str(value).strip().lower() if value is not None else ""
     return candidate if candidate in CHANNEL_IDS else None
 
@@ -61,7 +61,7 @@ def _current_version() -> str:
 
 
 def rolling_channel_of_version(version: str | None = None) -> str | None:
-    """Canal rolling (« beta », « canary ») d'un build d'après le suffixe de sa version, ou None pour une Stable ou un suffixe inconnu."""
+    """Rolling channel (`beta`, `canary`) of a build from the suffix of its version, or None for a Stable or an unknown suffix."""
     candidate = (version if version is not None else _current_version()).strip()
     match = _VERSION_PATTERN.match(candidate)
     if not match:
@@ -75,12 +75,12 @@ def rolling_channel_of_version(version: str | None = None) -> str | None:
 
 
 def build_channel_of_version(version: str | None = None) -> str:
-    """Canal du build : canal rolling porté par le suffixe de version, sinon la Stable."""
+    """Channel of the build: rolling channel carried by the version suffix, otherwise the Stable."""
     return rolling_channel_of_version(version) or DEFAULT_CHANNEL
 
 
 def install_channel(version: str | None = None, hint_file: Path = INSTALL_HINT_PATH) -> str:
-    """Canal rejoint à l'installation."""
+    """Channel joined at installation."""
     rolling = rolling_channel_of_version(version)
     if rolling:
         return rolling
@@ -107,7 +107,7 @@ def resolve(
     hint_file: Path = INSTALL_HINT_PATH,
     locked: str | None = None,
 ) -> ChannelChoice:
-    """Canal effectif à partir de la valeur enregistrée (réglage `update_channel`, absente ou invalide = aucun choix)."""
+    """Effective channel from the stored value (`update_channel` setting; absent or invalid means no choice)."""
     install = install_channel(version, hint_file)
     forced = normalize(locked)
     if forced:
@@ -147,7 +147,7 @@ _PACKAGE_VERSION = re.compile(r"^(\d+\.\d+\.\d+)(?:\+([a-z]+)\.(\d+)|~(\d+)\.([a
 
 
 def parse_package_version(version: str) -> PackageVersion:
-    """Décompose la version de construction (« 5.0.6 » ou « 5.0.6~0.canary.42 ») en version de base, canal et numéro de build."""
+    """Split the build version (`5.0.6` or `5.0.6~0.canary.42`) into base version, channel and build number."""
     match = _PACKAGE_VERSION.match(version.strip())
     if not match:
         raise ValueError(f"version de paquet '{version}' non reconnue (attendu x.y.z ou x.y.z~<rang>.<canal>.N)")
@@ -166,7 +166,7 @@ def parse_package_version(version: str) -> PackageVersion:
 
 
 def package_version(base: str, channel: str, build: str | None = None) -> PackageVersion:
-    """Une seule traduction des identités produit vers les formats natifs des trois distributions."""
+    """Single translation of the product identities to the native formats of the three distributions."""
     if not re.fullmatch(r"\d+\.\d+\.\d+", base) or normalize(channel) != channel:
         raise ValueError("version de base ou canal invalide")
     if channel == DEFAULT_CHANNEL:

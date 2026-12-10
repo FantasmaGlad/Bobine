@@ -1,4 +1,4 @@
-"""Vérification après formatage : relecture, montage, test d'écriture, santé."""
+"""Verification after formatting: read back, mount, write test, health."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ SECTOR = 512
 
 
 def write_read_delete_test(root: str) -> dict[str, Any]:
-    """Écrit un petit fichier aléatoire, force l'écriture, le relit depuis le support (cache purgé), compare les empreintes, le supprime et vérifie qu'il a disparu."""
+    """Write a small random file, force the write, read it back from the drive (cache dropped), compare the digests, delete it and check that it is gone."""
     name = f".bobine-format-check-{secrets.token_hex(6)}"
     path = os.path.join(root, name)
     data = secrets.token_bytes(TEST_FILE_BYTES)

@@ -11,7 +11,7 @@ def system_name() -> str:
 
 
 def for_name(name: str) -> ModuleType:
-    """Implémentation du bureau pour un nom de `platform.system()` ; repli sans effet pour un système inconnu."""
+    """Desktop implementation for a `platform.system()` name; no-op fallback for an unknown system."""
     return _BY_NAME.get(name, other)
 
 

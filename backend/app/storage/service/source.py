@@ -1,4 +1,4 @@
-"""Source d'une action : racine lisible, nature et identifiant de traçabilité."""
+"""Source of an action: readable root, kind and traceability identifier."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from app.storage.types import Volume
 
 @dataclass
 class Source:
-    """Ce qu'une action doit savoir d'une source : racine lisible, nature, identifiant de traçabilité."""
+    """What an action must know about a source: readable root, kind, traceability identifier."""
 
     key: str
     root: str

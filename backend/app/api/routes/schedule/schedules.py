@@ -1,5 +1,3 @@
-"""API du planning : programmations, occurrences et prochaine diffusion."""
-
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -36,7 +34,7 @@ router = APIRouter()
 
 @router.get("", response_model=List[ScheduleResponse])
 def list_schedules(channel: str | None = None, db: Session = Depends(get_db), page: Window = Depends(window)):
-    """Liste des programmations, filtrable par canal de diffusion."""
+    """List of the schedules, filterable by playback channel."""
     query = db.query(Schedule)
     selected = normalize_channel(channel)
     if selected:
@@ -47,7 +45,7 @@ def list_schedules(channel: str | None = None, db: Session = Depends(get_db), pa
 @router.get("/occurrences", response_model=List[OccurrenceResponse])
 def list_occurrences(start: datetime, end: datetime, channel: str | None = None, db: Session = Depends(get_db),
                      page: Window = Depends(window)):
-    """Occurrences résolues (récurrence + overrides) dans [start, end], pour les vues planning calendrier/liste."""
+    """Occurrences resolved (recurrence and overrides) in [start, end], for the calendar and list views."""
     start, end = ensure_utc(start), ensure_utc(end)
     if end <= start:
         raise HTTPException(status_code=422, detail="La date de fin doit être postérieure à la date de début")
@@ -62,7 +60,7 @@ def list_occurrences(start: datetime, end: datetime, channel: str | None = None,
 
 @router.get("/next", response_model=Optional[NextSchedule])
 def get_next_schedule(channel: str | None = None, db: Session = Depends(get_db)):
-    """Prochaine occurrence active à venir, récurrence et overrides résolus, pour le bloc « prochain cours » de l'écran d'attente."""
+    """Next active occurrence, recurrence and overrides resolved, for the "next course" block of the waiting screen."""
     now = datetime.now(timezone.utc)
     horizon = now + timedelta(days=60)
     query = db.query(Schedule).filter(Schedule.active == True)

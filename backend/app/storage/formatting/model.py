@@ -1,4 +1,4 @@
-"""Support vu comme un disque entier (données pures) et empreintes d'identité."""
+"""Drive seen as a whole disk (pure data) and identity fingerprints."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 
 @dataclass(frozen=True)
 class PartInfo:
-    """Un système de fichiers du disque : une partition, ou le disque lui-même s'il n'a pas de table de partitions."""
+    """One file system of the disk: a partition, or the disk itself when it has no partition table."""
 
     name: str
     path: str
@@ -62,7 +62,7 @@ class DiskInfo:
         return " ".join(parts) if parts else self.name
 
 def identity(disk: DiskInfo) -> dict[str, Any]:
-    """Ce qui fait CE support (et pas un autre ayant pris le même nom `/dev/sdX`) : jamais l'état de montage, qui change légitimement pendant l'assistant."""
+    """What makes this drive itself (and not another one that took the same `/dev/sdX` name): never the mount state, which changes legitimately during the assistant."""
     return {
         "path": disk.path,
         "type": disk.dev_type,
@@ -85,7 +85,7 @@ def _digest(payload: Any) -> str:
 
 
 def hardware_identity(disk: DiskInfo) -> tuple:
-    """Identité physique conservée lors du formatage, y compris la génération de connexion Linux."""
+    """Physical identity kept across the formatting, including the Linux connection generation."""
     return (disk.path, disk.dev_type, disk.diskseq, disk.serial, disk.size_bytes, disk.vendor, disk.model, disk.transport)
 
 
@@ -94,7 +94,7 @@ def fingerprint(disk: DiskInfo) -> str:
 
 
 def inventory_digest(disks: list[DiskInfo]) -> str:
-    """Empreinte de l'ensemble des supports candidats branchés."""
+    """Fingerprint of the whole set of plugged candidate drives."""
     return _digest(sorted([d.path, d.size_bytes, d.serial or "", d.model or "", [p.uuid or "" for p in d.partitions]] for d in disks))
 
 
@@ -105,7 +105,7 @@ def serial_tail(disk: DiskInfo, n: int = 4) -> str | None:
 
 @dataclass(frozen=True)
 class FormatSpec:
-    """Ce que le pilote doit créer : une table GPT, UNE partition alignée sur 1 Mio, un système de fichiers (formatage rapide)."""
+    """What the driver must create: a GPT table, one partition aligned on 1 MiB, a file system (quick format)."""
 
     fs: str
     label: str

@@ -1,5 +1,3 @@
-"""Schémas de l'API des vidéos."""
-
 from __future__ import annotations
 
 from typing import List

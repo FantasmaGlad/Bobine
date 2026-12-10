@@ -1,4 +1,4 @@
-"""Choix du pilote de stockage selon le profil de déploiement (même logique que `app/devices/registry.py`)."""
+"""Choice of the storage driver from the deployment profile (same logic as `app/devices/registry.py`)."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ _PLANNED = {
 
 
 def build_storage_driver(profile: str | None = None) -> StorageDriver:
-    """Linux → lsblk + udisks2 ; les autres profils reçoivent un pilote nul explicite."""
+    """Linux: lsblk and udisks2; the other profiles get an explicit null driver."""
     profile = profile or get_deployment_profile()
     try:
         if profile == "linux-desktop":

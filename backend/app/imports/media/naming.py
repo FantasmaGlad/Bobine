@@ -1,4 +1,4 @@
-"""Titre, programme et version proposés à partir du nom d'un fichier ou d'un dossier de cours."""
+"""Title, program and release proposed from the name of a file or a course folder."""
 from __future__ import annotations
 
 import re
@@ -27,7 +27,7 @@ def _skipped(word: str, number: str, known: list[str]) -> bool:
 
 
 def parse_media_name(raw_name: str, known_programs: Iterable[str] = ()) -> MediaName:
-    """« Programme Numéro » tiré du nom ; programme écrit comme dans la bibliothèque s'il y est déjà."""
+    """"Program Number" taken from the name; program written as in the library when it is already there."""
     known = [p for p in known_programs if p]
     stem = _EXTENSION.sub("", _ARCHIVE_SUFFIX.sub("", raw_name, count=1), count=1)
     cleaned = _SEPARATORS.sub(" ", stem).strip(_JS_SPACES)

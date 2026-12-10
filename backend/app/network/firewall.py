@@ -1,4 +1,4 @@
-"""Le pare-feu du système laisse-t-il le réseau local joindre Bobine ?"""
+"""Does the system firewall let the local network reach Bobine?"""
 from __future__ import annotations
 
 import logging
@@ -75,7 +75,7 @@ _CHECKS = {"darwin": _macos_status, "win32": _windows_status}
 
 
 def status(platform: str | None = None, executable: str | None = None) -> dict:
-    """`state` : `allowed`, `blocked`, `rule_missing` ou `not_checked` ; `remedy` quand il faut agir."""
+    """`state`: `allowed`, `blocked`, `rule_missing` or `not_checked`; `remedy` when an action is needed."""
     platform = platform or host.platform_id()
     executable = executable or sys.executable
     frozen = getattr(sys, "frozen", False) or executable.endswith(("BobineBackend", "BobineBackend.exe"))

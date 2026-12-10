@@ -1,4 +1,4 @@
-"""Import de morceaux dans la bibliothèque Radio."""
+"""Import of tracks into the radio library."""
 import logging
 import os
 import shutil
@@ -64,7 +64,7 @@ def _ingest_one(db, src_path: Path, source: ImportSource) -> RadioTrack:
 def import_radio_tracks_from_files(
     paths: list[str], source: ImportSource = ImportSource.upload, job_id: str | None = None
 ) -> list[RadioTrack]:
-    """Importe une liste de fichiers audio (déjà sur disque)."""
+    """Import a list of audio files (already on disk)."""
     audio_paths = [Path(p) for p in paths if Path(p).suffix.lower() in AUDIO_EXTENSIONS and not Path(p).name.startswith(".")]
     if not audio_paths:
         raise ValueError("Aucun fichier audio pris en charge fourni pour l'import radio.")
@@ -99,7 +99,7 @@ def import_radio_tracks_from_files(
 
 
 def import_radio_tracks_from_zip(zip_path: str, job_id: str | None = None) -> list[RadioTrack]:
-    """Extrait une archive ZIP puis importe tous les fichiers audio qu'elle contient (récursivement)."""
+    """Extract a ZIP archive then import every audio file it holds (recursively)."""
     update_job(job_id, stage="extracting")
     with tempfile.TemporaryDirectory() as tmp_dir:
         try:
@@ -123,7 +123,7 @@ def import_radio_tracks_from_zip(zip_path: str, job_id: str | None = None) -> li
 
 
 def import_radio_track_from_watched_file(file_path: str, job_id: str | None = None) -> list[RadioTrack]:
-    """Import d'un fichier unique déposé dans le dossier surveillé radio."""
+    """Import of a single file dropped in the watched radio folder."""
     return import_radio_tracks_from_files([file_path], source=ImportSource.watched_folder, job_id=job_id)
 
 
@@ -146,7 +146,7 @@ def _ingest_announcement(db, src: Path, description: str) -> RadioAnnouncement:
 
 
 def import_radio_announcement(file_path: str, description: str, db) -> RadioAnnouncement:
-    """Importe un rappel : fichier unique + description OBLIGATOIRE, saisie en même temps que l'upload."""
+    """Import an announcement: a single file and a mandatory description, entered with the upload."""
     announcement = _ingest_announcement(db, Path(file_path), description)
     db.commit()
     db.refresh(announcement)
@@ -157,7 +157,7 @@ def import_radio_announcement(file_path: str, description: str, db) -> RadioAnno
 def import_radio_announcements_from_files(
     paths: list[str], job_id: str | None = None
 ) -> list[RadioAnnouncement]:
-    """Import groupé de rappels (dossier ou plusieurs fichiers à la fois, réf."""
+    """Bulk import of announcements (a folder or several files at once)."""
     audio_paths = [
         Path(p) for p in paths
         if Path(p).suffix.lower() in AUDIO_EXTENSIONS and not Path(p).name.startswith(".")

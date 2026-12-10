@@ -1,4 +1,4 @@
-"""Téléphones et tablettes par GVFS (MTP, PTP) : détection USB, montage, démontage."""
+"""Phones and tablets through GVFS (MTP, PTP): USB detection, mount, unmount."""
 
 from __future__ import annotations
 

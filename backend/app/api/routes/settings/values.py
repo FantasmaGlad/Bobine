@@ -1,5 +1,3 @@
-"""Routes des réglages : lecture, écriture, logo personnalisé, état du composant audio natif."""
-
 import io
 import logging
 from typing import Any
@@ -34,7 +32,7 @@ def get_settings(db: Session = Depends(get_db)) -> dict[str, Any]:
 
 @router.get("/media-native")
 async def get_media_native_status() -> dict[str, Any]:
-    """État réel du composant audio natif : désactivé, actif, en repli ou absent."""
+    """Real state of the native audio component: disabled, active, fallback or missing."""
     return await run_in_threadpool(media_native.status)
 
 
@@ -56,7 +54,7 @@ def _logo_bytes(file: UploadFile) -> bytes:
 
 @router.post("/logo")
 async def upload_logo(file: UploadFile = File(...), db: Session = Depends(get_db)) -> dict[str, Any]:
-    """Upload d'un logo personnalisé : normalisé en PNG sous un nom fixe (`_LOGO_FILENAME`) pour une URL stable (/api/branding/logo.png), remplace tout logo custom précédent."""
+    """Upload a custom logo: normalized to PNG under a fixed name for a stable URL (/api/branding/logo.png), replacing any previous custom logo."""
     raw = await run_in_threadpool(_logo_bytes, file)
     try:
         await run_in_threadpool(_write_logo, raw)
@@ -72,7 +70,7 @@ async def upload_logo(file: UploadFile = File(...), db: Session = Depends(get_db
 
 @router.delete("/logo")
 async def delete_logo(db: Session = Depends(get_db)) -> dict[str, Any]:
-    """Retire le logo personnalisé et repasse le réglage actif sur le logo par défaut."""
+    """Remove the custom logo and set the active setting back to the default logo."""
     await run_in_threadpool(_remove_custom_logo, db)
     logger.info("Logo personnalisé supprimé — retour au logo par défaut")
     await ws_manager.broadcast({"event": "settings_change", "has_custom_logo": False, "active_logo": "default"})

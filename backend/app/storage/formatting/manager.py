@@ -1,4 +1,4 @@
-"""Gestionnaire du formatage : plan (lecture seule), exécution en cascade, annulation, vérification après coup."""
+"""Formatting manager: plan (read-only), cascaded execution, cancellation, verification afterwards."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ class FormatManager(PlanMixin, StepsMixin, VerifyMixin):
         self._tasks: set[asyncio.Task[None]] = set()
 
     async def start(self, key: str, *, token: str | None, fs: str, label: str, confirm_text: str, acknowledged: bool, owner: str) -> dict[str, Any]:
-        """Valide la demande, rejoue la cascade sur un inventaire frais, puis lance l'opération."""
+        """Validate the request, replay the cascade on a fresh inventory, then start the operation."""
         try:
             return await self._start(key, token=token, fs=fs, label=label, confirm_text=confirm_text, acknowledged=acknowledged, owner=owner)
         except FormatRefusal as exc:

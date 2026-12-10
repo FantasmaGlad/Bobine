@@ -1,4 +1,4 @@
-"""Mixage et égaliseur de la musique de chaque sortie radio."""
+"""Mix and equalizer of the music of every radio output."""
 
 from __future__ import annotations
 

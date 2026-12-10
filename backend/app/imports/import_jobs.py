@@ -22,7 +22,7 @@ _cancelled_jobs: set[str] = set()
 
 
 class JobCancelledError(Exception):
-    """Levée lorsqu'une tâche d'importation a été annulée par l'utilisateur."""
+    """Raised when the user cancelled an import job."""
     pass
 
 
@@ -52,7 +52,7 @@ def _is_expired(job: dict) -> bool:
 
 
 def create_job(kind: str, filename: str, title: str | None = None, source: str = "upload") -> str:
-    """Enregistre une nouvelle tâche d'import (stage initial "queued") et retourne son identifiant."""
+    """Register a new import job (initial stage "queued") and return its identifier."""
     job_id = uuid.uuid4().hex
     now = time.time()
     job = {
@@ -81,7 +81,7 @@ def create_job(kind: str, filename: str, title: str | None = None, source: str =
 
 
 def register_job_future(job_id: str, future: concurrent.futures.Future, leftovers: list[str] | None = None) -> None:
-    """Associe la Future d'un exécuteur à une tâche pour permettre son annulation en file."""
+    """Bind the Future of an executor to a job so that it can be cancelled while queued."""
     with _lock:
         _job_futures[job_id] = future
         if leftovers:
@@ -89,7 +89,7 @@ def register_job_future(job_id: str, future: concurrent.futures.Future, leftover
 
 
 def register_job_process(job_id: str | None, proc: subprocess.Popen) -> None:
-    """Associe le processus sous-jacent."""
+    """Bind the underlying process to a job."""
     if not job_id:
         return
     with _lock:
@@ -97,7 +97,7 @@ def register_job_process(job_id: str | None, proc: subprocess.Popen) -> None:
 
 
 def unregister_job_process(job_id: str | None) -> None:
-    """Désenregistre le processus une fois son exécution terminée."""
+    """Unbind the process once it has finished."""
     if not job_id:
         return
     with _lock:
@@ -105,7 +105,7 @@ def unregister_job_process(job_id: str | None) -> None:
 
 
 def is_job_cancelled(job_id: str | None) -> bool:
-    """Vérifie si la tâche a été marquée comme annulée."""
+    """Tell whether the job was marked as cancelled."""
     if not job_id:
         return False
     with _lock:
@@ -113,7 +113,7 @@ def is_job_cancelled(job_id: str | None) -> bool:
 
 
 def cancel_job(job_id: str) -> bool:
-    """Annule immédiatement une tâche d'importation en cours ou en attente : 1."""
+    """Cancel a running or queued import job at once."""
     future = None
     proc = None
     found = False
@@ -156,7 +156,7 @@ def cancel_job(job_id: str) -> bool:
 
 
 def update_job(job_id: str | None, **fields) -> None:
-    """Met à jour les champs fournis d'une tâche existante."""
+    """Update the given fields of an existing job."""
     if not job_id:
         return
     with _lock:
@@ -189,7 +189,7 @@ def get_job(job_id: str) -> dict | None:
 
 
 def list_jobs() -> list[dict]:
-    """Tâches d'import récentes (en cours, ou terminées depuis moins de DONE_TTL_SECONDS), triées par ordre de création."""
+    """Recent import jobs (running, or finished for less than DONE_TTL_SECONDS), in creation order."""
     with _lock:
         stale_ids = [job_id for job_id in _job_order if job_id not in _jobs or _is_expired(_jobs[job_id])]
         for job_id in stale_ids:
@@ -215,7 +215,7 @@ def list_jobs() -> list[dict]:
 
 
 def run_import_job(job_id: str, label: str, work: Callable[[], int | None], cleanup: Callable[[], None] | None = None) -> None:
-    """Exécute un import en tâche de fond : identifiant produit ou erreur reportés sur la tâche, nettoyage dans tous les cas."""
+    """Run an import in the background: produced identifier or error reported on the job, cleanup in every case."""
     try:
         update_job(job_id, stage="done", result_id=work())
     except Exception as e:

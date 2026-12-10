@@ -1,4 +1,4 @@
-"""Production de la version web « lisible partout » d'une vidéo."""
+"""Production of the web rendition of a video, playable everywhere."""
 
 import logging
 import os
@@ -37,7 +37,7 @@ def remove_web_file(web_path: str | None) -> None:
 
 
 def request_web_rendition(video_id: int) -> str | None:
-    """Met en file la production de la version web ; renvoie l'identifiant de tâche, ou None si une production est déjà en cours pour cette vidéo."""
+    """Queue the production of the web rendition; return the job identifier, or None when one is already in progress for this video."""
     with _inflight_lock:
         if video_id in _inflight:
             return None

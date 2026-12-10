@@ -1,5 +1,3 @@
-"""Diffusion du mode d'affichage aux écrans."""
-
 import logging
 
 from fastapi.concurrency import run_in_threadpool
@@ -14,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 async def broadcast_display_mode(db: Session) -> str:
-    """Diffuse le mode effectif à tous les écrans (frontend : `settings_change` et `display_mode_change`, déjà consommés par AppSettingsContext)."""
+    """Broadcast the effective mode to every screen (`settings_change` and `display_mode_change` events)."""
     snapshot = await run_in_threadpool(read_settings, db)
     mode = snapshot["wired_display_mode"]
     await ws_manager.broadcast({

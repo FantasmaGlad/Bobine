@@ -1,4 +1,3 @@
-"""Import d'un média visuel (vidéo ou image) dans son espace."""
 import logging
 import shutil
 import uuid
@@ -58,7 +57,7 @@ def _decoded_by_platform(source: Path, original_filename: str, pillow_error: Exc
 
 
 def import_asset_image(collection: AssetCollection, src_path: str, original_filename: str, job_id: str | None = None):
-    """Image : pipeline dédié, sans ffmpeg ; un format que les navigateurs n'affichent pas est converti en WebP."""
+    """Image: dedicated pipeline, without ffmpeg; a format browsers do not display is converted to WebP."""
     update_job(job_id, stage="probing")
     Path(collection.directory()).mkdir(parents=True, exist_ok=True)
     Path(settings.thumbnails_dir).mkdir(parents=True, exist_ok=True)
@@ -87,7 +86,7 @@ def import_asset_image(collection: AssetCollection, src_path: str, original_file
 
 def import_asset(collection: AssetCollection, src_path: str, original_filename: str, source: ImportSource,
                  job_id: str | None = None):
-    """Importe un média visuel dans son espace : même chaîne que import_video, image traitée à part."""
+    """Import a visual media file into its space: same chain as import_video, images handled apart."""
     wait_if_watched(src_path, original_filename, source)
     if Path(src_path).suffix.lower() in IMAGE_EXTENSIONS:
         return import_asset_image(collection, src_path, original_filename, job_id=job_id)

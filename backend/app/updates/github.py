@@ -1,4 +1,4 @@
-"""Recherche des releases sur GitHub, avec cache conditionnel (ETag)."""
+"""Lookup of the releases on GitHub, with a conditional cache (ETag)."""
 import asyncio
 import json
 import logging
@@ -53,7 +53,7 @@ GITHUB_RESPONSE_MAX_BYTES = 16 * 1024 * 1024
 
 
 def github_get(url: str, etag: str | None = None) -> tuple[int, dict[str, Any] | None, str | None]:
-    """GET JSON synchrone vers l'API GitHub."""
+    """Synchronous JSON GET to the GitHub API."""
     headers = {
         "User-Agent": "Bobine-Updater/2.0 (+https://bobine.fit)",
         "Accept": "application/vnd.github+json",
@@ -118,7 +118,7 @@ def lookup_release_blocking(channel: str, force: bool) -> tuple[dict[str, Any] |
 async def fetch_release_for_channel(
     channel: str, force: bool = False
 ) -> tuple[dict[str, Any] | None, str | None]:
-    """Interroge GitHub pour le canal donné — partagé entre `check_updates()`."""
+    """Query GitHub for the release of the given channel."""
     loop = asyncio.get_running_loop()
     return await loop.run_in_executor(None, lookup_release_blocking, channel, force)
 
@@ -127,7 +127,7 @@ COMMIT_DISTANCE_CACHE: dict[tuple[str, str], int] = {}
 
 
 def commit_distance_blocking(local_commit: str, ref: str) -> int | None:
-    """Écart signé en commits entre la cible `ref` et le build local (`ahead_by - behind_by` de l'API de comparaison GitHub), `None` si inconnu."""
+    """Signed distance in commits between the target `ref` and the local build (`ahead_by - behind_by` of the GitHub compare API), `None` when unknown."""
     key = (local_commit, ref)
     if key in COMMIT_DISTANCE_CACHE:
         return COMMIT_DISTANCE_CACHE[key]

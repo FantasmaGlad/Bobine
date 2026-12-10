@@ -1,4 +1,4 @@
-"""Bibliothèques enregistrées sur un support et leurs réglages."""
+"""Libraries registered on a drive and their settings."""
 
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ class LibraryMixin:
         return {"removed": removed}
 
     async def update_settings(self, key: str | None, values: dict[str, Any]) -> dict[str, Any]:
-        """Réglages de longévité : d'un support enregistré, ou les valeurs par défaut globales (`key=None`)."""
+        """Longevity settings: of a registered drive, or the global default values (`key=None`)."""
         from app.database import SessionLocal
 
         def _save() -> dict[str, Any]:

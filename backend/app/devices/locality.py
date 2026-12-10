@@ -1,4 +1,4 @@
-"""Provenance d'une requête : la machine elle-même (écran physique) ou un autre appareil du réseau."""
+"""Origin of a request: the machine itself (physical screen) or another device of the network."""
 from __future__ import annotations
 
 import ipaddress
@@ -26,7 +26,7 @@ def normalize_ip(host: str | None) -> str | None:
 
 
 def own_ip_addresses() -> frozenset[str]:
-    """Adresses de cette machine (boucle locale + interfaces) : une requête qui en vient est locale, même quand le navigateur de l'écran physique passe par le nom d'hôte (bobine.local → IP du réseau)."""
+    """Addresses of this machine (loopback and interfaces): a request coming from one is local, even when the browser of the physical screen goes through the host name (bobine.local resolves to the network address)."""
     global _own_ips_cache
     now = time.monotonic()
     if now - _own_ips_cache[0] < _OWN_IPS_TTL and _own_ips_cache[1]:

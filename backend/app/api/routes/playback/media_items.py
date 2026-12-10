@@ -1,4 +1,4 @@
-"""Description des médias audio envoyée aux moteurs : cours audio et pistes."""
+"""Description of the audio media sent to the engines: audio courses and tracks."""
 
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session

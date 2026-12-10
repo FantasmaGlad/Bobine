@@ -1,4 +1,4 @@
-"""Occupation du stockage, purge des journaux, redémarrage, réinitialisation, désinstallation, ouverture d'un dossier."""
+"""Storage usage, log purge, restart, reset, uninstall, opening a folder."""
 
 import asyncio
 import logging
@@ -56,7 +56,7 @@ def _dir_size(path: Path) -> int:
 
 @router.get("/storage")
 def get_storage() -> dict[str, Any]:
-    """Indicateur de capacité de stockage : espace disque du volume qui héberge les médias (total / utilisé / libre) et empreinte propre de l'application (somme des dossiers de médias)."""
+    """Storage capacity: disk space of the volume that holds the media (total, used, free) and footprint of the application (sum of the media folders)."""
     media_dir = Path(runtime_settings.media_dir)
     probe = media_dir
     while not probe.exists() and probe != probe.parent:
@@ -91,13 +91,13 @@ def get_storage() -> dict[str, Any]:
 
 @router.get("/system")
 def get_system_usage() -> dict[str, Any]:
-    """Charge CPU, GPU, RAM, Températures, Puissance (W), Modèles des composants et Runtime."""
+    """CPU, GPU and RAM load, temperatures, power (W), component models and runtime."""
     return get_system_telemetry_payload()
 
 
 @router.post("/logs/purge")
 def purge_logs_manual(retention_days: int | None = None, db: Session = Depends(get_db)) -> dict[str, Any]:
-    """Purge manuelle des journaux d'activité et historiques de métriques."""
+    """Manual purge of the activity logs and metric histories."""
     if retention_days is None:
         value = get_setting(db, "logs_retention_days")
         retention_days = int(value) if value and value.isdigit() else 7
@@ -130,7 +130,7 @@ async def _run_restart():
 
 @router.post("/system/restart")
 def restart_system(background_tasks: BackgroundTasks, db: Session = Depends(get_db)) -> dict[str, Any]:
-    """Redémarrage simple (sans effacer de données), par exemple pour appliquer un changement de langue."""
+    """Plain restart, without erasing data, for example to apply a language change."""
     log_activity(db, "settings", "Redémarrage demandé")
     background_tasks.add_task(_run_restart)
     return {"status": "restarting", "restart_guaranteed": get_profile_handler().restart_is_guaranteed()}
@@ -138,7 +138,7 @@ def restart_system(background_tasks: BackgroundTasks, db: Session = Depends(get_
 
 @router.post("/system/reset")
 async def reset_system(background_tasks: BackgroundTasks) -> dict[str, str]:
-    """Réinitialisation complète : force le rechargement de tous les écrans connectés puis redémarre le kiosk et le backend."""
+    """Full reset: force every connected screen to reload, then restart the kiosk and the backend."""
     background_tasks.add_task(_run_full_reset)
     return {"message": "Synchronisation en cours : les écrans vident leur cache et rechargent les nouveaux assets."}
 
@@ -157,7 +157,7 @@ async def _run_uninstall():
 
 @router.post("/system/uninstall")
 async def uninstall_system(payload: UninstallRequest, background_tasks: BackgroundTasks) -> dict[str, str]:
-    """Remise à zéro complète de la machine."""
+    """Full reset of the machine."""
     phrase = payload.confirm.strip().upper().replace("É", "E")
     if phrase != "DESINSTALLER":
         raise HTTPException(status_code=422, detail="Phrase de confirmation incorrecte.")
@@ -193,7 +193,7 @@ def _folder_under(path: str, roots: list[str]) -> str | None:
 
 @router.post("/open-path", response_model=OpenedPath)
 def open_path(payload: OpenPathRequest):
-    """Ouvre un dossier de données Bobine dans le gestionnaire de fichiers natif de l'OS (xdg-open, explorer, open)."""
+    """Open a Bobine data folder in the native file manager of the system (xdg-open, explorer, open)."""
     raw_path = payload.path.strip()
     if raw_path.startswith("sqlite:///"):
         raw_path = raw_path[len("sqlite:///"):]

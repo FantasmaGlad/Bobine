@@ -1,4 +1,4 @@
-"""Sonde native des écrans (`bobine-devices displays`) : lecture ponctuelle, et surveillance qui réveille la boucle à chaque branchement."""
+"""Native display probe (`bobine-devices displays`): one-off read, and watch that wakes the loop at every plug."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ TIMEOUT_SECONDS = 5
 
 
 def native_monitors(profile: str) -> list[Monitor] | None:
-    """Écrans actifs lus par le composant natif ; None s'il est absent ou en échec (l'appelant garde sa sonde de repli)."""
+    """Active displays read by the native component; None when it is missing or failed (the caller keeps its fallback probe)."""
     command = find_binary(profile)
     if not command:
         return None
@@ -34,7 +34,7 @@ def native_monitors(profile: str) -> list[Monitor] | None:
 
 
 def watch_native_displays(on_event: Callable[[], None]) -> subprocess.Popen | None:
-    """Lance `bobine-devices displays --watch` et appelle `on_event` à chaque changement signalé ; None si le composant est absent."""
+    """Run `bobine-devices displays --watch` and call `on_event` at every reported change; None when the component is missing."""
     command = find_binary("desktop")
     if not command:
         return None

@@ -1,4 +1,4 @@
-"""Import d'une archive de médias (vidéos, fonds animés) : extraction sûre puis un import par fichier, dans une seule tâche."""
+"""Import of a media archive (videos, backgrounds): safe extraction then one import per file, in a single job."""
 from __future__ import annotations
 
 import logging
@@ -20,7 +20,7 @@ def import_media_archive(
     import_one: Callable[[str, str], object],
     kind: str,
 ) -> list[object]:
-    """Extrait l'archive puis appelle `import_one(chemin, nom)` pour chaque fichier dont l'extension est acceptée."""
+    """Extract the archive then call `import_one(path, name)` for every file whose extension is accepted."""
     update_job(job_id, stage="extracting")
     imported: list[object] = []
     failures: list[str] = []

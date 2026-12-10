@@ -1,4 +1,4 @@
-"""Langue de l'interface : un export statique par langue, celui de la langue enregistrée est servi."""
+"""Interface language: one static export per language, the one of the stored language is served."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -13,7 +13,7 @@ _served: str = DEFAULT_LANGUAGE
 
 
 def served() -> str:
-    """Langue de l'export servi depuis le démarrage du processus."""
+    """Language of the export served since the process started."""
     return _served
 
 
@@ -24,7 +24,7 @@ def set_served(language: str | None) -> str:
 
 
 def build_dir(root: Path, language: str) -> Path:
-    """Dossier de l'export de `language` ; à défaut, la racine (export unique d'une version antérieure)."""
+    """Folder of the export of `language`; failing that, the root (single export of an earlier version)."""
     for name in (language, *(other for other in LANGUAGES if other != language)):
         if (root / name / "index.html").exists():
             return root / name
@@ -35,7 +35,7 @@ SHARED_DIR = "_shared"
 
 
 class LanguageFrontend:
-    """Sert le frontend de la langue du démarrage ; chaque export a son propre `StaticFiles`."""
+    """Serve the frontend of the startup language; each export has its own `StaticFiles`."""
 
     def __init__(self, root: Path, factory: type[StaticFiles]) -> None:
         self.root = root

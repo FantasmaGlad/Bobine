@@ -1,1 +1,1 @@
-"""Mise à jour de Bobine : recherche sur GitHub, comparaison au build installé, choix de l'artefact, mise à jour planifiée."""
+"""Update of Bobine: lookup on GitHub, comparison with the installed build, choice of the artifact, scheduled update."""

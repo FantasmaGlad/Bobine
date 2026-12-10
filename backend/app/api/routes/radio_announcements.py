@@ -1,4 +1,3 @@
-"""Router des rappels Radio."""
 import json
 import logging
 import os
@@ -122,7 +121,7 @@ def list_announcements(db: Session = Depends(get_db), page: Window = Depends(win
 def upload_announcement(
     file: UploadFile = File(...), description: str = Form(...), db: Session = Depends(get_db),
 ):
-    """Import synchrone (un seul fichier + description obligatoire) : pas de job d'arrière-plan, contrairement aux morceaux — le traitement ffprobe/ffmpeg d'un unique fichier reste rapide."""
+    """Synchronous import of one file with a required description: no background job, the ffprobe and ffmpeg work on one file stays short."""
     description = description.strip()
     if not description:
         raise HTTPException(status_code=422, detail="La description est obligatoire")
@@ -157,7 +156,7 @@ def _run_announcements_import_job(job_id: str, tmp_dir: Path, temp_paths: list[s
 
 @router.post("/announcements/upload-batch", response_model=ImportJobAccepted, status_code=202)
 def upload_announcements_batch(files: List[UploadFile] = File(...)):
-    """Import groupé (plusieurs fichiers ou dossier entier) : traité en arrière-plan comme les morceaux — voir GET /api/import-jobs."""
+    """Grouped import (several files or a whole folder) in the background; progress in `GET /api/import-jobs`."""
     tmp_dir, temp_paths = receive_multiple_uploads(files, "olmc_announcement_upload_", AUDIO_UPLOAD_MAX_BYTES)
 
     label = Path(files[0].filename).name if files else "rappels"
@@ -206,7 +205,7 @@ def delete_announcement(announcement_id: RowId, db: Session = Depends(get_db)):
 
 @router.post("/announcements/play-now", response_model=AnnouncementPlayed)
 async def play_announcement_now(payload: PlayNowInput, db: Session = Depends(get_db)):
-    """Déclenchement manuel — toujours en mode « duck » (fondu immédiat, la musique continue)."""
+    """Manual trigger, always in duck mode: immediate fade, the music goes on."""
     from app.radio.manager import get_radio_manager
     from app.radio.commands import play_announcement_now as play_now, resolve_announcement
 

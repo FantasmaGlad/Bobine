@@ -1,4 +1,3 @@
-"""Router des playlists Radio."""
 import logging
 from datetime import datetime
 from typing import List
@@ -166,7 +165,7 @@ def update_playlist(playlist_id: RowId, data: RadioPlaylistInput, db: Session = 
 
 @router.post("/{playlist_id}/tracks", response_model=RadioPlaylistDetailResponse)
 def add_track(playlist_id: RowId, data: AddTrackInput, db: Session = Depends(get_db)):
-    """Ajoute un morceau à la fin de la playlist (bouton « ajouter à la playlist » depuis la vue Morceaux)."""
+    """Add a track at the end of the playlist."""
     playlist = _get_or_404(playlist_id, db)
     if not db.query(RadioTrack).filter(RadioTrack.id == data.track_id).first():
         raise HTTPException(status_code=404, detail=f"Morceau {data.track_id} introuvable")
@@ -179,7 +178,7 @@ def add_track(playlist_id: RowId, data: AddTrackInput, db: Session = Depends(get
 
 @router.put("/{playlist_id}/default", response_model=RadioPlaylistDetailResponse)
 def set_default(playlist_id: RowId, db: Session = Depends(get_db)):
-    """Désigne la playlist d'ambiance par défaut : une seule à la fois, garantie applicativement."""
+    """Set the default ambiance playlist: one at a time, enforced by the application."""
     playlist = _get_or_404(playlist_id, db)
     db.query(RadioPlaylist).filter(RadioPlaylist.id != playlist_id, RadioPlaylist.is_default == True).update(
         {"is_default": False}
@@ -193,7 +192,7 @@ def set_default(playlist_id: RowId, db: Session = Depends(get_db)):
 
 @router.delete("/{playlist_id}/default", response_model=RadioPlaylistDetailResponse)
 def unset_default(playlist_id: RowId, db: Session = Depends(get_db)):
-    """Retire le statut « par défaut » (plus aucune playlist d'ambiance)."""
+    """Remove the default status: no ambiance playlist remains."""
     playlist = _get_or_404(playlist_id, db)
     playlist.is_default = False
     db.commit()

@@ -1,5 +1,3 @@
-"""Routes des sorties audio."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -86,7 +84,7 @@ async def audio_profile(payload: AudioProfileRequest, _: Access = Depends(requir
 
 @router.put("/audio/meta")
 def audio_meta(payload: AudioMetaRequest, _: Access = Depends(require_access), db: Session = Depends(get_db)) -> dict[str, Any]:
-    """Nom personnalisé et masquage d'une sortie : réglages de Bobine, communs à toutes les plateformes."""
+    """Custom name and hiding of an output: Bobine settings, shared by all platforms."""
     try:
         entry = update_audio_meta(db, payload.id, payload.alias, payload.hidden)
     except DeviceError as exc:

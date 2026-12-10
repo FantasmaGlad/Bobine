@@ -1,4 +1,4 @@
-"""Menu du plateau tenu à jour : il se redessine quand le texte ou l'état d'une entrée change."""
+"""Tray menu kept up to date: it redraws when the text or the state of an entry changes."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def rendered(menu) -> tuple:
 
 
 def refresh_once(icon, shown: tuple | None) -> tuple:
-    """Redessine le menu si ce qu'il afficherait diffère de `shown` ; renvoie ce qu'il affiche."""
+    """Redraw the menu when what it would show differs from `shown`; return what it shows."""
     current = rendered(icon.menu)
     if current != shown:
         system.current().on_ui_thread(icon.update_menu)

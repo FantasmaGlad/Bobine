@@ -1,1 +1,1 @@
-"""Ce que le plateau signale : mises à jour et notifications."""
+"""What the tray reports: updates and notifications."""

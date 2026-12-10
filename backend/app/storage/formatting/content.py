@@ -1,4 +1,4 @@
-"""Résumé borné du contenu d'un support (ce qui sera EFFACÉ) : espace utilisé, nombre de fichiers, dossiers à la racine, médias que Bobine reconnaît."""
+"""Bounded summary of the content of a drive (what will be erased): used space, file count, root folders, media Bobine recognizes."""
 
 from __future__ import annotations
 

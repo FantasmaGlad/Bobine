@@ -1,6 +1,3 @@
-"""Délais des appels ffprobe et ffmpeg."""
-
-
 FFPROBE_TIMEOUT_SECONDS = 30
 
 

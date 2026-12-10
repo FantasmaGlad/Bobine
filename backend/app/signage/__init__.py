@@ -1,1 +1,1 @@
-"""Diffusion d'un visuel : boucle ordonnée d'images et de vidéos de la bibliothèque des fonds."""
+"""Broadcast of a visual: ordered loop of images and videos of the background library."""

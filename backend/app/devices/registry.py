@@ -1,5 +1,3 @@
-"""Choix du pilote de périphériques selon le profil de déploiement."""
-
 from __future__ import annotations
 
 import logging
@@ -12,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def build_driver(profile: str | None = None) -> DeviceDriver:
-    """Linux → D-Bus/PipeWire ; Windows/macOS → sidecar Rust ; Android → pont Kotlin."""
+    """Linux: D-Bus and PipeWire; Windows and macOS: Rust sidecar; Android: Kotlin bridge."""
     profile = profile or get_deployment_profile()
     try:
         if profile == "linux-desktop":

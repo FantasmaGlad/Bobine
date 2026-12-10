@@ -1,4 +1,4 @@
-"""Avis de changement de la bibliothèque vidéo aux clients connectés."""
+"""Notice of a change of the video library to the connected clients."""
 
 from app.events.ws_manager import manager as ws_manager
 

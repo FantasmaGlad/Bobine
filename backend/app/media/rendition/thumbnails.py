@@ -1,4 +1,3 @@
-"""Miniatures des vidéos."""
 import subprocess
 import logging
 import uuid
@@ -61,7 +60,7 @@ def _attempt(cmd: list[str], thumb_path: Path, video_path: str, is_android: bool
 
 
 def generate_thumbnail(video_path: str, thumbnail_dir: str, duration: float | None) -> str:
-    """Génère une miniature à 10% du début de la vidéo à l'aide de ffmpeg."""
+    """Generate a thumbnail at 10% of the video with ffmpeg."""
     from app.host.deployment import get_deployment_profile
 
     thumb_path = Path(thumbnail_dir) / f"thumb_{uuid.uuid4().hex}.jpg"
@@ -77,7 +76,7 @@ def generate_thumbnail(video_path: str, thumbnail_dir: str, duration: float | No
 
 
 def generate_placeholder_thumbnail(thumbnail_dir: str, title: str = "") -> str:
-    """Miniature de secours (dégradé sobre + initiale) quand ffmpeg ne parvient pas à en extraire une : une carte de fond animé ou de cours audio n'apparaît ainsi jamais « cassée » (vide) dans l'interface."""
+    """Fallback thumbnail (plain gradient and initial) when ffmpeg cannot extract one: a background or audio course card never shows empty in the interface."""
     from app.media import images
 
     letter = next((c for c in (title or "") if c.isalnum()), "M").upper()

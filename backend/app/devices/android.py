@@ -1,4 +1,4 @@
-"""Pilote Android / Android TV : ponts Kotlin par domaine (Chaquopy)."""
+"""Android and Android TV driver: Kotlin bridges per domain (Chaquopy)."""
 
 from __future__ import annotations
 

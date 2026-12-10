@@ -1,4 +1,4 @@
-"""Copie vérifiée et reprenable entre un support et le stockage local : espace, zone de transit, empreintes, export."""
+"""Verified, resumable copy between a drive and the local storage: space, staging area, digests, export."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ class TransferError(Exception):
 
 
 class Cancelled(Exception):
-    """Transfert annulé par l'utilisateur."""
+    """Transfer cancelled by the user."""
 
 
 def staging_root() -> Path:
@@ -51,7 +51,7 @@ def staging_root() -> Path:
 
 
 def purge_staging(max_age: float = STALE_PART_SECONDS) -> int:
-    """Au démarrage : dossiers de travail orphelins supprimés ; `.part` plus vieux que `max_age` supprimés (les récents restent pour la reprise)."""
+    """At startup: orphan work folders deleted; `.part` files older than `max_age` deleted (the recent ones stay for the resume)."""
     root = staging_root()
     removed = 0
     now = time.time()
@@ -79,7 +79,7 @@ def needed_bytes(total: int) -> int:
 
 
 def check_space(total: int, already: int = 0, free: int | None = None) -> None:
-    """Lève `insufficient_space` si le disque local ne peut pas accueillir `total` octets (moins ce qui est déjà copié)."""
+    """Raise `insufficient_space` when the local disk cannot hold `total` bytes (minus what is already copied)."""
     available = free_bytes() if free is None else free
     need = needed_bytes(max(0, total - already))
     if available < need:
@@ -182,7 +182,7 @@ def copy_verified(
     on_bytes: Callable[[int], None] = lambda n: None,
     chunk: int = COPY_CHUNK,
 ) -> dict[str, Any]:
-    """Copie `src` vers `dest` (via `part`) avec reprise et vérification d'intégrité."""
+    """Copy `src` to `dest` (through `part`) with resume and integrity verification."""
     before = _source_stat(src)
     size, mtime_ns = before.st_size, before.st_mtime_ns
     meta = Path(str(part) + ".json")
@@ -234,7 +234,7 @@ def export_file(
     on_bytes: Callable[[int], None] = lambda n: None,
     chunk: int = COPY_CHUNK,
 ) -> dict[str, Any]:
-    """Copie `src` (local) dans `dest_dir` (support monté en écriture) : nom libre, fichier temporaire puis renommage atomique, fsync, relecture et comparaison SHA-256."""
+    """Copy `src` (local) into `dest_dir` (drive mounted for writing): free name, temporary file then atomic rename, fsync, read back and SHA-256 comparison."""
     dest = paths.unique_dest(dest_dir, paths.safe_dest_name(name))
     tmp = os.path.join(dest_dir, f".bobine-{uuid.uuid4().hex[:10]}.part")
     digest = hashlib.sha256()

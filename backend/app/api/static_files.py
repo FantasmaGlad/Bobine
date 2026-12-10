@@ -1,4 +1,4 @@
-"""Fichiers statiques servis par l'application : miniatures, logo personnalisé et frontend exporté."""
+"""Static files served by the application: thumbnails, custom logo and exported frontend."""
 
 import hashlib
 import logging
@@ -55,12 +55,12 @@ IMMUTABLE_CACHE = "public, max-age=31536000, immutable"
 
 
 def cache_control_for(full_path) -> str:
-    """Les fichiers de `_next/static` portent le numéro du build ou leur empreinte dans leur nom : jamais revalidés ; le reste l'est toujours."""
+    """Files of `_next/static` carry the build number or their hash in their name: never revalidated; the rest always is."""
     return IMMUTABLE_CACHE if "_next/static/" in Path(full_path).as_posix() else "no-cache"
 
 
 class RevalidateStaticFiles(StaticFiles):
-    """StaticFiles standard : pages revalidées à chaque chargement, ressources versionnées du build gardées par le navigateur."""
+    """Standard StaticFiles: pages revalidated at every load, versioned build resources kept by the browser."""
 
     _GZIP_CACHE_MAX_BYTES = 8 * 1024 * 1024
 
@@ -132,7 +132,7 @@ class RevalidateStaticFiles(StaticFiles):
 
 
 def mount_static_files(app: FastAPI) -> None:
-    """Monte les dossiers statiques, le frontend en dernier : sa route générique masquerait les autres."""
+    """Mount the static folders, the frontend last: its catch-all route would hide the others."""
     thumbnails_path = Path(settings.thumbnails_dir)
     thumbnails_path.mkdir(parents=True, exist_ok=True)
     app.mount("/api/thumbnails", _EnsuredDirStaticFiles(directory=str(thumbnails_path)), name="thumbnails")

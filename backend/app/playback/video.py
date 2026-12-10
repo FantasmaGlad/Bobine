@@ -1,4 +1,4 @@
-"""Lecture d'une vidéo : chargement, commandes, fin, position rapportée par l'écran."""
+"""Playback of a video: load, commands, end, position reported by the screen."""
 import asyncio
 import logging
 import time
@@ -31,7 +31,7 @@ class VideoMixin:
         scheduled: bool = False,
         start_position: float = 0.0,
     ):
-        """Lance un cours directement en lecture, à `start_position` (reprise d'une programmation interrompue)."""
+        """Start a course directly in playback, at `start_position` (resume of an interrupted schedule)."""
         if not scheduled:
             await self._close_scheduled_launch()
         self._end_session(self.state.get("position_seconds", 0.0))
@@ -76,7 +76,7 @@ class VideoMixin:
         self._last_heartbeat = time.monotonic()
 
     def note_scheduled_launch_recorded(self) -> None:
-        """Le planificateur vient d'enregistrer ce lancement en base : il faudra le clore quand il quittera l'écran."""
+        """The scheduler just recorded this launch in the database: it must be closed when it leaves the screen."""
         self._scheduled_launch_recorded = True
 
     async def _close_scheduled_launch(self) -> None:
@@ -86,7 +86,7 @@ class VideoMixin:
         await asyncio.to_thread(_db_close_scheduled_launch, self.channel)
 
     async def video_ended(self, client_ts: float | None = None, video_id: int | None = None):
-        """Gère la fin naturelle d'une vidéo signalée par un écran."""
+        """Handle the natural end of a video reported by a screen."""
         current = self.state.get("current_video")
         if current is None or self.state["state"] != PlaybackStateEnum.playing.value:
             return
@@ -175,7 +175,7 @@ class VideoMixin:
         await self._emit("seek", client_ts)
 
     async def report_position(self, position_seconds: float):
-        """Rapport de la position réelle d'un écran (kiosque primaire)."""
+        """Report of the real position of a screen (primary kiosk)."""
         if self.state["current_video"] is None or self.state["state"] == PlaybackStateEnum.playlist_waiting.value:
             return
         now_mono = time.monotonic()
@@ -188,7 +188,7 @@ class VideoMixin:
             )
 
     async def load_background(self, background_id: int, title: str, is_image: bool = False, client_ts: float | None = None):
-        """Lance un fond animé en boucle infinie, plein écran, sans son."""
+        """Start an animated background in an endless loop, full screen, without sound."""
         self._cancel_waiting()
         self._clear_audio_coach()
         await self._close_scheduled_launch()

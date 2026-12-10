@@ -1,4 +1,4 @@
-"""Planches d'aperçu des vidéos : génération par ffmpeg sur images clés, une tâche de fond par vidéo."""
+"""Preview sheets of the videos: generation by ffmpeg on key frames, one background job per video."""
 from __future__ import annotations
 
 import logging
@@ -105,7 +105,7 @@ def _scan() -> None:
 
 
 def request_storyboards() -> None:
-    """Demande la génération des mosaïques manquantes ; les demandes rapprochées n'en font qu'une."""
+    """Ask for the generation of the missing mosaics; requests close in time make a single one."""
     if _scan_requested.is_set():
         return
     _scan_requested.set()

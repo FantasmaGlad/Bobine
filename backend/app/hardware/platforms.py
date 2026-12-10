@@ -1,4 +1,4 @@
-"""Plateformes de la machine pour les sondes, de la plus précise à la plus générale."""
+"""Platforms of the machine for the probes, from the most specific to the most general."""
 import sys
 from types import ModuleType
 from typing import Callable, TypeVar
@@ -20,7 +20,7 @@ def detected() -> list[str]:
 
 
 def first_answer(implementations: dict[str, ModuleType], read: Callable[[ModuleType], T]) -> T | None:
-    """Première réponse non vide des implémentations des plateformes détectées, dans l'ordre."""
+    """First non-empty answer of the implementations of the detected platforms, in order."""
     for name in detected():
         implementation = implementations.get(name)
         value = read(implementation) if implementation else None

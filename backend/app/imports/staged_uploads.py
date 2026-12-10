@@ -1,4 +1,4 @@
-"""Téléversement par morceaux reprenable."""
+"""Resumable chunked upload."""
 
 import json
 import logging
@@ -31,7 +31,7 @@ _active: set[str] = set()
 
 
 def short_id(upload_id: str | None) -> str:
-    """Identifiant abrégé pour les journaux (8 premiers caractères) ; une valeur qui n'a pas la forme d'un identifiant n'est jamais recopiée telle quelle (entrée du client)."""
+    """Short identifier for the logs (first 8 characters); a value that does not look like an identifier is never copied as is (client input)."""
     return upload_id[:8] if upload_id and _ID_RE.fullmatch(upload_id) else "invalide"
 
 
@@ -137,7 +137,7 @@ def get_session(upload_id: str) -> Session:
 
 
 def acquire(upload_id: str) -> None:
-    """Un seul `PATCH` à la fois par session : deux écritures concurrentes à des positions différentes corrompraient le fichier (409 pour le second)."""
+    """One `PATCH` at a time per session: two concurrent writes at different positions would corrupt the file (409 for the second)."""
     with _locks_guard:
         if upload_id in _active:
             raise HTTPException(status_code=409, detail="Un transfert est déjà en cours pour ce fichier")
@@ -164,7 +164,7 @@ def abort(upload_id: str) -> None:
 
 
 def purge_stale() -> int:
-    """Supprime les sessions abandonnées depuis plus de 24 h (appelé à chaque création et au démarrage) — un transfert interrompu ne doit pas occuper indéfiniment plusieurs Go dans le dossier temporaire."""
+    """Delete the sessions abandoned for more than 24 h (called at every creation and at startup): an interrupted transfer must not hold several GB in the temporary folder forever."""
     removed = 0
     now = time.time()
     for path in staging_dir().glob("*"):
@@ -180,7 +180,7 @@ def purge_stale() -> int:
 
 
 def take_staged_upload(upload_id: str, forced_suffix: str | None = None) -> tuple[str, str]:
-    """Consomme une session terminée : renvoie (chemin du fichier, nom d'origine)."""
+    """Consume a finished session: return (file path, original name)."""
     session = _read(upload_id)
     if not session.complete:
         logger.warning(
@@ -209,7 +209,7 @@ def _copy_within_free_space(source: BinaryIO, target: BinaryIO, directory: Path)
 
 
 def receive_single_upload(file: UploadFile | None, upload_id: str | None, forced_suffix: str | None = None) -> tuple[str, str]:
-    """Point d'entrée commun des handlers d'import à fichier unique."""
+    """Common entry point of the single-file import handlers."""
     if upload_id:
         return take_staged_upload(upload_id, forced_suffix)
     if file is None or not file.filename:
@@ -234,7 +234,7 @@ def receive_single_upload(file: UploadFile | None, upload_id: str | None, forced
 
 
 def receive_multiple_uploads(files: list[UploadFile], prefix: str, limit: int) -> tuple[Path, list[str]]:
-    """Point d'entrée commun des handlers d'import multi-fichiers : chaque fichier, sous son seul nom et borné à `limit` octets, dans un dossier temporaire propre à l'envoi."""
+    """Common entry point of the multi-file import handlers: every file, under its bare name and bounded to `limit` bytes, in a temporary folder of its own."""
     tmp_dir = Path(tempfile.mkdtemp(prefix=prefix))
     temp_paths = []
     try:

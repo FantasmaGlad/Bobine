@@ -1,4 +1,4 @@
-"""Point d'entrée : validation complète, écriture en une transaction, puis effets à chaud ou écart à blanc."""
+"""Entry point: full validation, write in one transaction, then live effects or dry-run difference."""
 from __future__ import annotations
 import logging
 from typing import Any, Awaitable, Callable
@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 
 async def apply(db: Session, files: dict[str, Any], *, dry_run: bool, include_machine: bool) -> dict[str, Any]:
-    """Valide et applique `{nom de fichier: document}` ; lève `ConfigErrors` (rien n'est écrit) si un élément est invalide."""
+    """Validate and apply `{file name: document}`; raise `ConfigErrors` (nothing is written) when an item is invalid."""
     result, effects = await run_in_threadpool(_validate_and_write, db, files, dry_run, include_machine)
     for effect in effects:
         await effect(db)

@@ -1,4 +1,4 @@
-"""Systèmes de fichiers proposés, étiquettes, paramètres de formatage adaptés à la capacité (logique PURE)."""
+"""File systems offered, labels, formatting parameters fitted to the capacity (pure logic)."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ class LabelError(ValueError):
 
 
 def normalize_label(fs: str, raw: str | None) -> str:
-    """Étiquette valide pour ce système de fichiers (sinon `LabelError`) ; FAT32 est converti en majuscules."""
+    """Valid label for this file system (otherwise `LabelError`); FAT32 is converted to uppercase."""
     spec = SPECS.get(fs)
     if spec is None:
         raise LabelError("fs_unknown")
@@ -80,7 +80,7 @@ def normalize_label(fs: str, raw: str | None) -> str:
 
 
 def suggested_label(disk: DiskInfo, fs: str) -> str:
-    """Étiquette proposée : l'actuelle si elle est valable pour ce système de fichiers, sinon `BOBINE`."""
+    """Suggested label: the current one when it is valid for this file system, otherwise `BOBINE`."""
     for part in disk.partitions:
         if part.label:
             try:
@@ -91,7 +91,7 @@ def suggested_label(disk: DiskInfo, fs: str) -> str:
 
 
 def exfat_cluster_bytes(size_bytes: int) -> int:
-    """Taille de cluster exFAT selon la capacité (défauts de Microsoft) : 4 Kio jusqu'à 256 Mio, 32 Kio jusqu'à 32 Gio, 128 Kio au-delà."""
+    """exFAT cluster size from the capacity (Microsoft defaults): 4 KiB up to 256 MiB, 32 KiB up to 32 GiB, 128 KiB beyond."""
     if size_bytes <= 256 * MIB:
         return 4096
     if size_bytes <= 32 * GIB:
@@ -100,7 +100,7 @@ def exfat_cluster_bytes(size_bytes: int) -> int:
 
 
 def mkfs_args(fs: str, partition_bytes: int) -> list[str]:
-    """Arguments passés à l'outil de formatage (via udisks2 `mkfs-args`)."""
+    """Arguments passed to the formatting tool (through udisks2 `mkfs-args`)."""
     if fs == "ext4":
         args = ["-m", "0"]
         if partition_bytes >= 8 * GIB:
@@ -116,19 +116,19 @@ def mkfs_args(fs: str, partition_bytes: int) -> list[str]:
 
 
 def partition_bytes_for(disk_bytes: int) -> int:
-    """Taille utile de la partition créée : tout le disque moins l'alignement de tête et la table GPT de fin (~1 Mio)."""
+    """Usable size of the created partition: the whole disk minus the head alignment and the trailing GPT table (about 1 MiB)."""
     return max(0, disk_bytes - 2 * ALIGNMENT)
 
 
 def capacity_limit(fs: str, disk_bytes: int) -> str | None:
-    """Code de la limite de capacité qui empêche ce système de fichiers, sinon None."""
+    """Code of the capacity limit that rules out this file system, otherwise None."""
     if fs == "vfat" and disk_bytes > 2 * TIB:
         return "fat32_over_2tib"
     return None
 
 
 def confirm_expected(disk: DiskInfo) -> dict[str, str]:
-    """Texte à saisir pour confirmer : le nom du support ; à défaut, les 4 derniers caractères de son numéro de série ; à défaut, son modèle ; en dernier recours le mot ERASE."""
+    """Text to type to confirm: the drive name; failing that, the last 4 characters of its serial number; failing that, its model; as a last resort the word ERASE."""
     for part in disk.partitions:
         if part.label:
             return {"mode": "name", "expected": part.label}
@@ -149,7 +149,7 @@ def confirm_matches(disk: DiskInfo, typed: str | None) -> bool:
 
 
 def option_for(fs: str, disk: DiskInfo, *, tool_present: bool, others: tuple[str, ...], media: str) -> dict[str, Any]:
-    """Une ligne du plan par système de fichiers : disponible ?, verdict du conseiller, conséquences, étiquette proposée."""
+    """One plan line per file system: availability, verdict of the advisor, consequences, suggested label."""
     spec = SPECS[fs]
     verdict = fsadvisor.assess_filesystem(fs, host_os="linux", other_oses=others, media=media, use="library")
     limit = capacity_limit(fs, disk.size_bytes)

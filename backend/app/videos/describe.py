@@ -1,4 +1,4 @@
-"""Description d'une vidéo transmise aux moteurs de lecture."""
+"""Description of a video sent to the playback engines."""
 
 
 from app.paths.names import file_name

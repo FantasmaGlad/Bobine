@@ -1,4 +1,4 @@
-"""Refus des clients venus d'Internet."""
+"""Refusal of clients coming from the Internet."""
 from __future__ import annotations
 
 import ipaddress
@@ -30,7 +30,7 @@ def allowed_networks() -> tuple[Network, ...]:
 
 
 def is_allowed_client(host: str | None, extra: tuple[Network, ...] = ()) -> bool:
-    """Faux seulement pour une adresse IP routable sur Internet et hors des réseaux déclarés."""
+    """False only for an IP address routable on the Internet and outside the declared networks."""
     if not host:
         return True
     try:
@@ -47,7 +47,7 @@ _FORWARDED_FOR = re.compile(r"for\s*=\s*(\"[^\"]*\"|[^;,\s]*)", re.IGNORECASE)
 
 
 def forwarded_hosts(headers: Iterable[tuple[bytes, bytes]]) -> list[str] | None:
-    """Adresses annoncées par un relais ; `None` sans en-tête de relais, `""` pour une valeur à refuser."""
+    """Addresses announced by a relay; `None` without a relay header, `""` for a value to refuse."""
     found: list[str] | None = None
     for raw_name, raw_value in headers:
         name = raw_name.lower()
@@ -85,7 +85,7 @@ def is_allowed_chain(hosts: list[str], extra: tuple[Network, ...] = ()) -> bool:
 
 
 class LocalNetworkGuard:
-    """Refuse (403, ou fermeture 1008 pour un WebSocket) tout client dont l'adresse est publique."""
+    """Refuse (403, or close 1008 for a WebSocket) any client whose address is public."""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app

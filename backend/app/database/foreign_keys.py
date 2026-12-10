@@ -1,4 +1,4 @@
-"""Clés étrangères SQLite : mise en conformité des bases existantes avant leur activation."""
+"""SQLite foreign keys: bring existing databases into conformity before enabling them."""
 from __future__ import annotations
 
 import logging
@@ -49,7 +49,7 @@ _COLUMN_FK = re.compile(
 
 
 def with_delete_rules(sql: str, actions: dict[tuple[str, str], str]) -> str:
-    """Instruction de création de la table, avec la règle de suppression du modèle sur chacune de ses clés."""
+    """Creation statement of the table, with the delete rule of the model on each of its keys."""
     def table_level(m: re.Match) -> str:
         column, parent, ref = m.group(1), m.group(2), m.group(3)
         return f"FOREIGN KEY({column}) REFERENCES {parent} ({ref}) ON DELETE {actions.get((column, parent), 'NO ACTION')}"
@@ -83,7 +83,7 @@ enforced = False
 
 
 def align_foreign_keys(engine: Engine) -> None:
-    """Met les tables existantes en conformité avec les clés du modèle, puis active le contrôle."""
+    """Bring the existing tables into conformity with the keys of the model, then enable enforcement."""
     global enforced
     try:
         _align(engine)
@@ -95,7 +95,7 @@ def align_foreign_keys(engine: Engine) -> None:
 
 
 def suspend(engine: Engine) -> None:
-    """Coupe le contrôle des clés avant de remplacer ou de migrer la base ; `align_foreign_keys` le rétablit."""
+    """Turn key enforcement off before replacing or migrating the database; `align_foreign_keys` restores it."""
     global enforced
     enforced = False
     engine.dispose()

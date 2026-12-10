@@ -1,4 +1,4 @@
-"""Sorties radio : vue des routes audio et choix d'une sortie, d'un repli ou de l'effacement."""
+"""Radio outputs: view of the audio routes and choice of an output, a fallback or the clearing."""
 
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ async def _route_to_sink(service: Any, db: Session, sink_id: str, fallback: str 
 
 
 async def apply_route(service: Any, db: Session, channel: str, sink_id: str | None, fallback: str | None, clear: bool) -> str:
-    """Enregistre le choix et rend la ligne de journal ; la route réelle est recalculée par l'appelant."""
+    """Record the choice and return the log line; the caller recomputes the real route."""
     if channel not in RADIO_CHANNELS:
         raise DeviceError("bad_channel", "Sortie radio inconnue.", 400)
     if fallback is not None and fallback not in FALLBACKS:

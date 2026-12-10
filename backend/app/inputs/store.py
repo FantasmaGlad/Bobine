@@ -1,4 +1,4 @@
-"""Correspondances choisies, stockées dans le réglage `remote_bindings`."""
+"""Chosen bindings, stored in the `remote_bindings` setting."""
 
 from __future__ import annotations
 

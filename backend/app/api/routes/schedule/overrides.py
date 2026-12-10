@@ -1,5 +1,3 @@
-"""API des exceptions d'occurrence d'une programmation récurrente."""
-
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException

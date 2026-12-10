@@ -1,4 +1,4 @@
-"""Socle des sondes : heure de démarrage, présence d'une commande, propriétés Android, cache des identités matérielles."""
+"""Base of the probes: boot time, presence of a command, Android properties, cache of the hardware identities."""
 import logging
 
 import os
@@ -27,7 +27,7 @@ def shutil_which(cmd: str) -> bool:
 
 
 def is_android_system() -> bool:
-    """Détecte si l'environnement d'exécution est Android (Chaquopy ou shell Android Linux)."""
+    """Detect whether the runtime is Android (Chaquopy or Android Linux shell)."""
     return is_android() or (sys.platform.startswith("linux") and shutil_which("getprop"))
 
 

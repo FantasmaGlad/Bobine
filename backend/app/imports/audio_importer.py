@@ -24,7 +24,7 @@ AUDIO_EXTENSIONS = media_formats.COURSE_AUDIO
 
 
 def wait_for_folder_to_stabilize(dir_path: str, stable_secs: int = 3, timeout: int = 300) -> bool:
-    """Variante de `importer.wait_for_file_to_copy` pour un dossier entier."""
+    """Variant of `wait_for_file_to_copy` for a whole folder."""
     last_total = -1
     stable_since = 0
     start_time = time.time()
@@ -82,7 +82,7 @@ def import_audio_course_from_files(
     release: str | None = None,
     job_id: str | None = None,
 ) -> AudioCourse:
-    """Importe un cours audio à partir d'une liste de fichiers MP3 déjà présents sur disque."""
+    """Import an audio course from a list of MP3 files already on disk."""
     if not mp3_paths:
         raise ValueError("Aucun fichier MP3 fourni pour l'import du cours audio.")
 
@@ -129,7 +129,7 @@ def import_audio_course_from_zip(
     release: str | None = None,
     job_id: str | None = None,
 ) -> AudioCourse:
-    """Extrait une archive ZIP d'un cours complet puis importe les MP3 qu'elle contient."""
+    """Extract the ZIP archive of a whole course then import the MP3 files it holds."""
     update_job(job_id, stage="extracting")
     with tempfile.TemporaryDirectory() as tmp_dir:
         try:
@@ -153,7 +153,7 @@ def import_audio_course_from_zip(
 
 
 def import_audio_course_from_watched_folder(course_dir: str, job_id: str | None = None) -> AudioCourse:
-    """Importe un cours audio détecté par le watcher : le nom du sous-dossier devient le titre du cours, tous les MP3 qu'il contient (à plat, non récursif) en deviennent les pistes."""
+    """Import an audio course detected by the watcher: the sub-folder name becomes the course title, the MP3 files it holds (flat, not recursive) become its tracks."""
     path = Path(course_dir)
     course_title = path.name.replace("_", " ").replace("-", " ").strip() or "Cours importé"
 

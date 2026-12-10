@@ -1,4 +1,4 @@
-"""Signal aux écrans que les métriques des cours ont changé."""
+"""Signal to the screens that the course metrics changed."""
 from app.events.ws_manager import manager as ws_manager
 
 METRICS_CHANGE = "metrics_change"

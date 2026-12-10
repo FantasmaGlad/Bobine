@@ -1,4 +1,4 @@
-"""Commandes radio partagées entre la façade REST."""
+"""Radio commands shared by the REST routes and the playback command channel."""
 from __future__ import annotations
 
 from fastapi.concurrency import run_in_threadpool
@@ -11,7 +11,7 @@ from app.radio.sound import sanitize_sound, save_sound
 
 
 async def apply_sound(db: Session, manager, raw, client_ts: float | None = None) -> dict:
-    """Réglages de son d'UNE sortie : valeurs bornées (jamais d'erreur), champs absents inchangés ; persistés, diffusés avec l'état du moteur, copie de la configuration demandée."""
+    """Sound settings of one output: bounded values (never an error), absent fields unchanged; persisted, broadcast with the engine state; returns a copy of the requested configuration."""
     from app import config_mirror
 
     sound = sanitize_sound(raw, base=manager.state.get("sound"))
@@ -22,7 +22,7 @@ async def apply_sound(db: Session, manager, raw, client_ts: float | None = None)
 
 
 def resolve_announcement(db: Session, announcement_id) -> RadioAnnouncement | None:
-    """Rappel actif ciblé, ou tirage aléatoire parmi les actifs si `announcement_id` est absent."""
+    """Targeted active announcement, or a random draw among the active ones when `announcement_id` is absent."""
     query = db.query(RadioAnnouncement).filter(RadioAnnouncement.enabled == True)
     if announcement_id:
         return query.filter(RadioAnnouncement.id == announcement_id).first()
@@ -30,7 +30,7 @@ def resolve_announcement(db: Session, announcement_id) -> RadioAnnouncement | No
 
 
 async def play_announcement_now(db: Session, managers, announcement: RadioAnnouncement, client_ts: float | None = None) -> dict:
-    """Déclenchement manuel, toujours en mode « duck » (fondu immédiat, la musique continue), sur chaque sortie donnée."""
+    """Manual trigger, always in "duck" mode (immediate fade, the music goes on), on every given output."""
     payload = {"id": announcement.id, "description": announcement.description}
     for manager in managers:
         await manager.play_announcement(payload, mode="duck", client_ts=client_ts)

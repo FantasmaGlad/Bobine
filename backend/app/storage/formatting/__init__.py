@@ -1,1 +1,1 @@
-"""Assistant de formatage du stockage externe (action destructive, en deux phases et sous garde-fous en cascade)."""
+"""Formatting assistant of the external storage (destructive action, in two phases behind a cascade of guards)."""

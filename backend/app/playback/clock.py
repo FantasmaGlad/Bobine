@@ -1,4 +1,4 @@
-"""Horloge de lecture vidéo pilotée par le SERVEUR."""
+"""Video playback clock driven by the server."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ class PlaybackClock:
         return self._rate
 
     def position(self) -> float:
-        """Position courante en secondes (jamais négative)."""
+        """Current position in seconds (never negative)."""
         if not self._running:
             return self._position
         elapsed = self._monotonic() - self._start_mono
@@ -38,7 +38,7 @@ class PlaybackClock:
         return self._position + elapsed * self._rate
 
     def to_dict(self) -> dict:
-        """Ancre transmise aux clients : « à l'instant serveur `at_ms` (epoch, ms), la position était `pos` ; si `running`, elle avance à `rate` depuis cet instant »."""
+        """Anchor sent to the clients: at server instant `at_ms` (epoch, ms) the position was `pos`; when `running`, it advances at `rate` from that instant."""
         now_mono = self._monotonic()
         now_ms = self._epoch_ms()
         if self._running and self._start_mono > now_mono:
@@ -56,7 +56,7 @@ class PlaybackClock:
         }
 
     def start(self, position: float | None = None, lead_ms: float = 0.0) -> None:
-        """(Re)démarre la lecture depuis `position` (défaut : position courante), dans `lead_ms` millisecondes."""
+        """(Re)start playback from `position` (default: current position), in `lead_ms` milliseconds."""
         base = self.position() if position is None else max(0.0, position)
         self._epoch += 1
         self._position = base
@@ -64,20 +64,20 @@ class PlaybackClock:
         self._start_mono = self._monotonic() + max(0.0, lead_ms) / 1000.0
 
     def pause(self) -> None:
-        """Fige la position courante."""
+        """Freeze the current position."""
         self._epoch += 1
         self._position = self.position()
         self._running = False
 
     def seek(self, position: float, lead_ms: float = 0.0) -> None:
-        """Déplace la position ; conserve l'état en lecture/pause."""
+        """Move the position; keep the playing or paused state."""
         self._epoch += 1
         self._position = max(0.0, position)
         if self._running:
             self._start_mono = self._monotonic() + max(0.0, lead_ms) / 1000.0
 
     def set_rate(self, rate: float) -> None:
-        """Change la vitesse SANS saut de position."""
+        """Change the speed without a position jump."""
         self._epoch += 1
         self._position = self.position()
         self._rate = float(rate)
@@ -85,7 +85,7 @@ class PlaybackClock:
             self._start_mono = self._monotonic()
 
     def reset(self) -> None:
-        """Arrêt complet (aucun cours) : position 0, à l'arrêt."""
+        """Full stop (no course): position 0, stopped."""
         self._epoch += 1
         self._position = 0.0
         self._running = False

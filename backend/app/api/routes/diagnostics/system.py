@@ -1,5 +1,3 @@
-"""Diagnostic du système : base, écrans, réseau, outils, disques, mises à jour et stockage."""
-
 import logging
 import tempfile
 from typing import Any, Callable
@@ -34,7 +32,7 @@ class _Report:
         self.checks.append(entry)
 
     def problem(self, check: str, code: str, severity: str, message: str, remedy: str, fix: dict | None = None) -> None:
-        """`fix` (facultatif) décrit une correction sans risque que `bobine diagnose --auto-fix` peut appliquer."""
+        """`fix` (optional) describes a risk-free correction that `bobine diagnose --auto-fix` can apply."""
         entry = {"code": code, "severity": severity, "message": redact_paths(message), "remedy": remedy}
         if fix:
             entry["fix"] = fix
@@ -43,7 +41,7 @@ class _Report:
             self.check(check, "problem")
 
     def probe(self, name: str, function: Callable[["_Report"], None]) -> None:
-        """Une sonde qui échoue devient `unknown` avec sa raison : jamais d'erreur 500 sur un appel d'état."""
+        """A failing probe becomes `unknown` with its reason: never a 500 error on a state call."""
         before = len(self.problems)
         try:
             function(self)
@@ -191,7 +189,7 @@ async def _probe_storage(report: _Report) -> None:
 
 @router.get("/system")
 async def system_diagnostics() -> dict:
-    """État de santé de Bobine : `status` (`ok`, `warning`, `critical`, ou `unknown` si une sonde n'a pas pu répondre sans qu'aucun problème soit trouvé), `problems` triés par gravité, chacun `{code, severity, message, remedy}` avec un code stable, et `checks` (chaque sonde, même saine)."""
+    """Health of Bobine: `status` (`ok`, `warning`, `critical`, or `unknown` when a probe could not answer and no problem was found), `problems` sorted by severity, each `{code, severity, message, remedy}` with a stable code, and `checks` (every probe, even healthy)."""
     from datetime import datetime, timezone
 
     from fastapi.concurrency import run_in_threadpool

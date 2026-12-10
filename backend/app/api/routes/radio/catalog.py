@@ -1,5 +1,3 @@
-"""API du catalogue musical : artistes, albums et étiquettes."""
-
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -18,7 +16,7 @@ router = APIRouter()
 
 @router.get("/artists", response_model=List[RadioArtist])
 def list_artists(db: Session = Depends(get_db)):
-    """Artistes dérivés par regroupement (album_artist sinon artist)."""
+    """Artists derived by grouping (album_artist, otherwise artist)."""
     name_col = func.coalesce(RadioTrack.album_artist, RadioTrack.artist)
     rows = (
         db.query(
@@ -36,7 +34,7 @@ def list_artists(db: Session = Depends(get_db)):
 
 @router.get("/albums", response_model=List[RadioAlbum])
 def list_albums(db: Session = Depends(get_db)):
-    """Albums dérivés par regroupement (album_artist, album)."""
+    """Albums derived by grouping (album_artist, album)."""
     albums: dict[tuple, dict] = {}
     tracks = (
         db.query(RadioTrack.id, RadioTrack.album, RadioTrack.album_artist, RadioTrack.artist, RadioTrack.year, RadioTrack.cover_path)

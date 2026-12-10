@@ -1,4 +1,4 @@
-"""Constantes de la lecture : délais de synchronisation, battements, états."""
+"""Playback constants: synchronization delays, heartbeats, states."""
 import enum
 import logging
 from typing import Awaitable, Callable

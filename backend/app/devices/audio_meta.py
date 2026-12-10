@@ -1,4 +1,4 @@
-"""Nom personnalisé et masquage des sorties audio : réglage de Bobine commun à toutes les plateformes."""
+"""Custom name and hiding of the audio outputs: Bobine setting shared by all platforms."""
 
 from __future__ import annotations
 

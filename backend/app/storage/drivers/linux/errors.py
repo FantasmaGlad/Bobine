@@ -1,4 +1,4 @@
-"""Traduction des erreurs udisks2 et D-Bus en erreurs du pilote de stockage."""
+"""Translation of the udisks2 and D-Bus errors into storage driver errors."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ def _stderr(text: str) -> str:
 
 
 def classify_udisks_error(message: str) -> tuple[str, int, str]:
-    """(code stable, statut HTTP, message lisible) d'une erreur `udisksctl`."""
+    """(stable code, HTTP status, readable message) of a `udisksctl` error."""
     low = message.lower()
     if "optionnotpermitted" in low or "is not allowed" in low:
         return "option_not_permitted", 400, "Le système refuse une option de montage demandée."
@@ -34,7 +34,7 @@ def classify_udisks_error(message: str) -> tuple[str, int, str]:
 
 
 def classify_dbus_error(name: str, message: str) -> DeviceError:
-    """Erreur D-Bus de udisks2 -> erreur structurée (le texte brut, qui contient des chemins système, reste dans le journal)."""
+    """D-Bus error of udisks2 to a structured error (the raw text, which holds system paths, stays in the log)."""
     logger.info("udisks2 : %s %s", name, message)
     low = (name + " " + message).lower()
     if "notauthorized" in low or "not authorized" in low or "authentication" in low:

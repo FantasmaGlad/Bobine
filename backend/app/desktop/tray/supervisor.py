@@ -1,4 +1,4 @@
-"""Supervision du backend par le plateau : lancement, redémarrage sur santé dégradée, instance unique."""
+"""Backend supervision by the tray: launch, restart on degraded health, single instance."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def _backend_command() -> list[str]:
 
 
 class BackendSupervisor:
-    """Démarre BobineBackend et le relance s'il s'arrête de lui-même ou sur demande explicite."""
+    """Start BobineBackend and restart it when it stops by itself or on explicit request."""
 
     def __init__(self, backend_command: list[str]):
         self._backend_command = backend_command
@@ -93,7 +93,7 @@ class BackendSupervisor:
 
 
 def is_backend_running() -> bool:
-    """Vérifie si une instance du backend Bobine répond déjà sur /api/health."""
+    """Check whether a Bobine backend instance already answers on /api/health."""
     try:
         req = urllib.request.Request(_health_url(), headers={"User-Agent": "BobineTray"})
         with urllib.request.urlopen(req, timeout=1) as resp:

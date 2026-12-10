@@ -1,4 +1,4 @@
-"""Visuels diffusés en boucle sur un canal (images, GIF, vidéos courtes), distincts des fonds animés du coach."""
+"""Visuals looped on a channel (images, GIF, short videos), distinct from the animated backgrounds of the coach."""
 
 from __future__ import annotations
 

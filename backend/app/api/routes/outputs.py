@@ -1,5 +1,3 @@
-"""Sorties de diffusion : état, mode affiché et commandes de lecture et de radio de chaque sortie."""
-
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException
@@ -58,7 +56,7 @@ async def _state_off_loop(db: Session, output: Output) -> dict[str, Any]:
 
 @router.get("", response_model=list[OutputState])
 def list_outputs(db: Session = Depends(get_db)):
-    """Chaque sortie avec son mode affiché, l'état de sa lecture et celui de sa radio."""
+    """Every output with its displayed mode, the state of its playback and of its radio."""
     with settings_batch(db):
         return encoded(OutputState, [_state(db, output) for output in OUTPUTS])
 
@@ -70,7 +68,7 @@ def get_output_state(output_id: str, db: Session = Depends(get_db)):
 
 @router.get("/{output_id}/radio/queue", response_model=list[RadioQueueTrack])
 def radio_queue(output_id: str, page: Window = Depends(window)):
-    """File de la radio d'une sortie, par page ; le rang d'une piste est `offset` plus sa place dans la page."""
+    """Radio queue of an output, by page; the rank of a track is `offset` plus its place in the page."""
     order = get_radio_manager(_output(output_id).radio_channel).state["order"]
     page.response.headers[TOTAL_HEADER] = str(len(order))
     return encoded(RadioQueueTrack, queue_page(order, page.offset, page.limit), page.response)
@@ -78,7 +76,7 @@ def radio_queue(output_id: str, page: Window = Depends(window)):
 
 @router.put("/{output_id}/mode", response_model=OutputState)
 async def set_output_mode(output_id: str, payload: ModeUpdate, db: Session = Depends(get_db)):
-    """Bascule le mode affiché d'une sortie (kiosque, cinéma, radio, visuel), sans toucher aux autres."""
+    """Switch the displayed mode of an output (kiosk, cinema, radio, visual), without touching the others."""
     output = _output(output_id)
     if payload.mode not in output.modes:
         raise HTTPException(status_code=422, detail=f"Mode invalide (attendu {' ou '.join(repr(m) for m in output.modes)})")
@@ -100,7 +98,7 @@ async def _command(db: Session, output: Output, action: str, params: dict[str, A
 
 @router.post("/{output_id}/playback/{action}", response_model=OutputState)
 async def playback_action(output_id: str, action: str, params: dict[str, Any] | None = Body(default=None), db: Session = Depends(get_db)):
-    """Commande de lecture d'une sortie ; corps JSON : les paramètres de la commande WebSocket."""
+    """Playback command of an output; JSON body: the parameters of the WebSocket command."""
     output = _output(output_id)
     if action not in PLAYBACK_ACTIONS:
         raise _unknown("action", action, PLAYBACK_ACTIONS)
@@ -109,7 +107,7 @@ async def playback_action(output_id: str, action: str, params: dict[str, Any] | 
 
 @router.post("/{output_id}/radio/{action}", response_model=OutputState)
 async def radio_action(output_id: str, action: str, params: dict[str, Any] | None = Body(default=None), db: Session = Depends(get_db)):
-    """Commande de la radio d'une sortie ; même contrat que la lecture."""
+    """Radio command of an output; same contract as playback."""
     output = _output(output_id)
     if action not in RADIO_ACTIONS:
         raise _unknown("action", action, RADIO_ACTIONS)

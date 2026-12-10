@@ -1,5 +1,3 @@
-"""État des écrans externes."""
-
 import logging
 from typing import Any
 

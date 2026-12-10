@@ -1,4 +1,4 @@
-"""Vue publique des supports, en ligne ou hors ligne."""
+"""Public view of the drives, online or offline."""
 
 from __future__ import annotations
 

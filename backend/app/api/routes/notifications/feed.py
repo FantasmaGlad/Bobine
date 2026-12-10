@@ -1,4 +1,3 @@
-"""Notifications : fil des évènements à montrer et préférence par évènement."""
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -43,19 +42,19 @@ def get_notifications(
     since: float | None = Query(None, ge=0, le=feed.LATEST_SINCE),
     db: Session = Depends(get_db),
 ):
-    """Évènements activés du journal d'activité après l'identifiant `after` et l'instant `since` (secondes Unix), vingt au plus, les plus anciens d'abord."""
+    """Enabled events of the activity log after the identifier `after` and the instant `since` (Unix seconds), twenty at most, oldest first."""
     return feed.pending(db, after, since)
 
 
 @router.get("/events", response_model=list[NoticeState])
 def list_notification_events(db: Session = Depends(get_db)):
-    """Évènements qui peuvent être notifiés, avec leur état et leur état par défaut."""
+    """Events that can be notified, with their state and their default state."""
     return feed.states(db)
 
 
 @router.put("/events/{event}", response_model=NoticeState)
 def set_notification_event(event: str, payload: NoticeToggle, db: Session = Depends(get_db)):
-    """Active ou désactive la notification d'un évènement."""
+    """Enable or disable the notification of an event."""
     notice = get_notice(event)
     if notice is None:
         raise HTTPException(status_code=404, detail="Évènement de notification inconnu")

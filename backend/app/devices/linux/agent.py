@@ -1,4 +1,4 @@
-"""Agent d'appairage BlueZ (`org.bluez.Agent1`) : relaie les demandes de confirmation à l'interface."""
+"""BlueZ pairing agent (`org.bluez.Agent1`): relays confirmation requests to the interface."""
 
 from dbus_fast import DBusError
 from dbus_fast.service import ServiceInterface, method

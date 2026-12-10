@@ -1,4 +1,4 @@
-"""Signal aux tableaux de bord que la lecture interrompue d'une sortie a changé."""
+"""Signal to the dashboards that the interrupted playback of an output changed."""
 from app.events.ws_manager import manager as ws_manager
 
 

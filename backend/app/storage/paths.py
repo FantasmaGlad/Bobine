@@ -1,4 +1,4 @@
-"""Chemins sûrs et exploration d'arborescence d'un support (logique pure : seul `os` est utilisé)."""
+"""Safe paths and tree browsing of a drive (pure logic: only `os` is used)."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ _HIDDEN_NAMES = frozenset({
 
 
 class PathError(Exception):
-    """Chemin refusé ; `code` est stable (traduit par l'interface), `status` est le code HTTP."""
+    """Refused path; `code` is stable (translated by the interface), `status` is the HTTP code."""
 
     def __init__(self, code: str, message: str, status: int = 400):
         super().__init__(message)
@@ -53,7 +53,7 @@ def is_hidden(name: str) -> bool:
 
 
 def clean_rel_path(rel: str | None) -> str:
-    """Chemin relatif normalisé (séparateur `/`, sans `.` ni segments vides) ; lève `PathError` sinon."""
+    """Normalized relative path (`/` separator, no `.` and no empty segment); raises `PathError` otherwise."""
     if rel is None or rel == "":
         return ""
     if "\x00" in rel or "\\" in rel:
@@ -79,7 +79,7 @@ def _real_root(root: str) -> str:
 
 
 def resolve_within(root: str, rel: str | None) -> str:
-    """Chemin absolu réel de `rel` sous `root`, garanti DANS le volume (liens suivis seulement s'ils y restent)."""
+    """Real absolute path of `rel` under `root`, guaranteed inside the volume (links followed only when they stay in it)."""
     cleaned = clean_rel_path(rel)
     real_root = _real_root(root)
     candidate = os.path.realpath(os.path.join(real_root, cleaned)) if cleaned else real_root
@@ -131,7 +131,7 @@ def _escapes(path: str, real_root: str, root_dev: int) -> bool:
 
 
 def _entry_is_dir(entry: os.DirEntry, real_root: str, root_dev: int) -> bool | None:
-    """Nature d'une entrée ; None pour un lien qui sort du support ou une entrée illisible."""
+    """Kind of an entry; None for a link that leaves the drive or an unreadable entry."""
     try:
         if entry.is_symlink():
             if _escapes(entry.path, real_root, root_dev):
@@ -180,7 +180,7 @@ def list_directory(
     show_hidden: bool = False,
     media_only: bool = False,
 ) -> Listing:
-    """Contenu paginé d'un dossier du support : dossiers d'abord, puis fichiers, tri insensible à la casse."""
+    """Paged content of a folder of the drive: folders first, then files, case-insensitive sort."""
     cleaned = clean_rel_path(rel)
     directory = resolve_within(root, cleaned)
     if not os.path.isdir(directory):
@@ -260,7 +260,7 @@ class _MediaWalk:
 
 
 def walk_media(root: str, rels: list[str], kinds: set[str]) -> WalkResult:
-    """Fichiers média sélectionnés (fichiers ou dossiers, récursif borné) ; ordre stable, sans doublon."""
+    """Selected media files (files or folders, bounded recursion); stable order, no duplicate."""
     walker = _MediaWalk(root, kinds)
     for rel in rels:
         absolute = resolve_within(root, rel)
@@ -272,13 +272,13 @@ def walk_media(root: str, rels: list[str], kinds: set[str]) -> WalkResult:
 
 
 def safe_dest_name(name: str) -> str:
-    """Nom de fichier assaini pour une écriture sur le support (export) : pas de séparateur, pas de caractère de contrôle."""
+    """File name sanitized for a write on the drive (export): no separator, no control character."""
     cleaned = "".join(c for c in name if c.isprintable() and c not in '/\\:*?"<>|').strip().strip(".")
     return cleaned[:200] or "fichier"
 
 
 def unique_dest(directory: str, name: str) -> str:
-    """Chemin libre dans `directory` (suffixe ` (2)`, ` (3)`… : jamais d'écrasement d'un fichier existant du support)."""
+    """Free path in `directory` (suffix ` (2)`, ` (3)`: an existing file of the drive is never overwritten)."""
     stem, ext = os.path.splitext(name)
     candidate = os.path.join(directory, name)
     counter = 2
@@ -289,7 +289,7 @@ def unique_dest(directory: str, name: str) -> str:
 
 
 def inside(base: str, target: str) -> bool:
-    """Vrai si `target` (réel) est sous `base` (réel)."""
+    """True when `target` (real) is under `base` (real)."""
     try:
         return os.path.commonpath([os.path.realpath(base), os.path.realpath(target)]) == os.path.realpath(base)
     except ValueError:
@@ -297,7 +297,7 @@ def inside(base: str, target: str) -> bool:
 
 
 def ensure_dir_within(root: str, rel: str | None) -> str:
-    """Crée (si besoin) le dossier relatif `rel` sous `root`, segment par segment, en vérifiant chaque étape : jamais de création hors du volume, jamais à travers un lien symbolique qui en sortirait."""
+    """Create (when needed) the relative folder `rel` under `root`, segment by segment, checking each step: never a creation outside the volume, never through a symbolic link that would leave it."""
     cleaned = clean_rel_path(rel)
     current = ""
     for segment in cleaned.split("/") if cleaned else []:

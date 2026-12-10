@@ -1,4 +1,4 @@
-"""Plafond du corps d'une requête : espace disque libre pour un envoi de fichiers, mémoire pour tout autre corps."""
+"""Request body cap: free disk space for a file upload, memory for any other body."""
 from __future__ import annotations
 
 import logging
@@ -23,7 +23,7 @@ UploadRoutes = list[tuple[str, re.Pattern[str]]]
 
 
 def upload_routes(schema: dict) -> UploadRoutes:
-    """Routes du schéma de l'API qui reçoivent des fichiers : le cadre écrit leur corps sur disque."""
+    """Routes of the API schema that receive files: the framework writes their body to disk."""
     return [
         (method.upper(), compile_path(path)[0])
         for path, operations in schema.get("paths", {}).items()
@@ -42,7 +42,7 @@ def _too_large_for_disk() -> HTTPException:
 
 
 class BoundedReceive:
-    """Canal de réception qui refuse un corps annoncé ou reçu au-delà de `limit` octets."""
+    """Receive channel that refuses a body announced or received beyond `limit` bytes."""
 
     def __init__(self, receive: Receive, limit: int, declared: int | None, refusal) -> None:
         self.receive = receive
@@ -74,7 +74,7 @@ def _declared_length(scope: Scope) -> int | None:
 
 
 class RequestBodyGuard:
-    """Borne le corps de chaque requête d'écriture avant que le cadre le lise."""
+    """Bound the body of every write request before the framework reads it."""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app

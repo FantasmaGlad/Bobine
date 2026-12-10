@@ -1,4 +1,3 @@
-"""Planning d'un canal et ses remplacements d'occurrence."""
 from __future__ import annotations
 import json
 from datetime import datetime

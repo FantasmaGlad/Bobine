@@ -1,4 +1,4 @@
-"""Routage du flux de la radio vers une sortie PipeWire, vérifié puis annulable."""
+"""Routing of the radio stream to a PipeWire output, verified then reversible."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ class AudioRoutingMixin:
         return parse_output_streams(await self._pw_dump_raw())
 
     async def audio_route_stream(self, sink_id: str | None) -> dict[str, Any]:
-        """Déplace le flux du navigateur qui joue la radio vers `sink_id` (`pw-metadata … target.object`), puis VÉRIFIE par `pw-dump` que le flux est bien relié à cette sortie ; sinon retour arrière."""
+        """Move the stream of the browser that plays the radio to `sink_id` (`pw-metadata … target.object`), then verify with `pw-dump` that the stream is linked to this output; otherwise roll back."""
         if not shutil.which("pw-metadata"):
             raise DeviceError("tool_missing", "L'outil pw-metadata est introuvable : le routage système n'est pas disponible.", 501)
         async with self._route_lock:

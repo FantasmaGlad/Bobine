@@ -1,5 +1,3 @@
-"""État de lecture et reprise d'une lecture interrompue par une programmation."""
-
 from datetime import datetime
 
 from fastapi import Depends, HTTPException
@@ -48,7 +46,7 @@ def _discard(db: Session, state: PlaybackState) -> None:
 
 @router.get("/api/playback/interrupted", response_model=InterruptedStateResponse | None)
 def get_interrupted_state(channel: str = DEFAULT_CHANNEL, db: Session = Depends(get_db)):
-    """Dernière action différée en attente de reprise/relance explicite depuis l'interface, POUR UN CANAL DONNÉ."""
+    """Last deferred action waiting for an explicit resume or relaunch from the interface, for one channel."""
     state = _latest_state(db, _resolve_channel(channel))
     if not state:
         return None
@@ -102,7 +100,7 @@ async def _resume_video(db: Session, state: PlaybackState, manager) -> None:
 
 @router.post("/api/playback/interrupted/resume", response_model=Message)
 async def resume_interrupted_state(channel: str = DEFAULT_CHANNEL, db: Session = Depends(get_db)):
-    """Relance l'action différée du canal : reprise à la position exacte pour une interruption par programmation, relance depuis zéro de la cible reportée par le mode coach."""
+    """Relaunch the deferred action of the channel: resume at the exact position after an interruption by a schedule, relaunch from zero for the target postponed by coach mode."""
     resolved = _resolve_channel(channel)
     state = await run_in_threadpool(_latest_state, db, resolved)
     if not state:
@@ -119,7 +117,7 @@ async def resume_interrupted_state(channel: str = DEFAULT_CHANNEL, db: Session =
 
 @router.delete("/api/playback/interrupted", response_model=Message)
 def dismiss_interrupted_state(channel: str = DEFAULT_CHANNEL, db: Session = Depends(get_db)):
-    """Abandonne la lecture interrompue du canal sans la relancer."""
+    """Drop the interrupted playback of the channel without relaunching it."""
     state = _latest_state(db, _resolve_channel(channel))
     if state:
         _discard(db, state)

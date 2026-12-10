@@ -1,4 +1,4 @@
-"""Réseaux de confiance de Bobine : l'unique liste, lue par la garde réseau."""
+"""Trusted networks of Bobine: the single list, read by the network guard."""
 from __future__ import annotations
 
 import ipaddress

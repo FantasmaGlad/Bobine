@@ -1,4 +1,4 @@
-"""Un repli répété se journalise à son premier échec, puis une fois à son retour à la normale."""
+"""A repeated fallback is logged at its first failure, then once when it returns to normal."""
 import logging
 import threading
 

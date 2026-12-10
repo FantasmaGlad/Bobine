@@ -1,4 +1,4 @@
-"""Résolution universelle multi-OS du binaire ffmpeg/ffprobe à invoquer."""
+"""Resolution, on every system, of the ffmpeg and ffprobe binaries to run."""
 
 import logging
 import os
@@ -47,19 +47,19 @@ FFPROBE_BIN = _resolve_binary("BOBINE_FFPROBE_BIN", "ffprobe")
 
 
 def os_key() -> str:
-    """Système courant sous l'une des quatre clés utilisées par les messages d'aide : « macos », « windows », « linux », « android »."""
+    """Current system under one of the four keys used by the help messages: `macos`, `windows`, `linux`, `android`."""
     return host.os_key()
 
 
 def with_nostdin(cmd: list[str]) -> list[str]:
-    """`cmd` (ffmpeg) avec `-nostdin` juste après le binaire ; idempotent."""
+    """`cmd` (ffmpeg) with `-nostdin` right after the binary; idempotent."""
     if len(cmd) > 1 and cmd[1] == "-nostdin":
         return list(cmd)
     return [cmd[0], "-nostdin", *cmd[1:]]
 
 
 def media_subprocess_env() -> dict[str, str] | None:
-    """Environnement des sous-processus ffmpeg/ffprobe."""
+    """Environment of the ffmpeg and ffprobe subprocesses."""
     if not getattr(sys, "frozen", False):
         return None
     from app.updates.orchestrator import clean_subprocess_env
@@ -68,7 +68,7 @@ def media_subprocess_env() -> dict[str, str] | None:
 
 
 def media_subprocess_kwargs() -> dict:
-    """Arguments `subprocess` communs à tous les appels ffmpeg/ffprobe : entrée standard fermée (jamais de lecture bloquante sur le terminal du parent) et environnement assaini dans un build figé."""
+    """`subprocess` arguments common to every ffmpeg and ffprobe call: standard input closed (never a blocking read on the terminal of the parent) and environment cleaned in a frozen build."""
     kwargs: dict = {"stdin": subprocess.DEVNULL}
     env = media_subprocess_env()
     if env is not None:
@@ -99,7 +99,7 @@ def _run_in_background(cmd: list[str], timeout: float, text: bool, check: bool) 
 
 def run_ffmpeg(cmd: list[str], timeout: float, *, text: bool = True, check: bool = False,
                background: bool = False) -> subprocess.CompletedProcess:
-    """ffmpeg avec `-nostdin`, sorties capturées, délai et environnement des outils médias ; `background` : priorité de fond."""
+    """ffmpeg with `-nostdin`, captured outputs, timeout and media tool environment; `background`: background priority."""
     if background:
         return _run_in_background(with_nostdin(cmd), timeout, text, check)
     return subprocess.run(with_nostdin(cmd), capture_output=True, text=text, check=check, timeout=timeout,
@@ -107,7 +107,7 @@ def run_ffmpeg(cmd: list[str], timeout: float, *, text: bool = True, check: bool
 
 
 def run_ffprobe(cmd: list[str], timeout: float, *, check: bool = False) -> subprocess.CompletedProcess:
-    """ffprobe avec sorties texte capturées, délai et environnement communs aux outils médias."""
+    """ffprobe with captured text outputs, timeout and media tool environment."""
     return subprocess.run(cmd, capture_output=True, text=True, check=check, timeout=timeout, **media_subprocess_kwargs())
 
 
@@ -122,7 +122,7 @@ _MISSING_TOOL_RE = re.compile(r"^(ffmpeg|ffprobe) est introuvable")
 
 
 class MediaToolMissingError(ValueError):
-    """ffmpeg ou ffprobe est introuvable ou non exécutable."""
+    """ffmpeg or ffprobe is missing or not executable."""
 
     def __init__(self, tool: str, detail: str = ""):
         self.tool = tool
@@ -137,7 +137,7 @@ class MediaToolMissingError(ValueError):
 
 
 def is_missing_tool_error(err: BaseException) -> bool:
-    """Vrai pour l'échec de LANCEMENT d'un binaire (absent, non exécutable) ; faux pour un binaire qui démarre puis échoue (fichier corrompu, etc.)."""
+    """True for the failure to start a binary (missing, not executable); false for a binary that starts then fails (corrupted file)."""
     return isinstance(err, (FileNotFoundError, PermissionError))
 
 
@@ -147,7 +147,7 @@ def missing_tool_error(tool: str, err: BaseException | None = None) -> MediaTool
 
 
 def classify_error(message: str | None) -> tuple[str, dict] | None:
-    """(code, paramètres) d'un message d'erreur d'import reconnu, ou None."""
+    """(code, parameters) of a recognized import error message, or None."""
     match = _MISSING_TOOL_RE.match(message or "")
     if match:
         return "media_tool_missing", {"tool": match.group(1), "os": os_key()}
@@ -155,7 +155,7 @@ def classify_error(message: str | None) -> tuple[str, dict] | None:
 
 
 def probe_tool(bin_path: str) -> dict:
-    """État d'un binaire pour le diagnostic : chemin résolu, présence, exécutabilité, version."""
+    """State of a binary for the diagnosis: resolved path, presence, executability, version."""
     info: dict = {"path": bin_path, "found": False, "executable": False, "version": None, "error": None}
     try:
         resolved = bin_path if os.path.isabs(bin_path) else shutil.which(bin_path)

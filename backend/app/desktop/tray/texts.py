@@ -1,4 +1,4 @@
-"""Textes du plateau en français et en anglais, dans la langue que sert le backend."""
+"""Tray texts in French and English, in the language the backend serves."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def french(key: str, **values: object) -> str:
 
 
 class Language:
-    """Langue servie par le backend, relue de temps en temps ; la dernière connue tant qu'il ne répond pas."""
+    """Language served by the backend, read again from time to time; the last known one while it does not answer."""
 
     def __init__(self, fetch_settings: Callable[[], dict | None], clock: Callable[[], float] = time.monotonic) -> None:
         self._fetch, self._clock = fetch_settings, clock

@@ -1,4 +1,4 @@
-"""État d'exécution, réglages, journal, notes et métriques."""
+"""Runtime state, settings, log, ratings and metrics."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 
 class PlaybackState(Base):
-    """Mémorise une action différée en attente de reprise ou de relance manuelle depuis l'interface."""
+    """Remembers a deferred action waiting for a resume or a manual restart from the interface."""
     __tablename__ = "playback_state"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -33,7 +33,7 @@ class PlaybackState(Base):
 
 
 class ScheduledLaunch(Base):
-    """Dernier lancement programmé d'un canal de diffusion (une ligne par canal)."""
+    """Last scheduled launch of a broadcast channel (one row per channel)."""
     __tablename__ = "scheduled_launches"
 
     channel: Mapped[str] = mapped_column(primary_key=True)
@@ -60,7 +60,7 @@ class ActivityLog(Base):
 
 
 class CourseRating(Base):
-    """Évaluation 5 étoiles d'un cours vidéo."""
+    """Five-star rating of a video course."""
     __tablename__ = "course_ratings"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -74,7 +74,7 @@ class CourseRating(Base):
 
 
 class PlaybackSession(Base):
-    """Session de lecture et assiduité d'un cours vidéo."""
+    """Playback session and attendance of a video course."""
     __tablename__ = "playback_sessions"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -91,7 +91,7 @@ class PlaybackSession(Base):
 
 
 class SystemMetricsHistory(Base):
-    """Enregistrement périodique (1 min) de la télémétrie matérielle et système."""
+    """Periodic record (1 min) of the hardware and system telemetry."""
     __tablename__ = "system_metrics_history"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -108,7 +108,6 @@ class SystemMetricsHistory(Base):
     extra_data: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     def get_metric(self, name: str) -> float | None:
-        """Extrait dynamiquement la valeur d'une métrique demandée."""
         alias_map = {
             "cpu": "cpu_percent",
             "cpu_temp": "cpu_temp_c",

@@ -97,7 +97,7 @@ class AssetWatchHandler(_BaseWatchHandler):
 
 
 class AudioCourseWatchHandler(FileSystemEventHandler):
-    """Cas particulier : un cours audio est un GROUPE de fichiers, pas un fichier unique."""
+    """Special case: an audio course is a group of files, not a single file."""
 
     def on_created(self, event):
         if not event.is_directory:
@@ -134,7 +134,7 @@ class AudioCourseWatchHandler(FileSystemEventHandler):
 
 
 class RadioTrackWatchHandler(_BaseWatchHandler):
-    """Module Radio : contrairement aux cours audio coach (un sous-dossier = un cours), chaque fichier musical déposé devient un morceau indépendant."""
+    """Radio: unlike the audio courses of the coach (one sub-folder, one course), each dropped music file becomes a track of its own."""
 
     supported_extensions = RADIO_AUDIO_EXTENSIONS
     kind_label = "Morceau radio"

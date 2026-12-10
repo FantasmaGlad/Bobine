@@ -48,7 +48,7 @@ class SessionEndRequest(BaseModel):
 
 @router.post("/ratings", status_code=201, response_model=CourseRatingEntry)
 def create_course_rating(payload: RatingCreate, db: Session = Depends(get_db)):
-    """Enregistre l'évaluation 5 étoiles d'un cours vidéo."""
+    """Record the five-star rating of a video course."""
     video = db.query(Video).filter(Video.id == payload.video_id).first()
     if not video:
         raise HTTPException(status_code=404, detail="Vidéo introuvable")
@@ -88,7 +88,7 @@ def list_course_ratings(
     limit: int = Query(50, ge=1, le=1000),
     db: Session = Depends(get_db),
 ):
-    """Liste les évaluations récentes."""
+    """List the recent ratings."""
     q = db.query(CourseRating)
     if video_id:
         q = q.filter(CourseRating.video_id == video_id)
@@ -111,7 +111,7 @@ def list_course_ratings(
 
 @router.post("/sessions/start", response_model=SessionStarted)
 def start_session(payload: SessionStartRequest, db: Session = Depends(get_db)):
-    """Démarre manuellement une session de lecture."""
+    """Start a playback session by hand."""
     session_id = start_playback_session(
         db,
         video_id=payload.video_id,
@@ -126,7 +126,7 @@ def start_session(payload: SessionStartRequest, db: Session = Depends(get_db)):
 
 @router.post("/sessions/end", response_model=Message)
 def end_session(payload: SessionEndRequest, db: Session = Depends(get_db)):
-    """Clôture manuellement une session de lecture."""
+    """Close a playback session by hand."""
     close_playback_session(
         db,
         session_id=payload.session_id,
@@ -142,7 +142,7 @@ def get_metrics_dashboard(
     channel: str = Query("all", pattern=regex(DASHBOARD_CHANNELS)),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    """Tableau de bord unifié des métriques club et télémétrie matérielle."""
+    """Dashboard of the club metrics and the hardware telemetry."""
     return build_dashboard(db, period, channel)
 
 
@@ -152,6 +152,6 @@ def get_hardware_history(
     period: str = Query("1h", pattern=regex(HISTORY_PERIODS)),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    """Historique temporel d'une métrique matérielle (1h, 6h, 24h, 7j, 30j, mois en cours, tout l'historique conservé) avec statistiques et points échantillonnés."""
+    """History of a hardware metric (1h, 6h, 24h, 7d, 30d, current month, all kept history) with statistics and sampled points."""
     return hardware_history(db, metric, period)
 

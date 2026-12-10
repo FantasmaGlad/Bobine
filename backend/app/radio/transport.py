@@ -1,4 +1,4 @@
-"""Commandes de transport du moteur radio : lecture, pause, pistes, position."""
+"""Transport commands of the radio engine: play, pause, tracks, position."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ class TransportMixin:
         await self._emit("radio_stop", client_ts)
 
     async def next_track(self, client_ts: float | None = None):
-        """Passage manuel : boucle en fin de liste même sans répétition (geste volontaire du DJ), contrairement à la fin de piste automatique."""
+        """Manual skip: loops at the end of the list even without repeat (deliberate gesture of the DJ), unlike the automatic end of track."""
         if not self.state["order"]:
             return
         if not self._advance_index():
@@ -99,7 +99,7 @@ class TransportMixin:
             await self._emit("radio_ended", client_ts)
 
     async def track_ended(self, client_ts: float | None = None, track_id: int | None = None):
-        """Fin de piste rapportée par un lecteur /radio : enchaînement auto."""
+        """End of a track reported by a /radio player: automatic sequencing."""
         if not self.state["order"]:
             return
         current = self.state["current_track"]

@@ -1,4 +1,4 @@
-"""Lancement d'une cible programmée sur son canal, règles de priorité entre programmation, lecture manuelle et coach."""
+"""Launch of a scheduled target on its channel, priority rules between schedule, manual playback and coach."""
 
 import logging
 from datetime import datetime, timedelta, timezone
@@ -39,7 +39,7 @@ MISFIRE_GRACE_SECONDS = 60
 
 
 def scheduled_target_unavailable(db: Session, target_type: ScheduleTargetType, target_id: int) -> bool:
-    """Vrai si la cible vidéo/playlist d'une programmation n'a AUCUN média lisible (support externe absent)."""
+    """True when the video or playlist target of a schedule has no playable media at all (external drive absent)."""
     if target_type == ScheduleTargetType.video:
         video = db.query(Video).filter(Video.id == target_id).first()
         return video is not None and not video.available
@@ -57,7 +57,7 @@ def _record_outcome(db: Session, event: str, target_type: ScheduleTargetType, ta
 
 
 def record_missed(db: Session, schedule_id: int) -> None:
-    """Programmation dont l'heure est passée sans que le planificateur l'ait déclenchée."""
+    """Schedule whose time passed without the scheduler firing it."""
     schedule = db.query(Schedule).filter(Schedule.id == schedule_id).first()
     if schedule is not None:
         _record_outcome(db, "schedule_not_launched", schedule.target_type, schedule.target_id)
@@ -150,7 +150,7 @@ async def launch_target(
     db: Session, target_type: ScheduleTargetType, target_id: int, channel: str = DEFAULT_CHANNEL,
     resumed_from: datetime | None = None,
 ) -> None:
-    """Lance la cible d'une programmation sur l'état de lecture de SON canal (un planning par canal, zéro interférence entre les deux lectures)."""
+    """Launch the target of a schedule on the playback state of its own channel (one schedule per channel, no interference between channels)."""
     if target_type == ScheduleTargetType.radio_playlist:
         await _launch_radio(db, target_id, channel)
         await run_in_threadpool(_record_outcome, db, "schedule_launched", target_type, target_id)
@@ -204,7 +204,7 @@ def _due_target(db: Session, schedule_id: int) -> tuple[ScheduleTargetType, int,
 
 
 async def fire_schedule(schedule_id: int) -> None:
-    """Callback APScheduler déclenché à l'heure d'une programmation."""
+    """APScheduler callback fired at the time of a schedule."""
     async with session_off_loop() as db:
         due = await run_in_threadpool(_due_target, db, schedule_id)
         if due is not None:
@@ -217,7 +217,7 @@ def _active_schedule_channel(db: Session, schedule_id: int) -> tuple[str | None]
 
 
 async def fire_schedule_end(schedule_id: int) -> None:
-    """Callback APScheduler déclenché à la FIN d'une fenêtre radio : retour à la playlist d'ambiance par défaut."""
+    """APScheduler callback fired at the end of a radio window: back to the default ambiance playlist."""
     async with session_off_loop() as db:
         found = await run_in_threadpool(_active_schedule_channel, db, schedule_id)
         if found is not None:

@@ -1,1 +1,1 @@
-"""Surveillance des dossiers déposés : observateur du système, sinon scrutation."""
+"""Watch of the drop folders: system observer, otherwise polling."""

@@ -1,4 +1,4 @@
-"""Choix de l'adresse IPv4 à présenter pour joindre Bobine depuis le réseau local."""
+"""Choice of the IPv4 address to present to reach Bobine from the local network."""
 import logging
 
 import ipaddress
@@ -99,7 +99,7 @@ def _enumerate_ipv4() -> list[tuple[str, str]]:
 
 
 def lan_addresses() -> list[LanAddress]:
-    """Adresses candidates, de la plus probable à la moins probable."""
+    """Candidate addresses, from the most likely to the least likely."""
     forced = os.environ.get(LAN_IP_ENV, "").strip()
     found: list[LanAddress] = []
     if forced:
@@ -121,7 +121,7 @@ def _is_vpn_interface(name: str) -> bool:
 
 
 def access_addresses() -> list[dict[str, str]]:
-    """Adresses par lesquelles un autre appareil peut joindre Bobine : réseau local (Wi-Fi, Ethernet) puis VPN."""
+    """Addresses through which another device can reach Bobine: local network (Wi-Fi, Ethernet) then VPN."""
     found = [{"ip": item.ip, "interface": item.interface, "kind": "lan"} for item in lan_addresses()]
     known = {item["ip"] for item in found}
     for name, ip in _enumerate_ipv4():
@@ -149,7 +149,7 @@ def _route_ip() -> str | None:
 
 
 def primary_lan_ip() -> str | None:
-    """Adresse à annoncer et à afficher, ou None sans réseau."""
+    """Address to announce and display, or None without a network."""
     candidates = lan_addresses()
     if candidates:
         return candidates[0].ip

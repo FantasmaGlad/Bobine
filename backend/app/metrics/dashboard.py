@@ -1,4 +1,4 @@
-"""Tableau de bord : satisfaction, complétion, diffusion, fréquentation et classement des cours."""
+"""Dashboard: satisfaction, completion, broadcast, attendance and course ranking."""
 
 import logging
 from datetime import datetime, timedelta, timezone

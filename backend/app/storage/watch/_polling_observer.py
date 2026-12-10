@@ -1,4 +1,4 @@
-"""Repli du profil Android pour la surveillance de dossier."""
+"""Fallback of the Android profile for folder watching."""
 
 import logging
 import os
@@ -17,7 +17,7 @@ class _Event:
 
 
 class FileSystemEventHandler:
-    """Classe de base — les sous-classes de watcher.py redéfinissent on_created/on_moved ; ces implémentations par défaut ne sont là que pour la parité d'API avec watchdog.events.FileSystemEventHandler."""
+    """Base class: the subclasses of watcher.py override on_created and on_moved; these defaults only mirror the API of watchdog.events.FileSystemEventHandler."""
 
     def on_created(self, event):
         pass
@@ -27,7 +27,7 @@ class FileSystemEventHandler:
 
 
 class PollingObserver:
-    """Remplace `watchdog.observers.Observer` : scrute chaque dossier surveillé à intervalle régulier plutôt que de recevoir des événements inotify."""
+    """Replaces `watchdog.observers.Observer`: polls each watched folder at a regular interval instead of receiving inotify events."""
 
     POLL_INTERVAL_SECONDS = 2.0
 

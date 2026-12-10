@@ -52,7 +52,7 @@ async def list_media(
     offset: int = Query(0, ge=0, le=MAX_OFFSET),
     db: Session = Depends(get_db),
 ) -> MediaPage:
-    """Médias de toutes les bibliothèques avec leur identifiant de lecture, filtrés et paginés, le nombre par type et le surlignage de la recherche."""
+    """Media of all libraries with their playback identifier, filtered and paged, the count per type and the search highlight."""
     page = await run_in_threadpool(catalog, db, kind, q, limit, offset)
     return encoded(MediaPage, {**page, "limit": limit, "offset": offset})
 
@@ -74,7 +74,7 @@ class ProposedName(BaseModel):
 
 @router.post("/names", response_model=list[ProposedName])
 def propose_names(body: NamesRequest, db: Session = Depends(get_db)) -> list[ProposedName]:
-    """Titre, programme et version proposés pour des noms de fichiers ou de dossiers, avant l'envoi."""
+    """Title, program and release proposed for file or folder names, before the upload."""
     programs = NAMED_KINDS.get(body.kind)
     if programs is None:
         raise HTTPException(status_code=422, detail=f"Type inconnu : {body.kind[:40]} (video ou audio).")

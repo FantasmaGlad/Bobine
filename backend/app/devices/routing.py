@@ -1,4 +1,4 @@
-"""Routage audio par sortie radio : à quelle sortie PHYSIQUE de la machine chaque sortie radio doit jouer."""
+"""Audio routing per radio output: which physical output of the machine each radio output plays on."""
 
 from __future__ import annotations
 from app.api.contract import ROUTING_FALLBACKS
@@ -29,7 +29,7 @@ _BT_SINK_RE = re.compile(r"^bluez_(?:output|sink)\.((?:[0-9A-Fa-f]{2}_){5}[0-9A-
 
 
 def stable_sink_key(sink_id: str) -> str:
-    """Clé qui survit à une reconnexion : `bt:AA:BB:…` pour le Bluetooth (indépendante du profil A2DP/HFP), `node:<nom PipeWire>` sinon (les cartes ALSA gardent leur nom tant que le matériel est le même)."""
+    """Key that survives a reconnection: `bt:AA:BB:…` for Bluetooth (independent of the A2DP or HFP profile), `node:<PipeWire name>` otherwise (ALSA cards keep their name while the hardware is the same)."""
     match = _BT_SINK_RE.match(sink_id or "")
     if match:
         return "bt:" + match.group(1).replace("_", ":").upper()
@@ -37,14 +37,14 @@ def stable_sink_key(sink_id: str) -> str:
 
 
 def normalize_label(text: str) -> str:
-    """Casse, accents et ponctuation ignorés : « Haut‑parleurs (Realtek) » ≈ « haut parleurs realtek »."""
+    """Case, accents and punctuation ignored: "Haut‑parleurs (Realtek)" matches "haut parleurs realtek"."""
     decomposed = unicodedata.normalize("NFKD", text or "")
     base = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
     return re.sub(r"[^a-z0-9]+", " ", base.lower()).strip()
 
 
 def describe_sink(sink: dict[str, Any]) -> dict[str, Any]:
-    """Descripteur persistant d'une entrée de `audio_list()` (alias de Bobine compris pour l'affichage)."""
+    """Persistent descriptor of an `audio_list()` entry (Bobine alias included for display)."""
     sink_id = str(sink.get("id") or "")
     labels: list[str] = []
     for candidate in (sink.get("name"), sink.get("description")):
@@ -83,7 +83,7 @@ def _clean_route(raw: Any) -> dict[str, Any] | None:
 
 
 def sanitize_routes(raw: Any) -> dict[str, dict[str, Any]]:
-    """`{sortie radio: route}` valide ; entrées inconnues ou illisibles écartées."""
+    """Valid `{radio output: route}`; unknown or unreadable entries dropped."""
     if not isinstance(raw, dict):
         return {}
     routes: dict[str, dict[str, Any]] = {}
@@ -95,7 +95,7 @@ def sanitize_routes(raw: Any) -> dict[str, dict[str, Any]]:
 
 
 def resolve_route(route: dict[str, Any] | None, sinks: list[dict[str, Any]] | None) -> dict[str, Any]:
-    """Où en est une route : `default` (aucune route), `routed` (sortie présente), `missing` (sortie débranchée, route conservée) ou `unknown` (liste des sorties indisponible sur cette plateforme)."""
+    """State of a route: `default` (no route), `routed` (output present), `missing` (output unplugged, route kept) or `unknown` (output list unavailable on this platform)."""
     if route is None:
         return {"state": "default", "sink": None}
     if sinks is None:
@@ -108,7 +108,7 @@ def resolve_route(route: dict[str, Any] | None, sinks: list[dict[str, Any]] | No
 
 
 def player_route_state(route: dict[str, Any] | None, resolution: dict[str, Any]) -> dict[str, Any] | None:
-    """Ce que le lecteur de la sortie radio reçoit."""
+    """What the player of the radio output receives."""
     if route is None:
         return None
     labels = list(route["labels"])
@@ -144,7 +144,7 @@ def save_routes(db: Session, routes: dict[str, dict[str, Any]]) -> None:
 
 
 def load_routes_into_managers(db: Session) -> None:
-    """Au démarrage : publie les routes mémorisées dans l'état des deux sorties radio."""
+    """At startup: publish the stored routes in the state of both radio outputs."""
     from app.radio.manager import get_all_radio_managers
 
     routes = load_routes(db)

@@ -1,4 +1,4 @@
-"""Mise à jour automatique planifiée, jamais pendant une lecture."""
+"""Scheduled automatic update, never during playback."""
 import logging
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 
 def something_is_playing() -> bool:
-    """Vrai si un canal vidéo ou une sortie radio joue : une mise à jour planifiée ne coupe jamais une séance."""
+    """True when a video channel or a radio output plays: a scheduled update never cuts a session."""
     from app.playback.constants import PlaybackStateEnum
     from app.playback.manager import get_all_playback_managers
     from app.radio.manager import get_all_radio_managers
@@ -39,7 +39,7 @@ def something_is_playing() -> bool:
 
 
 async def run_scheduled_update_if_available(db: Session) -> None:
-    """Appelée par `scheduling` au créneau planifié (Réglages → Mise à jour automatique)."""
+    """Called by `scheduling` at the scheduled slot (Settings, Automatic update)."""
     handler = get_profile_handler()
     if not handler.can_schedule_auto_apply() or is_running():
         return

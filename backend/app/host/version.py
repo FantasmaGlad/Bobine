@@ -1,4 +1,4 @@
-"""Source de vérité unique du numéro de version ET du commit courant de l'application."""
+"""Single source of truth of the version number and the current commit of the application."""
 
 import logging
 import os
@@ -23,18 +23,18 @@ def _app_root() -> Path:
 
 @lru_cache(maxsize=1)
 def get_app_version() -> str:
-    """Numéro de version nu."""
+    """Bare version number."""
     return _read_version_uncached()
 
 
 @lru_cache(maxsize=1)
 def get_app_commit() -> str:
-    """Commit court (7 caractères) du build courant."""
+    """Short commit (7 characters) of the current build."""
     return _read_commit_uncached()
 
 
 def get_app_tag() -> str:
-    """Version préfixée "V" (convention de tag Git/GitHub Releases du projet pour le canal Stable, ex."""
+    """Version prefixed with "V", the tag convention of the Stable channel."""
     return f"V{get_app_version()}"
 
 
@@ -54,7 +54,7 @@ def _git_head_short() -> str | None:
 
 
 def get_build_fingerprint() -> str:
-    """Empreinte `version|commit` du code actuellement en cours d'exécution."""
+    """`version|commit` fingerprint of the code currently running."""
     version = _read_version_uncached()
     commit = _git_head_short() or _read_commit_uncached()
     return f"{version}|{commit}"

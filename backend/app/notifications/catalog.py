@@ -1,4 +1,4 @@
-"""Évènements qui méritent une notification : une seule table, d'où viennent préférences, fil et libellés."""
+"""Events that deserve a notification: a single table, the source of preferences, feed and labels."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -18,7 +18,7 @@ class Notice:
 
     @property
     def events(self) -> tuple[str, ...]:
-        """Types du journal d'activité qui valent cet évènement ; le sien par défaut."""
+        """Activity log types that count as this event; its own by default."""
         return self.recorded_as or (self.id,)
 
 

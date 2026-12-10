@@ -1,4 +1,4 @@
-"""Logo personnalisé : normalisation en PNG, activation et retrait."""
+"""Custom logo: normalization to PNG, activation and removal."""
 
 from pathlib import Path
 

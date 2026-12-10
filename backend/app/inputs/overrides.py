@@ -1,4 +1,4 @@
-"""Réglage des entrées : validation et fusion des correspondances choisies avec la table par défaut."""
+"""Input setting: validation and merge of the chosen bindings with the default table."""
 
 from __future__ import annotations
 
@@ -31,14 +31,14 @@ def check_actions(actions: object) -> tuple[str, ...]:
 
 
 def parse_overrides(raw: object) -> Overrides:
-    """Relit les correspondances stockées ; une valeur abîmée est refusée en entier."""
+    """Read the stored bindings again; a damaged value is refused as a whole."""
     if not isinstance(raw, dict) or len(raw) > MAX_OVERRIDES:
         raise ValueError(f"correspondances : objet de {MAX_OVERRIDES} entrées au plus")
     return {check_input(source): check_actions(actions) for source, actions in raw.items()}
 
 
 def with_override(overrides: Overrides, source: str, actions: object | None) -> Overrides:
-    """`actions` vide désactive l'entrée, `None` rend la valeur par défaut."""
+    """Empty `actions` disables the input, `None` restores the default value."""
     updated = dict(overrides)
     if actions is None:
         updated.pop(check_input(source), None)

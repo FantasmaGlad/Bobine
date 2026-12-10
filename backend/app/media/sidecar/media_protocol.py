@@ -1,4 +1,4 @@
-"""Couche fil du composant média : trames JSON-RPC, lecture des réponses, échecs typés."""
+"""Wire layer of the media component: JSON-RPC frames, reading of the answers, typed failures."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

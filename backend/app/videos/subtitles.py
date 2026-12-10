@@ -1,4 +1,4 @@
-"""Pistes de sous-titres : réception, conversion en WebVTT, enregistrement et suppression."""
+"""Subtitle tracks: reception, conversion to WebVTT, storage and deletion."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def _store(db: Session, video_id: int, code: str, label: str, path: Path) -> Vid
 
 
 def attach_imported_subtitle(db: Session, video_id: int, temp_path: str, original_name: str) -> None:
-    """Sous-titre joint à un import : langue déduite du nom, WebVTT conservé tel quel."""
+    """Subtitle attached to an import: language derived from the name, WebVTT kept as is."""
     code, label = detect_language_from_filename(original_name)
     raw = Path(temp_path).read_text(encoding="utf-8", errors="replace")
     is_vtt = original_name.lower().endswith(".vtt") or raw.lstrip().startswith("WEBVTT")

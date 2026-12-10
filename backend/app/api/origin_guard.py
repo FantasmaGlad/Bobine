@@ -1,4 +1,4 @@
-"""Refus des requêtes envoyées par une page web d'une autre origine."""
+"""Refusal of requests sent by a web page of another origin."""
 from __future__ import annotations
 
 import ipaddress
@@ -18,7 +18,7 @@ _PRIVATE_SUFFIXES = (".local", ".localhost", ".internal", ".home.arpa", ".test",
 
 
 def dev_origins() -> tuple[str, ...]:
-    """Origines tierces admises : `BOBINE_DEV_ORIGINS` (liste séparée par des virgules), sinon le serveur de dev."""
+    """Third-party origins admitted: `BOBINE_DEV_ORIGINS` (comma-separated list), otherwise the development server."""
     raw = os.environ.get("BOBINE_DEV_ORIGINS")
     if raw is None:
         return DEFAULT_DEV_ORIGINS
@@ -26,14 +26,14 @@ def dev_origins() -> tuple[str, ...]:
 
 
 def allowed_host_names() -> frozenset[str]:
-    """Nom de la machine et noms déclarés dans `BOBINE_ALLOWED_HOSTS` (liste séparée par des virgules)."""
+    """Name of the machine and names declared in `BOBINE_ALLOWED_HOSTS` (comma-separated list)."""
     names = {socket.gethostname()}
     names.update(os.environ.get("BOBINE_ALLOWED_HOSTS", "").split(","))
     return frozenset(name.strip().lower().rstrip(".") for name in names if name and name.strip())
 
 
 def is_trusted_host_name(hostname: str, extra_names: frozenset[str] = frozenset()) -> bool:
-    """Vrai si `hostname` ne peut pas être un nom de rebinding DNS."""
+    """True when `hostname` cannot be a DNS rebinding name."""
     name = hostname.lower().rstrip(".")
     try:
         ipaddress.ip_address(name.strip("[]"))
@@ -55,7 +55,7 @@ def _host_port(netloc: str, scheme: str) -> tuple[str, int] | None:
 
 
 def is_same_origin(origin: str, host_header: str, scheme: str) -> bool:
-    """Vrai si `origin` désigne le serveur joint par cette requête (même hôte et même port)."""
+    """True when `origin` names the server reached by this request (same host and same port)."""
     try:
         parts = urlsplit(origin)
     except ValueError:
@@ -68,7 +68,7 @@ def is_same_origin(origin: str, host_header: str, scheme: str) -> bool:
 
 
 class SameOriginGuard:
-    """Refuse (403, ou fermeture 1008 pour un WebSocket) tout hôte inconnu, et toute écriture ou WebSocket d'une origine étrangère."""
+    """Refuse (403, or close 1008 for a WebSocket) any unknown host, and any write or WebSocket from a foreign origin."""
 
     def __init__(self, app: ASGIApp, *, allowed_origins: Iterable[str] = ()) -> None:
         self.app = app

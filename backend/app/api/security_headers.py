@@ -1,4 +1,3 @@
-"""En-têtes de sécurité posés sur toute réponse HTTP."""
 from __future__ import annotations
 
 import re
@@ -24,7 +23,7 @@ _POLICY = (
 
 
 def socket_sources(host_header: str | None) -> str:
-    """Adresses WebSocket du serveur joint, pour les navigateurs où `'self'` ne couvre pas `ws:`."""
+    """WebSocket addresses of the reached server, for browsers where `'self'` does not cover `ws:`."""
     if not host_header:
         return ""
     try:
@@ -44,7 +43,7 @@ def content_security_policy(host_header: str | None) -> str:
 
 
 class SecurityHeaders:
-    """Ajoute CSP, `nosniff` et politique de référent aux réponses qui n'en portent pas."""
+    """Add CSP, `nosniff` and the referrer policy to answers that carry none."""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app

@@ -143,7 +143,7 @@ def read_logs(
     limit: int = Query(200, ge=1, le=1000),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    """Journaux en JSON stable, du plus récent au plus ancien."""
+    """Logs as stable JSON, newest first."""
     if source not in LOG_SOURCES:
         raise HTTPException(status_code=422, detail={"code": "invalid_source", "message": "source attend technical ou activity."})
     if level is not None and level not in LEVELS:
@@ -175,7 +175,7 @@ def list_activity_logs(
     offset: int = Query(0, ge=0, le=MAX_OFFSET),
     db: Session = Depends(get_db),
 ):
-    """Log d'activité filtrable."""
+    """Activity log, with filters."""
     query = db.query(ActivityLog).order_by(ActivityLog.id.desc())
     if event_type:
         query = query.filter(ActivityLog.event_type == event_type)
@@ -190,7 +190,7 @@ def list_activity_event_types(db: Session = Depends(get_db)):
 
 @router.get("/technical", response_class=PlainTextResponse)
 def get_technical_log(lines: int = Query(500, ge=1, le=5000)):
-    """Log technique brut : erreurs backend, échecs de lecture, etc."""
+    """Raw technical log: backend errors, playback failures."""
     log_path = settings.technical_log_path
     if not log_path.exists():
         return ""
@@ -199,7 +199,7 @@ def get_technical_log(lines: int = Query(500, ge=1, le=5000)):
 
 @router.get("/technical/download", **binary("text/plain"))
 def download_technical_log():
-    """Téléchargement du log technique complet."""
+    """Download of the full technical log."""
     from fastapi.responses import FileResponse
 
     log_path = settings.technical_log_path
@@ -214,7 +214,7 @@ def delete_activity_logs(
     limit: int | None = Query(None, gt=0, le=MAX_OFFSET),
     db: Session = Depends(get_db),
 ):
-    """Supprime des logs d'activité : par identifiants précis (sélection dans le tableau), les `limit` plus récents (purge), ou tout si aucun des deux n'est fourni (bouton "vider")."""
+    """Delete activity log entries: by identifier, the `limit` most recent ones, or all when neither is given."""
     if ids:
         deleted = db.query(ActivityLog).filter(ActivityLog.id.in_(ids)).delete(synchronize_session=False)
     elif limit:
@@ -233,7 +233,7 @@ def delete_activity_logs(
 
 @router.delete("/technical", response_model=Message)
 def clear_technical_log():
-    """Vide le log technique."""
+    """Empty the technical log."""
     log_path = settings.technical_log_path
     if log_path.exists():
         log_path.write_text("", encoding="utf-8")

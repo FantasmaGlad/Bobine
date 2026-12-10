@@ -1,4 +1,4 @@
-"""Étapes destructives du formatage : démontage, revérification, table, système de fichiers, attente du disque."""
+"""Destructive steps of the formatting: unmount, recheck, table, file system, wait for the disk."""
 
 from __future__ import annotations
 

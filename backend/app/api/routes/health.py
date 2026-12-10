@@ -1,4 +1,4 @@
-"""Contrôle de santé et heure du serveur : routes lues par le chien de garde et par les écrans."""
+"""Health check and server time: routes read by the watchdog and by the screens."""
 
 import time
 
@@ -22,7 +22,7 @@ _RUNS_KIOSK = host.runs_kiosk_process()
 
 @router.get("/api/health", response_model=Health)
 async def health():
-    """Contrôle de santé lisible par machine, pour toute supervision externe."""
+    """Machine-readable health check, for any external supervision."""
     components: dict[str, str] = {}
 
     def _check_database() -> str:
@@ -52,5 +52,5 @@ async def health():
 
 @router.get("/api/time", response_model=ServerTime)
 def get_server_time():
-    """Retourne l'heure serveur en millisecondes Unix."""
+    """Server time in Unix milliseconds."""
     return {"server_ts": int(time.time() * 1000)}

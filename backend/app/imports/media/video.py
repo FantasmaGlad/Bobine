@@ -1,4 +1,3 @@
-"""Import d'une vidéo de cours."""
 from pathlib import Path
 
 from app.config import settings
@@ -13,7 +12,7 @@ _META_FIELDS = ("width", "height", "codec", "description", "audio_channels", "au
 
 
 def import_video(src_path: str, original_filename: str, source: ImportSource, job_id: str | None = None) -> Video:
-    """Importe une vidéo : attente de copie, sonde, normalisation si besoin, miniature, enregistrement."""
+    """Import a video: wait for the copy, probe, normalization when needed, thumbnail, record."""
     wait_if_watched(src_path, original_filename, source)
     with SessionLocal() as db:
         name = parse_media_name(original_filename, video_programs(db))

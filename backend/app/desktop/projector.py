@@ -1,4 +1,4 @@
-"""Fenêtre projecteur plein écran : navigateur de kiosque ou projecteur natif sur un écran donné."""
+"""Full-screen projector window: kiosk browser or native projector on a given display."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def find_kiosk_browser(
     exists: Callable[[str], bool] = os.path.exists,
     environ: dict | None = None,
 ) -> str | None:
-    """Navigateur Chromium utilisable en kiosque (pur, testable)."""
+    """Chromium browser usable as a kiosk."""
     environ = os.environ if environ is None else environ
     return desktop_system.for_name(system or desktop_system.system_name()).find_kiosk_browser(which, exists, environ)
 
@@ -34,7 +34,7 @@ def find_native_projector(
     executable: str | None = None,
     exists: Callable[[str], bool] = os.path.exists,
 ) -> str | None:
-    """Fenêtre native `bobine-projector` : Remplace le navigateur piloté (WKWebView sur macOS, WebView2 sur Windows, WebKitGTK sur Linux) pour éliminer les conflits de positionnement multi-écrans."""
+    """Native `bobine-projector` window: replaces the driven browser (WKWebView on macOS, WebView2 on Windows, WebKitGTK on Linux) to avoid multi-display positioning conflicts."""
     environ = os.environ if environ is None else environ
     override = environ.get("BOBINE_PROJECTOR_BIN")
     if override and exists(override):
@@ -44,7 +44,7 @@ def find_native_projector(
 
 
 def build_native_projector_command(binary: str, url: str, monitor: str = "external") -> list[str]:
-    """Ligne de commande de la fenêtre native : elle choisit elle-même l'écran externe (les positions ne sont pas exposées par `system_profiler`)."""
+    """Command line of the native window: it chooses the external display itself (`system_profiler` does not expose positions)."""
     return [binary, "--url", url, "--monitor", monitor]
 
 
@@ -56,7 +56,7 @@ def build_projector_command(
     *,
     wayland: bool = False,
 ) -> list[str]:
-    """Ligne de commande du navigateur kiosque positionné sur `monitor` (pur)."""
+    """Command line of the kiosk browser positioned on `monitor`."""
     command = [
         browser,
         f"--user-data-dir={profile_dir}",
@@ -73,7 +73,7 @@ def build_projector_command(
 
 
 class ProjectorWindow:
-    """Cycle de vie de la fenêtre kiosque sur le moniteur externe."""
+    """Life cycle of the kiosk window on the external monitor."""
 
     def __init__(
         self,
@@ -103,7 +103,7 @@ class ProjectorWindow:
         return self._monitor
 
     def show_on(self, monitor: Monitor) -> bool:
-        """Ouvre (ou déplace) la fenêtre sur `monitor`."""
+        """Open or move the window on `monitor`."""
         if self.is_open and self._monitor == monitor:
             return True
         self.close()

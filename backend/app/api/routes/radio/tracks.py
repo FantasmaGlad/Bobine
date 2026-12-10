@@ -1,5 +1,3 @@
-"""API des pistes de la bibliothèque musicale : liste, fiche, modification, pochette, suppression."""
-
 import logging
 import os
 import tempfile
@@ -38,7 +36,7 @@ def list_tracks(
     db: Session = Depends(get_db),
     page: Window = Depends(window),
 ):
-    """Liste filtrable des morceaux (vue « Morceaux » + filtres artiste/album/ genre/tag des autres vues)."""
+    """Filterable list of the tracks (artist, album, genre and tag filters)."""
     query = db.query(RadioTrack).options(selectinload(RadioTrack.tags))
     if q:
         query = query.filter(RadioTrack.id.in_(catalog_ids("radio-track", q)))
@@ -88,7 +86,7 @@ def _apply_tags(db: Session, track: RadioTrack, tag_names: List[str]) -> None:
 
 @router.put("/tracks/{track_id}", response_model=RadioTrackResponse)
 def update_track(track_id: RowId, payload: RadioTrackUpdate, db: Session = Depends(get_db)):
-    """Édition manuelle des métadonnées et des tags."""
+    """Edit the metadata and the tags by hand."""
     track = db.query(RadioTrack).filter(RadioTrack.id == track_id).first()
     if not track:
         raise HTTPException(status_code=404, detail="Morceau non trouvé")
@@ -114,7 +112,7 @@ def update_track(track_id: RowId, payload: RadioTrackUpdate, db: Session = Depen
 
 @router.post("/tracks/{track_id}/cover", response_model=RadioTrackResponse)
 def upload_track_cover(track_id: RowId, file: UploadFile = File(...), db: Session = Depends(get_db)):
-    """Pochette fournie manuellement : remplace la pochette existante."""
+    """Cover supplied by hand: replaces the existing cover."""
     from app.models import RadioCoverSource
 
     track = db.query(RadioTrack).filter(RadioTrack.id == track_id).first()

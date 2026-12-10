@@ -1,4 +1,4 @@
-"""Résolution des références d'un fichier (vidéos, fonds, pistes, morceaux) vers les objets de la base."""
+"""Resolution of the references of a file (videos, backgrounds, tracks) to database objects."""
 from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable

@@ -4,7 +4,7 @@ WRITE_SECURE_SETTINGS = "android.permission.WRITE_SECURE_SETTINGS"
 
 
 def read() -> tuple[int | None, bool]:
-    """Délai d'inattention effectif (réglage, sinon valeur du constructeur) et droit de le désactiver."""
+    """Effective screen timeout (setting, otherwise manufacturer value) and the right to disable it."""
     from com.chaquo.python import Python
     from java import jclass
 

@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 
 
 def get_cpu_temp() -> float | None:
-    """Retourne la température CPU principale en °C."""
+    """Main CPU temperature in °C."""
     try:
         temps = psutil.sensors_temperatures()
         if temps:
