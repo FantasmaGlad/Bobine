@@ -35,6 +35,8 @@ class ProfileHandler:
 
     async_completion: bool = False
 
+    release_signature_required: bool = True
+
     def asset_variant(self) -> str | None:
         """Variant of the release asset to choose when one release publishes several for this profile."""
         return None

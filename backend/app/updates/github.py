@@ -52,10 +52,20 @@ GITHUB_TIMEOUT_SECONDS = 6.0
 GITHUB_RESPONSE_MAX_BYTES = 16 * 1024 * 1024
 
 
+USER_AGENT = "Bobine-Updater/2.0 (+https://bobine.fit)"
+
+
+def fetch_release_file(url: str, limit: int) -> bytes:
+    """Bounded GET of a file attached to a release."""
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=GITHUB_TIMEOUT_SECONDS) as resp:
+        return read_bounded(resp, limit)
+
+
 def github_get(url: str, etag: str | None = None) -> tuple[int, dict[str, Any] | None, str | None]:
     """Synchronous JSON GET to the GitHub API."""
     headers = {
-        "User-Agent": "Bobine-Updater/2.0 (+https://bobine.fit)",
+        "User-Agent": USER_AGENT,
         "Accept": "application/vnd.github+json",
     }
     if etag:
