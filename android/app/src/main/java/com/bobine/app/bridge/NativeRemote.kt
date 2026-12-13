@@ -1,8 +1,7 @@
 package com.bobine.app.bridge
 
 import android.view.KeyEvent
-
-const val NATIVE_INPUT_EVENT = "bobine:native-input"
+import com.bobine.app.BobineContract
 
 private val PAD_BUTTONS = mapOf(
     KeyEvent.KEYCODE_BUTTON_A to 0,
@@ -37,6 +36,6 @@ object NativeRemote {
     }
 
     fun script(input: PadKey.Input): String =
-        "window.dispatchEvent(new CustomEvent('$NATIVE_INPUT_EVENT', " +
+        "window.dispatchEvent(new CustomEvent('${BobineContract.NATIVE_INPUT_EVENT}', " +
             "{ detail: { event: 'native_input', source: '${input.source}', state: '${input.state}' } }))"
 }

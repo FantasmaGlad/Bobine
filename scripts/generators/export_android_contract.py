@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
-"""Exports to Android the values the backend defines: outputs, screen modes, port file, address variable."""
+"""Exports to Android the values the backend and the frontend define: outputs, screen modes, port file, address variable, routes, input event, default palette."""
 
 from __future__ import annotations
 
 import ast
 import json
+import re
 from pathlib import Path
 
 from generated_files import REPO_DIR, load_module, run
 
 APP_DIR = REPO_DIR / "backend" / "app"
 KOTLIN = REPO_DIR / "android" / "app" / "src" / "main" / "java" / "com" / "bobine" / "app" / "BobineContract.kt"
+API_REFERENCE = REPO_DIR / "docs" / "reference" / "api.json"
+FRONTEND_LIB = REPO_DIR / "frontend" / "src" / "lib"
+ANDROID_ROUTES = {
+    "SETTINGS_PATH": ("GET", "/api/settings"),
+    "DISPLAY_STATE_PATH": ("PUT", "/api/display/state"),
+    "UPDATE_CALLBACK_PATH": ("POST", "/api/updates/_android-callback"),
+}
 
 
 def literal(path: Path, name: str):
@@ -18,6 +26,30 @@ def literal(path: Path, name: str):
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
             return ast.literal_eval(node.value)
     raise LookupError(f"{name} missing from {path}")
+
+
+def route(method: str, path: str) -> str:
+    routes = {(r["method"], r["path"]) for g in json.loads(API_REFERENCE.read_text(encoding="utf-8"))["groups"] for r in g["routes"]}
+    if (method, path) not in routes:
+        raise LookupError(f"{method} {path} missing from {API_REFERENCE}")
+    return path
+
+
+def ts_string(path: Path, name: str) -> str:
+    match = re.search(rf'^export const {name}(?:: \w+)? = "([^"]*)";$', path.read_text(encoding="utf-8"), re.MULTILINE)
+    if match is None:
+        raise LookupError(f"{name} missing from {path}")
+    return match.group(1)
+
+
+def default_light_palette() -> dict[str, str]:
+    palettes = FRONTEND_LIB / "settings" / "themePalettes.ts"
+    theme = ts_string(palettes, "DEFAULT_THEME")
+    pattern = rf'\{{ id: "{re.escape(theme)}",.*?light: \{{ bg: "(#[0-9a-f]{{6}})", surface: "#[0-9a-f]{{6}}", accent: "(#[0-9a-f]{{6}})", text: "(#[0-9a-f]{{6}})" \}}'
+    match = re.search(pattern, palettes.read_text(encoding="utf-8"), re.DOTALL)
+    if match is None:
+        raise LookupError(f"light palette of {theme} missing from {palettes}")
+    return dict(zip(("BACKGROUND", "ACCENT", "TEXT"), match.groups()))
 
 
 def render_kotlin() -> str:
@@ -33,6 +65,9 @@ def render_kotlin() -> str:
         f"const val RUNTIME_FILE_NAME = {json.dumps(literal(APP_DIR / 'network' / 'port.py', 'RUNTIME_FILE_NAME'))}",
         f"const val LAN_IP_ENV = {json.dumps(literal(APP_DIR / 'network' / 'network.py', 'LAN_IP_ENV'))}",
         f"const val DOWNGRADE_MESSAGE = {json.dumps(literal(APP_DIR / 'updates' / 'android.py', 'ANDROID_DOWNGRADE_MESSAGE'), ensure_ascii=False)}",
+        *(f"const val {name} = {json.dumps(route(method, path))}" for name, (method, path) in ANDROID_ROUTES.items()),
+        f"const val NATIVE_INPUT_EVENT = {json.dumps(ts_string(FRONTEND_LIB / 'input' / 'native.ts', 'NATIVE_INPUT_EVENT'))}",
+        *(f"const val DEFAULT_{role} = {json.dumps(color)}" for role, color in default_light_palette().items()),
     ]
     body = "".join(f"    {line}\n" for line in lines)
     return (
