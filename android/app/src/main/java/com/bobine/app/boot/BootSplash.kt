@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.bobine.app.R
 
 fun buildBootSplash(
     context: Context,
@@ -39,7 +40,7 @@ fun buildBootSplash(
     }
     layout.addView(spinner)
     val status = TextView(context).apply {
-        this.text = "Démarrage de Bobine..."
+        setText(R.string.splash_starting)
         setTextColor(text)
         textSize = textSp
         typeface = Typeface.DEFAULT_BOLD
