@@ -87,7 +87,7 @@ async def lifespan(app: FastAPI):
     with SessionLocal() as language_db:
         ui_language.set_served(stored_language(language_db))
     load_persisted_state_at_startup()
-    from app.imports.staged_uploads import purge_stale
+    from app.imports.staging.cleanup import purge_stale
     purge_stale()
     reset_stale_web_rendition_status()
     reconcile_orphaned_media()

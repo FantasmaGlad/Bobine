@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.imports import audio_utils, import_jobs, staged_uploads as staged
+from app.imports import audio_utils, import_jobs
+from app.imports.staging import store
 from app.media import chapters, ffmpeg_binaries
 from app.radio import track_files
 from app.media.probe import probe
@@ -14,7 +15,7 @@ from app.media.rendition import progress, thumbnails
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(staged, "staging_dir", lambda: tmp_path)
+    monkeypatch.setattr(store, "staging_dir", lambda: tmp_path)
     from app.main import app
 
     return TestClient(app)

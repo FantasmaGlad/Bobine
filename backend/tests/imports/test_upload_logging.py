@@ -4,7 +4,7 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-from app.imports import staged_uploads as staged
+from app.imports.staging import cleanup, receive, store
 
 DATA = bytes(range(256)) * 100
 SECRET_NAME = "Cours-Secret-Dupont.mov"
@@ -13,14 +13,14 @@ SECRET_FINGERPRINT = "Cours-Secret-Dupont.mov|25600|1700000000000"
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(staged, "staging_dir", lambda: tmp_path)
+    monkeypatch.setattr(store, "staging_dir", lambda: tmp_path)
     from app.main import app
 
     return TestClient(app)
 
 
 def _messages(caplog):
-    return [r.getMessage() for r in caplog.records if r.name in ("app.api.routes.uploads", "app.imports.staged_uploads")]
+    return [r.getMessage() for r in caplog.records if r.name == "app.api.routes.uploads" or r.name.startswith("app.imports.staging.")]
 
 
 def test_upload_lifecycle_is_logged_without_sensitive_data(client, caplog):
@@ -33,7 +33,7 @@ def test_upload_lifecycle_is_logged_without_sensitive_data(client, caplog):
     client.patch(f"/api/uploads/{uid}", content=DATA[half:], headers={"Upload-Offset": "999"})
     client.patch(f"/api/uploads/{uid}", content=DATA[half:], headers={"Upload-Offset": str(half)})
     client.post("/api/uploads", json={"filename": SECRET_NAME, "size": len(DATA), "fingerprint": SECRET_FINGERPRINT})
-    staged.take_staged_upload(uid)
+    receive.take_staged_upload(uid)
 
     text = "\n".join(_messages(caplog))
     assert f"Upload {uid[:8]} created: {len(DATA)} bytes, extension .mov" in text
@@ -62,7 +62,7 @@ def test_unknown_session_and_incomplete_take_are_logged(client, caplog):
     assert client.get("/api/uploads/" + "0" * 32).status_code == 404
     up = client.post("/api/uploads", json={"filename": "a.mp4", "size": 100, "fingerprint": None}).json()
     with pytest.raises(Exception):
-        staged.take_staged_upload(up["upload_id"])
+        receive.take_staged_upload(up["upload_id"])
     text = "\n".join(_messages(caplog))
     assert "session not found or expired" in text
     assert "transfer is incomplete (0/100 bytes)" in text
@@ -76,13 +76,13 @@ def test_invalid_id_is_never_echoed_in_logs(client, caplog):
 
 def test_disk_full_refusal_and_purge_are_logged(client, caplog, monkeypatch, tmp_path):
     caplog.set_level(logging.INFO)
-    monkeypatch.setattr(staged, "_free_bytes", lambda: 10 * 1_048_576)
+    monkeypatch.setattr(store, "free_bytes", lambda: 10 * 1_048_576)
     r = client.post("/api/uploads", json={"filename": "gros.mov", "size": 50 * 1_048_576, "fingerprint": None})
     assert r.status_code == 507
     old = tmp_path / ("e" * 32 + ".part")
     old.write_bytes(b"x")
     os.utime(old, (1, 1))
-    assert staged.purge_stale() == 1
+    assert cleanup.purge_stale() == 1
     text = "\n".join(_messages(caplog))
     assert "not enough disk space (10 MB free" in text and "50 MB announced" in text
     assert "Stale uploads purged: 1 file(s)" in text

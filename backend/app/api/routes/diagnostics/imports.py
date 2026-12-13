@@ -105,9 +105,9 @@ def jobs_state() -> dict:
 
 
 def staging_state() -> dict:
-    from app.imports import staged_uploads
+    from app.imports.staging import store
 
-    base = directory_state(staged_uploads.staging_dir())
+    base = directory_state(store.staging_dir())
     parts = list(Path(base["path"]).glob("*.part"))
     base["partial_uploads"] = len(parts)
     base["partial_bytes"] = sum(p.stat().st_size for p in parts if p.exists())
