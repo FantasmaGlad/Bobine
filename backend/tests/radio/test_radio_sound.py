@@ -151,7 +151,11 @@ def test_commande_websocket_radio_set_sound_isolee_par_sortie(client):
     with client.websocket_connect("/ws/playback") as ws:
         ws.send_json({"command": "radio_set_sound", "params": {
             "channel": "radio_network_2", "sound": {"bands": [0, 0, 0, 0, 15], "limiter": False}}})
-        ws.send_json({"command": "pong", "params": {}})
+        while True:
+            message = ws.receive_json()
+            if (message.get("event") == "state_change" and message.get("channel") == "radio_network_2"
+                    and message["data"]["sound"]["bands"][4] == 12):
+                break
     network = get_radio_manager("radio_network_2").state["sound"]
     assert network["bands"][4] == 12 and network["limiter"] is False
     assert get_radio_manager("radio_cable").state["sound"] == default_sound()
