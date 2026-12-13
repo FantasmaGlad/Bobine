@@ -1,0 +1,7 @@
+<resources>
+    <string name="service_notification_text">Bobine diffuse en arrière-plan</string>
+    <string name="update_channel_name">Bobine — Mises à jour</string>
+    <string name="update_ready_title">Mise à jour Bobine prête</string>
+    <string name="update_ready_text">Touchez pour confirmer l\'installation.</string>
+    <string name="splash_starting">Démarrage de Bobine…</string>
+</resources>

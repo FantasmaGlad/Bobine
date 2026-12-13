@@ -1,5 +1,5 @@
 use crate::protocol::RpcError;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -12,29 +12,15 @@ pub struct Output {
     pub stderr: String,
 }
 
-pub fn run(
-    program: &str,
-    args: &[&str],
-    timeout: Duration,
-    stdin: Option<&str>,
-) -> Result<Output, RpcError> {
-    run_with_env(program, args, timeout, stdin, &[])
+pub fn run(program: &str, args: &[&str], timeout: Duration) -> Result<Output, RpcError> {
+    run_with_env(program, args, timeout, &[])
 }
 
-fn spawn(
-    program: &str,
-    args: &[&str],
-    piped_stdin: bool,
-    envs: &[(&str, &str)],
-) -> Result<Child, RpcError> {
+fn spawn(program: &str, args: &[&str], envs: &[(&str, &str)]) -> Result<Child, RpcError> {
     Command::new(program)
         .args(args)
         .envs(envs.iter().copied())
-        .stdin(if piped_stdin {
-            Stdio::piped()
-        } else {
-            Stdio::null()
-        })
+        .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
@@ -77,13 +63,9 @@ pub fn run_with_env(
     program: &str,
     args: &[&str],
     timeout: Duration,
-    stdin: Option<&str>,
     envs: &[(&str, &str)],
 ) -> Result<Output, RpcError> {
-    let mut child = spawn(program, args, stdin.is_some(), envs)?;
-    if let (Some(text), Some(mut pipe)) = (stdin, child.stdin.take()) {
-        let _ = pipe.write_all(text.as_bytes());
-    }
+    let mut child = spawn(program, args, envs)?;
     let mut stdout = child.stdout.take();
     let mut stderr = child.stderr.take();
     let out_reader = thread::spawn(move || read_all(stdout.as_mut()));
@@ -154,7 +136,6 @@ mod tests {
             "definitely-not-a-real-tool-xyz",
             &[],
             Duration::from_secs(1),
-            None,
         ) {
             Err(e) => e,
             Ok(_) => panic!("attendu : erreur"),
@@ -219,10 +200,10 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn runs_with_stdin_and_times_out() {
-        let out = run("cat", &[], Duration::from_secs(5), Some("bonjour")).unwrap();
-        assert_eq!((out.code, out.stdout.as_str()), (0, "bonjour"));
-        let err = match run("sleep", &["5"], Duration::from_millis(100), None) {
+    fn runs_with_a_closed_stdin_and_times_out() {
+        let out = run("cat", &[], Duration::from_secs(5)).unwrap();
+        assert_eq!((out.code, out.stdout.as_str()), (0, ""));
+        let err = match run("sleep", &["5"], Duration::from_millis(100)) {
             Err(e) => e,
             Ok(_) => panic!("attendu : délai dépassé"),
         };
@@ -233,7 +214,7 @@ mod tests {
     #[test]
     fn output_past_the_cap_is_drained_and_truncated() {
         let script = "head -c 6291456 /dev/zero | tr '\\0' a";
-        let out = run("sh", &["-c", script], Duration::from_secs(10), None).unwrap();
+        let out = run("sh", &["-c", script], Duration::from_secs(10)).unwrap();
         assert_eq!((out.code, out.stdout.len()), (0, OUTPUT_CAP as usize));
     }
 }

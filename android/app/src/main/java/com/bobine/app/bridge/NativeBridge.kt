@@ -3,6 +3,7 @@ package com.bobine.app.bridge
 import android.content.Context
 import android.graphics.Color
 import android.webkit.JavascriptInterface
+import com.bobine.app.BobineContract
 import com.bobine.app.BuildConfig
 import com.bobine.app.MainActivity
 import com.bobine.app.display.WiredDisplayMode
@@ -18,10 +19,6 @@ private val HEX_COLOR = Regex("^#[0-9a-fA-F]{6}$")
 object ThemeColors {
     data class Pair(val background: Int, val text: Int, val accent: Int = text)
 
-    private const val DEFAULT_BACKGROUND = "#ffffff"
-    private const val DEFAULT_TEXT = "#252d41"
-    private const val DEFAULT_ACCENT = "#697485"
-
     fun load(context: Context): Pair {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val bg = prefs.getString(KEY_BG, null)
@@ -30,7 +27,7 @@ object ThemeColors {
             val accent = prefs.getString(KEY_ACCENT, null)?.takeIf { HEX_COLOR.matches(it) }
             return Pair(Color.parseColor(bg), Color.parseColor(fg), accent?.let { Color.parseColor(it) } ?: Color.parseColor(fg))
         }
-        return Pair(Color.parseColor(DEFAULT_BACKGROUND), Color.parseColor(DEFAULT_TEXT), Color.parseColor(DEFAULT_ACCENT))
+        return Pair(Color.parseColor(BobineContract.DEFAULT_BACKGROUND), Color.parseColor(BobineContract.DEFAULT_TEXT), Color.parseColor(BobineContract.DEFAULT_ACCENT))
     }
 
     fun saveAccent(context: Context, accent: String) {
