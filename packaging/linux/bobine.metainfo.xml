@@ -59,10 +59,10 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
-    <release version="7.1.0" date="2026-12-13" type="development">
+    <release version="7.1.0" date="2026-12-14">
       <description>
-        <p>Version 7.1.0: in development on the Canary channel.</p>
-        <p xml:lang="fr">Version 7.1.0 : en développement sur le canal Canary.</p>
+        <p>Version 7.1.0: updates on Linux, Windows and macOS install only after their OpenPGP signed checksums are verified; server events reach the desktop and Android as notifications; the tray follows the live state and the interface language; a data reset or restore waits for media work to end; the help and messages of bobine and the server logs are in English.</p>
+        <p xml:lang="fr">Version 7.1.0 : les mises à jour sous Linux, Windows et macOS ne s'installent qu'après vérification de leurs sommes de contrôle signées OpenPGP ; les événements du serveur arrivent en notifications sur l'ordinateur et Android ; la barre système suit l'état en direct et la langue de l'interface ; une réinitialisation ou une restauration attend la fin des travaux médias ; l'aide et les messages de bobine et les journaux du serveur sont en anglais.</p>
       </description>
     </release>
     <release version="7.0.0" date="2026-12-08">
