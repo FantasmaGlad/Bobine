@@ -65,3 +65,72 @@ def test_unreadable_store_state_is_logged_once_then_recovers(caplog):
     assert failed == ["unavailable"] * 3
     assert recovered == "up_to_date"
     assert _levels(caplog) == ["WARNING", "INFO"]
+
+
+def test_unreadable_configured_port_is_logged_once_then_recovers(monkeypatch, caplog):
+    from app.config import settings
+    from app.network import port
+
+    with caplog.at_level(logging.INFO, logger=port.logger.name):
+        monkeypatch.setattr(settings, "port", "not a port")
+        assert [port.preferred_port() for _ in range(5)] == [port.DEFAULT_PORT] * 5
+        monkeypatch.setattr(settings, "port", 4242)
+        assert port.preferred_port() == 4242
+
+    assert _levels(caplog) == ["WARNING", "INFO"]
+    assert "not a port" in caplog.records[0].getMessage()
+
+
+def test_unreachable_runtime_file_is_logged_once_then_recovers(monkeypatch, caplog, tmp_path):
+    from app.network import port
+
+    with caplog.at_level(logging.INFO, logger=port.logger.name):
+        monkeypatch.setattr(port, "runtime_file", _boom)
+        assert [port.read_runtime() for _ in range(5)] == [None] * 5
+        monkeypatch.setattr(port, "runtime_file", lambda directory=None: tmp_path / "absent.json")
+        assert port.read_runtime() is None
+
+    assert _levels(caplog) == ["WARNING", "INFO"]
+    assert "probe refused" in caplog.records[0].getMessage()
+
+
+def test_unreadable_android_build_origin_is_logged_once(caplog):
+    from app.host.deployment_profiles.android import AndroidHandler, logger
+
+    with caplog.at_level(logging.INFO, logger=logger.name):
+        assert [AndroidHandler().is_store_managed() for _ in range(5)] == [False] * 5
+
+    assert _levels(caplog) == ["WARNING"]
+    assert "direct installation assumed" in caplog.records[0].getMessage()
+
+
+def test_display_watch_errors_are_logged_once_as_warnings(caplog):
+    from app.desktop import native_displays
+
+    with caplog.at_level(logging.DEBUG, logger=native_displays.logger.name):
+        for line in ("first failure\n", "\n", "second failure\n"):
+            native_displays.report_watch_error(line)
+
+    assert [(r.levelname, r.getMessage()) for r in caplog.records] == [
+        ("DEBUG", "Native display watch: first failure"),
+        ("WARNING", "Native display watch reported an error: first failure"),
+        ("DEBUG", "Native display watch: second failure"),
+    ]
+
+
+def test_display_watch_reads_the_error_output_of_the_helper(monkeypatch, caplog):
+    import sys
+    import threading
+
+    from app.desktop import native_displays
+
+    script = "import sys; sys.stderr.write('helper failure\\n')"
+    monkeypatch.setattr(native_displays, "find_binary", lambda name: [sys.executable, "-c", script])
+    with caplog.at_level(logging.WARNING, logger=native_displays.logger.name):
+        process = native_displays.watch_native_displays(lambda: None)
+        process.wait(timeout=30)
+        for thread in threading.enumerate():
+            if thread.name in ("bobine-display-events", "bobine-display-errors"):
+                thread.join(timeout=30)
+
+    assert [r.getMessage() for r in caplog.records] == ["Native display watch reported an error: helper failure"]
