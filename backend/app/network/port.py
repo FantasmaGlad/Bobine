@@ -15,6 +15,7 @@ from typing import Any
 from app.api.contract import DEFAULT_PORT
 from app.network import prepare_listen_socket
 from app.process.lifecycle import install_termination_handler, pid_alive
+from app.utils import log_once
 
 logger = logging.getLogger(__name__)
 
@@ -40,9 +41,12 @@ def preferred_port() -> int:
     """Preferred port: `settings.port` (`BOBINE_PORT`, `config.toml`), otherwise 1903."""
     try:
         from app.config import settings
-        return int(settings.port)
-    except Exception:
+        port = int(settings.port)
+    except Exception as exc:
+        log_once.failure(logger, "network:preferred-port", "Configured port unreadable (%s): port %d used", exc, DEFAULT_PORT)
         return DEFAULT_PORT
+    log_once.recovered(logger, "network:preferred-port", "Configured port readable again")
+    return port
 
 
 def _can_bind(port: int, host: str = _LISTEN_HOST) -> bool:
@@ -173,8 +177,10 @@ def read_runtime(directory: Path | str | None = None, *, require_live: bool = Tr
     """Content of the runtime file, or None when it is missing, unreadable or (by default) describes a process that no longer exists."""
     try:
         info = _read_file(runtime_file(directory))
-    except Exception:
+    except Exception as exc:
+        log_once.failure(logger, "network:runtime-file", "Port runtime file unreachable (%s): treated as absent", exc)
         return None
+    log_once.recovered(logger, "network:runtime-file", "Port runtime file reachable again")
     if info is None:
         return None
     if require_live and not pid_alive(int(info["pid"])):

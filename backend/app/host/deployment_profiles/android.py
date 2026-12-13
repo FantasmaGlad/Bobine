@@ -3,6 +3,7 @@ import os
 from typing import Callable
 
 from app.host.deployment import ProfileHandler, UpdateUnsupported
+from app.utils import log_once
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +76,8 @@ class AndroidHandler(ProfileHandler):
         try:
             from java import jclass
             self._store_managed = bool(jclass("com.bobine.app.BuildConfig").STORE_BUILD)
-        except Exception:
+        except Exception as exc:
+            log_once.failure(logger, "android:store-build", "Build origin unreadable (%s): direct installation assumed", exc)
             return False
         return self._store_managed
 

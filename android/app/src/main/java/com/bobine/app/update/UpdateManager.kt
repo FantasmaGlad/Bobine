@@ -27,8 +27,6 @@ import java.security.MessageDigest
 
 private const val TAG = "UpdateManager"
 
-private const val UPDATE_CALLBACK_PATH = "/api/updates/_android-callback"
-
 private const val UPDATE_NOTIFICATION_CHANNEL_ID = "bobine_updates"
 private const val UPDATE_NOTIFICATION_ID = 1001
 private const val APK_FILE_NAME = "bobine-update.apk"
@@ -228,7 +226,7 @@ object UpdateManager {
         manager.createNotificationChannel(
             NotificationChannel(
                 UPDATE_NOTIFICATION_CHANNEL_ID,
-                "Bobine — Mises à jour",
+                context.getString(R.string.update_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
         )
@@ -236,8 +234,8 @@ object UpdateManager {
             context, 1, installIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = Notification.Builder(context, UPDATE_NOTIFICATION_CHANNEL_ID)
-            .setContentTitle("Mise à jour Bobine prête")
-            .setContentText("Touchez pour confirmer l'installation.")
+            .setContentTitle(context.getString(R.string.update_ready_title))
+            .setContentText(context.getString(R.string.update_ready_text))
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
@@ -247,7 +245,7 @@ object UpdateManager {
 
     private fun reportCallback(context: Context, status: String, message: String, percent: Int? = null) {
         try {
-            val url = BackendEndpoint.url(context, UPDATE_CALLBACK_PATH)
+            val url = BackendEndpoint.url(context, BobineContract.UPDATE_CALLBACK_PATH)
                 ?: throw java.io.IOException("serveur embarque pas encore pret")
             val connection = URL(url).openConnection() as HttpURLConnection
             connection.requestMethod = "POST"

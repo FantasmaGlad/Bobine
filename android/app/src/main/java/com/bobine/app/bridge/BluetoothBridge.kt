@@ -1,6 +1,6 @@
 package com.bobine.app.bridge
 
-import android.annotation.SuppressLint
+import android.Manifest
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.util.Log
+import androidx.annotation.RequiresPermission
 import androidx.core.content.ContextCompat
 import com.bobine.app.Permissions
 import org.json.JSONArray
@@ -32,8 +33,8 @@ object BluetoothBridge {
     private fun adapter(context: Context): BluetoothAdapter? =
         (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
 
-    private fun missingBluetooth(context: Context): Boolean =
-        Permissions.missing(context, Permissions.bluetooth).isNotEmpty()
+    private fun checkBluetoothPermission(context: Context): Boolean =
+        Permissions.missing(context, Permissions.bluetooth).isEmpty()
 
     private fun permissionRequired(context: Context): String {
         Permissions.requestWhenVisible(context, Permissions.bluetooth)
@@ -41,13 +42,13 @@ object BluetoothBridge {
     }
 
     fun bluetoothRequestPermission(context: Context): String {
-        return if (missingBluetooth(context)) permissionRequired(context) else bridgeOk()
+        return if (!checkBluetoothPermission(context)) permissionRequired(context) else bridgeOk()
     }
 
     fun hasBluetooth(context: Context): Boolean = Permissions.hasBluetooth(context)
 
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     private fun kindOf(device: BluetoothDevice): String {
-        @SuppressLint("MissingPermission")
         val cls = device.bluetoothClass ?: return "other"
         return when (cls.deviceClass) {
             BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES -> "headphones"
@@ -64,7 +65,6 @@ object BluetoothBridge {
         }
     }
 
-    @SuppressLint("MissingPermission")
     private fun connectedAddresses(context: Context, adapter: BluetoothAdapter): Set<String> {
         val connected = ConcurrentHashMap.newKeySet<String>()
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
@@ -84,7 +84,7 @@ object BluetoothBridge {
         return connected
     }
 
-    @SuppressLint("MissingPermission")
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     private fun deviceJson(device: BluetoothDevice, connected: Set<String>, rssi: Int?): JSONObject = JSONObject()
         .put("address", device.address)
         .put("name", device.alias ?: device.name ?: device.address)
@@ -96,11 +96,10 @@ object BluetoothBridge {
         .put("profiles", JSONArray())
         .put("battery", JSONObject.NULL)
 
-    @SuppressLint("MissingPermission")
     fun bluetoothStatus(context: Context): String {
         return try {
             val adapter = adapter(context) ?: return bridgeError("no_adapter", "Cet appareil n'a pas de Bluetooth.")
-            if (missingBluetooth(context)) return bridgeError("permission_required", PERMISSION_MESSAGE)
+            if (!checkBluetoothPermission(context)) return bridgeError("permission_required", PERMISSION_MESSAGE)
             val powered = adapter.isEnabled
             val devices = JSONArray()
             if (powered) {
@@ -128,7 +127,7 @@ object BluetoothBridge {
     fun bluetoothRequestEnable(context: Context): String {
         return try {
             val adapter = adapter(context) ?: return bridgeError("no_adapter", "Cet appareil n'a pas de Bluetooth.")
-            if (missingBluetooth(context)) return permissionRequired(context)
+            if (!checkBluetoothPermission(context)) return permissionRequired(context)
             if (!adapter.isEnabled) {
                 context.startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
@@ -140,8 +139,8 @@ object BluetoothBridge {
     }
 
     private val receiver = object : BroadcastReceiver() {
-        @SuppressLint("MissingPermission")
         override fun onReceive(context: Context, intent: Intent) {
+            if (!checkBluetoothPermission(context)) return
             when (intent.action) {
                 BluetoothDevice.ACTION_FOUND -> {
                     val device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) ?: return
@@ -176,11 +175,10 @@ object BluetoothBridge {
         receiverRegistered = true
     }
 
-    @SuppressLint("MissingPermission")
     fun bluetoothScan(context: Context, on: Boolean): String {
         return try {
             val adapter = adapter(context) ?: return bridgeError("no_adapter", "Cet appareil n'a pas de Bluetooth.")
-            if (missingBluetooth(context)) return permissionRequired(context)
+            if (!checkBluetoothPermission(context)) return permissionRequired(context)
             if (on) {
                 if (!adapter.isEnabled) return bridgeError("not_ready", "Activez d'abord le Bluetooth.")
                 ensureReceiver(context)
@@ -197,11 +195,10 @@ object BluetoothBridge {
         }
     }
 
-    @SuppressLint("MissingPermission")
     fun bluetoothPair(context: Context, address: String): String {
         return try {
             val adapter = adapter(context) ?: return bridgeError("no_adapter", "Cet appareil n'a pas de Bluetooth.")
-            if (missingBluetooth(context)) return permissionRequired(context)
+            if (!checkBluetoothPermission(context)) return permissionRequired(context)
             if (!BluetoothAdapter.checkBluetoothAddress(address.uppercase())) return bridgeError("bad_address", "Adresse Bluetooth invalide.")
             ensureReceiver(context)
             adapter.cancelDiscovery() // bonding during discovery often fails

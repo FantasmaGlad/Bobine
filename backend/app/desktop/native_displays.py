@@ -10,6 +10,7 @@ from typing import Callable
 from app.desktop.monitors import Monitor, parse_native_displays
 from app.devices.sidecar import find_binary
 from app.process.spawn import hidden_console_kwargs
+from app.utils import log_once
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +41,7 @@ def watch_native_displays(on_event: Callable[[], None]) -> subprocess.Popen | No
         return None
     try:
         process = subprocess.Popen([*command, "displays", "--watch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                   stderr=subprocess.DEVNULL, text=True, **hidden_console_kwargs())
+                                   stderr=subprocess.PIPE, text=True, **hidden_console_kwargs())
     except OSError as exc:
         logger.warning(f"Native display watch unavailable: {exc}")
         return None
@@ -52,8 +53,23 @@ def watch_native_displays(on_event: Callable[[], None]) -> subprocess.Popen | No
                 on_event()
         logger.info("Native display watch stopped; periodic polling only")
 
+    def _relay_errors() -> None:
+        assert process.stderr is not None
+        for line in iter(lambda: process.stderr.readline(MAX_LOGGED_CHARS + 1), ""):
+            report_watch_error(line)
+
     threading.Thread(target=_relay, daemon=True, name="bobine-display-events").start()
+    threading.Thread(target=_relay_errors, daemon=True, name="bobine-display-errors").start()
     return process
 
 
+def report_watch_error(line: str) -> None:
+    """Log a line of the error output of the display watch: the first as a warning, the next ones at debug level."""
+    text = line.strip()[:MAX_LOGGED_CHARS]
+    if text:
+        logger.debug(f"Native display watch: {text}")
+        log_once.failure(logger, "desktop:display-watch", "Native display watch reported an error: %s", text)
+
+
 MAX_LINE_CHARS = 64 * 1024
+MAX_LOGGED_CHARS = 200

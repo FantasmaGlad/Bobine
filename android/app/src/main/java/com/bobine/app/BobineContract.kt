@@ -10,4 +10,11 @@ object BobineContract {
     const val RUNTIME_FILE_NAME = "backend-runtime.json"
     const val LAN_IP_ENV = "BOBINE_LAN_IP"
     const val DOWNGRADE_MESSAGE = "Cette version est plus ancienne que celle installée : Android interdit tout retour en arrière sans désinstaller l'application, ce qui effacerait ses données. Patientez jusqu'à la prochaine version de ce canal."
+    const val SETTINGS_PATH = "/api/settings"
+    const val DISPLAY_STATE_PATH = "/api/display/state"
+    const val UPDATE_CALLBACK_PATH = "/api/updates/_android-callback"
+    const val NATIVE_INPUT_EVENT = "bobine:native-input"
+    const val DEFAULT_BACKGROUND = "#ffffff"
+    const val DEFAULT_ACCENT = "#697485"
+    const val DEFAULT_TEXT = "#252d41"
 }

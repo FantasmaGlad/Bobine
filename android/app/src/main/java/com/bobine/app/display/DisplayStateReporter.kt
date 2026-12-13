@@ -3,6 +3,7 @@ package com.bobine.app.display
 import android.content.Context
 import android.os.Handler
 import android.util.Log
+import com.bobine.app.BobineContract
 import com.bobine.app.network.BackendEndpoint
 import org.json.JSONObject
 import java.io.IOException
@@ -11,7 +12,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 private const val TAG = "DisplayStateReporter"
-private const val DISPLAY_STATE_PATH = "/api/display/state"
 
 class DisplayStateReporter(private val context: Context, private val handler: Handler) {
     @Volatile private var generation = 0
@@ -38,7 +38,7 @@ class DisplayStateReporter(private val context: Context, private val handler: Ha
     }
 
     private fun send(count: Int, resolution: String?) {
-        val url = BackendEndpoint.url(context.applicationContext, DISPLAY_STATE_PATH) ?: throw IOException("serveur embarque pas encore pret")
+        val url = BackendEndpoint.url(context.applicationContext, BobineContract.DISPLAY_STATE_PATH) ?: throw IOException("serveur embarque pas encore pret")
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.requestMethod = "PUT"
         connection.doOutput = true
