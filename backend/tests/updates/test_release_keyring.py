@@ -1,58 +1,30 @@
 import base64
-import hashlib
 import re
+import subprocess
 import sys
 from pathlib import Path
 
+from app.updates.signature.armor import dearmor
+from app.updates.signature.keys import PUBLIC_KEY_TAG, fingerprint, rsa_keys
+from app.updates.signature.packets import packets
+
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "packaging" / "common"))
-
-from dearmor import dearmor
-
 PRIMARY = "B77D96D72F84F36ACAA3F8729CBF497D829EE15A"
 KEYRING = ROOT / "packaging" / "linux" / "keyring"
+GENERATOR = ROOT / "scripts" / "generators" / "export_release_keyring.py"
 
 
-def _packets(data: bytes):
-    i = 0
-    while i < len(data):
-        head = data[i]
-        if head & 0x40:
-            tag, first = head & 0x3F, data[i + 1]
-            if first < 192:
-                length, i = first, i + 2
-            elif first < 224:
-                length, i = ((first - 192) << 8) + data[i + 2] + 192, i + 3
-            else:
-                length, i = int.from_bytes(data[i + 2:i + 6], "big"), i + 6
-        else:
-            tag, size = (head >> 2) & 0x0F, [1, 2, 4][head & 3]
-            length, i = int.from_bytes(data[i + 1:i + 1 + size], "big"), i + 1 + size
-        yield tag, data[i:i + length]
-        i += length
-
-
-def _rsa_modulus(body: bytes) -> bytes:
-    assert body[0] == 4 and body[5] == 1
-    bits = int.from_bytes(body[6:8], "big")
-    return body[8:8 + (bits + 7) // 8]
-
-
-def _fingerprint(body: bytes) -> str:
-    return hashlib.sha1(b"\x99" + len(body).to_bytes(2, "big") + body).hexdigest().upper()
-
-
-def _certificate():
-    return list(_packets(dearmor((KEYRING / "bobine.asc").read_text(encoding="ascii"))))
+def _certificate() -> bytes:
+    return dearmor((KEYRING / "bobine.asc").read_text(encoding="ascii"), "PGP PUBLIC KEY BLOCK")
 
 
 def test_bundled_key_is_the_pinned_primary():
-    primaries = [body for tag, body in _certificate() if tag == 6]
-    assert [_fingerprint(body) for body in primaries] == [PRIMARY]
+    primaries = [body for tag, body in packets(_certificate()) if tag == PUBLIC_KEY_TAG]
+    assert [fingerprint(body) for body in primaries] == [PRIMARY]
 
 
 def test_install_ps1_accepts_exactly_the_bundled_subkeys():
-    subkeys = {base64.b64encode(_rsa_modulus(body)).decode() for tag, body in _certificate() if tag == 14}
+    subkeys = {base64.b64encode(key.modulus).decode() for key in rsa_keys(_certificate()) if key.fingerprint != PRIMARY}
     script = (ROOT / "packaging" / "windows" / "install.ps1").read_text(encoding="utf-8")
     block = re.search(r"\$SigningKeyModuli = @\((.*?)\)", script, re.S).group(1)
     assert set(re.findall(r"'([A-Za-z0-9+/=]+)'", block)) == subkeys
@@ -63,3 +35,8 @@ def test_refresh_script_and_packages_use_the_same_primary():
     assert f"PRIMARY={PRIMARY}" in refresh
     for hook in ("packaging/linux/DEBIAN/postinst", "packaging/rpm/bobine.spec", "packaging/arch/bobine.install"):
         assert "/usr/lib/bobine/refresh-release-keyring" in (ROOT / hook).read_text(encoding="utf-8"), hook
+
+
+def test_backend_copy_of_the_keyring_is_up_to_date():
+    result = subprocess.run([sys.executable, str(GENERATOR), "--check"], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr

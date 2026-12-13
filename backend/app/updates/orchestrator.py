@@ -15,6 +15,7 @@ from typing import Any, Callable
 
 from app.api.errors import redact_paths
 from app.updates.bounded_read import ResponseTooLarge
+from app.updates.signature.release import signed_asset_digest
 from app.host.deployment import UpdateUnsupported, get_profile_handler
 from app.host.version import get_build_fingerprint
 from app.events.ws_manager import manager as ws_manager
@@ -303,6 +304,8 @@ async def run_update_pipeline(
         report = make_reporter(loop)
         handler = get_profile_handler()
         try:
+            if download_url and handler.release_signature_required:
+                asset_digest = await asyncio.to_thread(signed_asset_digest, download_url, asset_digest)
             await asyncio.to_thread(
                 handler.apply_update,
                 target_tag=target_tag,

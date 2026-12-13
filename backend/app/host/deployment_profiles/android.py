@@ -18,6 +18,9 @@ class AndroidHandler(ProfileHandler):
     profile = "android"
 
     async_completion = True
+
+    release_signature_required = False
+
     _store_managed: bool | None = None
 
     def asset_variant(self) -> str | None:
