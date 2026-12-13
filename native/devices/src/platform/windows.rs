@@ -17,7 +17,6 @@ fn powershell(script: &str, arg: Option<&str>, timeout: Duration) -> Result<Outp
         POWERSHELL,
         &args,
         timeout,
-        None,
         &[("BOBINE_ARG", arg.unwrap_or(""))],
     )
 }
