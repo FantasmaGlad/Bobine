@@ -134,3 +134,23 @@ def test_display_watch_reads_the_error_output_of_the_helper(monkeypatch, caplog)
                 thread.join(timeout=30)
 
     assert [r.getMessage() for r in caplog.records] == ["Native display watch reported an error: helper failure"]
+
+
+def test_display_watch_reads_the_error_output_in_bounded_pieces(monkeypatch):
+    import sys
+    import threading
+
+    from app.desktop import native_displays
+
+    script = f"import sys; sys.stderr.write('x' * {native_displays.MAX_LOGGED_CHARS * 50})"
+    received: list[int] = []
+    monkeypatch.setattr(native_displays, "find_binary", lambda name: [sys.executable, "-c", script])
+    monkeypatch.setattr(native_displays, "report_watch_error", lambda line: received.append(len(line)))
+    process = native_displays.watch_native_displays(lambda: None)
+    process.wait(timeout=30)
+    for thread in threading.enumerate():
+        if thread.name in ("bobine-display-events", "bobine-display-errors"):
+            thread.join(timeout=30)
+
+    assert sum(received) == native_displays.MAX_LOGGED_CHARS * 50
+    assert max(received) <= native_displays.MAX_LOGGED_CHARS + 1

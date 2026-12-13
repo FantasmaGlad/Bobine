@@ -55,7 +55,7 @@ def watch_native_displays(on_event: Callable[[], None]) -> subprocess.Popen | No
 
     def _relay_errors() -> None:
         assert process.stderr is not None
-        for line in process.stderr:
+        for line in iter(lambda: process.stderr.readline(MAX_LOGGED_CHARS + 1), ""):
             report_watch_error(line)
 
     threading.Thread(target=_relay, daemon=True, name="bobine-display-events").start()
