@@ -25,7 +25,7 @@ impl MacOs {
 
     fn audio_list(&self) -> RpcResult {
         let out = require_success(
-            run("system_profiler", &["SPAudioDataType", "-json"], LONG, None)?,
+            run("system_profiler", &["SPAudioDataType", "-json"], LONG)?,
             "system_profiler",
         )?;
         let (mut devices, default_id) = parse::macos::audio(&out.stdout)
@@ -34,7 +34,6 @@ impl MacOs {
             "osascript",
             &["-e", "output volume of (get volume settings)"],
             SHORT,
-            None,
         ) {
             if let Ok(percent) = v.stdout.trim().parse::<f64>() {
                 for d in devices.iter_mut().filter(|d| d["is_default"] == true) {
@@ -47,12 +46,7 @@ impl MacOs {
 
     fn bluetooth_status(&self) -> RpcResult {
         let out = require_success(
-            run(
-                "system_profiler",
-                &["SPBluetoothDataType", "-json"],
-                LONG,
-                None,
-            )?,
+            run("system_profiler", &["SPBluetoothDataType", "-json"], LONG)?,
             "system_profiler",
         )?;
         let (powered, mut devices) = parse::macos::bluetooth(&out.stdout)
@@ -79,7 +73,7 @@ impl MacOs {
         if !self.has_blueutil {
             return Err(RpcError::unsupported("Installez blueutil (brew install blueutil) pour piloter le Bluetooth depuis Bobine."));
         }
-        require_success(run("blueutil", args, timeout, None)?, "blueutil")
+        require_success(run("blueutil", args, timeout)?, "blueutil")
     }
 
     fn audio_set_default(&self, id: &str) -> RpcResult {
@@ -89,12 +83,7 @@ impl MacOs {
             ));
         }
         require_success(
-            run(
-                "SwitchAudioSource",
-                &["-t", "output", "-s", id],
-                SHORT,
-                None,
-            )?,
+            run("SwitchAudioSource", &["-t", "output", "-s", id], SHORT)?,
             "SwitchAudioSource",
         )?;
         Ok(Value::Null)
@@ -184,7 +173,7 @@ fn str_param<'a>(params: &'a Map<String, Value>, key: &str) -> &'a str {
 }
 
 fn osascript(script: &str) -> Result<Output, RpcError> {
-    require_success(run("osascript", &["-e", script], SHORT, None)?, "osascript")
+    require_success(run("osascript", &["-e", script], SHORT)?, "osascript")
 }
 
 fn audio_set_volume(params: &Map<String, Value>) -> RpcResult {
