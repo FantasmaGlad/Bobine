@@ -7,8 +7,8 @@ import pytest
 from fastapi import HTTPException
 
 from app.imports import import_jobs
-from app.imports import staged_uploads
-from app.imports.staged_uploads import receive_multiple_uploads, receive_single_upload
+from app.imports.staging import receive
+from app.imports.staging.receive import receive_multiple_uploads, receive_single_upload
 
 
 class Upload:
@@ -64,7 +64,7 @@ def test_a_file_over_the_limit_refuses_the_whole_reception_and_cleans(monkeypatc
 def test_a_single_upload_larger_than_the_free_space_is_refused_and_cleaned(monkeypatch, tmp_path):
     usage = namedtuple("usage", "total used free")
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
-    monkeypatch.setattr(staged_uploads.shutil, "disk_usage", lambda path: usage(4096, 2048, 2048))
+    monkeypatch.setattr(receive.shutil, "disk_usage", lambda path: usage(4096, 2048, 2048))
     with pytest.raises(HTTPException) as refused:
         receive_single_upload(Upload("cours.mp4", b"x" * 2048), None)
     assert refused.value.status_code == 507

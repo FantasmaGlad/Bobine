@@ -24,7 +24,7 @@ from app.api.contract import AUDIO_UPLOAD_MAX_BYTES, RADIO_CHANNELS, TIME_OF_DAY
 from app.radio.channels import DEFAULT_RADIO_CHANNEL, normalize_radio_channel
 from app.utils.executors import io_executor
 from app.imports.import_jobs import create_job, run_import_job
-from app.imports.staged_uploads import receive_multiple_uploads
+from app.imports.staging.receive import receive_multiple_uploads
 from app.radio.importer import import_radio_announcement, import_radio_announcements_from_files
 
 logger = logging.getLogger(__name__)

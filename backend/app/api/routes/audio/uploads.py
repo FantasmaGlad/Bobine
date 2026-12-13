@@ -9,7 +9,7 @@ from app.imports.audio_importer import import_audio_course_from_files, import_au
 from app.utils.executors import io_executor
 from app.imports.import_jobs import create_job, run_import_job
 from app.api.contract import AUDIO_UPLOAD_MAX_BYTES
-from app.imports.staged_uploads import receive_multiple_uploads, receive_single_upload
+from app.imports.staging.receive import receive_multiple_uploads, receive_single_upload
 
 from .schemas import ImportJobAccepted
 

@@ -6,14 +6,14 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from app.imports import staged_uploads as staged
+from app.imports.staging import cleanup, receive, store
 
 DATA = bytes(range(256)) * 100
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(staged, "staging_dir", lambda: tmp_path)
+    monkeypatch.setattr(store, "staging_dir", lambda: tmp_path)
     from app.main import app
 
     return TestClient(app)
@@ -38,7 +38,7 @@ def test_full_transfer_in_chunks_then_take(client, tmp_path):
     r = _patch(client, up["upload_id"], third, DATA[third:])
     assert r.json()["complete"] is True
 
-    path, original = staged.take_staged_upload(up["upload_id"])
+    path, original = receive.take_staged_upload(up["upload_id"])
     assert original == "cours.mp4" and path.endswith(".mp4")
     assert Path(path).read_bytes() == DATA
     assert not (tmp_path / f"{up['upload_id']}.json").exists()
@@ -74,7 +74,7 @@ def test_missing_or_invalid_offset_header(client):
 
 
 def test_insufficient_disk_space_is_507(client, monkeypatch):
-    monkeypatch.setattr(staged, "_free_bytes", lambda: 10)
+    monkeypatch.setattr(store, "free_bytes", lambda: 10)
     r = client.post("/api/uploads", json={"filename": "gros.mp4", "size": 10_000})
     assert r.status_code == 507 and "Espace disque" in r.json()["detail"]["message"]
 
@@ -83,7 +83,7 @@ def test_incomplete_session_cannot_be_taken(client):
     up = _create(client)
     _patch(client, up["upload_id"], 0, DATA[:10])
     with pytest.raises(HTTPException) as e:
-        staged.take_staged_upload(up["upload_id"])
+        receive.take_staged_upload(up["upload_id"])
     assert e.value.status_code == 409
 
 
@@ -101,25 +101,25 @@ def test_cancel_removes_the_files(client, tmp_path):
 
 def test_stale_sessions_are_purged(client, tmp_path):
     up = _create(client)
-    old = time.time() - staged.STALE_AFTER_SECONDS - 10
+    old = time.time() - cleanup.STALE_AFTER_SECONDS - 10
     for suffix in (".part", ".json"):
         os.utime(tmp_path / f"{up['upload_id']}{suffix}", (old, old))
-    assert staged.purge_stale() == 2
+    assert cleanup.purge_stale() == 2
 
 
 def test_an_id_followed_by_a_newline_is_not_an_id():
-    assert staged.short_id("0" * 32) == "00000000"
-    assert staged.short_id("0" * 32 + "\n") == "invalide"
+    assert store.short_id("0" * 32) == "00000000"
+    assert store.short_id("0" * 32 + "\n") == "invalide"
 
 
 def test_receive_single_upload_prefers_staged_file_without_copy(client):
     up = _create(client, name="archive.zip")
     _patch(client, up["upload_id"], 0, DATA)
-    path, name = staged.receive_single_upload(None, up["upload_id"], forced_suffix=".zip")
+    path, name = receive.receive_single_upload(None, up["upload_id"], forced_suffix=".zip")
     assert name == "archive.zip" and path.endswith(".zip") and Path(path).stat().st_size == len(DATA)
 
 
 def test_receive_single_upload_without_anything_is_422():
     with pytest.raises(HTTPException) as e:
-        staged.receive_single_upload(None, None)
+        receive.receive_single_upload(None, None)
     assert e.value.status_code == 422

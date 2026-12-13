@@ -1,13 +1,14 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.imports import import_jobs, staged_uploads as staged
+from app.imports import import_jobs
+from app.imports.staging import store
 from app.media import ffmpeg_binaries
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(staged, "staging_dir", lambda: tmp_path)
+    monkeypatch.setattr(store, "staging_dir", lambda: tmp_path)
     from app.main import app
 
     return TestClient(app)
@@ -54,7 +55,7 @@ def test_diagnostics_never_returns_500_when_a_block_fails(client, monkeypatch):
 
     monkeypatch.setattr(ffmpeg_binaries, "probe_tool", boom)
     monkeypatch.setattr(import_jobs, "list_jobs", boom)
-    monkeypatch.setattr(staged, "staging_dir", boom)
+    monkeypatch.setattr(store, "staging_dir", boom)
     r = client.get("/api/diagnostics/import")
     assert r.status_code == 200
     body = r.json()

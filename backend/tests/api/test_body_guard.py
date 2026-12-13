@@ -10,7 +10,7 @@ from app.api.body_guard import BoundedReceive, upload_routes
 from app.api.contract import IN_MEMORY_BODY_MAX_BYTES
 from app.api.routes.settings import values
 from app.main import app
-from app.imports import staged_uploads
+from app.imports.staging import session as staging_session
 
 
 def _refusal():
@@ -61,7 +61,7 @@ def test_only_routes_that_take_files_are_upload_routes():
 
 
 def test_a_resumable_chunk_fits_in_the_memory_limit():
-    assert staged_uploads.CHUNK_SIZE <= IN_MEMORY_BODY_MAX_BYTES
+    assert staging_session.CHUNK_SIZE <= IN_MEMORY_BODY_MAX_BYTES
 
 
 @pytest.fixture()

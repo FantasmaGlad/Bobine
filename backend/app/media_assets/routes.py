@@ -23,7 +23,7 @@ from app.imports.archive_import import import_media_archive
 from app.utils.executors import MediaPriority, media_executor
 from app.imports.import_jobs import JobCancelledError, create_job, register_job_future, update_job
 from app.imports.media.formats import BACKGROUND_SUPPORTED_EXTENSIONS, is_image_background
-from app.imports.staged_uploads import receive_single_upload
+from app.imports.staging.receive import receive_single_upload
 
 from .collection import AssetCollection
 from .importer import import_asset
