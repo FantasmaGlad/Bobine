@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.widget.ImageView
+import com.bobine.app.BobineContract
 import com.bobine.app.BuildConfig
 import com.bobine.app.R
 import com.bobine.app.bridge.UpdateChannelPref
@@ -12,8 +13,6 @@ import com.bobine.app.network.BackendEndpoint
 import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
-
-private const val SETTINGS_PATH = "/api/settings"
 
 fun splashDrawableForChannel(channel: String?): Int = when (channel) {
     "beta" -> R.drawable.bobine_splash_logo_beta
@@ -39,7 +38,7 @@ object SplashChannel {
             var channel: String? = null
             for (attempt in 1..4) {
                 try {
-                    val url = BackendEndpoint.url(appContext, SETTINGS_PATH)
+                    val url = BackendEndpoint.url(appContext, BobineContract.SETTINGS_PATH)
                     if (url == null) {
                         Thread.sleep(300)
                         continue

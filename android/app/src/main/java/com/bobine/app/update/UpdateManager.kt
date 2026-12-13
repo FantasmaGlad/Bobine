@@ -27,8 +27,6 @@ import java.security.MessageDigest
 
 private const val TAG = "UpdateManager"
 
-private const val UPDATE_CALLBACK_PATH = "/api/updates/_android-callback"
-
 private const val UPDATE_NOTIFICATION_CHANNEL_ID = "bobine_updates"
 private const val UPDATE_NOTIFICATION_ID = 1001
 private const val APK_FILE_NAME = "bobine-update.apk"
@@ -247,7 +245,7 @@ object UpdateManager {
 
     private fun reportCallback(context: Context, status: String, message: String, percent: Int? = null) {
         try {
-            val url = BackendEndpoint.url(context, UPDATE_CALLBACK_PATH)
+            val url = BackendEndpoint.url(context, BobineContract.UPDATE_CALLBACK_PATH)
                 ?: throw java.io.IOException("serveur embarque pas encore pret")
             val connection = URL(url).openConnection() as HttpURLConnection
             connection.requestMethod = "POST"
