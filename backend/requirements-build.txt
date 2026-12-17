@@ -1,6 +1,6 @@
 pip==26.3
 pyinstaller==6.22.3
-pyinstaller-hooks-contrib==2026.10
+pyinstaller-hooks-contrib==2026.11
 setuptools==84.2.1
 packaging==26.4
 altgraph==0.17.5
