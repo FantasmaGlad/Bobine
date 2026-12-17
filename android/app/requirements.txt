@@ -5,11 +5,11 @@ annotated-types==0.8.0
 typing-extensions==4.16.0
 typing-inspection==0.4.5
 python-dotenv==1.2.4
-fastapi==0.165.1
+fastapi==0.166.0
 starlette==1.10.0
 annotated-doc==0.0.7
 opentelemetry-api==1.46.1
-uvicorn==0.55.0
+uvicorn==0.56.0
 websockets==17.4
 sqlalchemy==2.0.59
 python-multipart==0.0.34
