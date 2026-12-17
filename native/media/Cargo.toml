@@ -8,7 +8,7 @@ publish = false
 
 [dependencies]
 bobine-protocol = { path = "../protocol" }
-lofty = "=0.25.5"
+lofty = "=0.26.0"
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["raw_value"] }
 
