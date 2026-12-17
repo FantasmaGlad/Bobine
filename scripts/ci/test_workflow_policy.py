@@ -78,7 +78,7 @@ class PlayBundlesTests(unittest.TestCase):
     def test_published_files_depend_on_no_cache(self):
         parts = jobs(CI)
         publies = {name: parts[name] for name in (
-            "android-build", "windows-build", "windows-build-arm64", "linux-deb", "macos-build",
+            "android-build", "android-signing", "windows-build", "windows-build-arm64", "linux-deb", "macos-build",
             "linux-packages", "linux-package-signing", "release-stable",
         )}
         publies["play-aab"] = PLAY
@@ -127,12 +127,15 @@ class DocumentationSeuleTests(unittest.TestCase):
             self.assertIn(f'echo "{cle}=$(touche ', version)
 
     def test_every_artifact_has_a_short_retention(self):
-        for texte, duree in ((CI, "1"), (PLAY, "3")):
+        for texte in (CI, PLAY):
             envois = re.findall(
-                r"uses: actions/upload-artifact@[^\n]*\n(?:[^\n]*\n){0,2}? +with:\n +retention-days: " + duree + r"\n",
+                r"uses: actions/upload-artifact@[^\n]*\n(?:[^\n]*\n){0,2}? +with:\n +retention-days: (\d+)\n +name: ([^\n]+)\n",
                 texte,
             )
             self.assertEqual(len(envois), texte.count("actions/upload-artifact@"))
+            for duree, nom in envois:
+                self.assertEqual(duree, "3" if texte is PLAY and nom.startswith("bobine-play-aab-") else "1", nom)
+        self.assertIn("name: bobine-play-aab-", PLAY)
 
     def test_a_successful_run_deletes_its_artifacts(self):
         prune = jobs(CI)["prune-artifacts"]
@@ -169,6 +172,142 @@ class DocumentationSeuleTests(unittest.TestCase):
         self.assertIn('{ [ "$3" = false ] && [ "$2" = skipped ]; }', ci_ok)
         for name, portee in self.PORTEES.items():
             self.assertIn(f'controle {name} "${{{{ needs.{name}.result }}}}" "${portee.upper()}"', ci_ok)
+
+
+class AndroidSigningIsolationTests(unittest.TestCase):
+    SIGN_ACTION = (ROOT / ".github/actions/sign-android-packages/action.yml").read_text(encoding="utf-8")
+    BUILD_TOOLS = ("gradlew", "npm ", "cargo ", "pip install", "setup-node", "setup-java", "setup-python", "setup-android", "rustup")
+
+    def builders_and_signers(self):
+        ci, play = jobs(CI), jobs(PLAY)
+        return ((ci["android-build"], ci["android-signing"]), (play["aab"], play["sign"]))
+
+    def test_the_builds_run_without_any_secret_or_environment(self):
+        for build, _sign in self.builders_and_signers():
+            self.assertNotIn("secrets.", build)
+            self.assertNotIn("environment:", build)
+            self.assertIn("gradlew", build)
+
+    def test_the_signing_jobs_run_no_build_tool_and_only_read(self):
+        for _build, sign in self.builders_and_signers():
+            self.assertRegex(sign, r"(?m)^    environment:\n      name: android-signing\n      deployment: false$")
+            self.assertIn("    permissions:\n      contents: read\n", sign)
+            for tool in self.BUILD_TOOLS:
+                self.assertNotIn(tool, sign)
+            self.assertIn("path: .workflow-tools", sign)
+            self.assertIn("sparse-checkout: |", sign)
+            self.assertIn("uses: ./.workflow-tools/.github/actions/sign-android-packages", sign)
+            self.assertIn("verify-apk-cert.sh", sign)
+            self.assertIn("verify-android-bundles.py", sign)
+            self.assertLess(sign.index("sign-android-packages #"), sign.index("verify-apk-cert.sh"))
+
+    def test_the_keystore_is_removed_even_when_signing_fails(self):
+        removal = self.SIGN_ACTION[self.SIGN_ACTION.index("Remove the keystore"):]
+        self.assertIn("if: always()", removal)
+        self.assertIn('rm -f "$RUNNER_TEMP/bobine-release.keystore"', removal)
+        self.assertIn("--v4-signing-enabled false", self.SIGN_ACTION)
+        self.assertIn("--ks-pass env:ANDROID_KEYSTORE_PASSWORD", self.SIGN_ACTION)
+        self.assertIn("-storepass:env ANDROID_KEYSTORE_PASSWORD", self.SIGN_ACTION)
+
+    def test_every_release_publishes_the_signed_apks(self):
+        parts = jobs(CI)
+        for channel in ("stable", "canary", "beta"):
+            needs = re.search(r"needs: \[(.*)\]", parts[f"release-{channel}"]).group(1).split(", ")
+            self.assertIn("android-signing", needs, channel)
+        self.assertIn("release-tag", re.search(r"needs: \[(.*)\]", parts["android-signing"]).group(1).split(", "))
+        for name in ("bobine-android-apk", "bobine-android-tv-apk"):
+            self.assertIn(f"name: {name}\n", parts["android-signing"])
+            self.assertNotIn(f"name: {name}\n", parts["android-build"])
+
+    def test_the_unsigned_play_bundles_are_dropped_by_the_run(self):
+        drop = jobs(PLAY)["drop-unsigned"]
+        self.assertIn("needs: [aab, sign]", drop)
+        self.assertIn("      actions: write\n", drop)
+        self.assertIn("NAME: bobine-play-unsigned-", drop)
+
+
+def pins(path: Path) -> dict[str, str]:
+    found = re.findall(r"(?m)^([A-Za-z0-9._-]+)(?:\[[^\]]*\])?==([^\s;\\]+)", path.read_text(encoding="utf-8"))
+    return {re.sub(r"[-_.]+", "-", name).lower(): version for name, version in found}
+
+
+class PipHashTests(unittest.TestCase):
+    LOCAL_WHEEL = 'python -m pip install --no-deps --no-index "$RUNNER_TEMP"/pure-wheels/*.whl'
+
+    def test_every_pip_install_of_the_ci_checks_hashes(self):
+        installs = 0
+        for path in sorted((ROOT / ".github").rglob("*.yml")):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if "pip install" not in line or line.strip() == self.LOCAL_WHEEL:
+                    continue
+                installs += 1
+                self.assertIn("--require-hashes", line, f"{path.name}: {line.strip()}")
+                self.assertRegex(line, r" -r \S+\.txt", f"{path.name}: {line.strip()}")
+        self.assertGreaterEqual(installs, 15)
+
+    def test_the_only_unhashed_install_is_the_pure_wheel_built_from_a_verified_source(self):
+        macos = jobs(CI)["macos-build"]
+        self.assertIn(self.LOCAL_WHEEL, macos)
+        self.assertLess(macos.index("pure_wheel.py"), macos.index(self.LOCAL_WHEEL))
+        self.assertLess(macos.index(self.LOCAL_WHEEL), macos.index("--require-hashes -r backend/requirements.txt"))
+        self.assertNotIn("PIP_FIND_LINKS", CI)
+
+    def test_every_locked_file_pins_each_package_with_a_hash(self):
+        for name in ("backend/constraints-desktop.txt", "backend/requirements-build.txt", "backend/requirements-test.txt",
+                     "backend/requirements-pip.txt", "android/app/requirements-ci-linux.txt", ".github/pip/pip-audit.txt",
+                     ".github/pip/workflow-checks.txt"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            entries = re.split(r"(?m)^(?=[A-Za-z0-9])", text)
+            for entry in filter(str.strip, entries):
+                if entry.startswith("#"):
+                    continue
+                self.assertRegex(entry, r"^[A-Za-z0-9._\[\]-]+==\S+", f"{name}: {entry.splitlines()[0]}")
+                self.assertRegex(entry, r"--hash=sha256:[0-9a-f]{64}", f"{name}: {entry.splitlines()[0]}")
+
+    def test_pip_is_pinned_once_for_the_builds(self):
+        self.assertEqual(pins(ROOT / "backend/requirements-pip.txt"), {"pip": pins(ROOT / ".github/pip/pip-audit.txt")["pip"]})
+        for name in ("backend/requirements-build.txt", "backend/requirements-test.txt", "backend/constraints-desktop.txt"):
+            self.assertNotIn("pip", pins(ROOT / name), name)
+
+    def test_the_android_profile_on_linux_keeps_the_android_pins(self):
+        android = pins(ROOT / "android/app/requirements.txt")
+        linux = pins(ROOT / "android/app/requirements-ci-linux.txt")
+        shared = set(android) & set(linux)
+        self.assertGreaterEqual(shared, {"pydantic", "pydantic-core", "fastapi", "zeroconf", "sqlalchemy", "psutil"})
+        for name in shared:
+            self.assertEqual(linux[name], android[name], name)
+        top = re.findall(r"(?m)^([A-Za-z][A-Za-z0-9._-]*)(?:\[[^\]]*\])?(?:==\S+)?\s*(?:;\s*(.*))?$",
+                         (ROOT / "backend/requirements.txt").read_text(encoding="utf-8"))
+        for name, marker in top:
+            if marker and "linux" not in marker:
+                continue
+            self.assertIn(re.sub(r"[-_.]+", "-", name).lower(), linux, name)
+        for name in pins(ROOT / "backend/requirements-test.txt"):
+            self.assertIn(name, linux, name)
+
+
+class InnoSetupTests(unittest.TestCase):
+    SCRIPT = (ROOT / "scripts/ci/install-innosetup.ps1").read_text(encoding="utf-8")
+
+    def test_both_architectures_build_with_the_pinned_inno_setup(self):
+        for name in ("windows-build", "windows-build-arm64"):
+            body = jobs(CI)[name]
+            self.assertIn('scripts/ci/install-innosetup.ps1 -Destination "$env:RUNNER_TEMP\\innosetup"', body, name)
+            self.assertIn("ISCC: ${{ steps.innosetup.outputs.iscc }}", body, name)
+            self.assertIn("& $env:ISCC ", body, name)
+            self.assertNotIn("ISCC.exe", body, name)
+        self.assertNotIn("choco install", CI)
+
+    def test_the_installer_is_pinned_by_version_size_and_sha256(self):
+        version = re.search(r"\$Version = '(\d+\.\d+\.\d+)'", self.SCRIPT).group(1)
+        url = re.search(r"\$Url = '([^']+)'", self.SCRIPT).group(1)
+        self.assertEqual(url, f"https://github.com/jrsoftware/issrc/releases/download/is-{version.replace('.', '_')}/innosetup-{version}.exe")
+        self.assertRegex(self.SCRIPT, r"\$Sha256 = '[0-9A-F]{64}'")
+        self.assertRegex(self.SCRIPT, r"\$Size = [1-9]\d+")
+        verified = self.SCRIPT.index("Get-FileHash -Algorithm SHA256")
+        self.assertLess(verified, self.SCRIPT.index("Start-Process -FilePath $installer"))
+        self.assertIn('"Setup version: Inno Setup version $Version"', self.SCRIPT)
+        self.assertNotIn("VersionInfo", self.SCRIPT)
 
 
 class MacosArchitecturesTests(unittest.TestCase):

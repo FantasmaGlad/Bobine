@@ -52,6 +52,13 @@ jobs:
           install -d -m 0700 "$GNUPGHOME"
           printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
           bash scripts/ci/refresh-apt-release.sh package-repo
+      - name: Remove the private key from the runner
+        if: always()
+        env:
+          GNUPGHOME: ${{ runner.temp }}/bobine-signing
+        run: |
+          gpgconf --kill gpg-agent || true
+          rm -rf "$GNUPGHOME"
       - name: Verify the whole chain before publication
         run: |
           python3 scripts/ci/verify-package-repository.py package-repo
@@ -60,10 +67,3 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           bash scripts/ci/commit-package-repository.sh package-repo "chore(packages): refresh the release files of the debian repository"
-      - name: Remove the private key from the runner
-        if: always()
-        env:
-          GNUPGHOME: ${{ runner.temp }}/bobine-signing
-        run: |
-          gpgconf --kill gpg-agent || true
-          rm -rf "$GNUPGHOME"

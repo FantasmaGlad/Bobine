@@ -1,0 +1,77 @@
+name: Sign the Android packages
+description: >-
+  Aligns and signs every APK of a folder with zipalign and apksigner, and every bundle (.aab) with jarsigner, in place,
+  using the build-tools version of android/toolchain.json preinstalled on the runner and the JDK of the runner. No
+  build tool or code of the repository runs while the keystore is on disk; it is removed even when signing fails.
+  The action must be checked out with android/toolchain.json (sparse checkout of the workflow revision).
+inputs:
+  directory:
+    description: Folder of the unsigned .apk and .aab files, signed in place.
+    required: true
+  keystore:
+    description: Keystore in base64 (secret ANDROID_KEYSTORE_BASE64, passed by the caller).
+    required: true
+  keystore-password:
+    description: Keystore password (secret ANDROID_KEYSTORE_PASSWORD).
+    required: true
+  key-alias:
+    description: Key alias (secret ANDROID_KEY_ALIAS).
+    required: true
+  key-password:
+    description: Key password (secret ANDROID_KEY_PASSWORD).
+    required: true
+outputs:
+  build-tools:
+    description: Folder of the build tools that signed the APKs, to verify them.
+    value: ${{ steps.tools.outputs.build-tools }}
+runs:
+  using: composite
+  steps:
+    - name: Locate the pinned build tools and the JDK of the runner
+      id: tools
+      shell: bash
+      env:
+        TOOLCHAIN: ${{ github.action_path }}/../../../android/toolchain.json
+      run: |
+        version="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["build_tools"])' "$TOOLCHAIN")"
+        [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::invalid build-tools version $version"; exit 1; }
+        tools="${ANDROID_HOME:?}/build-tools/${version}"
+        for tool in "$tools/zipalign" "$tools/apksigner" "${JAVA_HOME:?}/bin/jarsigner"; do
+          [ -x "$tool" ] || { echo "::error::$tool is missing on the runner"; exit 1; }
+        done
+        echo "build-tools=$tools" >> "$GITHUB_OUTPUT"
+    - name: Sign the APKs and the bundles
+      shell: bash
+      env:
+        DIRECTORY: ${{ inputs.directory }}
+        BUILD_TOOLS: ${{ steps.tools.outputs.build-tools }}
+        ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore }}
+        ANDROID_KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
+        ANDROID_KEY_ALIAS: ${{ inputs.key-alias }}
+        ANDROID_KEY_PASSWORD: ${{ inputs.key-password }}
+      run: |
+        set -euo pipefail
+        umask 077
+        keystore="$RUNNER_TEMP/bobine-release.keystore"
+        printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$keystore"
+        mapfile -d '' apks < <(find "$DIRECTORY" -type f -name '*.apk' -print0)
+        mapfile -d '' bundles < <(find "$DIRECTORY" -type f -name '*.aab' -print0)
+        (( ${#apks[@]} + ${#bundles[@]} > 0 )) || { echo "::error::no package to sign in $DIRECTORY"; exit 1; }
+        for apk in "${apks[@]}"; do
+          "$BUILD_TOOLS/zipalign" -f -P 16 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$keystore" --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" --key-pass env:ANDROID_KEY_PASSWORD \
+            --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
+            --out "$apk" "$RUNNER_TEMP/aligned.apk"
+          rm -f "$RUNNER_TEMP/aligned.apk"
+          echo "Signed: $apk"
+        done
+        for bundle in "${bundles[@]}"; do
+          "${JAVA_HOME:?}/bin/jarsigner" -keystore "$keystore" -storepass:env ANDROID_KEYSTORE_PASSWORD \
+            -keypass:env ANDROID_KEY_PASSWORD "$bundle" "$ANDROID_KEY_ALIAS"
+          echo "Signed: $bundle"
+        done
+    - name: Remove the keystore from the runner
+      if: always()
+      shell: bash
+      run: rm -f "$RUNNER_TEMP/bobine-release.keystore" "$RUNNER_TEMP/aligned.apk"

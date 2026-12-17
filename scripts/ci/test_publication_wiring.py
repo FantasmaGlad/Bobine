@@ -113,7 +113,7 @@ class PackageRepositoryPublicationTests(unittest.TestCase):
 class GitlabReleaseTests(unittest.TestCase):
     def test_only_a_published_stable_release_is_copied_to_gitlab(self):
         text = job("release-gitlab")
-        self.assertIn("needs: [version, release-stable]", text)
+        self.assertIn("needs: [version, stable-approval, release-stable]", text)
         self.assertIn("if: needs.version.outputs.channel == 'stable'", text)
         self.assertIn("uses: ./.github/actions/copy-release-to-gitlab", text)
         self.assertIn("name: stable-release-assets", job("release-stable"))
@@ -151,6 +151,68 @@ class HealthProbeTests(unittest.TestCase):
     def test_it_compares_both_rolling_channels_with_their_release(self):
         for channel in ("canary", "beta"):
             self.assertIn(f'--release {channel}="$RUNNER_TEMP/{channel}.json"', self.PROBE)
+
+
+class StableTagVerificationTests(unittest.TestCase):
+    SIGNING_OR_PUBLISHING = ("linux-package-signing", "release-stable", "publish-linux-packages")
+
+    def test_every_stable_signing_or_publishing_job_waits_for_the_tag_verification(self):
+        for name in self.SIGNING_OR_PUBLISHING:
+            needs = re.search(r"needs: \[(.*)\]", job(name)).group(1).split(", ")
+            self.assertIn("release-tag", needs, name)
+        self.assertIn("needs.release-tag.result == 'success'", job("publish-linux-packages"))
+
+    def test_the_verification_holds_no_secret_and_reads_only(self):
+        text = job("release-tag")
+        self.assertNotIn("secrets.", text)
+        self.assertIn("    permissions:\n      contents: read\n    steps:", text)
+        self.assertNotIn("environment:", text)
+
+    def test_the_verifier_and_the_key_come_from_the_workflow_revision_and_main(self):
+        text = job("release-tag")
+        self.assertIn("path: .workflow-tools", text)
+        self.assertIn("fetch-depth: 0", text)
+        self.assertIn('"+refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}" +refs/heads/main:refs/remotes/origin/main', text)
+        self.assertIn("python3 scripts/ci/verify-release-tag.py", text)
+        self.assertEqual(text.count("if: needs.version.outputs.channel == 'stable'"), 2)
+
+
+class StableApprovalTests(unittest.TestCase):
+    STABLE_KEY_USERS = ("android-signing", "linux-package-signing", "release-stable", "release-gitlab", "publish-linux-packages")
+    GATE = ("(needs.stable-approval.result == 'success' || "
+            "(needs.version.outputs.channel != 'stable' && needs.stable-approval.result == 'skipped'))")
+
+    def needs(self, name):
+        return re.search(r"needs: \[(.*)\]", job(name)).group(1).split(", ")
+
+    def test_the_approval_reads_no_code_and_no_secret_and_comes_first(self):
+        text = job("stable-approval")
+        self.assertEqual(self.needs("stable-approval"), ["version", "release-tag"])
+        self.assertIn("    if: needs.version.outputs.channel == 'stable'\n", text)
+        self.assertIn("    permissions: {}\n", text)
+        self.assertRegex(text, r"(?m)^    environment:\n      name: stable-release\n      deployment: false$")
+        self.assertNotIn("secrets.", text)
+        self.assertNotIn("uses:", text)
+        self.assertEqual(text.count("      - name:"), 1)
+
+    def test_no_stable_key_is_used_before_the_approval(self):
+        for name in self.STABLE_KEY_USERS:
+            self.assertIn("stable-approval", self.needs(name), name)
+
+    def test_a_skipped_approval_lets_canary_and_beta_sign(self):
+        for name in ("android-signing", "linux-package-signing"):
+            text = job(name)
+            self.assertIn(self.GATE, text, name)
+            self.assertIn("always() && !cancelled()", text, name)
+            for need in self.needs(name):
+                if need != "stable-approval":
+                    self.assertIn(f"needs.{need}.result == 'success'", text, f"{name} ignores {need}")
+
+    def test_a_refused_approval_stops_every_stable_publication(self):
+        self.assertIn("(needs.release-stable.result == 'success' && needs.stable-approval.result == 'success')",
+                      job("publish-linux-packages"))
+        for name in ("release-stable", "release-gitlab"):
+            self.assertNotIn("always()", job(name), name)
 
 
 if __name__ == "__main__":

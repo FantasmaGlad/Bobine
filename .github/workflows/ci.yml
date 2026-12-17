@@ -283,8 +283,8 @@ jobs:
           npm run build
       - name: Install backend dependencies
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
       - name: Start isolated test backend
         run: |
           mkdir -p "$RUNNER_TEMP/bobine-e2e"
@@ -329,8 +329,8 @@ jobs:
             backend/constraints-desktop.txt
       - name: Install dependencies
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
       - name: Check the resolved dependencies
         run: python -m pip check
       - name: Syntax check (compile all sources)
@@ -349,7 +349,7 @@ jobs:
           scripts/ci/apt-install-cached.sh ~/ffmpeg-debs ffmpeg
           ffmpeg -hide_banner -version | head -n 1
       - name: Install test dependencies
-        run: python -m pip install -r backend/requirements-test.txt
+        run: python -m pip install --require-hashes -r backend/requirements-test.txt -c backend/constraints-desktop.txt
       - name: Dead code and undefined names (ruff)
         run: python -m ruff check .
       - name: Install the Rust toolchain
@@ -400,9 +400,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install the versions pinned for Android
-        run: |
-          grep -v '^-c ' backend/requirements.txt > "$RUNNER_TEMP/android-backend.txt"
-          python -m pip install -r "$RUNNER_TEMP/android-backend.txt" -r backend/requirements-test.txt -c android/app/requirements.txt
+        run: python -m pip install --require-hashes -r android/app/requirements-ci-linux.txt
       - name: Runner image
         id: image
         run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
@@ -528,7 +526,6 @@ jobs:
     timeout-minutes: 20
     env:
       CARGO_NET_RETRY: "10"
-      PIP_AUDIT_VERSION: "2.10.1"
       CARGO_AUDIT_VERSION: "0.23.0"
       CARGO_DENY_VERSION: "0.22.3"
     steps:
@@ -540,10 +537,9 @@ jobs:
         with:
           python-version: "3.13"
       - name: Python dependencies of the backend
-        working-directory: backend
         run: |
-          python -m pip install "pip-audit==$PIP_AUDIT_VERSION"
-          pip-audit -r requirements.txt --progress-spinner off
+          python -m pip install --require-hashes -r .github/pip/pip-audit.txt
+          pip-audit -r backend/constraints-desktop.txt --disable-pip --progress-spinner off
       - name: Python dependencies of Android
         run: pip-audit -r android/app/requirements.txt --no-deps --disable-pip --progress-spinner off
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -620,139 +616,82 @@ jobs:
           path: native/media/fuzz/artifacts
 
   android-build:
-    name: Android (Chaquopy), build and sign
+    name: Android (Chaquopy), unsigned release build
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: [version]
     if: needs.version.outputs.android == 'true'
-    environment:
-      name: ${{ github.event_name != 'pull_request' && 'android-signing' || '' }}
-      deployment: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Check that the signing secrets are set
-        id: check_secrets
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: python scripts/ci/check-android-signing.py ${{ github.event_name == 'pull_request' && '--allow-missing' || '' }}
       - name: Install the Rust toolchain
-        if: steps.check_secrets.outputs.configured == 'true'
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
           rustup toolchain install
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           node-version: 22
           package-manager-cache: false
       - name: Install the npm dependencies read by the Gradle task buildFrontendStatic
-        if: steps.check_secrets.outputs.configured == 'true'
         working-directory: frontend
         run: npm ci
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           python-version: |
             3.13
             3.11
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           packages: "platform-tools"
       - name: Install the required Android platforms and tools
-        if: steps.check_secrets.outputs.configured == 'true'
         run: python scripts/ci/setup-android-sdk.py
-      - name: Decode the keystore from the secret
-        if: steps.check_secrets.outputs.configured == 'true'
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bobine-release.keystore"
       - name: Resolve versionName and versionCode
-        if: steps.check_secrets.outputs.configured == 'true'
         id: android_version
         run: echo "version_code=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
       - name: Write the build identifiers (bundled COMMIT)
-        if: steps.check_secrets.outputs.configured == 'true'
         env:
           COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
         run: echo "$COMMIT_SHORT" > COMMIT
       - name: Install nasm (assembler of the x86_64 ffmpeg)
-        if: steps.check_secrets.outputs.configured == 'true'
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           scripts/ci/apt-update.sh -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
       - name: Provide ffmpeg and ffprobe for the Android ABIs (NDK r28c)
-        if: steps.check_secrets.outputs.configured == 'true'
         run: android/scripts/provision_ffmpeg.sh
       - name: Build the Android audio component (Bionic, every published ABI)
-        if: steps.check_secrets.outputs.configured == 'true'
         run: scripts/ci/build-media-android.sh
-      - name: Build and sign (Gradle)
-        if: steps.check_secrets.outputs.configured == 'true'
+      - name: Build the unsigned APKs and Google Play bundles (Gradle, no signing key)
         working-directory: android
         env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/bobine-release.keystore
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_VERSION_NAME: ${{ needs.version.outputs.display_version }}
           ANDROID_VERSION_CODE: ${{ steps.android_version.outputs.version_code }}
-        run: ./gradlew :app:assembleMobileRelease :app:assembleTvRelease --no-daemon
+        run: ./gradlew :app:assembleMobileRelease :app:assembleTvRelease :app:bundleMobileRelease :app:bundleTvRelease --no-daemon
       - name: Check the native ABIs of the APKs (INSTALL_FAILED_NO_MATCHING_ABIS)
-        if: steps.check_secrets.outputs.configured == 'true'
         run: |
           scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/mobile/release/*.apk)" mobile
           scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/tv/release/*.apk)" tv
-      - name: Build the Google Play bundles (.aab)
-        if: steps.check_secrets.outputs.configured == 'true'
-        working-directory: android
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/bobine-release.keystore
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_VERSION_NAME: ${{ needs.version.outputs.display_version }}
-          ANDROID_VERSION_CODE: ${{ steps.android_version.outputs.version_code }}
-        run: ./gradlew :app:bundleMobileRelease :app:bundleTvRelease --no-daemon
-      - name: Verify the signature and content of the bundles
-        if: steps.check_secrets.outputs.configured == 'true'
+      - name: Gather the packages to sign
         run: |
-          python3 scripts/ci/verify-android-bundles.py android/app/build/outputs/bundle/mobileRelease/app-mobile-release.aab
-          python3 scripts/ci/verify-android-bundles.py android/app/build/outputs/bundle/tvRelease/app-tv-release.aab --tv
-      - name: Verify the signature of the built APKs
-        if: steps.check_secrets.outputs.configured == 'true'
-        run: |
-          while IFS= read -r -d '' APK; do
-            echo "Verifying the signature: $APK"
-            "${BOBINE_ANDROID_BUILD_TOOLS}/apksigner" verify --print-certs "$APK"
-            scripts/ci/verify-apk-cert.sh "$APK"
-            "${BOBINE_ANDROID_BUILD_TOOLS}/zipalign" -c -P 16 4 "$APK"
-          done < <(find android/app/build/outputs/apk -name '*release*.apk' -print0)
+          for flavor in mobile tv; do
+            mkdir -p "android-unsigned/$flavor"
+            apks=(android/app/build/outputs/apk/"$flavor"/release/*.apk)
+            if [ "${#apks[@]}" -ne 1 ] || [ ! -f "${apks[0]}" ]; then echo "::error::one $flavor release APK expected"; exit 1; fi
+            cp "${apks[0]}" "android-unsigned/$flavor/app-$flavor-release.apk"
+            cp "android/app/build/outputs/bundle/${flavor}Release/app-$flavor-release.aab" "android-unsigned/$flavor/"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.check_secrets.outputs.configured == 'true'
+        if: github.event_name != 'pull_request'
         with:
           retention-days: 1
-          name: bobine-android-apk
-          path: android/app/build/outputs/apk/mobile/release/*.apk
-          if-no-files-found: error
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.check_secrets.outputs.configured == 'true'
-        with:
-          retention-days: 1
-          name: bobine-android-tv-apk
-          path: android/app/build/outputs/apk/tv/release/*.apk
+          name: bobine-android-unsigned
+          path: android-unsigned/
           if-no-files-found: error
 
   android-startup:
@@ -900,9 +839,9 @@ jobs:
           python-version: "3.12"
       - name: Install the Python dependencies and PyInstaller
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
-          python -m pip install -r backend/requirements-build.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-build.txt
           python -m pip check
       - name: Write the build identifiers (bundled VERSION and COMMIT)
         shell: bash
@@ -942,11 +881,19 @@ jobs:
       - name: Check that BobineBackend.exe starts and answers /api/health
         shell: pwsh
         run: scripts/ci/smoke-windows-backend.ps1 -Exe backend\dist\Bobine\BobineBackend.exe -LogDir "$env:RUNNER_TEMP\bobine-dist-logs" -DataRoot "$env:RUNNER_TEMP\bobine-dist-data"
-      - name: Build the installer (Inno Setup, preinstalled on windows-latest)
+      - name: Install the pinned Inno Setup (version and SHA-256 verified)
+        id: innosetup
+        shell: pwsh
+        run: scripts/ci/install-innosetup.ps1 -Destination "$env:RUNNER_TEMP\innosetup"
+      - name: Build the installer (Inno Setup)
+        shell: pwsh
         env:
+          ISCC: ${{ steps.innosetup.outputs.iscc }}
           DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
           FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
-        run: ISCC.exe "/DMyAppVersion=$env:DISPLAY_VERSION" "/DMyOutputVersion=$env:FILENAME_VERSION" packaging\windows\bobine.iss
+        run: |
+          & $env:ISCC "/DMyAppVersion=$env:DISPLAY_VERSION" "/DMyOutputVersion=$env:FILENAME_VERSION" packaging\windows\bobine.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC exited with $LASTEXITCODE" }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           retention-days: 1
@@ -1002,9 +949,9 @@ jobs:
           architecture: arm64
       - name: Install the Python dependencies and PyInstaller
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
-          python -m pip install -r backend/requirements-build.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-build.txt
           python -m pip check
       - name: Write the build identifiers (bundled VERSION and COMMIT)
         shell: bash
@@ -1043,17 +990,19 @@ jobs:
       - name: Check that BobineBackend.exe starts and answers /api/health
         shell: pwsh
         run: scripts/ci/smoke-windows-backend.ps1 -Exe backend\dist\Bobine\BobineBackend.exe -LogDir "$env:RUNNER_TEMP\bobine-dist-logs" -DataRoot "$env:RUNNER_TEMP\bobine-dist-data"
+      - name: Install the pinned Inno Setup (version and SHA-256 verified)
+        id: innosetup
+        shell: pwsh
+        run: scripts/ci/install-innosetup.ps1 -Destination "$env:RUNNER_TEMP\innosetup"
       - name: Build the ARM64 installer (Inno Setup)
         shell: pwsh
         env:
+          ISCC: ${{ steps.innosetup.outputs.iscc }}
           DISPLAY_VERSION: ${{ needs.version.outputs.display_version }}
           FILENAME_VERSION: ${{ needs.version.outputs.filename_version }}
         run: |
-          if (-not (Get-Command ISCC.exe -ErrorAction SilentlyContinue)) {
-              choco install innosetup -y --no-progress
-          }
-          $iscc = if (Get-Command ISCC.exe -ErrorAction SilentlyContinue) { "ISCC.exe" } elseif (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") { "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" } else { "${env:ProgramFiles}\Inno Setup 6\ISCC.exe" }
-          & $iscc "/DMyAppVersion=$env:DISPLAY_VERSION" "/DMyOutputVersion=$env:FILENAME_VERSION" "/DMyOutputSuffix=-arm64" "packaging\windows\bobine.iss"
+          & $env:ISCC "/DMyAppVersion=$env:DISPLAY_VERSION" "/DMyOutputVersion=$env:FILENAME_VERSION" "/DMyOutputSuffix=-arm64" "packaging\windows\bobine.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC exited with $LASTEXITCODE" }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           retention-days: 1
@@ -1120,9 +1069,9 @@ jobs:
           python-version: "3.12"
       - name: Install the Python dependencies and PyInstaller
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
-          python -m pip install -r backend/requirements-build.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-build.txt
           python -m pip check
       - name: Write the build identifiers (bundled VERSION and COMMIT)
         env:
@@ -1285,15 +1234,15 @@ jobs:
         if: matrix.pure_wheels
         run: |
           while read -r name sha256; do
-            version="$(sed -n "s/^${name}==//p" backend/constraints-desktop.txt)"
+            version="$(sed -n "s/^${name}==\([^ ]*\).*/\1/p" backend/constraints-desktop.txt)"
             python3 android/scripts/pure_wheel.py "$name" "$version" "$sha256" "$RUNNER_TEMP/pure-wheels"
           done < android/scripts/pure-wheels.txt
-          echo "PIP_FIND_LINKS=$RUNNER_TEMP/pure-wheels" >> "$GITHUB_ENV"
+          python -m pip install --no-deps --no-index "$RUNNER_TEMP"/pure-wheels/*.whl
       - name: Install the Python dependencies and PyInstaller
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
-          python -m pip install -r backend/requirements-build.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-build.txt
           python -m pip check
       - name: Write the build identifiers (bundled VERSION and COMMIT)
         env:
@@ -1472,10 +1421,131 @@ jobs:
           controle linux-packages "${{ needs.linux-packages.result }}" "$PACKAGING"
           controle linux-rpm-aarch64 "${{ needs.linux-rpm-aarch64.result }}" "$PACKAGING"
 
+  release-tag:
+    name: Verify the Stable release tag
+    needs: [version]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: No Stable tag on this channel
+        if: needs.version.outputs.channel != 'stable'
+        env:
+          CHANNEL: ${{ needs.version.outputs.channel }}
+        run: echo "No Stable tag to verify on the channel ${CHANNEL}."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.version.outputs.channel == 'stable'
+        with:
+          path: .workflow-tools
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Refuse a lightweight, unsigned or foreign tag, or one outside main or VERSION
+        if: needs.version.outputs.channel == 'stable'
+        working-directory: .workflow-tools
+        env:
+          RELEASE_TAG: ${{ needs.version.outputs.tag_name }}
+        run: |
+          git fetch --no-tags origin "+refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}" +refs/heads/main:refs/remotes/origin/main
+          python3 scripts/ci/verify-release-tag.py
+
+  stable-approval:
+    name: Approve the stable release
+    needs: [version, release-tag]
+    if: needs.version.outputs.channel == 'stable'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    environment:
+      name: stable-release
+      deployment: false
+    steps:
+      - name: Stable release approved
+        env:
+          TAG: ${{ needs.version.outputs.tag_name }}
+          COMMIT: ${{ github.sha }}
+        run: echo "Stable release ${TAG} approved for the commit ${COMMIT}."
+
+  android-signing:
+    name: Sign the Android packages to publish
+    needs: [version, ci-ok, release-tag, stable-approval, android-build]
+    if: >-
+      always() && !cancelled() && github.event_name != 'pull_request' &&
+      contains(fromJSON('["stable","beta","canary"]'), needs.version.outputs.channel) &&
+      needs.version.result == 'success' && needs.ci-ok.result == 'success' &&
+      needs.release-tag.result == 'success' && needs.android-build.result == 'success' &&
+      (needs.stable-approval.result == 'success' || (needs.version.outputs.channel != 'stable' && needs.stable-approval.result == 'skipped'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    environment:
+      name: android-signing
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: .workflow-tools
+          sparse-checkout: |
+            .github/actions/sign-android-packages
+            scripts/ci
+            android/toolchain.json
+            android/signing-certificate.sha256
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bobine-android-unsigned
+          path: android-packages
+      - name: Check that the signing secrets are set
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: python3 -I .workflow-tools/scripts/ci/check-android-signing.py
+      - name: Sign the APKs and the bundles
+        id: sign
+        uses: ./.workflow-tools/.github/actions/sign-android-packages # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
+        with:
+          directory: android-packages
+          keystore: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Verify the signature, certificate and alignment of the APKs and bundles
+        env:
+          BOBINE_ANDROID_BUILD_TOOLS: ${{ steps.sign.outputs.build-tools }}
+        run: |
+          for APK in android-packages/mobile/app-mobile-release.apk android-packages/tv/app-tv-release.apk; do
+            "${BOBINE_ANDROID_BUILD_TOOLS}/apksigner" verify --print-certs "$APK"
+            .workflow-tools/scripts/ci/verify-apk-cert.sh "$APK"
+            "${BOBINE_ANDROID_BUILD_TOOLS}/zipalign" -c -P 16 4 "$APK"
+          done
+          python3 .workflow-tools/scripts/ci/verify-android-bundles.py android-packages/mobile/app-mobile-release.aab
+          python3 .workflow-tools/scripts/ci/verify-android-bundles.py android-packages/tv/app-tv-release.aab --tv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          retention-days: 1
+          name: bobine-android-apk
+          path: android-packages/mobile/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          retention-days: 1
+          name: bobine-android-tv-apk
+          path: android-packages/tv/*.apk
+          if-no-files-found: error
+
   linux-package-signing:
     name: Sign the Linux packages to publish
-    needs: [version, ci-ok, linux-packages]
-    if: github.event_name != 'pull_request' && contains(fromJSON('["stable","beta","canary"]'), needs.version.outputs.channel)
+    needs: [version, ci-ok, release-tag, stable-approval, linux-packages]
+    if: >-
+      always() && !cancelled() && github.event_name != 'pull_request' &&
+      contains(fromJSON('["stable","beta","canary"]'), needs.version.outputs.channel) &&
+      needs.version.result == 'success' && needs.ci-ok.result == 'success' &&
+      needs.release-tag.result == 'success' && needs.linux-packages.result == 'success' &&
+      (needs.stable-approval.result == 'success' || (needs.version.outputs.channel != 'stable' && needs.stable-approval.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -1504,12 +1574,6 @@ jobs:
           printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
           bash scripts/ci/sign-linux-packages.sh package-assets
           gpg --batch --armor --export B77D96D72F84F36ACAA3F8729CBF497D829EE15A > package-assets/bobine.gpg
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          retention-days: 1
-          name: bobine-linux-packages-signed
-          path: package-assets/
-          if-no-files-found: error
       - name: Remove the private key from the runner
         if: always()
         env:
@@ -1517,10 +1581,16 @@ jobs:
         run: |
           gpgconf --kill gpg-agent || true
           rm -rf "$GNUPGHOME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          retention-days: 1
+          name: bobine-linux-packages-signed
+          path: package-assets/
+          if-no-files-found: error
 
   release-stable:
     name: Publish Stable Release
-    needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, linux-packages, linux-package-signing]
+    needs: [version, ci-ok, release-tag, stable-approval, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, android-signing, linux-packages, linux-package-signing]
     if: needs.version.outputs.channel == 'stable'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -1575,7 +1645,7 @@ jobs:
 
   release-gitlab:
     name: Copy the Stable release to GitLab
-    needs: [version, release-stable]
+    needs: [version, stable-approval, release-stable]
     if: needs.version.outputs.channel == 'stable'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -1597,7 +1667,7 @@ jobs:
 
   release-canary:
     name: Publish/Update Canary Release
-    needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, firefox-smoke, install-script, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, linux-packages, linux-package-signing]
+    needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, firefox-smoke, install-script, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, android-signing, linux-packages, linux-package-signing]
     if: needs.version.outputs.channel == 'canary'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -1637,7 +1707,7 @@ jobs:
 
   release-beta:
     name: Publish/Update Beta Release
-    needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, linux-packages, linux-package-signing]
+    needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, android-signing, linux-packages, linux-package-signing]
     if: needs.version.outputs.channel == 'beta'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -1677,10 +1747,10 @@ jobs:
 
   publish-linux-packages:
     name: Publish the Linux repositories (packages.bobine.fit)
-    needs: [version, linux-deb, linux-package-signing, release-stable, release-beta, release-canary]
+    needs: [version, linux-deb, release-tag, stable-approval, linux-package-signing, release-stable, release-beta, release-canary]
     if: |
-      always() && !cancelled() && needs.linux-package-signing.result == 'success' &&
-      (needs.release-stable.result == 'success' ||
+      always() && !cancelled() && needs.release-tag.result == 'success' && needs.linux-package-signing.result == 'success' &&
+      ((needs.release-stable.result == 'success' && needs.stable-approval.result == 'success') ||
        (needs.release-beta.result == 'success' && needs.release-beta.outputs.published == 'true') ||
        (needs.release-canary.result == 'success' && needs.release-canary.outputs.published == 'true'))
     runs-on: ubuntu-latest
@@ -1735,6 +1805,13 @@ jobs:
           bash scripts/ci/prepare-package-repository.sh deb "$CHANNEL" package-assets package-repo
           bash scripts/ci/prepare-package-repository.sh rpm "$CHANNEL" package-assets package-repo
           bash scripts/ci/prepare-package-repository.sh arch "$CHANNEL" package-assets package-repo
+      - name: Remove the private key from the runner
+        if: always()
+        env:
+          GNUPGHOME: ${{ runner.temp }}/bobine-signing
+        run: |
+          gpgconf --kill gpg-agent || true
+          rm -rf "$GNUPGHOME"
       - name: Verify the whole APT, DNF and Pacman chain before publication
         run: |
           sudo chown -R "$(id -u):$(id -g)" package-repo
@@ -1748,13 +1825,6 @@ jobs:
           CHANNEL: ${{ needs.version.outputs.channel }}
         run: |
           bash scripts/ci/commit-package-repository.sh package-repo "chore(packages): refresh the debian, fedora and arch repositories ($CHANNEL)"
-      - name: Remove the private key from the runner
-        if: always()
-        env:
-          GNUPGHOME: ${{ runner.temp }}/bobine-signing
-        run: |
-          gpgconf --kill gpg-agent || true
-          rm -rf "$GNUPGHOME"
 
   prune-artifacts:
     name: Drop the artifacts of this run
