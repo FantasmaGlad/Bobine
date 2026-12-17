@@ -13,7 +13,7 @@ pillow
 psutil
 dbus-fast; sys_platform == "linux"
 pystray
-zeroconf==0.154.0
+zeroconf==0.154.1
 
 pyobjc-core; sys_platform == "darwin"
 pyobjc-framework-Cocoa; sys_platform == "darwin"
