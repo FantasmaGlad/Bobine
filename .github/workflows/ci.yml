@@ -1541,12 +1541,6 @@ jobs:
           printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
           bash scripts/ci/sign-linux-packages.sh package-assets
           gpg --batch --armor --export B77D96D72F84F36ACAA3F8729CBF497D829EE15A > package-assets/bobine.gpg
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          retention-days: 1
-          name: bobine-linux-packages-signed
-          path: package-assets/
-          if-no-files-found: error
       - name: Remove the private key from the runner
         if: always()
         env:
@@ -1554,6 +1548,12 @@ jobs:
         run: |
           gpgconf --kill gpg-agent || true
           rm -rf "$GNUPGHOME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          retention-days: 1
+          name: bobine-linux-packages-signed
+          path: package-assets/
+          if-no-files-found: error
 
   release-stable:
     name: Publish Stable Release
@@ -1772,6 +1772,13 @@ jobs:
           bash scripts/ci/prepare-package-repository.sh deb "$CHANNEL" package-assets package-repo
           bash scripts/ci/prepare-package-repository.sh rpm "$CHANNEL" package-assets package-repo
           bash scripts/ci/prepare-package-repository.sh arch "$CHANNEL" package-assets package-repo
+      - name: Remove the private key from the runner
+        if: always()
+        env:
+          GNUPGHOME: ${{ runner.temp }}/bobine-signing
+        run: |
+          gpgconf --kill gpg-agent || true
+          rm -rf "$GNUPGHOME"
       - name: Verify the whole APT, DNF and Pacman chain before publication
         run: |
           sudo chown -R "$(id -u):$(id -g)" package-repo
@@ -1785,13 +1792,6 @@ jobs:
           CHANNEL: ${{ needs.version.outputs.channel }}
         run: |
           bash scripts/ci/commit-package-repository.sh package-repo "chore(packages): refresh the debian, fedora and arch repositories ($CHANNEL)"
-      - name: Remove the private key from the runner
-        if: always()
-        env:
-          GNUPGHOME: ${{ runner.temp }}/bobine-signing
-        run: |
-          gpgconf --kill gpg-agent || true
-          rm -rf "$GNUPGHOME"
 
   prune-artifacts:
     name: Drop the artifacts of this run

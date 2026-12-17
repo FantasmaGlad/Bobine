@@ -99,7 +99,6 @@ runs:
         install -d -m 0700 "$GNUPGHOME"
         printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
         bash scripts/ci/sign-release-checksums.sh release-assets
-        pwsh -NoProfile -File scripts/ci/test-install-signature.ps1 release-assets
     - name: Remove the private key from the runner
       if: always()
       shell: bash
@@ -108,6 +107,9 @@ runs:
       run: |
         gpgconf --kill gpg-agent || true
         rm -rf "$GNUPGHOME"
+    - name: Check that install.ps1 accepts the signature
+      shell: bash
+      run: pwsh -NoProfile -File scripts/ci/test-install-signature.ps1 release-assets
     - name: Check that every asset is present
       shell: bash
       env:
