@@ -33,8 +33,8 @@ def primary_fingerprints(colons: str) -> list[str]:
 def tag_header(tag_object: str) -> dict[str, str]:
     header = {}
     for line in tag_object.split("\n\n", 1)[0].splitlines():
-        key, _, value = line.partition(" ")
-        header.setdefault(key, value)
+        field, _, value = line.partition(" ")
+        header.setdefault(field, value)
     return header
 
 
@@ -75,14 +75,14 @@ def run(*args: str, cwd: Path, env: dict | None = None, check: bool = True) -> s
     return subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=120, check=check, env=env)
 
 
-def trusted_key(repository: Path, environment: dict) -> str:
-    key = run(GIT, "show", f"{MAIN}:{KEY_FILE}", cwd=repository).stdout
+def trusted_fingerprint(repository: Path, environment: dict) -> str:
+    armor = run(GIT, "show", f"{MAIN}:{KEY_FILE}", cwd=repository).stdout
     listing = subprocess.run([GPG, "--batch", "--with-colons", "--import-options", "show-only", "--import"],
-                             input=key, capture_output=True, text=True, timeout=120, check=True, env=environment)
+                             input=armor, capture_output=True, text=True, timeout=120, check=True, env=environment)
     fingerprints = primary_fingerprints(listing.stdout)
     if len(fingerprints) != 1:
         raise ValueError(f"{KEY_FILE} on main must hold exactly one primary key, found {len(fingerprints)}")
-    subprocess.run([GPG, "--batch", "--import"], input=key, capture_output=True, text=True, timeout=120,
+    subprocess.run([GPG, "--batch", "--import"], input=armor, capture_output=True, text=True, timeout=120,
                    check=True, env=environment)
     return fingerprints[0]
 
@@ -99,7 +99,7 @@ def verify(tag: str, repository: Path) -> list[str]:
     with tempfile.TemporaryDirectory(prefix="bobine-tag-keyring-") as gnupghome:
         Path(gnupghome).chmod(0o700)
         environment = {**os.environ, "GNUPGHOME": gnupghome}
-        trusted = trusted_key(repository, environment)
+        trusted = trusted_fingerprint(repository, environment)
         signed_by = None
         if object_type == "tag":
             signed_by = signer(run(GIT, "verify-tag", "--raw", ref, cwd=repository, env=environment, check=False).stderr)
