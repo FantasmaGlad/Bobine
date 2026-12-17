@@ -286,6 +286,29 @@ class PipHashTests(unittest.TestCase):
             self.assertIn(name, linux, name)
 
 
+class InnoSetupTests(unittest.TestCase):
+    SCRIPT = (ROOT / "scripts/ci/install-innosetup.ps1").read_text(encoding="utf-8")
+
+    def test_both_architectures_build_with_the_pinned_inno_setup(self):
+        for name in ("windows-build", "windows-build-arm64"):
+            body = jobs(CI)[name]
+            self.assertIn('scripts/ci/install-innosetup.ps1 -Destination "$env:RUNNER_TEMP\\innosetup"', body, name)
+            self.assertIn("ISCC: ${{ steps.innosetup.outputs.iscc }}", body, name)
+            self.assertIn("& $env:ISCC ", body, name)
+            self.assertNotIn("ISCC.exe", body, name)
+        self.assertNotIn("choco install", CI)
+
+    def test_the_installer_is_pinned_by_version_size_and_sha256(self):
+        version = re.search(r"\$Version = '(\d+\.\d+\.\d+)'", self.SCRIPT).group(1)
+        url = re.search(r"\$Url = '([^']+)'", self.SCRIPT).group(1)
+        self.assertEqual(url, f"https://github.com/jrsoftware/issrc/releases/download/is-{version.replace('.', '_')}/innosetup-{version}.exe")
+        self.assertRegex(self.SCRIPT, r"\$Sha256 = '[0-9A-F]{64}'")
+        self.assertRegex(self.SCRIPT, r"\$Size = [1-9]\d+")
+        verified = self.SCRIPT.index("Get-FileHash -Algorithm SHA256")
+        self.assertLess(verified, self.SCRIPT.index("Start-Process -FilePath $installer"))
+        self.assertIn(".VersionInfo.ProductVersion", self.SCRIPT)
+
+
 class MacosArchitecturesTests(unittest.TestCase):
     def test_every_macos_architecture_publishes_the_dmg_the_release_expects(self):
         job = jobs(CI)["macos-build"]
