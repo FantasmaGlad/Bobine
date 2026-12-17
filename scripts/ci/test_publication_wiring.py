@@ -153,5 +153,29 @@ class HealthProbeTests(unittest.TestCase):
             self.assertIn(f'--release {channel}="$RUNNER_TEMP/{channel}.json"', self.PROBE)
 
 
+class StableTagVerificationTests(unittest.TestCase):
+    SIGNING_OR_PUBLISHING = ("linux-package-signing", "release-stable", "publish-linux-packages")
+
+    def test_every_stable_signing_or_publishing_job_waits_for_the_tag_verification(self):
+        for name in self.SIGNING_OR_PUBLISHING:
+            needs = re.search(r"needs: \[(.*)\]", job(name)).group(1).split(", ")
+            self.assertIn("release-tag", needs, name)
+        self.assertIn("needs.release-tag.result == 'success'", job("publish-linux-packages"))
+
+    def test_the_verification_holds_no_secret_and_reads_only(self):
+        text = job("release-tag")
+        self.assertNotIn("secrets.", text)
+        self.assertIn("    permissions:\n      contents: read\n    steps:", text)
+        self.assertNotIn("environment:", text)
+
+    def test_the_verifier_and_the_key_come_from_the_workflow_revision_and_main(self):
+        text = job("release-tag")
+        self.assertIn("path: .workflow-tools", text)
+        self.assertIn("fetch-depth: 0", text)
+        self.assertIn('"+refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}" +refs/heads/main:refs/remotes/origin/main', text)
+        self.assertIn("python3 scripts/ci/verify-release-tag.py", text)
+        self.assertEqual(text.count("if: needs.version.outputs.channel == 'stable'"), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

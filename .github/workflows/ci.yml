@@ -1472,9 +1472,38 @@ jobs:
           controle linux-packages "${{ needs.linux-packages.result }}" "$PACKAGING"
           controle linux-rpm-aarch64 "${{ needs.linux-rpm-aarch64.result }}" "$PACKAGING"
 
+  release-tag:
+    name: Verify the Stable release tag
+    needs: [version]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: No Stable tag on this channel
+        if: needs.version.outputs.channel != 'stable'
+        env:
+          CHANNEL: ${{ needs.version.outputs.channel }}
+        run: echo "No Stable tag to verify on the channel ${CHANNEL}."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.version.outputs.channel == 'stable'
+        with:
+          path: .workflow-tools
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Refuse a lightweight, unsigned or foreign tag, or one outside main or VERSION
+        if: needs.version.outputs.channel == 'stable'
+        working-directory: .workflow-tools
+        env:
+          RELEASE_TAG: ${{ needs.version.outputs.tag_name }}
+        run: |
+          git fetch --no-tags origin "+refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}" +refs/heads/main:refs/remotes/origin/main
+          python3 scripts/ci/verify-release-tag.py
+
   linux-package-signing:
     name: Sign the Linux packages to publish
-    needs: [version, ci-ok, linux-packages]
+    needs: [version, ci-ok, release-tag, linux-packages]
     if: github.event_name != 'pull_request' && contains(fromJSON('["stable","beta","canary"]'), needs.version.outputs.channel)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -1520,7 +1549,7 @@ jobs:
 
   release-stable:
     name: Publish Stable Release
-    needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, linux-packages, linux-package-signing]
+    needs: [version, ci-ok, release-tag, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, linux-packages, linux-package-signing]
     if: needs.version.outputs.channel == 'stable'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -1677,9 +1706,9 @@ jobs:
 
   publish-linux-packages:
     name: Publish the Linux repositories (packages.bobine.fit)
-    needs: [version, linux-deb, linux-package-signing, release-stable, release-beta, release-canary]
+    needs: [version, linux-deb, release-tag, linux-package-signing, release-stable, release-beta, release-canary]
     if: |
-      always() && !cancelled() && needs.linux-package-signing.result == 'success' &&
+      always() && !cancelled() && needs.release-tag.result == 'success' && needs.linux-package-signing.result == 'success' &&
       (needs.release-stable.result == 'success' ||
        (needs.release-beta.result == 'success' && needs.release-beta.outputs.published == 'true') ||
        (needs.release-canary.result == 'success' && needs.release-canary.outputs.published == 'true'))
