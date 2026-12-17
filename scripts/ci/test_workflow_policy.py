@@ -226,6 +226,66 @@ class AndroidSigningIsolationTests(unittest.TestCase):
         self.assertIn("NAME: bobine-play-unsigned-", drop)
 
 
+def pins(path: Path) -> dict[str, str]:
+    found = re.findall(r"(?m)^([A-Za-z0-9._-]+)(?:\[[^\]]*\])?==([^\s;\\]+)", path.read_text(encoding="utf-8"))
+    return {re.sub(r"[-_.]+", "-", name).lower(): version for name, version in found}
+
+
+class PipHashTests(unittest.TestCase):
+    LOCAL_WHEEL = 'python -m pip install --no-deps --no-index "$RUNNER_TEMP"/pure-wheels/*.whl'
+
+    def test_every_pip_install_of_the_ci_checks_hashes(self):
+        installs = 0
+        for path in sorted((ROOT / ".github").rglob("*.yml")):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if "pip install" not in line or line.strip() == self.LOCAL_WHEEL:
+                    continue
+                installs += 1
+                self.assertIn("--require-hashes", line, f"{path.name}: {line.strip()}")
+                self.assertRegex(line, r" -r \S+\.txt", f"{path.name}: {line.strip()}")
+        self.assertGreaterEqual(installs, 15)
+
+    def test_the_only_unhashed_install_is_the_pure_wheel_built_from_a_verified_source(self):
+        macos = jobs(CI)["macos-build"]
+        self.assertIn(self.LOCAL_WHEEL, macos)
+        self.assertLess(macos.index("pure_wheel.py"), macos.index(self.LOCAL_WHEEL))
+        self.assertLess(macos.index(self.LOCAL_WHEEL), macos.index("--require-hashes -r backend/requirements.txt"))
+        self.assertNotIn("PIP_FIND_LINKS", CI)
+
+    def test_every_locked_file_pins_each_package_with_a_hash(self):
+        for name in ("backend/constraints-desktop.txt", "backend/requirements-build.txt", "backend/requirements-test.txt",
+                     "backend/requirements-pip.txt", "android/app/requirements-ci-linux.txt", ".github/pip/pip-audit.txt",
+                     ".github/pip/workflow-checks.txt"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            entries = re.split(r"(?m)^(?=[A-Za-z0-9])", text)
+            for entry in filter(str.strip, entries):
+                if entry.startswith("#"):
+                    continue
+                self.assertRegex(entry, r"^[A-Za-z0-9._\[\]-]+==\S+", f"{name}: {entry.splitlines()[0]}")
+                self.assertRegex(entry, r"--hash=sha256:[0-9a-f]{64}", f"{name}: {entry.splitlines()[0]}")
+
+    def test_pip_is_pinned_once_for_the_builds(self):
+        self.assertEqual(pins(ROOT / "backend/requirements-pip.txt"), {"pip": pins(ROOT / ".github/pip/pip-audit.txt")["pip"]})
+        for name in ("backend/requirements-build.txt", "backend/requirements-test.txt", "backend/constraints-desktop.txt"):
+            self.assertNotIn("pip", pins(ROOT / name), name)
+
+    def test_the_android_profile_on_linux_keeps_the_android_pins(self):
+        android = pins(ROOT / "android/app/requirements.txt")
+        linux = pins(ROOT / "android/app/requirements-ci-linux.txt")
+        shared = set(android) & set(linux)
+        self.assertGreaterEqual(shared, {"pydantic", "pydantic-core", "fastapi", "zeroconf", "sqlalchemy", "psutil"})
+        for name in shared:
+            self.assertEqual(linux[name], android[name], name)
+        top = re.findall(r"(?m)^([A-Za-z][A-Za-z0-9._-]*)(?:\[[^\]]*\])?(?:==\S+)?\s*(?:;\s*(.*))?$",
+                         (ROOT / "backend/requirements.txt").read_text(encoding="utf-8"))
+        for name, marker in top:
+            if marker and "linux" not in marker:
+                continue
+            self.assertIn(re.sub(r"[-_.]+", "-", name).lower(), linux, name)
+        for name in pins(ROOT / "backend/requirements-test.txt"):
+            self.assertIn(name, linux, name)
+
+
 class MacosArchitecturesTests(unittest.TestCase):
     def test_every_macos_architecture_publishes_the_dmg_the_release_expects(self):
         job = jobs(CI)["macos-build"]

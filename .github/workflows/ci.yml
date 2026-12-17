@@ -283,8 +283,8 @@ jobs:
           npm run build
       - name: Install backend dependencies
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
       - name: Start isolated test backend
         run: |
           mkdir -p "$RUNNER_TEMP/bobine-e2e"
@@ -329,8 +329,8 @@ jobs:
             backend/constraints-desktop.txt
       - name: Install dependencies
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
       - name: Check the resolved dependencies
         run: python -m pip check
       - name: Syntax check (compile all sources)
@@ -349,7 +349,7 @@ jobs:
           scripts/ci/apt-install-cached.sh ~/ffmpeg-debs ffmpeg
           ffmpeg -hide_banner -version | head -n 1
       - name: Install test dependencies
-        run: python -m pip install -r backend/requirements-test.txt
+        run: python -m pip install --require-hashes -r backend/requirements-test.txt -c backend/constraints-desktop.txt
       - name: Dead code and undefined names (ruff)
         run: python -m ruff check .
       - name: Install the Rust toolchain
@@ -400,9 +400,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install the versions pinned for Android
-        run: |
-          grep -v '^-c ' backend/requirements.txt > "$RUNNER_TEMP/android-backend.txt"
-          python -m pip install -r "$RUNNER_TEMP/android-backend.txt" -r backend/requirements-test.txt -c android/app/requirements.txt
+        run: python -m pip install --require-hashes -r android/app/requirements-ci-linux.txt
       - name: Runner image
         id: image
         run: echo "version=${ImageOS:-}-${ImageVersion:-}" >> "$GITHUB_OUTPUT"
@@ -528,7 +526,6 @@ jobs:
     timeout-minutes: 20
     env:
       CARGO_NET_RETRY: "10"
-      PIP_AUDIT_VERSION: "2.10.1"
       CARGO_AUDIT_VERSION: "0.23.0"
       CARGO_DENY_VERSION: "0.22.3"
     steps:
@@ -540,10 +537,9 @@ jobs:
         with:
           python-version: "3.13"
       - name: Python dependencies of the backend
-        working-directory: backend
         run: |
-          python -m pip install "pip-audit==$PIP_AUDIT_VERSION"
-          pip-audit -r requirements.txt --progress-spinner off
+          python -m pip install --require-hashes -r .github/pip/pip-audit.txt
+          pip-audit -r backend/constraints-desktop.txt --disable-pip --progress-spinner off
       - name: Python dependencies of Android
         run: pip-audit -r android/app/requirements.txt --no-deps --disable-pip --progress-spinner off
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -843,9 +839,9 @@ jobs:
           python-version: "3.12"
       - name: Install the Python dependencies and PyInstaller
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
-          python -m pip install -r backend/requirements-build.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-build.txt
           python -m pip check
       - name: Write the build identifiers (bundled VERSION and COMMIT)
         shell: bash
@@ -945,9 +941,9 @@ jobs:
           architecture: arm64
       - name: Install the Python dependencies and PyInstaller
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
-          python -m pip install -r backend/requirements-build.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-build.txt
           python -m pip check
       - name: Write the build identifiers (bundled VERSION and COMMIT)
         shell: bash
@@ -1063,9 +1059,9 @@ jobs:
           python-version: "3.12"
       - name: Install the Python dependencies and PyInstaller
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
-          python -m pip install -r backend/requirements-build.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-build.txt
           python -m pip check
       - name: Write the build identifiers (bundled VERSION and COMMIT)
         env:
@@ -1228,15 +1224,15 @@ jobs:
         if: matrix.pure_wheels
         run: |
           while read -r name sha256; do
-            version="$(sed -n "s/^${name}==//p" backend/constraints-desktop.txt)"
+            version="$(sed -n "s/^${name}==\([^ ]*\).*/\1/p" backend/constraints-desktop.txt)"
             python3 android/scripts/pure_wheel.py "$name" "$version" "$sha256" "$RUNNER_TEMP/pure-wheels"
           done < android/scripts/pure-wheels.txt
-          echo "PIP_FIND_LINKS=$RUNNER_TEMP/pure-wheels" >> "$GITHUB_ENV"
+          python -m pip install --no-deps --no-index "$RUNNER_TEMP"/pure-wheels/*.whl
       - name: Install the Python dependencies and PyInstaller
         run: |
-          python -m pip install pip==26.3
-          python -m pip install -r backend/requirements.txt
-          python -m pip install -r backend/requirements-build.txt
+          python -m pip install --require-hashes -r backend/requirements-pip.txt
+          python -m pip install --require-hashes -r backend/requirements.txt
+          python -m pip install --require-hashes -r backend/requirements-build.txt
           python -m pip check
       - name: Write the build identifiers (bundled VERSION and COMMIT)
         env:
