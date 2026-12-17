@@ -78,7 +78,7 @@ class PlayBundlesTests(unittest.TestCase):
     def test_published_files_depend_on_no_cache(self):
         parts = jobs(CI)
         publies = {name: parts[name] for name in (
-            "android-build", "windows-build", "windows-build-arm64", "linux-deb", "macos-build",
+            "android-build", "android-signing", "windows-build", "windows-build-arm64", "linux-deb", "macos-build",
             "linux-packages", "linux-package-signing", "release-stable",
         )}
         publies["play-aab"] = PLAY
@@ -127,12 +127,15 @@ class DocumentationSeuleTests(unittest.TestCase):
             self.assertIn(f'echo "{cle}=$(touche ', version)
 
     def test_every_artifact_has_a_short_retention(self):
-        for texte, duree in ((CI, "1"), (PLAY, "3")):
+        for texte in (CI, PLAY):
             envois = re.findall(
-                r"uses: actions/upload-artifact@[^\n]*\n(?:[^\n]*\n){0,2}? +with:\n +retention-days: " + duree + r"\n",
+                r"uses: actions/upload-artifact@[^\n]*\n(?:[^\n]*\n){0,2}? +with:\n +retention-days: (\d+)\n +name: ([^\n]+)\n",
                 texte,
             )
             self.assertEqual(len(envois), texte.count("actions/upload-artifact@"))
+            for duree, nom in envois:
+                self.assertEqual(duree, "3" if texte is PLAY and nom.startswith("bobine-play-aab-") else "1", nom)
+        self.assertIn("name: bobine-play-aab-", PLAY)
 
     def test_a_successful_run_deletes_its_artifacts(self):
         prune = jobs(CI)["prune-artifacts"]
@@ -169,6 +172,58 @@ class DocumentationSeuleTests(unittest.TestCase):
         self.assertIn('{ [ "$3" = false ] && [ "$2" = skipped ]; }', ci_ok)
         for name, portee in self.PORTEES.items():
             self.assertIn(f'controle {name} "${{{{ needs.{name}.result }}}}" "${portee.upper()}"', ci_ok)
+
+
+class AndroidSigningIsolationTests(unittest.TestCase):
+    SIGN_ACTION = (ROOT / ".github/actions/sign-android-packages/action.yml").read_text(encoding="utf-8")
+    BUILD_TOOLS = ("gradlew", "npm ", "cargo ", "pip install", "setup-node", "setup-java", "setup-python", "setup-android", "rustup")
+
+    def builders_and_signers(self):
+        ci, play = jobs(CI), jobs(PLAY)
+        return ((ci["android-build"], ci["android-signing"]), (play["aab"], play["sign"]))
+
+    def test_the_builds_run_without_any_secret_or_environment(self):
+        for build, _sign in self.builders_and_signers():
+            self.assertNotIn("secrets.", build)
+            self.assertNotIn("environment:", build)
+            self.assertIn("gradlew", build)
+
+    def test_the_signing_jobs_run_no_build_tool_and_only_read(self):
+        for _build, sign in self.builders_and_signers():
+            self.assertRegex(sign, r"(?m)^    environment:\n      name: android-signing\n      deployment: false$")
+            self.assertIn("    permissions:\n      contents: read\n", sign)
+            for tool in self.BUILD_TOOLS:
+                self.assertNotIn(tool, sign)
+            self.assertIn("path: .workflow-tools", sign)
+            self.assertIn("sparse-checkout: |", sign)
+            self.assertIn("uses: ./.workflow-tools/.github/actions/sign-android-packages", sign)
+            self.assertIn("verify-apk-cert.sh", sign)
+            self.assertIn("verify-android-bundles.py", sign)
+            self.assertLess(sign.index("sign-android-packages #"), sign.index("verify-apk-cert.sh"))
+
+    def test_the_keystore_is_removed_even_when_signing_fails(self):
+        removal = self.SIGN_ACTION[self.SIGN_ACTION.index("Remove the keystore"):]
+        self.assertIn("if: always()", removal)
+        self.assertIn('rm -f "$RUNNER_TEMP/bobine-release.keystore"', removal)
+        self.assertIn("--v4-signing-enabled false", self.SIGN_ACTION)
+        self.assertIn("--ks-pass env:ANDROID_KEYSTORE_PASSWORD", self.SIGN_ACTION)
+        self.assertIn("-storepass:env ANDROID_KEYSTORE_PASSWORD", self.SIGN_ACTION)
+
+    def test_every_release_publishes_the_signed_apks(self):
+        parts = jobs(CI)
+        for channel in ("stable", "canary", "beta"):
+            needs = re.search(r"needs: \[(.*)\]", parts[f"release-{channel}"]).group(1).split(", ")
+            self.assertIn("android-signing", needs, channel)
+        self.assertIn("release-tag", re.search(r"needs: \[(.*)\]", parts["android-signing"]).group(1).split(", "))
+        for name in ("bobine-android-apk", "bobine-android-tv-apk"):
+            self.assertIn(f"name: {name}\n", parts["android-signing"])
+            self.assertNotIn(f"name: {name}\n", parts["android-build"])
+
+    def test_the_unsigned_play_bundles_are_dropped_by_the_run(self):
+        drop = jobs(PLAY)["drop-unsigned"]
+        self.assertIn("needs: [aab, sign]", drop)
+        self.assertIn("      actions: write\n", drop)
+        self.assertIn("NAME: bobine-play-unsigned-", drop)
 
 
 class MacosArchitecturesTests(unittest.TestCase):

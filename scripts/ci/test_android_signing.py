@@ -14,14 +14,9 @@ class AndroidSigningTests(unittest.TestCase):
             with self.subTest(absent=absent), self.assertRaises(ValueError):
                 signing.configured({name: "provided" for name in signing.NAMES if name != absent})
 
-    def test_pr_without_any_secret_is_explicitly_unsigned(self):
-        self.assertFalse(signing.configured({}, allow_missing=True))
+    def test_no_secret_is_an_error(self):
         with self.assertRaises(ValueError):
             signing.configured({})
-
-    def test_pr_partial_secrets_are_an_error(self):
-        with self.assertRaises(ValueError):
-            signing.configured({signing.NAMES[0]: "provided"}, allow_missing=True)
 
 
 if __name__ == "__main__":

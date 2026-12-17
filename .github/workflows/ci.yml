@@ -620,139 +620,82 @@ jobs:
           path: native/media/fuzz/artifacts
 
   android-build:
-    name: Android (Chaquopy), build and sign
+    name: Android (Chaquopy), unsigned release build
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: [version]
     if: needs.version.outputs.android == 'true'
-    environment:
-      name: ${{ github.event_name != 'pull_request' && 'android-signing' || '' }}
-      deployment: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Check that the signing secrets are set
-        id: check_secrets
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: python scripts/ci/check-android-signing.py ${{ github.event_name == 'pull_request' && '--allow-missing' || '' }}
       - name: Install the Rust toolchain
-        if: steps.check_secrets.outputs.configured == 'true'
         run: |
           bash "$(git rev-parse --show-toplevel)/scripts/ci/clear-preinstalled-rust.sh"
           rustup toolchain install
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           node-version: 22
           package-manager-cache: false
       - name: Install the npm dependencies read by the Gradle task buildFrontendStatic
-        if: steps.check_secrets.outputs.configured == 'true'
         working-directory: frontend
         run: npm ci
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           python-version: |
             3.13
             3.11
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           packages: "platform-tools"
       - name: Install the required Android platforms and tools
-        if: steps.check_secrets.outputs.configured == 'true'
         run: python scripts/ci/setup-android-sdk.py
-      - name: Decode the keystore from the secret
-        if: steps.check_secrets.outputs.configured == 'true'
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bobine-release.keystore"
       - name: Resolve versionName and versionCode
-        if: steps.check_secrets.outputs.configured == 'true'
         id: android_version
         run: echo "version_code=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
       - name: Write the build identifiers (bundled COMMIT)
-        if: steps.check_secrets.outputs.configured == 'true'
         env:
           COMMIT_SHORT: ${{ needs.version.outputs.commit_short }}
         run: echo "$COMMIT_SHORT" > COMMIT
       - name: Install nasm (assembler of the x86_64 ffmpeg)
-        if: steps.check_secrets.outputs.configured == 'true'
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           scripts/ci/apt-update.sh -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
       - name: Provide ffmpeg and ffprobe for the Android ABIs (NDK r28c)
-        if: steps.check_secrets.outputs.configured == 'true'
         run: android/scripts/provision_ffmpeg.sh
       - name: Build the Android audio component (Bionic, every published ABI)
-        if: steps.check_secrets.outputs.configured == 'true'
         run: scripts/ci/build-media-android.sh
-      - name: Build and sign (Gradle)
-        if: steps.check_secrets.outputs.configured == 'true'
+      - name: Build the unsigned APKs and Google Play bundles (Gradle, no signing key)
         working-directory: android
         env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/bobine-release.keystore
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_VERSION_NAME: ${{ needs.version.outputs.display_version }}
           ANDROID_VERSION_CODE: ${{ steps.android_version.outputs.version_code }}
-        run: ./gradlew :app:assembleMobileRelease :app:assembleTvRelease --no-daemon
+        run: ./gradlew :app:assembleMobileRelease :app:assembleTvRelease :app:bundleMobileRelease :app:bundleTvRelease --no-daemon
       - name: Check the native ABIs of the APKs (INSTALL_FAILED_NO_MATCHING_ABIS)
-        if: steps.check_secrets.outputs.configured == 'true'
         run: |
           scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/mobile/release/*.apk)" mobile
           scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/tv/release/*.apk)" tv
-      - name: Build the Google Play bundles (.aab)
-        if: steps.check_secrets.outputs.configured == 'true'
-        working-directory: android
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/bobine-release.keystore
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_VERSION_NAME: ${{ needs.version.outputs.display_version }}
-          ANDROID_VERSION_CODE: ${{ steps.android_version.outputs.version_code }}
-        run: ./gradlew :app:bundleMobileRelease :app:bundleTvRelease --no-daemon
-      - name: Verify the signature and content of the bundles
-        if: steps.check_secrets.outputs.configured == 'true'
+      - name: Gather the packages to sign
         run: |
-          python3 scripts/ci/verify-android-bundles.py android/app/build/outputs/bundle/mobileRelease/app-mobile-release.aab
-          python3 scripts/ci/verify-android-bundles.py android/app/build/outputs/bundle/tvRelease/app-tv-release.aab --tv
-      - name: Verify the signature of the built APKs
-        if: steps.check_secrets.outputs.configured == 'true'
-        run: |
-          while IFS= read -r -d '' APK; do
-            echo "Verifying the signature: $APK"
-            "${BOBINE_ANDROID_BUILD_TOOLS}/apksigner" verify --print-certs "$APK"
-            scripts/ci/verify-apk-cert.sh "$APK"
-            "${BOBINE_ANDROID_BUILD_TOOLS}/zipalign" -c -P 16 4 "$APK"
-          done < <(find android/app/build/outputs/apk -name '*release*.apk' -print0)
+          for flavor in mobile tv; do
+            mkdir -p "android-unsigned/$flavor"
+            apks=(android/app/build/outputs/apk/"$flavor"/release/*.apk)
+            [ "${#apks[@]}" -eq 1 ] && [ -f "${apks[0]}" ] || { echo "::error::one $flavor release APK expected"; exit 1; }
+            cp "${apks[0]}" "android-unsigned/$flavor/app-$flavor-release.apk"
+            cp "android/app/build/outputs/bundle/${flavor}Release/app-$flavor-release.aab" "android-unsigned/$flavor/"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.check_secrets.outputs.configured == 'true'
+        if: github.event_name != 'pull_request'
         with:
           retention-days: 1
-          name: bobine-android-apk
-          path: android/app/build/outputs/apk/mobile/release/*.apk
-          if-no-files-found: error
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.check_secrets.outputs.configured == 'true'
-        with:
-          retention-days: 1
-          name: bobine-android-tv-apk
-          path: android/app/build/outputs/apk/tv/release/*.apk
+          name: bobine-android-unsigned
+          path: android-unsigned/
           if-no-files-found: error
 
   android-startup:
@@ -1501,6 +1444,71 @@ jobs:
           git fetch --no-tags origin "+refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}" +refs/heads/main:refs/remotes/origin/main
           python3 scripts/ci/verify-release-tag.py
 
+  android-signing:
+    name: Sign the Android packages to publish
+    needs: [version, ci-ok, release-tag, android-build]
+    if: github.event_name != 'pull_request' && contains(fromJSON('["stable","beta","canary"]'), needs.version.outputs.channel)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    environment:
+      name: android-signing
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: .workflow-tools
+          sparse-checkout: |
+            .github/actions/sign-android-packages
+            scripts/ci
+            android/toolchain.json
+            android/signing-certificate.sha256
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bobine-android-unsigned
+          path: android-packages
+      - name: Check that the signing secrets are set
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: python3 -I .workflow-tools/scripts/ci/check-android-signing.py
+      - name: Sign the APKs and the bundles
+        id: sign
+        uses: ./.workflow-tools/.github/actions/sign-android-packages # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
+        with:
+          directory: android-packages
+          keystore: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Verify the signature, certificate and alignment of the APKs and bundles
+        env:
+          BOBINE_ANDROID_BUILD_TOOLS: ${{ steps.sign.outputs.build-tools }}
+        run: |
+          for APK in android-packages/mobile/app-mobile-release.apk android-packages/tv/app-tv-release.apk; do
+            "${BOBINE_ANDROID_BUILD_TOOLS}/apksigner" verify --print-certs "$APK"
+            .workflow-tools/scripts/ci/verify-apk-cert.sh "$APK"
+            "${BOBINE_ANDROID_BUILD_TOOLS}/zipalign" -c -P 16 4 "$APK"
+          done
+          python3 .workflow-tools/scripts/ci/verify-android-bundles.py android-packages/mobile/app-mobile-release.aab
+          python3 .workflow-tools/scripts/ci/verify-android-bundles.py android-packages/tv/app-tv-release.aab --tv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          retention-days: 1
+          name: bobine-android-apk
+          path: android-packages/mobile/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          retention-days: 1
+          name: bobine-android-tv-apk
+          path: android-packages/tv/*.apk
+          if-no-files-found: error
+
   linux-package-signing:
     name: Sign the Linux packages to publish
     needs: [version, ci-ok, release-tag, linux-packages]
@@ -1549,7 +1557,7 @@ jobs:
 
   release-stable:
     name: Publish Stable Release
-    needs: [version, ci-ok, release-tag, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, linux-packages, linux-package-signing]
+    needs: [version, ci-ok, release-tag, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, android-signing, linux-packages, linux-package-signing]
     if: needs.version.outputs.channel == 'stable'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -1626,7 +1634,7 @@ jobs:
 
   release-canary:
     name: Publish/Update Canary Release
-    needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, firefox-smoke, install-script, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, linux-packages, linux-package-signing]
+    needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, firefox-smoke, install-script, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, android-signing, linux-packages, linux-package-signing]
     if: needs.version.outputs.channel == 'canary'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -1666,7 +1674,7 @@ jobs:
 
   release-beta:
     name: Publish/Update Beta Release
-    needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, linux-packages, linux-package-signing]
+    needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, android-signing, linux-packages, linux-package-signing]
     if: needs.version.outputs.channel == 'beta'
     runs-on: ubuntu-latest
     timeout-minutes: 30

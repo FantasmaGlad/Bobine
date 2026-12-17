@@ -33,12 +33,12 @@ concurrency:
 
 jobs:
   aab:
-    name: Google Play bundles (${{ inputs.tag }})
+    name: Google Play bundles, unsigned build (${{ inputs.tag }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    environment:
-      name: android-signing
-      deployment: false
+    outputs:
+      version_name: ${{ steps.ref.outputs.version_name }}
+      version_code: ${{ steps.ref.outputs.version_code }}
     steps:
       - name: Check that the source ref may be built
         env:
@@ -67,120 +67,141 @@ jobs:
         env:
           PLAY_TAG: ${{ inputs.tag }}
         run: python .workflow-tools/scripts/ci/resolve-play-version.py
-      - name: Check that the signing secrets are set
-        id: check_secrets
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: python .workflow-tools/scripts/ci/check-android-signing.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           node-version: 22
           package-manager-cache: false
       - name: Install the npm dependencies read by the Gradle task buildFrontendStatic
-        if: steps.check_secrets.outputs.configured == 'true'
         working-directory: frontend
         run: npm ci
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           python-version: |
             3.13
             3.11
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           packages: "platform-tools"
       - name: Install the required Android platforms and tools
-        if: steps.check_secrets.outputs.configured == 'true'
         run: python .workflow-tools/scripts/ci/setup-android-sdk.py
-      - name: Decode the keystore from the secret
-        if: steps.check_secrets.outputs.configured == 'true'
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bobine-release.keystore"
       - name: Write the build identifiers (bundled COMMIT)
-        if: steps.check_secrets.outputs.configured == 'true'
         env:
           COMMIT_SHORT: ${{ steps.ref.outputs.commit_short }}
         run: echo "$COMMIT_SHORT" > COMMIT
       - name: Install nasm (assembler of the x86_64 ffmpeg)
-        if: steps.check_secrets.outputs.configured == 'true'
         run: |
           # shellcheck disable=SC2086 # APT_OPTIONS is a list of options
           scripts/ci/apt-update.sh -qq && sudo apt-get ${APT_OPTIONS:-} install -y -qq --no-install-recommends nasm
       - name: Provide ffmpeg and ffprobe for the Android ABIs (NDK r28c)
-        if: steps.check_secrets.outputs.configured == 'true'
         run: android/scripts/provision_ffmpeg.sh
       - name: Select the Rust compiler of the workflow
-        if: steps.check_secrets.outputs.configured == 'true'
         run: |
           RUST_VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open(".workflow-tools/rust-toolchain.toml", "rb"))["toolchain"]["channel"])')"
           rustup toolchain install "$RUST_VERSION" --profile minimal
           echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
       - name: Build the Android audio component (Bionic, every published ABI)
-        if: steps.check_secrets.outputs.configured == 'true'
         run: scripts/ci/build-media-android.sh
-      - name: Build the bundles (.aab)
-        if: steps.check_secrets.outputs.configured == 'true'
+      - name: Build the unsigned bundles and APKs (Gradle, no signing key)
         working-directory: android
         env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/bobine-release.keystore
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_VERSION_NAME: ${{ steps.ref.outputs.version_name }}
           ANDROID_VERSION_CODE: ${{ steps.ref.outputs.version_code }}
         run: ./gradlew :app:bundleMobilePlay :app:bundleTvPlay :app:assembleMobilePlay :app:assembleTvPlay --no-daemon
-      - name: Name and verify the bundles
-        if: steps.check_secrets.outputs.configured == 'true'
+      - name: Name the packages and check their content
         env:
           VERSION_NAME: ${{ steps.ref.outputs.version_name }}
-          VERSION_CODE: ${{ steps.ref.outputs.version_code }}
         run: |
           mkdir -p aab-out
           cp android/app/build/outputs/bundle/mobilePlay/*.aab "aab-out/Bobine-${VERSION_NAME}.aab"
           cp android/app/build/outputs/bundle/tvPlay/*.aab "aab-out/Bobine-TV-${VERSION_NAME}.aab"
           cp android/app/build/outputs/apk/mobile/play/*.apk "aab-out/Bobine-${VERSION_NAME}-play.apk"
           cp android/app/build/outputs/apk/tv/play/*.apk "aab-out/Bobine-TV-${VERSION_NAME}-play.apk"
-          for AAB in aab-out/*.aab; do
-            sha256sum "$AAB"
-          done
           AAPT2="$BOBINE_ANDROID_BUILD_TOOLS/aapt2"
           python3 .workflow-tools/scripts/ci/check-play-manifest.py android/app/build/intermediates/merged_manifests/mobilePlay/processMobilePlayManifest/AndroidManifest.xml android/app/build/intermediates/merged_manifests/tvPlay/processTvPlayManifest/AndroidManifest.xml
-          python3 .workflow-tools/scripts/ci/verify-android-bundles.py "aab-out/Bobine-${VERSION_NAME}.aab"
-          python3 .workflow-tools/scripts/ci/verify-android-bundles.py "aab-out/Bobine-TV-${VERSION_NAME}.aab" --tv
           for APK in aab-out/*-play.apk; do
-            "$BOBINE_ANDROID_BUILD_TOOLS/apksigner" verify --print-certs "$APK"
-            "$BOBINE_ANDROID_BUILD_TOOLS/zipalign" -c -P 16 4 "$APK"
             permissions="$("$AAPT2" dump permissions "$APK")"
             if grep -q REQUEST_INSTALL_PACKAGES <<< "$permissions"; then
               echo "::error::$APK contient REQUEST_INSTALL_PACKAGES"; exit 1
             fi
-            sha256sum "$APK"
           done
           .workflow-tools/scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/mobile/play/*.apk)" mobile
           .workflow-tools/scripts/ci/verify-apk-abis.sh "$(ls android/app/build/outputs/apk/tv/play/*.apk)" tv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          retention-days: 1
+          name: bobine-play-unsigned-${{ steps.ref.outputs.version_name }}
+          path: aab-out/
+          if-no-files-found: error
+
+  sign:
+    name: Sign and upload the Google Play bundles (${{ inputs.tag }})
+    needs: [aab]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    environment:
+      name: android-signing
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .workflow-tools
+          sparse-checkout: |
+            .github/actions/sign-android-packages
+            scripts/ci
+            android/toolchain.json
+            android/signing-certificate.sha256
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bobine-play-unsigned-${{ needs.aab.outputs.version_name }}
+          path: aab-out
+      - name: Check that the signing secrets are set
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: python3 -I .workflow-tools/scripts/ci/check-android-signing.py
+      - name: Sign the bundles and the APKs
+        id: sign
+        uses: ./.workflow-tools/.github/actions/sign-android-packages # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
+        with:
+          directory: aab-out
+          keystore: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Verify the signed bundles and APKs
+        env:
+          BOBINE_ANDROID_BUILD_TOOLS: ${{ steps.sign.outputs.build-tools }}
+          VERSION_NAME: ${{ needs.aab.outputs.version_name }}
+          VERSION_CODE: ${{ needs.aab.outputs.version_code }}
+        run: |
+          python3 .workflow-tools/scripts/ci/verify-android-bundles.py "aab-out/Bobine-${VERSION_NAME}.aab"
+          python3 .workflow-tools/scripts/ci/verify-android-bundles.py "aab-out/Bobine-TV-${VERSION_NAME}.aab" --tv
+          for APK in aab-out/*-play.apk; do
+            "$BOBINE_ANDROID_BUILD_TOOLS/apksigner" verify --print-certs "$APK"
+            .workflow-tools/scripts/ci/verify-apk-cert.sh "$APK"
+            "$BOBINE_ANDROID_BUILD_TOOLS/zipalign" -c -P 16 4 "$APK"
+          done
+          sha256sum aab-out/*.aab aab-out/*-play.apk
           echo "versionName=${VERSION_NAME} versionCode=${VERSION_CODE}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.check_secrets.outputs.configured == 'true'
         with:
           retention-days: 3
-          name: bobine-play-aab-${{ steps.ref.outputs.version_name }}
+          name: bobine-play-aab-${{ needs.aab.outputs.version_name }}
           path: |
             aab-out/*.aab
             aab-out/*-play.apk
           if-no-files-found: error
       - name: Check that the Google Play service account is set
-        if: steps.check_secrets.outputs.configured == 'true'
         id: play_secret
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -200,7 +221,7 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.bobine.app
-          releaseFiles: aab-out/Bobine-${{ steps.ref.outputs.version_name }}.aab
+          releaseFiles: aab-out/Bobine-${{ needs.aab.outputs.version_name }}.aab
           track: ${{ inputs.play_track }}
           status: draft
       - name: Upload the Android TV application to Google Play (draft)
@@ -209,6 +230,26 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.bobine.app.tv
-          releaseFiles: aab-out/Bobine-TV-${{ steps.ref.outputs.version_name }}.aab
+          releaseFiles: aab-out/Bobine-TV-${{ needs.aab.outputs.version_name }}.aab
           track: ${{ inputs.play_track }}
           status: draft
+
+  drop-unsigned:
+    name: Drop the unsigned bundles
+    needs: [aab, sign]
+    if: always() && needs.aab.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete the unsigned artifact of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: bobine-play-unsigned-${{ needs.aab.outputs.version_name }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+            -q ".artifacts[] | select(.name == \"$NAME\") | .id" \
+            | while read -r id; do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            done
