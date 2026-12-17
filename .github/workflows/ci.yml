@@ -1444,10 +1444,32 @@ jobs:
           git fetch --no-tags origin "+refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}" +refs/heads/main:refs/remotes/origin/main
           python3 scripts/ci/verify-release-tag.py
 
+  stable-approval:
+    name: Approve the stable release
+    needs: [version, release-tag]
+    if: needs.version.outputs.channel == 'stable'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    environment:
+      name: stable-release
+      deployment: false
+    steps:
+      - name: Stable release approved
+        env:
+          TAG: ${{ needs.version.outputs.tag_name }}
+          COMMIT: ${{ github.sha }}
+        run: echo "Stable release ${TAG} approved for the commit ${COMMIT}."
+
   android-signing:
     name: Sign the Android packages to publish
-    needs: [version, ci-ok, release-tag, android-build]
-    if: github.event_name != 'pull_request' && contains(fromJSON('["stable","beta","canary"]'), needs.version.outputs.channel)
+    needs: [version, ci-ok, release-tag, stable-approval, android-build]
+    if: >-
+      always() && !cancelled() && github.event_name != 'pull_request' &&
+      contains(fromJSON('["stable","beta","canary"]'), needs.version.outputs.channel) &&
+      needs.version.result == 'success' && needs.ci-ok.result == 'success' &&
+      needs.release-tag.result == 'success' && needs.android-build.result == 'success' &&
+      (needs.stable-approval.result == 'success' || (needs.version.outputs.channel != 'stable' && needs.stable-approval.result == 'skipped'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -1511,8 +1533,13 @@ jobs:
 
   linux-package-signing:
     name: Sign the Linux packages to publish
-    needs: [version, ci-ok, release-tag, linux-packages]
-    if: github.event_name != 'pull_request' && contains(fromJSON('["stable","beta","canary"]'), needs.version.outputs.channel)
+    needs: [version, ci-ok, release-tag, stable-approval, linux-packages]
+    if: >-
+      always() && !cancelled() && github.event_name != 'pull_request' &&
+      contains(fromJSON('["stable","beta","canary"]'), needs.version.outputs.channel) &&
+      needs.version.result == 'success' && needs.ci-ok.result == 'success' &&
+      needs.release-tag.result == 'success' && needs.linux-packages.result == 'success' &&
+      (needs.stable-approval.result == 'success' || (needs.version.outputs.channel != 'stable' && needs.stable-approval.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -1557,7 +1584,7 @@ jobs:
 
   release-stable:
     name: Publish Stable Release
-    needs: [version, ci-ok, release-tag, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, android-signing, linux-packages, linux-package-signing]
+    needs: [version, ci-ok, release-tag, stable-approval, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, android-signing, linux-packages, linux-package-signing]
     if: needs.version.outputs.channel == 'stable'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -1612,7 +1639,7 @@ jobs:
 
   release-gitlab:
     name: Copy the Stable release to GitLab
-    needs: [version, release-stable]
+    needs: [version, stable-approval, release-stable]
     if: needs.version.outputs.channel == 'stable'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -1714,10 +1741,10 @@ jobs:
 
   publish-linux-packages:
     name: Publish the Linux repositories (packages.bobine.fit)
-    needs: [version, linux-deb, release-tag, linux-package-signing, release-stable, release-beta, release-canary]
+    needs: [version, linux-deb, release-tag, stable-approval, linux-package-signing, release-stable, release-beta, release-canary]
     if: |
       always() && !cancelled() && needs.release-tag.result == 'success' && needs.linux-package-signing.result == 'success' &&
-      (needs.release-stable.result == 'success' ||
+      ((needs.release-stable.result == 'success' && needs.stable-approval.result == 'success') ||
        (needs.release-beta.result == 'success' && needs.release-beta.outputs.published == 'true') ||
        (needs.release-canary.result == 'success' && needs.release-canary.outputs.published == 'true'))
     runs-on: ubuntu-latest
