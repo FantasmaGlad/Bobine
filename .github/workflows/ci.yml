@@ -192,7 +192,7 @@ jobs:
             !~/.gradle/caches/modules-2/gc.properties
           key: codeql-gradle-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'android/gradle/verification-metadata.xml') }}
           restore-keys: codeql-gradle-
-      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.language == 'java-kotlin' && 'manual' || 'none' }}
@@ -204,7 +204,7 @@ jobs:
           -x buildFrontendStatic -x stagePythonSources
           -x installMobileDebugPythonRequirements -x installMobilePlayPythonRequirements
           --no-daemon --no-build-cache -Pkotlin.compiler.execution.strategy=in-process
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:${{ matrix.language }}
 
