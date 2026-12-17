@@ -682,7 +682,7 @@ jobs:
           for flavor in mobile tv; do
             mkdir -p "android-unsigned/$flavor"
             apks=(android/app/build/outputs/apk/"$flavor"/release/*.apk)
-            [ "${#apks[@]}" -eq 1 ] && [ -f "${apks[0]}" ] || { echo "::error::one $flavor release APK expected"; exit 1; }
+            if [ "${#apks[@]}" -ne 1 ] || [ ! -f "${apks[0]}" ]; then echo "::error::one $flavor release APK expected"; exit 1; fi
             cp "${apks[0]}" "android-unsigned/$flavor/app-$flavor-release.apk"
             cp "android/app/build/outputs/bundle/${flavor}Release/app-$flavor-release.aab" "android-unsigned/$flavor/"
           done

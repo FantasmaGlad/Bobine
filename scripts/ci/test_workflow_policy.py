@@ -306,7 +306,8 @@ class InnoSetupTests(unittest.TestCase):
         self.assertRegex(self.SCRIPT, r"\$Size = [1-9]\d+")
         verified = self.SCRIPT.index("Get-FileHash -Algorithm SHA256")
         self.assertLess(verified, self.SCRIPT.index("Start-Process -FilePath $installer"))
-        self.assertIn(".VersionInfo.ProductVersion", self.SCRIPT)
+        self.assertIn('"Setup version: Inno Setup version $Version"', self.SCRIPT)
+        self.assertNotIn("VersionInfo", self.SCRIPT)
 
 
 class MacosArchitecturesTests(unittest.TestCase):

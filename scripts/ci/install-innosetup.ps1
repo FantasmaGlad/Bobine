@@ -19,7 +19,8 @@ if ($process.ExitCode -ne 0) { throw "Inno Setup $Version installer exited with 
 Remove-Item $installer
 
 $iscc = Join-Path $Destination 'ISCC.exe'
-$found = (Get-Item $iscc).VersionInfo.ProductVersion
-if (-not $found -or -not $found.StartsWith($Version)) { throw "$iscc reports version '$found', not $Version." }
+if (-not (Test-Path $iscc -PathType Leaf)) { throw "$iscc is missing after the installation." }
+$log = "$Destination-install.log"
+if (-not (Select-String -Path $log -SimpleMatch "Setup version: Inno Setup version $Version" -Quiet)) { throw "$log does not record Inno Setup $Version." }
 "iscc=$iscc" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 Write-Output "Inno Setup $Version installed in $Destination (SHA-256 verified)."
