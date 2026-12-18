@@ -196,6 +196,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.language == 'java-kotlin' && 'manual' || 'none' }}
+          queries: security-and-quality
       - name: Compile the Android sources
         if: matrix.language == 'java-kotlin'
         working-directory: android
