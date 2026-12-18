@@ -58,7 +58,7 @@ Verifying a download: [SECURITY.md](docs/SECURITY.md#verification).
 
 ## Update channels
 
-Switchable at any time in **Settings, Software Updates**.
+Switchable at any time in **Settings, Updates**.
 
 | Channel | When | Use |
 | :--- | :--- | :--- |
