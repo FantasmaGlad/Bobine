@@ -1,6 +1,6 @@
 # Security Policy
 
-[Version française](fr/SECURITY.md). Disclosure site: [security.bobine.fit](https://security.bobine.fit). Signed [security.txt](https://bobine.fit/.well-known/security.txt) ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)).
+[Version française](fr/SECURITY.md). Disclosure site: [security.bobine.fit](https://security.bobine.fit). Signed [security.txt](https://bobine.fit/.well-known/security.txt) ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)). OpenSSF Best Practices: [passing](https://www.bestpractices.dev/projects/18322).
 
 ## Supported versions
 
@@ -41,7 +41,7 @@ Targets, not contractual commitments:
 
 **Trust model**: local network only, no user accounts. Public peer and forwarded IPs (`X-Forwarded-For`, `Forwarded`) are rejected unless allowed via `BOBINE_ALLOWED_NETWORKS`. Proxied requests never receive local-screen rights; cross-origin state-changing requests and WebSockets are rejected; installers restrict firewall rules to private networks. Bypassing any of these controls is in scope.
 
-**Out of scope**: third-party services (Vercel, Cloudflare, GitHub, Resend), social engineering, physical access, DoS, mass scans, findings without demonstrable impact, content or translation errors.
+**Out of scope**: third-party services (Cloudflare, GitHub), social engineering, physical access, DoS, mass scans, findings without demonstrable impact, content or translation errors.
 
 **Good-faith research**: no legal action for good-faith testing within scope; do not destroy data, disrupt service, install persistence or disclose before fix. No bounty program.
 

@@ -1,6 +1,6 @@
 # Politique de sécurité
 
-[English version](../SECURITY.md). Site dédié : [security.bobine.fit](https://security.bobine.fit/fr/). [`security.txt`](https://bobine.fit/.well-known/security.txt) signé ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)).
+[English version](../SECURITY.md). Site dédié : [security.bobine.fit](https://security.bobine.fit/fr/). [`security.txt`](https://bobine.fit/.well-known/security.txt) signé ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)). OpenSSF Best Practices : [niveau passing](https://www.bestpractices.dev/fr/projects/18322).
 
 ## Versions prises en charge
 
@@ -41,7 +41,7 @@ Objectifs, sans engagement contractuel :
 
 **Modèle de confiance** : réseau local seul, sans compte. Toute IP publique (pair TCP, `X-Forwarded-For`, `Forwarded`) est refusée sauf autorisation par `BOBINE_ALLOWED_NETWORKS`. Une requête relayée n'a jamais les droits de l'écran local ; les requêtes modifiantes et WebSockets d'une autre origine sont refusés ; les installateurs limitent le pare-feu aux réseaux privés. Contourner ces contrôles est dans le périmètre.
 
-**Hors périmètre** : services tiers (Vercel, Cloudflare, GitHub, Resend), ingénierie sociale, accès physique, déni de service, scans massifs, constats sans impact démontrable, erreurs de contenu ou traduction.
+**Hors périmètre** : services tiers (Cloudflare, GitHub), ingénierie sociale, accès physique, déni de service, scans massifs, constats sans impact démontrable, erreurs de contenu ou traduction.
 
 **Recherche de bonne foi** : aucune poursuite dans le périmètre ci-dessus ; ne pas détruire de données, perturber le service, installer de persistance ni divulguer avant correctif. Pas de programme de prime.
 

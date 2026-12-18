@@ -18,7 +18,7 @@ Tout changement de schéma passe par une migration idempotente dans `backend/app
 
 ## Vérifications
 
-Exécuter les contrôles de chaque composant touché avant d'ouvrir une demande de fusion. La CI applique les mêmes.
+Exécuter les contrôles de chaque composant touché avant d'ouvrir une demande de fusion. La CI applique les mêmes ; une demande de fusion n'est fusionnée que si le contrôle requis `ci-ok` passe.
 
 Backend (Python 3.11-3.13, nécessite `ffmpeg`, `pytest`, `httpx`) :
 
