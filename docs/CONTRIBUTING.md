@@ -18,7 +18,7 @@ Schema changes go through idempotent migrations in `backend/app/database/` with 
 
 ## Checks
 
-Run the checks for every component you touch before opening a pull request. CI enforces the same ones.
+Run the checks for every component you touch before opening a pull request. CI enforces the same ones; a pull request merges only when the required check `ci-ok` passes.
 
 Backend (Python 3.11-3.13, requires `ffmpeg`, `pytest`, `httpx`):
 
