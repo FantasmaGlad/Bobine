@@ -1161,7 +1161,7 @@ jobs:
         run: |
           scripts/ci/apt-install-cached.sh ~/deb-deps ./dist-deb/bobine_*_${{ matrix.deb_arch }}.deb
           test -x /usr/bin/bobine
-          /usr/bin/bobine --version | grep -q '^bobine '
+          grep -q '^bobine ' <<< "$(/usr/bin/bobine --version)"
           test -f /usr/share/applications/com.bobine.app.desktop
           test -f /usr/share/metainfo/com.bobine.app.metainfo.xml
           test -f /usr/lib/systemd/user/bobine.service
