@@ -41,16 +41,16 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-Additional checks in `native/media/`:
+Formatting of the whole workspace (in `native/`) and licenses of the bundled media dependencies (at the repository root):
 
 ```bash
-cargo fmt --check
+cargo fmt --all --check
 python3 scripts/ci/check-media-licenses.py --offline
 ```
 
 ## Commits and pull requests
 
-Commits use [Conventional Commits](https://www.conventionalcommits.org/) in English, lowercase, with a scope: `type(scope): imperative subject`.
+Commits use [Conventional Commits](https://www.conventionalcommits.org/) in English, lowercase: `type(scope): imperative subject`, the scope being optional.
 
 | Type | Purpose |
 | :--- | :--- |
@@ -63,7 +63,7 @@ Commits use [Conventional Commits](https://www.conventionalcommits.org/) in Engl
 | `build`, `ci`, `chore` | packaging, CI, maintenance |
 | `revert` | revert a commit |
 
-Rebase on `main`, keep each commit buildable, and drop fixup or wip commits. Never commit secrets, personal data, media files, real hosts or generated artifacts. Never edit `VERSION` or `docs/releases/`.
+Merge `main` into your branch when it falls behind, never rebase a pushed branch, keep each commit buildable, and drop fixup or wip commits. Never commit secrets, personal data, media files, real hosts or generated artifacts. Never edit `VERSION` or `docs/releases/`.
 
 In the pull request description, state: problem and cause, approach, exact checks and platforms tested, risks, and documentation updates.
 

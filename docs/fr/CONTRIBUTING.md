@@ -41,16 +41,16 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-Contrôles supplémentaires dans `native/media/` :
+Formatage de tout l'espace de travail (dans `native/`) et licences des dépendances média embarquées (à la racine du dépôt) :
 
 ```bash
-cargo fmt --check
+cargo fmt --all --check
 python3 scripts/ci/check-media-licenses.py --offline
 ```
 
 ## Commits et demandes de fusion
 
-Les commits suivent [Conventional Commits](https://www.conventionalcommits.org/) en anglais, en minuscules, avec un scope : `type(scope): imperative subject`.
+Les commits suivent [Conventional Commits](https://www.conventionalcommits.org/) en anglais, en minuscules : `type(scope): imperative subject`, le scope étant facultatif.
 
 | Type | Usage |
 | :--- | :--- |
@@ -63,7 +63,7 @@ Les commits suivent [Conventional Commits](https://www.conventionalcommits.org/)
 | `build`, `ci`, `chore` | empaquetage, CI, maintenance |
 | `revert` | annulation d'un commit |
 
-Rebaser sur `main`, garder chaque commit compilable et retirer les commits fixup ou wip. Ne jamais commiter de secrets, données personnelles, médias, hôtes réels ou artefacts générés. Ne pas modifier `VERSION` ni `docs/releases/`.
+Fusionner `main` dans sa branche quand elle prend du retard, ne jamais rebaser une branche poussée, garder chaque commit compilable et retirer les commits fixup ou wip. Ne jamais commiter de secrets, données personnelles, médias, hôtes réels ou artefacts générés. Ne pas modifier `VERSION` ni `docs/releases/`.
 
 Indiquer dans la demande de fusion : problème et cause, approche, commandes et plateformes testées, risques et mise à jour de documentation.
 
