@@ -1,15 +1,15 @@
 name: Mirror
 
-# Refs moved with the workflow token start no workflow: the schedule catches them.
 on:
   push:
+    branches:
+      - main
   delete:
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: mirror
@@ -17,19 +17,8 @@ concurrency:
 
 jobs:
   gitlab:
-    name: Copy to GitLab
-    if: github.repository_owner == 'FantasmaGlad' && github.actor != 'dependabot[bot]'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - name: Copy branches and tags
-        env:
-          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
-          GIT_CONFIG_COUNT: "1"
-          GIT_CONFIG_KEY_0: credential.https://gitlab.com.helper
-          GIT_CONFIG_VALUE_0: '!f() { echo username=oauth2; echo "password=${GITLAB_TOKEN}"; }; f'
-          REPOSITORY: ${{ github.event.repository.name }}
-        run: |
-          git clone --bare --quiet "https://github.com/${GITHUB_REPOSITORY}.git" repository.git
-          git -C repository.git push --prune "https://gitlab.com/FantasmaGlad/${REPOSITORY}.git" \
-            '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
+    if: github.repository_owner == 'FantasmaGlad' && github.actor != 'dependabot[bot]' && github.ref == 'refs/heads/main'
+    uses: FantasmaGlad/bobine-collaboration/.github/workflows/gitlab-mirror.yml@a21786cf3d83f3293e6ced38b562a299424ec9fe # zizmor: ignore[stale-action-refs] workflow of this project, pinned to the commit that introduced it, untagged
+    permissions: {}
+    secrets:
+      GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
