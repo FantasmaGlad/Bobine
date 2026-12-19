@@ -4,7 +4,7 @@
 
 ## Engagement
 
-Les contributeurs, utilisateurs et le mainteneur s'engagent à garantir une participation exempte de harcèlement pour toutes et tous, indépendamment des caractéristiques personnelles, de l'identité, du parcours ou du niveau d'expérience.
+Toute personne qui prend part à Bobine s'engage à garantir une participation exempte de harcèlement pour toutes et tous, indépendamment des caractéristiques personnelles, de l'identité, du parcours ou du niveau d'expérience.
 
 ## Standards
 
@@ -14,7 +14,7 @@ Les contributeurs, utilisateurs et le mainteneur s'engagent à garantir une part
 
 ## Périmètre et application
 
-Ce code s'applique sur GitHub (tickets, demandes de fusion, discussions, revues), sur `bobine.fit` et sur tout canal officiel du projet. Un désaccord technique argumenté n'est pas une violation. Le mainteneur applique ces règles et peut modifier, retirer ou refuser toute contribution non conforme.
+Ce code s'applique sur GitHub (tickets, demandes de fusion, discussions, revues), sur `bobine.fit` et sur tout canal officiel du projet. Un désaccord technique argumenté n'est pas une violation. Les signalements envoyés à l'adresse ci-dessous sont traités : une contribution non conforme peut être modifiée, retirée ou refusée.
 
 | Niveau | Mesure |
 | :--- | :--- |
@@ -25,7 +25,7 @@ Ce code s'applique sur GitHub (tickets, demandes de fusion, discussions, revues)
 
 ## Signalement et recours
 
-Signaler tout comportement inacceptable en privé à [conduct@bobine.fit](mailto:conduct@bobine.fit) avec liens ou contexte. Accusé de réception visé sous 7 jours ; confidentialité garantie sauf obligation légale. Tout signalement visant le mainteneur unique relève du [signalement d'abus GitHub](https://support.github.com/contact/report-abuse). Toute décision peut faire l'objet d'un recours écrit sous 30 jours.
+Signaler tout comportement inacceptable en privé à [conduct@bobine.fit](mailto:conduct@bobine.fit) avec liens ou contexte. Accusé de réception visé sous 7 jours ; confidentialité garantie sauf obligation légale. Tout signalement visant la personne qui lit cette adresse relève du [signalement d'abus GitHub](https://support.github.com/contact/report-abuse). Toute décision peut faire l'objet d'un recours écrit sous 30 jours.
 
 ## Attribution
 
