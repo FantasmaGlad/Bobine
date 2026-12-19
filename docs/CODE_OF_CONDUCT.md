@@ -4,7 +4,7 @@
 
 ## Pledge
 
-Contributors, users and the maintainer pledge to keep participation in Bobine harassment-free for everyone, regardless of personal characteristics, identity, background or experience level.
+Everyone who takes part in Bobine pledges to keep participation harassment-free for everyone, regardless of personal characteristics, identity, background or experience level.
 
 ## Standards
 
@@ -14,7 +14,7 @@ Contributors, users and the maintainer pledge to keep participation in Bobine ha
 
 ## Scope and enforcement
 
-This code applies to GitHub (issues, pull requests, discussions, reviews), `bobine.fit` and all official project channels. Technical disagreement on merit is not a violation. The maintainer enforces these standards and may edit, remove or reject non-compliant contributions.
+This code applies to GitHub (issues, pull requests, discussions, reviews), `bobine.fit` and all official project channels. Technical disagreement on merit is not a violation. Reports sent to the address below are acted on: a non-compliant contribution may be edited, removed or rejected.
 
 | Level | Action |
 | :--- | :--- |
@@ -25,7 +25,7 @@ This code applies to GitHub (issues, pull requests, discussions, reviews), `bobi
 
 ## Reporting and appeals
 
-Report unacceptable behavior privately to [conduct@bobine.fit](mailto:conduct@bobine.fit) with links or context. Reports are acknowledged within 7 days and kept confidential unless disclosure is required by law. Reports concerning the single maintainer go to [GitHub abuse reporting](https://support.github.com/contact/report-abuse). Decisions may be appealed in writing within 30 days.
+Report unacceptable behavior privately to [conduct@bobine.fit](mailto:conduct@bobine.fit) with links or context. Reports are acknowledged within 7 days and kept confidential unless disclosure is required by law. Reports concerning the person who reads that address go to [GitHub abuse reporting](https://support.github.com/contact/report-abuse). Decisions may be appealed in writing within 30 days.
 
 ## Attribution
 
