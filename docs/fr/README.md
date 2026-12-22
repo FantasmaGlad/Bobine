@@ -29,6 +29,16 @@
 
 ---
 
+## Ce que fait Bobine
+
+Bobine diffuse les vidéos et la musique d'une salle de sport ou d'un studio depuis une seule machine du réseau local. Il pilote les écrans et le son des salles, et joue sans connexion à Internet.
+
+Les cours enregistrés démarrent à la main ou selon un planning. Le coach suit un écran avec minuteur, les adhérents choisissent une vidéo sur une borne, et entre les cours les écrans affichent des images pendant qu'une radio diffuse musique et annonces.
+
+Un téléphone, une tablette ou un ordinateur du réseau pilote l'ensemble depuis son navigateur, et la commande `bobine` fait de même depuis un terminal.
+
+Internet ne sert qu'à télécharger Bobine et ses mises à jour. Sous Linux, Windows et macOS, une mise à jour ne s'installe qu'une fois sa signature vérifiée.
+
 ## Téléchargement
 
 Version Stable 7.1.1. Autres versions : [releases](https://github.com/FantasmaGlad/Bobine/releases).

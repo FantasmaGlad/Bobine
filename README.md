@@ -29,6 +29,16 @@
 
 ---
 
+## What it does
+
+Bobine plays the videos and the music of a gym or a studio from one machine on the local network. It drives the screens and the sound of the rooms and plays without an Internet connection.
+
+Recorded classes start by hand or on a schedule. The coach follows a screen with a timer, members choose a video on a kiosk, and between classes the screens show images while a radio plays music and announcements.
+
+A phone, a tablet or a computer on the network controls everything from its browser, and the `bobine` command does the same from a terminal.
+
+The Internet is used only to download Bobine and its updates. On Linux, Windows and macOS, an update is installed only after its signature is verified.
+
 ## Download
 
 Stable 7.1.1. Other versions: [releases](https://github.com/FantasmaGlad/Bobine/releases).
