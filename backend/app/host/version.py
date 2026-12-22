@@ -11,7 +11,7 @@ from app.paths import ROOT_DIR
 
 logger = logging.getLogger(__name__)
 
-_FALLBACK_VERSION = "7.1.0"
+_FALLBACK_VERSION = "7.1.1"
 _FALLBACK_COMMIT = "unknown"
 
 
