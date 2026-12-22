@@ -3,7 +3,7 @@ name = "bobine-projector"
 version = "0.1.0"
 edition = "2021"
 description = "Fenetre native plein ecran de Bobine pour le projecteur (macOS) : affiche /cinema sur l'ecran externe sans navigateur."
-license = "AGPL-3.0-or-later"
+license = "MIT"
 repository = "https://github.com/FantasmaGlad/Bobine"
 publish = false
 

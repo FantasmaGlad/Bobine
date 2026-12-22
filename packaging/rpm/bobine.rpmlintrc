@@ -9,3 +9,5 @@ addFilter("no-manual-page-for-binary")
 addFilter("files-duplicate")
 # PyInstaller writes base_library.zip uncompressed
 addFilter(r"uncompressed-zip /usr/lib/bobine/base_library\.zip$")
+# upstream license texts are shipped verbatim, old FSF address included
+addFilter(r"incorrect-fsf-address /usr/lib/bobine/licenses/python/")

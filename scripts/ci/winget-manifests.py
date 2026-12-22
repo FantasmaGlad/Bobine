@@ -62,7 +62,7 @@ def manifests(sums: dict[str, str], tag: str) -> dict[str, str]:
 
     about = (
         f"Publisher: FantasmaGlad\nPublisherUrl: https://github.com/FantasmaGlad\nPackageName: {spec['name']}\n"
-        f"PackageUrl: https://bobine.fit\nLicense: AGPL-3.0\nLicenseUrl: https://github.com/{REPO}/blob/main/LICENSE\n"
+        f"PackageUrl: https://bobine.fit\nLicense: MIT\nLicenseUrl: https://github.com/{REPO}/blob/{tag}/LICENSE\n"
         f"ReleaseNotesUrl: https://github.com/{REPO}/releases/tag/{tag}\n"
     )
     def schema(kind: str) -> str:

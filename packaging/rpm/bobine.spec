@@ -12,7 +12,7 @@ Name:           bobine
 Version:        %{bobine_version}
 Release:        %{bobine_release}
 Summary:        Video and audio playout for gyms and fitness studios
-License:        AGPL-3.0-or-later
+License:        MIT
 URL:            https://bobine.fit
 Source0:        bobine-root.tar
 AutoReqProv:    no
@@ -44,7 +44,7 @@ and chapters; coach mode with a timer and animated backgrounds; background
 radio with crossfade and voice announcements; mobile remote control and web
 administration; backup, restore and factory reset.
 
-Released under the GNU AGPL v3.0 or later.
+Released under the MIT license.
 Source code: https://github.com/FantasmaGlad/Bobine
 
 %prep

@@ -1175,6 +1175,7 @@ jobs:
           { /usr/lib/bobine/bobine-devices displays || true; } | python3 -c 'import json, sys; report = json.load(sys.stdin); assert "displays" in report or "error" in report, report'
           test -f /usr/share/icons/hicolor/256x256/apps/bobine.png
           test -f /usr/share/pixmaps/bobine.png
+          bash scripts/ci/check-bundled-licenses.sh /usr/lib/bobine
       - name: Check the installed remote control udev rule
         if: matrix.deb_arch == 'amd64'
         run: |

@@ -10,7 +10,7 @@ Keep the single-process, offline-first architecture (FastAPI and SQLite); no clo
 
 Fix root causes, not symptoms: no silent `try`/`except`, retries, sleeps or workarounds masking a failure.
 
-You answer for every line you submit: understand it, run it, verify AGPL-3.0 license compatibility, and submit no unreviewed or bulk automated changes.
+You answer for every line you submit: understand it, run it, verify that its license allows distribution under MIT, and submit no unreviewed or bulk automated changes.
 
 Target profiles are Android and Android TV (ARM), Linux desktop, Windows and macOS; state explicitly what you tested and what you did not.
 
@@ -69,6 +69,6 @@ In the pull request description, state: problem and cause, approach, exact check
 
 ## Dependencies and license
 
-A new dependency requires justification in the pull request: need, alternatives, AGPL-3.0 compatibility, maintenance status, offline operation and footprint.
+A new dependency requires justification in the pull request: need, alternatives, a license compatible with distribution under MIT, maintenance status, offline operation and footprint.
 
-Contributions are accepted under [GNU AGPL-3.0](../LICENSE).
+Contributions are accepted under the [MIT license](../LICENSE).
