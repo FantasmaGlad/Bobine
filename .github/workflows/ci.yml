@@ -1674,7 +1674,9 @@ jobs:
   release-canary:
     name: Publish/Update Canary Release
     needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, firefox-smoke, install-script, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, android-signing, linux-packages, linux-package-signing]
-    if: needs.version.outputs.channel == 'canary'
+    if: >-
+      always() && !cancelled() && needs.version.outputs.channel == 'canary' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
@@ -1714,7 +1716,9 @@ jobs:
   release-beta:
     name: Publish/Update Beta Release
     needs: [version, ci-ok, backend, backend-android-compat, android-startup, frontend, windows-build, windows-build-arm64, linux-deb, macos-build, android-build, android-signing, linux-packages, linux-package-signing]
-    if: needs.version.outputs.channel == 'beta'
+    if: >-
+      always() && !cancelled() && needs.version.outputs.channel == 'beta' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
