@@ -214,8 +214,9 @@ class StableApprovalTests(unittest.TestCase):
             condition = re.search(r"\n    if: (.*?)\n    runs-on", job(f"release-{channel}"), re.S).group(1)
             self.assertIn("always() && !cancelled()", condition, channel)
             self.assertIn(f"needs.version.outputs.channel == '{channel}'", condition, channel)
-            for result in ("failure", "cancelled", "skipped"):
-                self.assertIn(f"!contains(needs.*.result, '{result}')", condition, channel)
+            self.assertNotIn("needs.*", condition, "needs.* also sees the skipped approval, an indirect need")
+            for need in self.needs(f"release-{channel}"):
+                self.assertIn(f"needs.{need}.result == 'success'", condition, f"release-{channel} ignores {need}")
 
     def test_a_refused_approval_stops_every_stable_publication(self):
         self.assertIn("(needs.release-stable.result == 'success' && needs.stable-approval.result == 'success')",
