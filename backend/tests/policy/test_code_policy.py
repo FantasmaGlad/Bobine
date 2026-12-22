@@ -23,6 +23,7 @@ RULES = {
     "script téléchargé exécuté sans vérification": (re.compile(r"\b(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b"), EXECUTED),
     "dérogation globale": (re.compile(r"#\s*noqa(?!:)|#\s*type:\s*ignore(?!\[)|@ts-ignore|eslint-disable(-next-line|-line)?\s*(\*/)?\s*$|#!\[allow\(warnings\)\]"), CODE),
     "décodeur d'image non borné": (re.compile(r"\bImage\.open\((?![^)]*formats=)"), re.compile(r"^backend/app/.*\.py$")),
+    "calcul ImageMath de Pillow (GHSA-rr9w-vmjp-9cg9)": (re.compile(r"\bImageMath\b"), re.compile(r"\.py$")),
     "test neutralisé": (re.compile(r"@pytest\.mark\.skip\b(?!if)|pytest\.mark\.xfail|@unittest\.skip\(|expectedFailure|@pytest\.mark\.flaky|reruns\s*=|\b(describe|it|test)\.(only|skip|todo)\(|\{\s*skip\s*:\s*true|@Ignore\b|#\[ignore\]"), TESTS),
 }
 HTML_SINK = re.compile(r"dangerouslySetInnerHTML|\.(inner|outer)HTML\s*=")
