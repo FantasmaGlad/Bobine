@@ -1,4 +1,4 @@
-name: GitLab release
+name: Gitea release
 
 on:
   workflow_dispatch:
@@ -11,20 +11,23 @@ permissions:
   contents: read
 
 concurrency:
-  group: gitlab-release-${{ inputs.tag }}
+  group: gitea-release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
   copy:
-    name: Copy the Stable release to GitLab
+    name: Copy the Stable release to Gitea
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    environment:
+      name: gitea-release
+      deployment: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/copy-release-to-gitlab # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
+      - uses: ./.github/actions/copy-release-to-gitea # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           tag: ${{ inputs.tag }}
-          gitlab-token: ${{ secrets.GITLAB_TOKEN }}
+          gitea-token: ${{ secrets.GITEA_TOKEN }}
           github-token: ${{ github.token }}

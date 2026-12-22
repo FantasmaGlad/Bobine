@@ -1644,12 +1644,15 @@ jobs:
           name: stable-release-assets
           path: release-assets/
 
-  release-gitlab:
-    name: Copy the Stable release to GitLab
+  release-gitea:
+    name: Copy the Stable release to Gitea
     needs: [version, stable-approval, release-stable]
     if: needs.version.outputs.channel == 'stable'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    environment:
+      name: gitea-release
+      deployment: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1659,11 +1662,11 @@ jobs:
         with:
           name: stable-release-assets
           path: ${{ runner.temp }}/stable-release-assets
-      - uses: ./.github/actions/copy-release-to-gitlab # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
+      - uses: ./.github/actions/copy-release-to-gitea # zizmor: ignore[self-repository] actionlint 1.7.12 rejects uses: $/ (rhysd/actionlint#711)
         with:
           tag: ${{ needs.version.outputs.tag_name }}
           directory: ${{ runner.temp }}/stable-release-assets
-          gitlab-token: ${{ secrets.GITLAB_TOKEN }}
+          gitea-token: ${{ secrets.GITEA_TOKEN }}
           github-token: ${{ github.token }}
 
   release-canary:
@@ -1829,7 +1832,7 @@ jobs:
 
   prune-artifacts:
     name: Drop the artifacts of this run
-    needs: [ci-ok, linux-package-signing, release-stable, release-gitlab, release-beta, release-canary, publish-linux-packages]
+    needs: [ci-ok, linux-package-signing, release-stable, release-gitea, release-beta, release-canary, publish-linux-packages]
     if: >-
       always() && !cancelled() && !contains(needs.*.result, 'failure') &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)

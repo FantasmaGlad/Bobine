@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="Assets/Images/gitlab.svg" width="16" height="16" valign="middle" alt="GitLab">&nbsp;Backup copy: <a href="https://gitlab.com/FantasmaGlad/Bobine">GitLab</a>, <a href="https://gitlab.com/FantasmaGlad/Bobine/-/releases">releases</a>
+  <img src="Assets/Images/gitea.svg" width="16" height="16" valign="middle" alt="Gitea">&nbsp;Backup copy: <a href="https://gitea.com/FantasmaGlad/Bobine">Gitea</a>, <a href="https://gitea.com/FantasmaGlad/Bobine/releases">releases</a>
 </p>
 
 <p align="center">

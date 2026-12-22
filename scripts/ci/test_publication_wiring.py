@@ -110,16 +110,17 @@ class PackageRepositoryPublicationTests(unittest.TestCase):
         self.assertIn("apt-get $APT_OPTIONS install -y -qq --no-install-recommends reprepro", job("version"))
 
 
-class GitlabReleaseTests(unittest.TestCase):
-    def test_only_a_published_stable_release_is_copied_to_gitlab(self):
-        text = job("release-gitlab")
+class GiteaReleaseTests(unittest.TestCase):
+    def test_only_a_published_stable_release_is_copied_to_gitea(self):
+        text = job("release-gitea")
         self.assertIn("needs: [version, stable-approval, release-stable]", text)
         self.assertIn("if: needs.version.outputs.channel == 'stable'", text)
-        self.assertIn("uses: ./.github/actions/copy-release-to-gitlab", text)
+        self.assertIn("uses: ./.github/actions/copy-release-to-gitea", text)
+        self.assertRegex(text, r"(?m)^    environment:\n      name: gitea-release\n      deployment: false$")
         self.assertIn("name: stable-release-assets", job("release-stable"))
         self.assertIn("directory: ${{ runner.temp }}/stable-release-assets", text)
         for channel in ("canary", "beta"):
-            self.assertNotIn("copy-release-to-gitlab", job(f"release-{channel}"))
+            self.assertNotIn("copy-release-to-gitea", job(f"release-{channel}"))
 
 
 class ScheduledRefreshTests(unittest.TestCase):
@@ -178,7 +179,7 @@ class StableTagVerificationTests(unittest.TestCase):
 
 
 class StableApprovalTests(unittest.TestCase):
-    STABLE_KEY_USERS = ("android-signing", "linux-package-signing", "release-stable", "release-gitlab", "publish-linux-packages")
+    STABLE_KEY_USERS = ("android-signing", "linux-package-signing", "release-stable", "release-gitea", "publish-linux-packages")
     GATE = ("(needs.stable-approval.result == 'success' || "
             "(needs.version.outputs.channel != 'stable' && needs.stable-approval.result == 'skipped'))")
 
@@ -211,7 +212,7 @@ class StableApprovalTests(unittest.TestCase):
     def test_a_refused_approval_stops_every_stable_publication(self):
         self.assertIn("(needs.release-stable.result == 'success' && needs.stable-approval.result == 'success')",
                       job("publish-linux-packages"))
-        for name in ("release-stable", "release-gitlab"):
+        for name in ("release-stable", "release-gitea"):
             self.assertNotIn("always()", job(name), name)
 
 
