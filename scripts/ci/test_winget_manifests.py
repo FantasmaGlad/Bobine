@@ -40,6 +40,12 @@ class WingetManifestTests(unittest.TestCase):
                            ("FantasmaGlad.Bobine.locale.fr-FR.yaml", "locale")):
             self.assertTrue(files[name].startswith(f"# yaml-language-server: $schema=https://aka.ms/winget-manifest.{kind}.1.28.0.schema.json\n"))
 
+    def test_the_license_link_follows_the_published_tag(self):
+        sums = {"Bobine-Setup-9.9.9.exe": "A" * 64, "Bobine-Setup-9.9.9-arm64.exe": "B" * 64}
+        locale = yaml.safe_load(winget.manifests(sums, "V9.9.9")["FantasmaGlad.Bobine.locale.en-US.yaml"])
+        self.assertEqual(locale["License"], "MIT")
+        self.assertEqual(locale["LicenseUrl"], "https://github.com/FantasmaGlad/Bobine/blob/V9.9.9/LICENSE")
+
     def test_only_bobine_tags_are_accepted(self):
         with self.assertRaises(SystemExit):
             winget.manifests({"Bobine-Setup-5.1.1.exe": "A" * 64}, "assistant-V5.1.1")
