@@ -209,6 +209,14 @@ class StableApprovalTests(unittest.TestCase):
                 if need != "stable-approval":
                     self.assertIn(f"needs.{need}.result == 'success'", text, f"{name} ignores {need}")
 
+    def test_a_skipped_approval_lets_canary_and_beta_publish_once_every_need_succeeded(self):
+        for channel in ("canary", "beta"):
+            condition = re.search(r"\n    if: (.*?)\n    runs-on", job(f"release-{channel}"), re.S).group(1)
+            self.assertIn("always() && !cancelled()", condition, channel)
+            self.assertIn(f"needs.version.outputs.channel == '{channel}'", condition, channel)
+            for result in ("failure", "cancelled", "skipped"):
+                self.assertIn(f"!contains(needs.*.result, '{result}')", condition, channel)
+
     def test_a_refused_approval_stops_every_stable_publication(self):
         self.assertIn("(needs.release-stable.result == 'success' && needs.stable-approval.result == 'success')",
                       job("publish-linux-packages"))
