@@ -140,7 +140,7 @@ class DocumentationSeuleTests(unittest.TestCase):
     def test_a_successful_run_deletes_its_artifacts(self):
         prune = jobs(CI)["prune-artifacts"]
         needs = re.search(r"needs: \[(.*)\]", prune).group(1).split(", ")
-        terminal = {"ci-ok", "linux-package-signing", "release-stable", "release-gitlab", "release-beta", "release-canary", "publish-linux-packages"}
+        terminal = {"ci-ok", "linux-package-signing", "release-stable", "release-gitea", "release-beta", "release-canary", "publish-linux-packages"}
         self.assertEqual(set(needs), terminal)
         self.assertIn("!contains(needs.*.result, 'failure')", prune)
         self.assertIn("actions/runs/$GITHUB_RUN_ID/artifacts", prune)
