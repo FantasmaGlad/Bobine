@@ -18,7 +18,7 @@ concurrency:
 jobs:
   gitea:
     if: github.repository_owner == 'FantasmaGlad' && github.actor != 'dependabot[bot]' && github.ref == 'refs/heads/main'
-    uses: FantasmaGlad/bobine-collaboration/.github/workflows/gitea-mirror.yml@33d9260e0b6120cd60aaf3438069498d5ff534dc # zizmor: ignore[stale-action-refs] workflow of this project, pinned to the commit that introduced it, untagged
+    uses: FantasmaGlad/bobine-collaboration/.github/workflows/gitea-mirror.yml@022f77515d9fbf15a7d6c86e7f0c7e49f2104318 # zizmor: ignore[stale-action-refs] workflow of this project, pinned to the commit that introduced it, untagged
     permissions: {}
     secrets:
       GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
