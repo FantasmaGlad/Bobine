@@ -69,7 +69,7 @@ Switchable at any time in **Settings, Updates**.
 
 ## License
 
-[GNU AGPL-3.0](LICENSE).
+[MIT](LICENSE). Bundled components and the Bobine name: [NOTICE.md](docs/NOTICE.md).
 
 Report a vulnerability as described in [SECURITY.md](docs/SECURITY.md). Contributions: [CONTRIBUTING.md](docs/CONTRIBUTING.md), [CODE_OF_CONDUCT.md](docs/CODE_OF_CONDUCT.md).
 

@@ -10,7 +10,7 @@ Respecter l'architecture mono-processus et hors ligne (FastAPI et SQLite) ; aucu
 
 Corriger la cause racine, pas le symptôme : aucun `try`/`except` silencieux, nouvelle tentative, attente ni contournement masquant une erreur.
 
-Vous répondez de chaque ligne soumise : la comprendre, l'exécuter, vérifier la compatibilité AGPL-3.0, sans envoi automatisé ou non relu.
+Vous répondez de chaque ligne soumise : la comprendre, l'exécuter, vérifier que sa licence permet une distribution sous MIT, sans envoi automatisé ou non relu.
 
 Profils cibles : Android et Android TV (ARM), Linux bureau, Windows et macOS ; indiquer exactement ce qui a été testé et ce qui ne l'a pas été.
 
@@ -69,6 +69,6 @@ Indiquer dans la demande de fusion : problème et cause, approche, commandes et 
 
 ## Dépendances et licence
 
-Toute nouvelle dépendance exige une justification dans la demande de fusion : besoin, alternatives, compatibilité AGPL-3.0, maintenance, fonctionnement hors ligne et empreinte.
+Toute nouvelle dépendance exige une justification dans la demande de fusion : besoin, alternatives, licence compatible avec une distribution sous MIT, maintenance, fonctionnement hors ligne et empreinte.
 
-Les contributions sont acceptées sous [GNU AGPL-3.0](../../LICENSE).
+Les contributions sont acceptées sous [licence MIT](../../LICENSE).

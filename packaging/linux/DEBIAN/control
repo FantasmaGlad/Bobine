@@ -23,4 +23,4 @@ Description: Video and audio playout for gyms and fitness studios
   - mobile remote control and web administration;
   - backup, restore and factory reset.
  .
- Licence: GNU AGPL v3.0 or later. Source code: https://github.com/FantasmaGlad/Bobine
+ License: MIT. Source code: https://github.com/FantasmaGlad/Bobine

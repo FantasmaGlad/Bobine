@@ -5,7 +5,7 @@
   <summary>Video and audio playout for gyms and fitness studios</summary>
   <summary xml:lang="fr">Régie vidéo et audio pour salles de sport et studios</summary>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>AGPL-3.0-or-later</project_license>
+  <project_license>MIT</project_license>
   <developer id="com.bobine">
     <name>FantasmaGlad</name>
   </developer>

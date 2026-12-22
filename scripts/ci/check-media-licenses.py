@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED = frozenset((
     "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "0BSD", "Unlicense",
-    "Unicode-3.0", "CC0-1.0", "AGPL-3.0-or-later",
+    "Unicode-3.0", "CC0-1.0",
 ))
 
 

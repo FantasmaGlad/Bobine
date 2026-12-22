@@ -69,7 +69,7 @@ Commutables à tout moment dans **Réglages, Mises à jour**.
 
 ## Licence
 
-[GNU AGPL-3.0](../../LICENSE).
+[MIT](../../LICENSE). Composants livrés et nom Bobine : [NOTICE.md](../NOTICE.md).
 
 Signaler une vulnérabilité : [SECURITY.md](SECURITY.md). Contribuer : [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
