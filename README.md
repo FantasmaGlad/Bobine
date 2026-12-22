@@ -31,17 +31,17 @@
 
 ## Download
 
-Stable 7.1.0. Other versions: [releases](https://github.com/FantasmaGlad/Bobine/releases).
+Stable 7.1.1. Other versions: [releases](https://github.com/FantasmaGlad/Bobine/releases).
 
 | Platform | Intel or AMD, 64-bit | ARM |
 | :--- | :--- | :--- |
-| <img src="Assets/Icons/os/windows.svg" width="20" height="20" valign="middle" alt="Windows"> **Windows 10+** | [.exe](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/Bobine-Setup-7.1.0.exe) | [.exe](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/Bobine-Setup-7.1.0-arm64.exe) |
-| <img src="Assets/Icons/os/apple.svg" width="20" height="20" valign="middle" alt="macOS"> **macOS 11+** | [Intel](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/Bobine-Intel-7.1.0.dmg) | [Apple Silicon](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/Bobine-7.1.0.dmg) |
-| <img src="Assets/Icons/distros/debian.svg" width="20" height="20" valign="middle" alt="Debian"> **Debian 13+, Ubuntu 24.04+** | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/bobine_7.1.0_amd64.deb) | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/bobine_7.1.0_arm64.deb) |
-| <img src="Assets/Icons/distros/fedora.svg" width="20" height="20" valign="middle" alt="Fedora"> **Fedora 39+, RHEL 10+** | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/bobine-7.1.0-1.x86_64.rpm) | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/bobine-7.1.0-1.aarch64.rpm) |
-| <img src="Assets/Icons/distros/arch.svg" width="20" height="20" valign="middle" alt="Arch Linux"> **Arch Linux** | [Package](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/bobine-7.1.0-1-x86_64.pkg.tar.zst) | [Package](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/bobine-7.1.0-1-aarch64.pkg.tar.zst) |
-| <img src="Assets/Icons/os/android.svg" width="20" height="20" valign="middle" alt="Android"> **Android 14+** | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/Bobine-7.1.0.apk) | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/Bobine-7.1.0.apk) |
-| <img src="Assets/Icons/os/androidtv.svg" width="20" height="20" valign="middle" alt="Android TV"> **Android TV 14+** |  | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.0/Bobine-TV-7.1.0.apk) |
+| <img src="Assets/Icons/os/windows.svg" width="20" height="20" valign="middle" alt="Windows"> **Windows 10+** | [.exe](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/Bobine-Setup-7.1.1.exe) | [.exe](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/Bobine-Setup-7.1.1-arm64.exe) |
+| <img src="Assets/Icons/os/apple.svg" width="20" height="20" valign="middle" alt="macOS"> **macOS 11+** | [Intel](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/Bobine-Intel-7.1.1.dmg) | [Apple Silicon](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/Bobine-7.1.1.dmg) |
+| <img src="Assets/Icons/distros/debian.svg" width="20" height="20" valign="middle" alt="Debian"> **Debian 13+, Ubuntu 24.04+** | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/bobine_7.1.1_amd64.deb) | [.deb](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/bobine_7.1.1_arm64.deb) |
+| <img src="Assets/Icons/distros/fedora.svg" width="20" height="20" valign="middle" alt="Fedora"> **Fedora 39+, RHEL 10+** | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/bobine-7.1.1-1.x86_64.rpm) | [.rpm](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/bobine-7.1.1-1.aarch64.rpm) |
+| <img src="Assets/Icons/distros/arch.svg" width="20" height="20" valign="middle" alt="Arch Linux"> **Arch Linux** | [Package](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/bobine-7.1.1-1-x86_64.pkg.tar.zst) | [Package](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/bobine-7.1.1-1-aarch64.pkg.tar.zst) |
+| <img src="Assets/Icons/os/android.svg" width="20" height="20" valign="middle" alt="Android"> **Android 14+** | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/Bobine-7.1.1.apk) | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/Bobine-7.1.1.apk) |
+| <img src="Assets/Icons/os/androidtv.svg" width="20" height="20" valign="middle" alt="Android TV"> **Android TV 14+** |  | [APK](https://github.com/FantasmaGlad/Bobine/releases/download/V7.1.1/Bobine-TV-7.1.1.apk) |
 
 Also runs on recent versions of: <img src="Assets/Icons/distros/linuxmint.svg" width="16" height="16" valign="middle" alt="Linux Mint"> Linux Mint, <img src="Assets/Icons/distros/popos.svg" width="16" height="16" valign="middle" alt="Pop!_OS"> Pop!_OS, <img src="Assets/Icons/distros/zorin.svg" width="16" height="16" valign="middle" alt="Zorin OS"> Zorin OS, <img src="Assets/Icons/distros/raspberrypi.svg" width="16" height="16" valign="middle" alt="Raspberry Pi OS"> Raspberry Pi OS, <img src="Assets/Icons/distros/nobara.svg" width="16" height="16" valign="middle" alt="Nobara"> Nobara, <img src="Assets/Icons/distros/rhel.svg" width="16" height="16" valign="middle" alt="RHEL"> RHEL, <img src="Assets/Icons/distros/almalinux.svg" width="16" height="16" valign="middle" alt="AlmaLinux"> AlmaLinux, <img src="Assets/Icons/distros/rockylinux.svg" width="16" height="16" valign="middle" alt="Rocky Linux"> Rocky Linux, <img src="Assets/Icons/distros/endeavouros.svg" width="16" height="16" valign="middle" alt="EndeavourOS"> EndeavourOS, <img src="Assets/Icons/distros/cachyos.svg" width="16" height="16" valign="middle" alt="CachyOS"> CachyOS, <img src="Assets/Icons/distros/manjaro.svg" width="16" height="16" valign="middle" alt="Manjaro"> Manjaro.
 
@@ -63,7 +63,7 @@ Switchable at any time in **Settings, Updates**.
 
 | Channel | When | Use |
 | :--- | :--- | :--- |
-| <img src="Assets/Images/Versions/Stable-cropped-1024.png" width="20" height="20" valign="middle" alt="Stable"> [**Stable**](https://github.com/FantasmaGlad/Bobine/releases/latest) | tagged releases, `V7.1.0` | everyday use |
+| <img src="Assets/Images/Versions/Stable-cropped-1024.png" width="20" height="20" valign="middle" alt="Stable"> [**Stable**](https://github.com/FantasmaGlad/Bobine/releases/latest) | tagged releases, `V7.1.1` | everyday use |
 | <img src="Assets/Images/Versions/Beta-cropped-1024.png" width="20" height="20" valign="middle" alt="Beta"> [**Beta**](https://github.com/FantasmaGlad/Bobine/releases/tag/beta) | curated batches | tests before Stable |
 | <img src="Assets/Images/Versions/Canary-cropped-1024.png" width="20" height="20" valign="middle" alt="Canary"> [**Canary**](https://github.com/FantasmaGlad/Bobine/releases/tag/canary) | every push to `main` | latest changes |
 
