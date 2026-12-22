@@ -10,7 +10,6 @@ The installers contain components that keep their own licenses. Most are permiss
 | :--- | :--- | :--- |
 | FFmpeg, with x264 and x265 | Windows | GPL-3.0-or-later: [FFmpeg](https://github.com/FFmpeg/FFmpeg/commit/4811625b5f), [build scripts and library versions](https://github.com/BtbN/FFmpeg-Builds/tree/autobuild-2026-10-31-12-59) |
 | FFmpeg | Android | LGPL-2.1-or-later: [FFmpeg 8.1.1](https://ffmpeg.org/releases/ffmpeg-8.1.1.tar.xz), [build script](../android/scripts/provision_ffmpeg.sh) |
-| GNU Readline | Linux | GPL-3.0-or-later: [Ubuntu source package](https://launchpad.net/ubuntu/+source/readline) |
 | GCC runtime libraries | Linux | GPL-3.0-or-later with the GCC Runtime Library Exception 3.1: [Ubuntu source package](https://launchpad.net/ubuntu/+source/gcc-14) |
 | zeroconf | every platform | LGPL-2.1-or-later: [python-zeroconf](https://github.com/python-zeroconf/python-zeroconf) |
 | pystray | Windows, macOS, Linux | LGPL-3.0-or-later: [pystray](https://github.com/moses-palmer/pystray) |

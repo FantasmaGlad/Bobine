@@ -3,7 +3,7 @@ Upstream-Name: bobine
 Upstream-Contact: FantasmaGlad <contact@bobine.fit>
 Source: https://github.com/FantasmaGlad/Bobine
 Comment: Bundled third-party components keep their own licenses, listed in
- https://github.com/FantasmaGlad/Bobine/blob/main/docs/NOTICE.md
+ /usr/lib/bobine/frontend/out/licenses/NOTICE.md, with their texts beside it.
 
 Files: *
 Copyright: 2026 FantasmaGlad <contact@bobine.fit>

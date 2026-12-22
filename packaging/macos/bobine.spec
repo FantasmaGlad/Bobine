@@ -10,7 +10,9 @@ REPO_DIR = SPEC_DIR.parent.parent
 BACKEND_DIR = REPO_DIR / "backend"
 
 sys.path.insert(0, str(SPEC_DIR.parent / "common"))
+sys.path.insert(0, str(SPEC_DIR.parent / "licenses"))
 import channel  # noqa: E402
+import python_licenses  # noqa: E402
 
 BUILD_CHANNEL = channel.build_channel(REPO_DIR)
 ICON_PATH = channel.stage_icon(SPEC_DIR / f"bobine-{BUILD_CHANNEL}.icns", Path(workpath), "bobine.icns")
@@ -21,6 +23,7 @@ datas = [
     (str(REPO_DIR / "packaging" / "common" / "config.toml"), "."),
     *channel.runtime_icon_datas(REPO_DIR),
     (str(REPO_DIR / "VERSION"), "."),
+    *python_licenses.datas(),
 ]
 
 frontend_out = REPO_DIR / "frontend" / "out"
